@@ -1,119 +1,96 @@
-<h1 align="center">Loop Habit Tracker</h1>
-<p align="center">
-  <a href="https://github.com/iSoron/uhabits/releases/latest">
-    <img alt="release" src="https://img.shields.io/github/v/release/iSoron/uhabits" />
-  </a>
-  <a href="https://github.com/iSoron/uhabits/discussions">
-    <img alt="GitHub" src="https://img.shields.io/badge/GitHub-Discussions-%23fc4ebc" />
-  </a>
-</p>
+# Loop YBH
 
-Loop is a mobile app that helps you create and maintain good habits,
-allowing you to achieve your long-term goals. Detailed graphs and statistics
-show you how your habits improved over time. It is completely ad-free and open
-source.
+[Loop Habit Tracker](https://github.com/iSoron/uhabits)를 기반으로 만든 개인용 Android 루틴 관리 앱입니다. 운동·식단·생활 습관을 빠르게 체크하고, 날짜별 기록과 메모를 관리합니다. 이 저장소는 공식 Loop와 별도로 개발하는 커스터마이징 프로젝트입니다.
 
-<p align="center">
-  <a href="https://play.google.com/store/apps/details?id=org.isoron.uhabits&utm_source=global_co&utm_medium=prtnr&utm_content=Mar2515&utm_campaign=PartBadge&pcampaignid=MKT-AC-global-none-all-co-pr-py-PartBadges-Oct1515-1"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="80px"/></a>
-  <a href="https://f-droid.org/app/org.isoron.uhabits"><img alt="Get it on F-Droid" src="https://f-droid.org/badge/get-it-on.png" height="80px"/></a>
-</p>
+## 주요 기능
 
-## Screenshots
+- **오늘 루틴**: 분류별 필터, 빠른 완료 체크, 루틴 상세 화면과 날짜별 메모
+- **주 4일 운동 프로그램**: 월·화·목·토의 상체/하체 프로그램과 회복일 안내
+- **기존 습관 기록**: 반복 주기, 수치형 목표, 점수·통계, 알림과 위젯
+- **백업·복원**: 앱의 SQLite 백업과 CSV 내보내기
+- **PC 양방향 동기화**: HTTPS API, 오프라인 기록, 변경 이력, 충돌 시 앱/PC 내용 선택
+- **네이티브 UI**: Kotlin Android Views와 Material Components, 밝은 Sage Calm / 어두운 Dark Mint 테마
 
-[![Main screen][screen1th]][screen1]
-[![Edit habit][screen2th]][screen2]
-[![Habit strength][screen3th]][screen3]
-[![Habit history and streaks][screen4th]][screen4]
-[![Widgets][screen5th]][screen5]
-[![Night mode][screen6th]][screen6]
+식단·생활 루틴 추가와 건강 데이터의 걸음 수 자동 수집은 후속 계획입니다. 자세한 범위는 [TODO](TODO.md)를 확인하세요.
 
-## Features
+## 개발 환경
 
-* **Beautiful, minimalistic and lightweight interface.** Loop has an elegant and minimalistic interface that is very easy to use, even for first-time users. Highly optimized for speed, the app works well even on older phones.
+| 항목 | 설정 |
+| --- | --- |
+| JDK | 17 |
+| Android SDK | compile / target 36, 최소 API 28 (Android 9) |
+| Gradle | 저장소의 Wrapper 사용 |
+| PC 서버 | Python 3.10 이상, `server/requirements.txt` |
+| 앱 ID | debug: `org.isoron.uhabits.ybh` |
 
-* **Habit score.** Loop has an advanced formula for calculating the strength of your habits. Every repetition makes your habit stronger and every missed day makes it weaker. A few missed days after a long streak, however, will not completely destroy your progress, unlike many other don't-break-the-chain apps.
+현재 YBH 앱은 **debug 빌드**를 사용합니다. release 빌드의 앱 ID는 원본 `org.isoron.uhabits`이므로 공식 앱과 함께 사용할 때는 debug 빌드를 설치하세요.
 
-* **Flexible schedules.** In addition to daily habits, Loop supports habits with more complex schedules, such as 3 times per week or every other day.
+## 앱 빌드
 
-* **Reminders.** Schedule notifications to remind you of your habits. Each habit can have its own reminder, at a chosen time of the day. Easily check or dismiss your habit directly from the notification.
+```powershell
+git clone https://github.com/Polalise/Loop_for_ybh.git
+cd Loop_for_ybh
+.\gradlew.bat :uhabits-android:assembleDebug
+```
 
-* **Widgets.** Be reminded of your habits whenever you unlock your phone. Colorful widgets allow you to track your habits directly from your home screen, without even opening the app.
+Android Studio에서 저장소 루트를 열어 JDK 17과 SDK 경로를 설정할 수 있습니다. 로컬 SDK 경로가 담긴 `local.properties`는 Git에 포함하지 않습니다.
 
-* **Take control of your data.** If you want to further analyze your data, or move it to another service, Loop allows you to export it to spreadsheets (CSV) or to a database file (SQLite). For power users, checkmarks can be added through other apps, such as Tasker.
+빌드 결과: `uhabits-android/build/outputs/apk/debug/uhabits-android-debug.apk`
 
-* **No limitations.** Track as many habits as you wish. Loop imposes no artificial limits on how many habits you can have. All features are available to all users. There are no in-app purchases.
+Linux/macOS에서는 `./gradlew :uhabits-android:assembleDebug`를 사용합니다. 자세한 환경 설정은 [빌드 안내](docs/BUILD.md)를 참고하세요.
 
-* **Completely ad-free and open source.** There are no advertisements, annoying notifications or intrusive permissions in this app, and there will never be. The app is completely open-source (GPLv3).
+## PC 동기화 서버
 
-* **Works offline and respects your privacy.** Loop doesn't require an Internet connection or online account registration. Your confidential data is never sent to anyone. Neither the developers nor any third-parties have access to it.
+저장소 루트의 PowerShell에서 실행합니다.
 
-## Installing
+```powershell
+python -m pip install -r server/requirements.txt
+.\server\start.ps1
+```
 
-The easiest way to install Loop is through the [Google Play Store][playstore] or [F-Droid][fdroid].
-You may also download and install the APK from the [releases page][releases];
-note, however, that the app will not be updated automatically.  To build this
-app from the source code, see [build instructions][build].
+같은 네트워크의 휴대폰에서 연결하려면 `-Lan` 옵션으로 시작합니다. 연결 파일 가져오기, 방화벽 설정, 백업과 중지는 [서버 안내](server/README.md)에 정리했습니다. 앱을 단독으로 사용할 때는 서버가 필요하지 않습니다.
 
-## Contributing
+`server/data/`의 실제 DB·백업·연결 파일·서버 개인키는 Git에 올리지 않습니다. `work/`, `outputs/`, 로컬 설정과 빌드 결과물도 제외합니다. 테스트용 DB fixture는 소스에 포함됩니다.
 
-Loop is an open source project developed entirely by volunteers. If you would
-like to contribute to the project, you are very welcome. There are many ways to
-contribute, even if you are not a software developer.
+## 검증
 
-* **Report bugs, suggest features.** The easiest way to contribute is to simply
-  use the app and let us know if you find any problems or have any suggestions
-  to improve it. To report a problem, please [create a new bug report](https://github.com/iSoron/uhabits/issues/new/choose).
-  To request a new feature or vote on existing feature requests, please visit
-  our [GitHub Discussions page](https://github.com/iSoron/uhabits/discussions/categories/feature-requests).
-  If you would like to receive the newest versions of the app
-  earlier than everyone else, [join our open beta on Google Play][beta].
+서버 테스트:
 
-* **Spread the word.** If you like the app, share it with your family, friends
-  and colleagues. You can also rate and review the app on Google Play Store, to help
-  other users find it more easily.
+```powershell
+python -m unittest discover -s server -v
+```
 
-* **Translate the app into your own language.** If you are not a native English
-  speaker, and would like to see the app translated into your own language,
-  please join our [open translation project][poedit]. If the translation
-  is already completed, you are also very welcome to join and proofread it.
+Android JVM 테스트:
 
-* **Write some code.** If you are an Android developer, you are very welcome to
-  contribute with code. Please see the [guidelines](https://github.com/iSoron/uhabits/blob/dev/docs/GUIDELINES.md).
+```powershell
+.\gradlew.bat :uhabits-android:testDebugUnitTest :uhabits-core:jvmTest
+```
 
-## License
+에뮬레이터/기기를 연결한 Android 계측 테스트:
 
-<img align="right" alt="GPL v3" src="https://www.gnu.org/graphics/gplv3-88x31.png">
+```powershell
+.\gradlew.bat :uhabits-android:connectedDebugAndroidTest
+```
 
-  Copyright (C) 2016-2025 Álinson Santos Xavier <isoron@gmail.com>
+기존 개발 문서에는 API 28 에뮬레이터 검증 결과가 기록되어 있습니다. 실제 휴대폰의 PC 연결 검증과 건강 데이터 연동은 남아 있습니다. 개발 기록과 현재 상태는 아래 문서를 참고하세요.
 
-  Loop Habit Tracker is free software: you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by the
-  Free Software Foundation, either version 3 of the License, or (at your
-  option) any later version.
+## 프로젝트 구조와 문서
 
-  Loop Habit Tracker is distributed in the hope that it will be useful, but
-  WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
-  or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
-  more details.
+| 경로 | 내용 |
+| --- | --- |
+| `uhabits-android/` | Android 화면, 알림, 위젯과 PC 동기화 클라이언트 |
+| `uhabits-core/` | 습관 모델, 통계, DB와 마이그레이션 |
+| `server/` | Python HTTPS 서버, 중앙 SQLite와 관리 도구 |
+| [PRODUCT.md](PRODUCT.md) | 제품 목적과 제약 |
+| [DESIGN.md](DESIGN.md) | UI 디자인 기준 |
+| [ROADMAP.md](ROADMAP.md) | 구현 단계와 검증 기록 |
+| [TODO.md](TODO.md) | 후속 작업 |
+| [운동 루틴](docs/주%204일%20홈트레이닝%20운동%20루틴.md) | 주 4일 운동 프로그램 |
 
-  You should have received a copy of the GNU General Public License along
-  with this program. If not, see <https://www.gnu.org/licenses/>.
+## 원본 프로젝트와 라이선스
 
-[screen1]: screenshots/1.png
-[screen2]: screenshots/2.png
-[screen3]: screenshots/3.png
-[screen4]: screenshots/4.png
-[screen5]: screenshots/5.png
-[screen6]: screenshots/6.png
-[screen1th]: screenshots/1.thumb.png
-[screen2th]: screenshots/2.thumb.png
-[screen3th]: screenshots/3.thumb.png
-[screen4th]: screenshots/4.thumb.png
-[screen5th]: screenshots/5.thumb.png
-[screen6th]: screenshots/6.thumb.png
-[poedit]: https://translate.loophabits.org
-[playstore]: https://play.google.com/store/apps/details?id=org.isoron.uhabits
-[releases]: https://github.com/iSoron/uhabits/releases
-[fdroid]: https://f-droid.org/app/org.isoron.uhabits
-[build]: https://github.com/iSoron/uhabits/blob/dev/docs/BUILD.md
-[beta]: https://play.google.com/apps/testing/org.isoron.uhabits
+원본: [iSoron/uhabits](https://github.com/iSoron/uhabits) — Loop Habit Tracker
+
+Copyright (C) 2016–2025 Álinson Santos Xavier 및 원본 프로젝트 기여자.
+
+원본의 Git 이력과 저작권 고지를 보존합니다. 이 프로젝트는 GNU GPL v3 또는 이후 버전 조건으로 배포됩니다. 상세 조건은 [LICENSE.txt](LICENSE.txt), 포함된 라이브러리의 고지는 [NOTICE.md](NOTICE.md)를 확인하세요. 공식 Loop의 스토어 배포본과 이 커스텀 앱의 기능·배포 상태는 다를 수 있습니다.

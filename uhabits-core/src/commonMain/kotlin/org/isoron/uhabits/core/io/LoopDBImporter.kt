@@ -34,6 +34,8 @@ import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateHabitCommand
 import org.isoron.uhabits.core.commands.EditHabitCommand
 import org.isoron.uhabits.core.database.HabitData
+import org.isoron.uhabits.core.database.RoutineRepository
+import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.ModelFactory
@@ -113,6 +115,9 @@ class LoopDBImporter(
                 }
             }
             habit.recompute()
+        }
+        (modelFactory as? SQLModelFactory)?.let {
+            RoutineRepository(it.database).importFrom(db)
         }
         habitList.resort()
         db.close()

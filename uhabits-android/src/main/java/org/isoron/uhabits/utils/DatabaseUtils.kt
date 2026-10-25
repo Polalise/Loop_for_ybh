@@ -62,11 +62,14 @@ object DatabaseUtils {
     fun saveDatabaseCopy(context: Context, dir: File): String {
         val dateFormat: SimpleDateFormat = getBackupDateFormat()
         val date = dateFormat.format(System.currentTimeMillis())
-        val filename = "${dir.absolutePath}/Loop Habits Backup $date.db"
-        Log.i("DatabaseUtils", "Writing: $filename")
-        val db = getDatabaseFile(context)
-        val dbCopy = File(filename)
-        db.copyTo(dbCopy)
+        val namedCopy = File(dir, "Loop Habits Backup $date.db")
+        val dbCopy = if (namedCopy.createNewFile()) namedCopy else File.createTempFile("Loop Habits Backup $date-", ".db", dir)
+        try {
+            withStableDatabase(context) { source -> source.copyTo(dbCopy, overwrite = true) }
+        } catch (e: Exception) {
+            dbCopy.delete()
+            throw e
+        }
         return dbCopy.absolutePath
     }
 
@@ -78,13 +81,32 @@ object DatabaseUtils {
         val file = dir.createFile("application/octet-stream", "Loop Habits Backup $date.db")
             ?: throw IOException("Unable to create backup file")
         Log.i("DatabaseUtils", "Writing: ${file.uri}")
-        val db = getDatabaseFile(context)
-        FileInputStream(db).use { input ->
-            context.contentResolver.openOutputStream(file.uri)?.use { output ->
-                input.copyTo(output)
+        try {
+            withStableDatabase(context) { db ->
+                FileInputStream(db).use { input ->
+                    val outputStream = context.contentResolver.openOutputStream(file.uri)
+                        ?: throw IOException("Unable to open backup output stream")
+                    outputStream.use { output -> input.copyTo(output) }
+                }
             }
+        } catch (e: Exception) {
+            file.delete()
+            throw e
         }
         return file.uri.toString()
+    }
+
+    private fun withStableDatabase(context: Context, copy: (File) -> Unit) {
+        val database = openDatabase()
+        // WAL is disabled by HabitsDatabaseOpener. Holding the writer lock keeps
+        // the main database file stable until the export stream is closed.
+        database.beginTransaction()
+        try {
+            copy(getDatabaseFile(context))
+            database.setTransactionSuccessful()
+        } finally {
+            database.endTransaction()
+        }
     }
 
     fun openDatabase(): SQLiteDatabase {

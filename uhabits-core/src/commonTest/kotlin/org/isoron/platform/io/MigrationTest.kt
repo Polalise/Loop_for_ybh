@@ -3,12 +3,13 @@ package org.isoron.platform.io
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.isoron.uhabits.core.DATABASE_VERSION
 
 class MigrationTest {
     @Test
     fun testMigrateFromScratch() = runTest {
         val db = TestDatabaseHelper.createEmptyDatabase()
-        assertEquals(25, db.getVersion())
+        assertEquals(DATABASE_VERSION, db.getVersion())
 
         db.run(
             """

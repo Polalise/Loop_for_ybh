@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-21T13:10:46.829694+00:00",
+  "title": "Design System: Loop YBH",
+  "extensions": {
+    "motion": [
+      {
+        "name": "routine-row-completion",
+        "value": "160ms Android ValueAnimator.ofArgb",
+        "purpose": "완료 행 배경 전환. ValueAnimator.areAnimatorsEnabled()가 false면 즉시 적용."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "주요 버튼",
+      "kind": "button",
+      "description": "홈 MaterialButton의 시각적 웹 미리보기. dp/sp와 Android 동작은 DESIGN.md 및 Kotlin 코드가 기준이다.",
+      "html": "<button class=\"ds-button\">기본 루틴 추가</button>",
+      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}",
+      "refersTo": "button-primary-light"
+    },
+    {
+      "name": "일반 버튼",
+      "kind": "button",
+      "description": "배경 면 위의 일반 동작.",
+      "html": "<button class=\"ds-button\">전체 보기</button>",
+      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-button{background:#F7F9F4;color:#263C2F}"
+    },
+    {
+      "name": "분류 필터",
+      "kind": "chip",
+      "description": "선택된 분류와 가로 스크롤.",
+      "html": "<div class=\"ds-filters\"><button class=\"ds-button\" aria-pressed=\"true\">전체</button><button class=\"ds-button ds-other\">운동</button></div>",
+      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-filters{display:flex;gap:4px;overflow:auto}.ds-other{background:#F7F9F4;color:#263C2F}"
+    },
+    {
+      "name": "루틴 행",
+      "kind": "card",
+      "description": "이름과 상태를 우선하는 완료 행.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-check\">✓</span><span><strong>식후 걷기</strong><small>운동 · 완료</small></span><span class=\"ds-more\">⋮</span></button>",
+      "css": ".ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:10px 4px;background:#EAF1E9;color:#263C2F;text-align:left;font:16px sans-serif}.ds-check{display:grid;place-items:center;min-width:48px;min-height:56px;color:#4F7A60}.ds-row small{display:block;font-size:12px;color:#596E8A;margin-top:4px}.ds-more{margin-left:auto;min-width:48px;text-align:center}.ds-row:hover{filter:brightness(.98)}.ds-row:active{filter:brightness(.95)}",
+      "refersTo": "routine-completed-light"
+    },
+    {
+      "name": "하단 탐색",
+      "kind": "nav",
+      "description": "오늘 선택과 기존 기록·설정 진입.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"주 탐색\"><button class=\"ds-button\" aria-current=\"page\">오늘</button><button class=\"ds-button ds-other\">기록</button><button class=\"ds-button ds-other\">설정</button></nav>",
+      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-nav{display:flex;gap:8px;padding:4px 16px;background:#fff}.ds-nav button{flex:1}.ds-other{background:#F7F9F4;color:#263C2F}"
+    }
+  ],
+  "narrative": {
+    "northStar": "작은 실천의 체크리스트",
+    "overview": "Things의 간결한 체크리스트 위계, HabitKit의 작은 누적 기록, 친근한 한국어를 네이티브 Android Views로 구현한다. 밝은 Sage Calm과 어두운 Dark Mint를 사용하며 브랜드 자산을 복제하지 않는다. 승인된 이미지 시안 대신 사용자가 지정한 네이티브 레이아웃 계약과 실제 코드가 이번 구현의 기준이다. 래스터 이미지 자산은 사용하지 않는다.",
+    "keyCharacteristics": [
+      "빠른 체크와 상세 기록 진입을 분리한 한 열 목록.",
+      "색과 함께 체크·기호·문구로 전달하는 기록 상태.",
+      "장식보다 읽기 쉬운 이름, 상태, 짧은 누적 기록."
+    ],
+    "rules": [
+      {
+        "name": "The History Contrast Rule",
+        "body": "작은 기록에 일반 outline을 재사용하지 않는다. 전용 history-outline은 두 테마에서 기록 외곽선과 행 배경 사이 최소 3:1 대비를 확보하도록 분리했다.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do 한국어 이름과 상태를 읽을 공간을 우선하고 sp 확대를 유지한다.",
+      "Do 색 외에 기호·문구·접근성 상태를 함께 제공한다.",
+      "Do 기존 전체 기록과 월간 차트의 진입 경로를 유지한다."
+    ],
+    "donts": [
+      "Don’t 날짜 터치 영역을 줄여 한 화면에 맞추지 않는다.",
+      "Don’t 일일 요약에 N일 주기 목표를 일일 실패처럼 합산하지 않는다.",
+      "Don’t 검증 범위를 실제 기기·TalkBack·장애 주입 시험까지 확대해 설명하지 않는다."
+    ]
+  }
+}

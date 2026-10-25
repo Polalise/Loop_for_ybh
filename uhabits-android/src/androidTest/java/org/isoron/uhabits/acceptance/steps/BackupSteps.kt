@@ -26,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiSelector
 import org.isoron.uhabits.BaseUserInterfaceTest.Companion.device
+import org.isoron.uhabits.BuildConfig
 import org.isoron.uhabits.acceptance.steps.CommonSteps.clickText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.pressBack
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.SETTINGS
@@ -33,7 +34,7 @@ import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.clickMenu
 import org.junit.Assert.assertTrue
 import java.io.File
 
-const val BACKUP_FOLDER = "/sdcard/Android/data/org.isoron.uhabits/files/Backups/"
+val BACKUP_FOLDER = "/sdcard/Android/data/${BuildConfig.APPLICATION_ID}/files/Backups/"
 const val DOWNLOAD_FOLDER = "/sdcard/Download/"
 
 fun exportFullBackup() {

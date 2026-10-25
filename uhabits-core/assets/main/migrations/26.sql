@@ -1,0 +1,13 @@
+CREATE TABLE RoutineCategories (id TEXT PRIMARY KEY, name TEXT NOT NULL, position INTEGER NOT NULL);
+CREATE TABLE RoutineHabitMeta (habit_uuid TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES RoutineCategories(id));
+CREATE TABLE RoutineTemplates (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE RoutineTemplateItems (id TEXT PRIMARY KEY, template_id TEXT NOT NULL REFERENCES RoutineTemplates(id), habit_uuid TEXT NOT NULL UNIQUE, category_id TEXT NOT NULL REFERENCES RoutineCategories(id), name TEXT NOT NULL, description TEXT NOT NULL, freq_num INTEGER NOT NULL, freq_den INTEGER NOT NULL, color INTEGER NOT NULL, position INTEGER NOT NULL);
+INSERT INTO RoutineCategories VALUES ('exercise', '운동', 0);
+INSERT INTO RoutineCategories VALUES ('nutrition', '식단', 1);
+INSERT INTO RoutineCategories VALUES ('life', '생활', 2);
+INSERT INTO RoutineTemplates VALUES ('starter', '운동·식단 기본 루틴');
+INSERT INTO RoutineTemplateItems VALUES ('strength', 'starter', '5b424800000040008000000000000001', 'exercise', '근력운동', '첫 주는 주 2회, 이후 회복 상태에 따라 주 3회. A/B 운동을 번갈아 하고 수행한 운동은 기록 메모에 남기세요.', 2, 7, 11, 0);
+INSERT INTO RoutineTemplateItems VALUES ('walk', 'starter', '5b424800000040008000000000000002', 'exercise', '식후 10분 걷기', '점심 식후 걷기를 실천했는지 체크하세요. 걸음 수는 삼성 헬스에서 확인합니다.', 1, 1, 7, 1);
+INSERT INTO RoutineTemplateItems VALUES ('protein_am', 'starter', '5b424800000040008000000000000003', 'nutrition', '오전 단백질 보완', '현재 소화 적응 단계에 맞게 보완했으면 완료로 체크하세요. 최종 목표량을 처음부터 강요하지 않습니다.', 1, 1, 2, 2);
+INSERT INTO RoutineTemplateItems VALUES ('protein_pm', 'starter', '5b424800000040008000000000000004', 'nutrition', '오후 단백질 보완', '오후에 섭취하거나 여건상 저녁으로 옮겨 섭취했다면 완료로 체크하세요.', 1, 1, 2, 3);
+INSERT INTO RoutineTemplateItems VALUES ('review', 'starter', '5b424800000040008000000000000005', 'life', '주간 기록 확인', '주 1회 운동 횟수와 삼성 헬스의 걸음 수·체중 추세를 확인하세요.', 1, 7, 17, 4);

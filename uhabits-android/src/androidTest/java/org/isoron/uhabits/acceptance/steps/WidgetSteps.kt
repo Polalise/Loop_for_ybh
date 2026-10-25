@@ -22,13 +22,14 @@ import android.os.Build.VERSION.SDK_INT
 import androidx.test.uiautomator.UiScrollable
 import androidx.test.uiautomator.UiSelector
 import org.isoron.uhabits.BaseUserInterfaceTest
+import org.isoron.uhabits.BuildConfig
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
 object WidgetSteps {
     @Throws(Exception::class)
     fun clickCheckmarkWidget() {
-        val viewId = "org.isoron.uhabits:id/imageView"
+        val viewId = "${BuildConfig.APPLICATION_ID}:id/imageView"
         BaseUserInterfaceTest.device.findObject(UiSelector().resourceId(viewId)).click()
     }
 
@@ -69,7 +70,7 @@ object WidgetSteps {
 
     @Throws(Exception::class)
     fun verifyCheckmarkWidgetIsShown() {
-        val viewId = "org.isoron.uhabits:id/imageView"
+        val viewId = "${BuildConfig.APPLICATION_ID}:id/imageView"
         assertTrue(
             BaseUserInterfaceTest.device.findObject(UiSelector().resourceId(viewId)).exists()
         )

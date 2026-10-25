@@ -1,0 +1,288 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.isoron.uhabits.sync
+
+import android.content.Context
+import android.util.AtomicFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.isoron.platform.time.LocalDate
+import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.core.database.RoutineRepository
+import org.isoron.uhabits.core.models.*
+import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
+import org.isoron.uhabits.core.models.sqlite.SQLiteHabitList
+import org.isoron.uhabits.utils.DatabaseUtils
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.net.URL
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.security.cert.X509Certificate
+import java.util.UUID
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.X509TrustManager
+
+enum class ConflictChoice { APP, PC }
+class SyncConflict(val labels: List<String>) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
+
+/** Three-way record merge. Absence is a deletion, never a blanket snapshot overwrite. */
+object SyncMerge {
+    fun canonical(value: Any?): String = when (value) {
+        null, JSONObject.NULL -> "null"
+        is JSONObject -> value.keys().asSequence().toList().sorted().joinToString(",", "{", "}") { JSONObject.quote(it) + ":" + canonical(value.opt(it)) }
+        is JSONArray -> (0 until value.length()).joinToString(",", "[", "]") { canonical(value.get(it)) }
+        is Number -> value.toDouble().toString()
+        is Boolean -> value.toString()
+        else -> JSONObject.quote(value.toString())
+    }
+
+    fun records(json: JSONObject): Map<String, JSONObject> = json.keys().asSequence().associateWith { json.getJSONObject(it) }
+    fun json(records: Map<String, JSONObject>) = JSONObject().apply { records.toSortedMap().forEach { (key, value) -> put(key, value) } }
+
+    fun merge(base: Map<String, JSONObject>, local: Map<String, JSONObject>, remote: Map<String, JSONObject>, choice: ConflictChoice? = null): Map<String, JSONObject> {
+        val result = mutableMapOf<String, JSONObject>()
+        val conflicts = mutableSetOf<String>()
+        (base.keys + local.keys + remote.keys).forEach { key ->
+            val b = base[key]; val l = local[key]; val r = remote[key]
+            val selected = when {
+                canonical(l) == canonical(r) -> l
+                canonical(l) == canonical(b) -> r
+                canonical(r) == canonical(b) -> l
+                choice == ConflictChoice.APP -> l
+                choice == ConflictChoice.PC -> r
+                else -> { conflicts.add(key); l }
+            }
+            if (selected != null) result[key] = selected
+        }
+        // A deleted habit racing with a newly added entry requires an explicit family choice.
+        val orphans = result.keys.filter { it.startsWith("entry:") && "habit:${it.split(':')[1]}" !in result }.map { it.split(':')[1] }.toSet()
+        orphans.forEach { uuid ->
+            if (choice == null) conflicts.add("habit:$uuid")
+            else {
+                result.keys.filter { it == "habit:$uuid" || it.startsWith("entry:$uuid:") }.toList().forEach { result.remove(it) }
+                val source = if (choice == ConflictChoice.APP) local else remote
+                source.filterKeys { it == "habit:$uuid" || it.startsWith("entry:$uuid:") }.forEach { (key, value) -> result[key] = value }
+            }
+        }
+        if (conflicts.isNotEmpty()) throw SyncConflict(conflicts.sorted().map { key ->
+            val uuid = key.split(':')[1]
+            val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
+            val title = habit?.optString("name") ?: uuid
+            if (key.startsWith("entry:")) "$title · ${key.substringAfterLast(':').toLong().let { LocalDate.fromUnixTime(it) }}" else title
+        })
+        return result
+    }
+}
+
+class PcSync private constructor(private val context: Context) {
+    private val app get() = (context.applicationContext as HabitsApplication).component
+    private val routine get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
+    private val file = AtomicFile(File(context.noBackupFilesDir, "pc-sync.json"))
+    private val mutex = Mutex()
+    private var state = try {
+        // openRead also recovers AtomicFile's .bak if a crash happened between rename and write.
+        JSONObject(file.openRead().use { it.readBytes().toString(Charsets.UTF_8) })
+    } catch (_: java.io.FileNotFoundException) { JSONObject() }
+
+    val isConfigured get() = state.has("connection")
+    val endpoint get() = state.optJSONObject("connection")?.optString("url") ?: ""
+    var status: String = if (isConfigured) "PC 동기화 준비" else "PC 연결 안 됨"
+        private set
+
+    private fun save() {
+        val stream = file.startWrite()
+        try { stream.write(state.toString().toByteArray(Charsets.UTF_8)); file.finishWrite(stream) }
+        catch (e: Exception) { file.failWrite(stream); throw e }
+    }
+
+    suspend fun configure(text: String) = mutex.withLock {
+        val connection = JSONObject(text)
+        val url = URL(connection.getString("url"))
+        require(url.protocol == "https" && url.host.isNotBlank() && url.userInfo == null && url.query == null && url.ref == null && url.path in listOf("", "/")) { "HTTPS 서버 주소가 필요합니다." }
+        require(connection.getString("token").matches(Regex("[A-Za-z0-9_-]{32,128}"))) { "연결키가 올바르지 않습니다." }
+        require(connection.getString("fingerprint").matches(Regex("[a-fA-F0-9]{64}"))) { "인증서 정보가 올바르지 않습니다." }
+        UUID.fromString(connection.getString("server_id"))
+        require(!isConfigured || state.getJSONObject("connection").getString("server_id") == connection.getString("server_id")) { "다른 PC입니다. 먼저 연결 해제 후 가져오세요." }
+        state.put("connection", connection)
+        save()
+        status = "PC 연결 설정됨 · 동기화 대기"
+    }
+
+    suspend fun disconnect() = mutex.withLock {
+        state = JSONObject()
+        save()
+        status = "PC 연결 안 됨 · 앱 기록 유지"
+    }
+
+    fun exportRecords(): Map<String, JSONObject> {
+        val records = mutableMapOf<String, JSONObject>()
+        app.habitList.forEach { h ->
+            val uuid = requireNotNull(h.uuid)
+            records["habit:$uuid"] = JSONObject().apply {
+                put("name", h.name); put("description", h.description); put("question", h.question)
+                put("freqNum", h.frequency.numerator); put("freqDen", h.frequency.denominator)
+                put("color", h.color.paletteIndex); put("position", h.position); put("archived", h.isArchived)
+                put("type", h.type.value); put("targetType", h.targetType.value); put("targetValue", h.targetValue); put("unit", h.unit)
+                put("category", routine.categoryFor(uuid) ?: JSONObject.NULL)
+                put("reminder", h.reminder?.let { JSONObject().put("hour", it.hour).put("minute", it.minute).put("days", it.days.toInteger()) } ?: JSONObject.NULL)
+            }
+            h.originalEntries.getKnown().filter { it.value != Entry.UNKNOWN || it.notes.isNotEmpty() }.forEach { entry ->
+                records["entry:$uuid:${entry.date.unixTime}"] = JSONObject().put("value", entry.value).put("notes", entry.notes)
+            }
+        }
+        return records
+    }
+
+    private fun applyRecords(records: Map<String, JSONObject>) {
+        // Decode before opening the transaction: malformed remote input must not mutate models.
+        val decoded = records.filterKeys { it.startsWith("habit:") }.mapValues { (_, json) ->
+            app.modelFactory.buildHabit().apply {
+                name = json.getString("name"); description = json.getString("description"); question = json.getString("question")
+                frequency = Frequency(json.getInt("freqNum"), json.getInt("freqDen"))
+                color = PaletteColor(json.getInt("color")); position = json.getInt("position"); isArchived = json.getBoolean("archived")
+                type = HabitType.fromInt(json.getInt("type")); targetType = NumericalHabitType.fromInt(json.getInt("targetType"))
+                targetValue = json.getDouble("targetValue"); unit = json.getString("unit")
+                reminder = json.optJSONObject("reminder")?.let { Reminder(it.getInt("hour"), it.getInt("minute"), WeekdayList(it.getInt("days"))) }
+            }
+        }
+        val db = DatabaseUtils.openDatabase()
+        db.beginTransaction()
+        try {
+            app.habitList.toList().filter { "habit:${it.uuid}" !in records }.forEach { h ->
+                routine.assign(h.uuid!!, null)
+                app.habitList.remove(h)
+            }
+            decoded.entries.sortedBy { it.value.position }.forEach { (key, data) ->
+                val uuid = key.substringAfter(':')
+                data.uuid = uuid
+                val habit = app.habitList.getByUUID(uuid) ?: app.modelFactory.buildHabit().apply { copyFrom(data); app.habitList.add(this) }
+                habit.copyFrom(data)
+                app.habitList.update(listOf(habit))
+                val json = records.getValue(key)
+                routine.assign(uuid, if (json.isNull("category")) null else json.getString("category"))
+                val desired = records.filterKeys { it.startsWith("entry:$uuid:") }.mapKeys { LocalDate.fromUnixTime(it.key.substringAfterLast(':').toLong()) }
+                habit.originalEntries.getKnown().filter { it.date !in desired }.forEach { habit.originalEntries.add(Entry(it.date, Entry.UNKNOWN, "")) }
+                desired.forEach { (date, entry) -> habit.originalEntries.add(Entry(date, entry.getInt("value"), entry.getString("notes"))) }
+                habit.recompute()
+            }
+            db.setTransactionSuccessful()
+        } catch (e: Exception) {
+            (app.habitList as? SQLiteHabitList)?.reload()
+            throw e
+        } finally { db.endTransaction() }
+        app.habitList.resort()
+        app.reminderScheduler.scheduleAll()
+        app.widgetUpdater.updateWidgets()
+    }
+
+    internal fun request(path: String, body: JSONObject? = null): JSONObject {
+        val config = state.getJSONObject("connection")
+        val pin = config.getString("fingerprint").lowercase()
+        val trust = object : X509TrustManager {
+            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = throw java.security.cert.CertificateException("Client certificates unsupported")
+            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+                val certificate = chain?.firstOrNull() ?: throw java.security.cert.CertificateException("Missing certificate")
+                certificate.checkValidity()
+                val actual = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+                if (actual != pin) throw java.security.cert.CertificateException("PC certificate changed")
+            }
+        }
+        val ssl = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(trust), SecureRandom()) }
+        val connection = URL(config.getString("url").trimEnd('/') + path).openConnection() as HttpsURLConnection
+        try {
+            connection.sslSocketFactory = ssl.socketFactory
+            // Trust is anchored to the exact paired certificate, independent of changing LAN IPs.
+            connection.hostnameVerifier = javax.net.ssl.HostnameVerifier { _, session ->
+                val cert = session.peerCertificates.first() as X509Certificate
+                MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) } == pin
+            }
+            connection.connectTimeout = 4000; connection.readTimeout = 12000
+            connection.instanceFollowRedirects = false
+            connection.setRequestProperty("Authorization", "Bearer ${config.getString("token")}")
+            if (body != null) {
+                connection.requestMethod = "POST"; connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                val bytes = body.toString().toByteArray(Charsets.UTF_8)
+                require(bytes.size <= 16 * 1024 * 1024) { "동기화 데이터가 너무 큽니다." }
+                connection.setFixedLengthStreamingMode(bytes.size)
+                connection.outputStream.use { it.write(bytes) }
+            }
+            when (connection.responseCode) {
+                401 -> throw IOException("연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요.")
+                409 -> throw RevisionChanged()
+                200 -> Unit
+                else -> throw IOException("PC 서버 오류 (${connection.responseCode})")
+            }
+            val bytes = connection.inputStream.use { it.readBytesLimited(16 * 1024 * 1024) }
+            val response = JSONObject(bytes.toString(Charsets.UTF_8))
+            require(response.getInt("protocol") == 1 && response.getString("server_id") == config.getString("server_id")) { "연결된 PC DB가 달라졌습니다." }
+            return response
+        } finally { connection.disconnect() }
+    }
+
+    private class RevisionChanged : IOException("PC 기록이 바뀌었습니다. 다시 동기화해 주세요.")
+
+    private suspend fun finishPending(choice: ConflictChoice?) {
+        val pending = state.getJSONObject("pending")
+        val response = pending.optJSONObject("response") ?: try {
+            request("/v1/commit", pending.getJSONObject("request")).also { pending.put("response", it); save() }
+        } catch (e: RevisionChanged) {
+            state.remove("pending"); save(); throw e
+        }
+        withContext(Dispatchers.Main) {
+            val latest = exportRecords()
+            val final = SyncMerge.merge(SyncMerge.records(pending.getJSONObject("capture")), latest, SyncMerge.records(response.getJSONObject("records")), choice)
+            if (SyncMerge.canonical(SyncMerge.json(latest)) != SyncMerge.canonical(SyncMerge.json(final))) applyRecords(final)
+        }
+        state.put("base", response); state.remove("pending"); save()
+    }
+
+    suspend fun synchronize(choice: ConflictChoice? = null): String = mutex.withLock {
+        if (!isConfigured) return@withLock status
+        try {
+            if (state.has("pending")) finishPending(choice)
+            val captured = withContext(Dispatchers.Main) { exportRecords() }
+            val remote = request("/v1/snapshot")
+            val base = state.optJSONObject("base")?.optJSONObject("records") ?: JSONObject()
+            val merged = SyncMerge.merge(SyncMerge.records(base), captured, SyncMerge.records(remote.getJSONObject("records")), choice)
+            val pending = JSONObject().put("capture", SyncMerge.json(captured))
+            if (SyncMerge.canonical(SyncMerge.json(merged)) == SyncMerge.canonical(remote.getJSONObject("records"))) {
+                pending.put("response", remote)
+            } else {
+                pending.put("request", JSONObject().put("request_id", UUID.randomUUID().toString()).put("server_id", remote.getString("server_id"))
+                    .put("base_revision", remote.getLong("revision")).put("records", SyncMerge.json(merged)))
+            }
+            state.put("pending", pending); save()
+            finishPending(choice)
+            status = "PC 동기화 완료"
+            status
+        } catch (e: SyncConflict) { status = "수정 충돌 · 선택 필요"; throw e }
+        catch (e: Exception) { status = "PC 동기화 대기 · 앱 기록 유지"; throw e }
+    }
+
+    companion object {
+        @Volatile private var instance: PcSync? = null
+        fun get(context: Context): PcSync = instance ?: synchronized(this) {
+            instance ?: PcSync(context.applicationContext).also { instance = it }
+        }
+    }
+}
+
+private fun java.io.InputStream.readBytesLimited(limit: Int): ByteArray {
+    val output = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val count = read(buffer)
+        if (count < 0) break
+        if (output.size() + count > limit) throw IOException("PC 응답이 너무 큽니다.")
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray()
+}

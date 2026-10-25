@@ -57,4 +57,18 @@
     <attr name="selectedBackground" format="reference"/>
 
     <attr name="scrollableRecyclerViewStyle" format="reference"/>
+    <attr name="routineBackground" format="color" />
+    <attr name="routineSurface" format="color" />
+    <attr name="routineText" format="color" />
+    <attr name="routineMuted" format="color" />
+    <attr name="routinePrimary" format="color" />
+    <attr name="routineOnPrimary" format="color" />
+    <attr name="routineCompleted" format="color" />
+    <attr name="routineOutline" format="color" />
+    <attr name="routineAccent" format="color" />
+    <attr name="routineExercise" format="color" />
+    <attr name="routineFood" format="color" />
+    <attr name="routineLife" format="color" />
+    <attr name="routineError" format="color" />
+    <attr name="routineHistoryOutline" format="color" />
 </resources>

@@ -19,3 +19,19 @@ node_modules
 crowdin.yml
 kotlin-js-store
 .kotlin
+
+# Local runtime data, generated artifacts and credentials
+/work/
+/outputs/
+/server/data/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.key

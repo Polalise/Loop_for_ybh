@@ -20,6 +20,7 @@ package org.isoron.uhabits.tasks
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import androidx.preference.PreferenceManager
 import org.isoron.uhabits.AndroidDirFinder
@@ -27,7 +28,6 @@ import org.isoron.uhabits.core.tasks.Task
 import org.isoron.uhabits.inject.AppContext
 import org.isoron.uhabits.utils.DatabaseUtils.saveDatabaseCopy
 import java.io.File
-import java.io.IOException
 
 class ExportDBTask(
     @param:AppContext private val context: Context,
@@ -58,8 +58,11 @@ class ExportDBTask(
                 val dir = system.getFilesDir("Backups") ?: return
                 saveDatabaseCopy(context, dir)
             }
-        } catch (e: IOException) {
-            throw RuntimeException(e)
+        } catch (e: Exception) {
+            // Revoked folder permissions and provider I/O failures must reach the
+            // existing error callback instead of terminating the application.
+            Log.e("ExportDBTask", "Unable to export backup", e)
+            null
         }
     }
 

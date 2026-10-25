@@ -19,6 +19,21 @@
 
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppBaseTheme" parent="@style/Theme.MaterialComponents.Light.NoActionBar">
+        <item name="routineBackground">#F7F9F4</item>
+        <item name="routineSurface">#FFFFFF</item>
+        <item name="routineText">#263C2F</item>
+        <item name="routineMuted">#59685E</item>
+        <item name="routinePrimary">#4F7A60</item>
+        <item name="routineOnPrimary">#FFFFFF</item>
+        <item name="routineCompleted">#EAF1E9</item>
+        <item name="routineOutline">#BCC9BE</item>
+        <item name="routineHistoryOutline">#778779</item>
+        <item name="routineAccent">#E8D9AF</item>
+        <item name="routineExercise">#596E8A</item>
+        <item name="routineFood">#826337</item>
+        <item name="routineLife">#766485</item>
+        <item name="routineError">#A13C32</item>
+
         <item name="aboutScreenColor">@color/blue_800</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
         <item name="actionModeBackground">@color/grey_700</item>
@@ -68,6 +83,21 @@
     </style>
 
     <style name="AppBaseThemeDark" parent="@style/Theme.MaterialComponents.NoActionBar">
+        <item name="routineBackground">#131518</item>
+        <item name="routineSurface">#1D2324</item>
+        <item name="routineText">#E9EDF2</item>
+        <item name="routineMuted">#B1BCB6</item>
+        <item name="routinePrimary">#8ABCA4</item>
+        <item name="routineOnPrimary">#152B20</item>
+        <item name="routineCompleted">#293E33</item>
+        <item name="routineOutline">#586B60</item>
+        <item name="routineHistoryOutline">#8A9F91</item>
+        <item name="routineAccent">#E6B778</item>
+        <item name="routineExercise">#AEC2DE</item>
+        <item name="routineFood">#E6B778</item>
+        <item name="routineLife">#CFBADC</item>
+        <item name="routineError">#FFB4A8</item>
+
         <item name="aboutScreenColor">@color/blue_300</item>
         <item name="actionModeBackground">@color/grey_800</item>
         <item name="android:alertDialogTheme">@style/Theme.AppCompat.Dialog</item>

@@ -1,0 +1,301 @@
+"""Private Loop sync service. Only this process opens the central SQLite file."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import ipaddress
+import json
+import math
+import os
+import secrets
+import socket
+import sqlite3
+import ssl
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+MAX_BODY = 16 * 1024 * 1024
+CATEGORIES = {None, "exercise", "nutrition", "life"}
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def validate(records):
+    if not isinstance(records, dict) or len(records) > 100_000:
+        raise ValueError("Invalid record collection")
+    for key, item in records.items():
+        if not isinstance(key, str) or not isinstance(item, dict):
+            raise ValueError("Invalid record")
+        parts = key.split(":")
+        if len(parts) not in (2, 3) or len(parts[1]) != 32:
+            raise ValueError("Invalid UUID")
+        try:
+            uuid.UUID(hex=parts[1])
+        except ValueError:
+            raise ValueError("Invalid UUID") from None
+        if parts[0] == "habit" and len(parts) == 2:
+            expected = {"name", "description", "question", "freqNum", "freqDen", "color", "position", "archived", "type", "targetType", "targetValue", "unit", "reminder", "category"}
+            if set(item) != expected:
+                raise ValueError("Invalid habit fields")
+            for field in ("name", "description", "question", "unit"):
+                if not isinstance(item[field], str) or len(item[field]) > 100_000:
+                    raise ValueError("Invalid habit text")
+            if not item["name"].strip() or item["category"] not in CATEGORIES:
+                raise ValueError("Invalid habit/category")
+            for field in ("freqNum", "freqDen", "color", "position", "type", "targetType"):
+                if type(item[field]) is not int:
+                    raise ValueError("Invalid habit number")
+            if not 1 <= item["freqNum"] <= item["freqDen"] <= 3650 or not 0 <= item["color"] < 20 or item["position"] < 0:
+                raise ValueError("Invalid frequency/color/position")
+            if item["type"] not in (0, 1) or item["targetType"] not in (0, 1) or type(item["archived"]) is not bool:
+                raise ValueError("Invalid habit type")
+            if type(item["targetValue"]) not in (int, float) or not math.isfinite(item["targetValue"]):
+                raise ValueError("Invalid target")
+            reminder = item["reminder"]
+            if reminder is not None and (not isinstance(reminder, dict) or set(reminder) != {"hour", "minute", "days"} or
+                    any(type(reminder[x]) is not int for x in reminder) or not 0 <= reminder["hour"] < 24 or
+                    not 0 <= reminder["minute"] < 60 or not 0 <= reminder["days"] < 128):
+                raise ValueError("Invalid reminder")
+        elif parts[0] == "entry" and len(parts) == 3:
+            try:
+                day = int(parts[2])
+            except ValueError:
+                raise ValueError("Invalid date") from None
+            if str(day) != parts[2] or day % 86_400_000 != 0 or not -2_208_988_800_000 <= day <= 7_258_118_400_000:
+                raise ValueError("Invalid date")
+            if set(item) != {"value", "notes"} or type(item["value"]) is not int or not -1 <= item["value"] <= 2_147_483_647:
+                raise ValueError("Invalid entry")
+            if not isinstance(item["notes"], str) or len(item["notes"]) > 100_000:
+                raise ValueError("Invalid notes")
+            if "habit:" + parts[1] not in records:
+                raise ValueError("Entry has no habit; resolve deletion conflict first")
+        else:
+            raise ValueError("Invalid key")
+
+
+class Store:
+    def __init__(self, path: Path):
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, digest TEXT NOT NULL, response TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS history (revision INTEGER NOT NULL, key TEXT NOT NULL, previous TEXT, current TEXT, changed_at TEXT NOT NULL);
+                CREATE VIEW IF NOT EXISTS habits AS SELECT substr(key,7) AS uuid,
+                    json_extract(payload,'$.name') AS name, json_extract(payload,'$.category') AS category,
+                    json_extract(payload,'$.archived') AS archived, payload FROM records WHERE key LIKE 'habit:%';
+                CREATE VIEW IF NOT EXISTS entries AS SELECT substr(key,7,32) AS habit_uuid,
+                    CAST(substr(key,40) AS INTEGER) AS timestamp,
+                    json_extract(payload,'$.value') AS value, json_extract(payload,'$.notes') AS notes
+                    FROM records WHERE key LIKE 'entry:%';
+            """)
+            db.execute("INSERT OR IGNORE INTO meta VALUES ('server_id', ?)", (str(uuid.uuid4()),))
+            db.execute("INSERT OR IGNORE INTO meta VALUES ('revision', '0')")
+
+    def connect(self):
+        db = sqlite3.connect(self.path, timeout=15)
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("PRAGMA synchronous=FULL")
+        return db
+
+    @staticmethod
+    def _snapshot(db):
+        meta = dict(db.execute("SELECT key,value FROM meta"))
+        return {"protocol": 1, "server_id": meta["server_id"], "revision": int(meta["revision"]),
+                "records": {key: json.loads(payload) for key, payload in db.execute("SELECT key,payload FROM records ORDER BY key")}}
+
+    def snapshot(self):
+        with self.connect() as db:
+            db.execute("BEGIN")
+            return self._snapshot(db)
+
+    def commit(self, request):
+        if not isinstance(request, dict) or set(request) != {"request_id", "server_id", "base_revision", "records"}:
+            raise ValueError("Invalid request fields")
+        request_id = request["request_id"]
+        if not isinstance(request_id, str) or len(request_id) > 80 or not request_id:
+            raise ValueError("Invalid request ID")
+        if type(request["base_revision"]) is not int:
+            raise ValueError("Invalid revision")
+        validate(request["records"])
+        digest = hashlib.sha256(encode(request).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            cached = db.execute("SELECT digest,response FROM requests WHERE id=?", (request_id,)).fetchone()
+            if cached:
+                if not hmac.compare_digest(cached[0], digest):
+                    raise ValueError("Request ID reused with different content")
+                return 200, json.loads(cached[1])
+            before = self._snapshot(db)
+            if request["server_id"] != before["server_id"]:
+                return 409, {"error": "server_changed"}
+            if request["base_revision"] != before["revision"]:
+                return 409, {"error": "revision_changed"}
+            old, new = before["records"], request["records"]
+            changed = [key for key in old.keys() | new.keys() if old.get(key) != new.get(key)]
+            if changed:
+                revision = before["revision"] + 1
+                stamp = datetime.now(timezone.utc).isoformat()
+                for key in sorted(changed):
+                    previous = encode(old[key]) if key in old else None
+                    current = encode(new[key]) if key in new else None
+                    db.execute("INSERT INTO history VALUES (?,?,?,?,?)", (revision, key, previous, current, stamp))
+                    if current is None:
+                        db.execute("DELETE FROM records WHERE key=?", (key,))
+                    else:
+                        db.execute("INSERT OR REPLACE INTO records VALUES (?,?)", (key, current))
+                db.execute("UPDATE meta SET value=? WHERE key='revision'", (str(revision),))
+            response = self._snapshot(db)
+            db.execute("INSERT INTO requests VALUES (?,?,?)", (request_id, digest, encode(response)))
+            return 200, response
+
+    def backup(self):
+        folder = self.path.parent / "backups"
+        folder.mkdir(exist_ok=True)
+        target = folder / (datetime.now(timezone.utc).strftime("central-%Y%m%dT%H%M%S-%f.db"))
+        with self.connect() as source, sqlite3.connect(target) as destination:
+            source.backup(destination)
+        return target
+
+
+def prepare_identity(data: Path, port: int):
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+    data.mkdir(parents=True, exist_ok=True)
+    (data / "runtime.json").write_text(encode({"python": sys.executable, "port": port}), encoding="utf-8")
+    token_path, cert_path, key_path = data / "token.txt", data / "server.crt", data / "server.key"
+    if not token_path.exists():
+        token_path.write_text(secrets.token_urlsafe(32), encoding="utf-8")
+    if not cert_path.exists() and not key_path.exists():
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Loop PC private server")])
+        now = datetime.now(timezone.utc)
+        cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+                .serial_number(x509.random_serial_number()).not_valid_before(now - timedelta(minutes=5))
+                .not_valid_after(now + timedelta(days=3650))
+                .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1")),
+                                                           x509.IPAddress(ipaddress.ip_address("10.0.2.2"))]), critical=False)
+                .sign(key, hashes.SHA256()))
+        key_path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+        cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    cert = x509.load_pem_x509_certificate(cert_path.read_bytes())
+    fingerprint = cert.fingerprint(hashes.SHA256()).hex()
+    token = token_path.read_text(encoding="utf-8").strip()
+    server_id = Store(data / "central.db").snapshot()["server_id"]
+    endpoints = {"emulator": f"https://10.0.2.2:{port}"}
+    for address in sorted({result[4][0] for result in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)}):
+        if not address.startswith(("127.", "169.254.")):
+            endpoints[address] = f"https://{address}:{port}"
+    for label, url in endpoints.items():
+        (data / f"connection-{label}.json").write_text(encode({"url": url, "token": token, "fingerprint": fingerprint, "server_id": server_id}), encoding="utf-8")
+    return token, cert_path, key_path
+
+
+def make_server(store: Store, token: str, address, cert=None, key=None):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):
+            # Never log headers, connection keys, request bodies, or personal records.
+            pass
+
+        def reply(self, status, body):
+            payload = encode(body).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(payload)
+            self.close_connection = True
+
+        def authorized(self):
+            self.connection.settimeout(20)
+            if not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + token):
+                self.reply(401, {"error": "unauthorized"})
+                return False
+            return True
+
+        def do_GET(self):
+            if self.authorized():
+                if self.path == "/v1/snapshot":
+                    self.reply(200, store.snapshot())
+                else:
+                    self.reply(404, {"error": "not_found"})
+
+        def do_POST(self):
+            if not self.authorized():
+                return
+            if self.path != "/v1/commit":
+                self.reply(404, {"error": "not_found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= MAX_BODY:
+                    self.reply(413, {"error": "body_too_large"})
+                    return
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    raise ValueError("Incomplete request")
+                status, result = store.commit(json.loads(body))
+                self.reply(status, result)
+            except (ValueError, TypeError, KeyError, OverflowError):
+                self.reply(400, {"error": "invalid_request"})
+            except sqlite3.Error:
+                self.reply(503, {"error": "database_unavailable"})
+
+    server = ThreadingHTTPServer(address, Handler)
+    server.daemon_threads = True
+    if cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(cert, key)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parent / "data")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--backup", action="store_true")
+    parser.add_argument("--prepare", action="store_true")
+    args = parser.parse_args()
+    token, cert, key = prepare_identity(args.data, args.port)
+    store = Store(args.data / "central.db")
+    if args.backup:
+        print(store.backup())
+        return
+    if args.prepare:
+        print("Connection files prepared in", args.data)
+        return
+    store.backup()
+    server = make_server(store, token, (args.host, args.port), cert, key)
+    pid_file = args.data / "server.pid"
+    pid_file.write_text(str(os.getpid()))
+    print(f"Loop PC HTTPS server listening on {args.host}:{args.port}", flush=True)
+    print("Database:", store.path.resolve(), flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        if pid_file.exists() and pid_file.read_text().strip() == str(os.getpid()):
+            pid_file.unlink()
+
+
+if __name__ == "__main__":
+    main()
