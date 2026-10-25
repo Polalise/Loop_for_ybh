@@ -105,6 +105,7 @@ class TodayActivity : AppCompatActivity() {
     private val saving = mutableSetOf<Key>()
     private val failures = mutableMapOf<Key, Change>()
     private var notificationRequested = false
+    private var startup: LoopStartupView? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val handler = Handler(Looper.getMainLooper())
     private val dayCheck = object : Runnable {
@@ -173,6 +174,16 @@ class TodayActivity : AppCompatActivity() {
         selectedDay = savedInstanceState?.getInt("day")?.let { LocalDate(it) } ?: currentDay
         selectedCategory = savedInstanceState?.getString("category")
         buildScreen()
+        if (savedInstanceState == null) {
+            root.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            startup = LoopStartupView(this).also { addContentView(it, android.view.ViewGroup.LayoutParams(-1, -1)) }
+            window.statusBarColor = ContextCompat.getColor(this, R.color.loop_startup_background)
+            window.navigationBarColor = window.statusBarColor
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
+            }
+        }
     }
     override fun onResume() {
         super.onResume()
@@ -180,12 +191,32 @@ class TodayActivity : AppCompatActivity() {
             recreate(); return
         }
         load(maintenance = true)
+        // Resume dispatch must advance Lifecycle before checking permission readiness.
+        root.post { if (startup == null) requestNotificationPermission() }
+        handler.postDelayed(dayCheck, 60_000)
+    }
+    private fun requestNotificationPermission() {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (Build.VERSION.SDK_INT >= 33 && !notificationRequested && app.reminderScheduler.hasHabitsWithReminders() &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             notificationRequested = true; notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        handler.postDelayed(dayCheck, 60_000)
+    }
+    private fun finishStartup() {
+        val view = startup ?: return
+        startup = null
+        view.dismiss {
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            root.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            window.statusBarColor = color(R.attr.routineBackground)
+            window.navigationBarColor = color(R.attr.routineSurface)
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) > 0.5
+                isAppearanceLightNavigationBars = isAppearanceLightStatusBars
+            }
+            requestNotificationPermission()
+        }
     }
     override fun onPause() { handler.removeCallbacks(dayCheck); super.onPause() }
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
@@ -363,8 +394,12 @@ class TodayActivity : AppCompatActivity() {
                 if (day != selectedDay) return@launch
                 categories = result.first; rows = result.second
                 updateFilters(); reconcile(); updateHeader()
+                finishStartup()
                 if (maintenance) schedulePcSync()
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { Snackbar.make(root, "루틴을 불러오지 못했어요.", Snackbar.LENGTH_INDEFINITE).setAction("재시도") { load() }.show() }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                finishStartup()
+                Snackbar.make(root, "루틴을 불러오지 못했어요.", Snackbar.LENGTH_INDEFINITE).setAction("재시도") { load() }.show()
+            }
         }
     }
     private fun key(row: Row) = Key(row.habit.uuid!!, selectedDay)

@@ -8,6 +8,21 @@
         "name": "routine-row-completion",
         "value": "160ms Android ValueAnimator.ofArgb",
         "purpose": "완료 행 배경 전환. ValueAnimator.areAnimatorsEnabled()가 false면 즉시 적용."
+      },
+      {
+        "name": "loop-startup-symbol-reveal",
+        "value": "420ms Android ViewPropertyAnimator alpha 0.45 to 1, DecelerateInterpolator",
+        "purpose": "첫 데이터 로딩 중 연속 루프 심벌을 은은하게 표시한다. 시스템 animator가 꺼지면 즉시 표시하며 최소 시작 대기 시간을 만들지 않는다."
+      },
+      {
+        "name": "loop-startup-dismiss",
+        "value": "140ms Android ViewPropertyAnimator alpha to 0",
+        "purpose": "첫 데이터 로딩 성공·실패 시 시작 화면을 해제한다. 시스템 animator가 꺼지면 즉시 전환한다."
+      },
+      {
+        "name": "loop-startup-loading-label",
+        "value": "700ms delayed visibility",
+        "purpose": "첫 데이터 로딩이 계속될 때만 준비 문구를 표시하고 시작 화면 해제 시 예약을 취소한다."
       }
     ]
   },
