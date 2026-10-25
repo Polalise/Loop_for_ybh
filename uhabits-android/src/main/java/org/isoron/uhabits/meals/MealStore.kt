@@ -1,0 +1,173 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.isoron.uhabits.meals
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import org.isoron.uhabits.sync.PcSync
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class Meal(val id: String, val version: Long, val payload: JSONObject?, val dirty: Boolean, val analysisId: String)
+class MealConflict(val mealId: String, val remote: JSONObject) : IOException("같은 식사를 앱과 PC에서 다르게 수정했습니다.")
+
+/** Separate DB: existing habit migrations/imports cannot discard meal records. */
+class MealStore private constructor(context: Context) : SQLiteOpenHelper(context, "meals.db", null, 1) {
+    private val syncMutex = Mutex()
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE meals (id TEXT PRIMARY KEY, version INTEGER NOT NULL DEFAULT 0, payload TEXT, dirty INTEGER NOT NULL DEFAULT 1, analysis_id TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    @Synchronized fun all(): List<Meal> = readableDatabase.rawQuery("SELECT id,version,payload,dirty,analysis_id FROM meals", null).use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) add(Meal(cursor.getString(0), cursor.getLong(1), if (cursor.isNull(2)) null else JSONObject(cursor.getString(2)), cursor.getInt(3) != 0, cursor.getString(4)))
+        }
+    }
+    @Synchronized fun get(id: String): Meal? = readableDatabase.rawQuery("SELECT id,version,payload,dirty,analysis_id FROM meals WHERE id=?", arrayOf(id)).use {
+        if (it.moveToFirst()) Meal(it.getString(0), it.getLong(1), if (it.isNull(2)) null else JSONObject(it.getString(2)), it.getInt(3) != 0, it.getString(4)) else null
+    }
+    @Synchronized fun create(day: String): String {
+        val id = UUID.randomUUID().toString()
+        writableDatabase.insertOrThrow("meals", null, ContentValues().apply {
+            put("id", id); put("analysis_id", UUID.randomUUID().toString())
+            put("payload", JSONObject().put("date", day).put("title", "식사").put("photo", "").put("items", JSONArray()).put("note", "").put("confirmed", false).toString())
+        })
+        return id
+    }
+    @Synchronized fun save(id: String, payload: JSONObject?, newPhoto: Boolean = false) {
+        writableDatabase.update("meals", ContentValues().apply {
+            put("payload", payload?.toString()); put("dirty", 1)
+            if (newPhoto) put("analysis_id", UUID.randomUUID().toString())
+        }, "id=?", arrayOf(id))
+    }
+    @Synchronized fun newAnalysis(id: String) {
+        writableDatabase.update("meals", ContentValues().apply { put("analysis_id", UUID.randomUUID().toString()) }, "id=?", arrayOf(id))
+    }
+    private fun meta(key: String): String? = readableDatabase.rawQuery("SELECT value FROM meta WHERE key=?", arrayOf(key)).use { if (it.moveToFirst()) it.getString(0) else null }
+    private fun setMeta(key: String, value: String) {
+        writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("key", key); put("value", value) }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+    @Synchronized fun resolve(conflict: MealConflict, keepLocal: Boolean) {
+        writableDatabase.update("meals", ContentValues().apply {
+            put("version", conflict.remote.getLong("version")); put("dirty", if (keepLocal) 1 else 0)
+            if (!keepLocal) put("payload", conflict.remote.optJSONObject("payload")?.toString())
+        }, "id=?", arrayOf(conflict.mealId))
+    }
+    @Synchronized private fun acknowledge(meal: Meal, version: Long) {
+        val current = get(meal.id) ?: return
+        writableDatabase.update("meals", ContentValues().apply {
+            put("version", version)
+            put("dirty", if (current.payload?.toString() == meal.payload?.toString()) 0 else 1)
+        }, "id=?", arrayOf(meal.id))
+    }
+    @Synchronized private fun applyPage(response: JSONObject) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val changes = response.getJSONArray("changes")
+            for (index in 0 until changes.length()) {
+                val remote = changes.getJSONObject(index)
+                val id = remote.getString("id")
+                val local = get(id)
+                if (local?.dirty == true) throw MealConflict(id, remote)
+                db.insertWithOnConflict("meals", null, ContentValues().apply {
+                    put("id", id); put("version", remote.getLong("version")); put("payload", remote.optJSONObject("payload")?.toString())
+                    put("dirty", 0); put("analysis_id", local?.analysisId ?: UUID.randomUUID().toString())
+                }, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            setMeta("cursor", response.getLong("cursor").toString())
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    @Synchronized fun backup(): JSONObject = JSONObject().put("format", "loop-meals-v1").put("meals", JSONArray().apply {
+        all().filter { it.payload != null }.forEach { put(JSONObject().put("id", it.id).put("payload", it.payload)) }
+    })
+
+    @Synchronized fun restore(backup: JSONObject) {
+        require(backup.getString("format") == "loop-meals-v1") { "식사 백업 파일이 아닙니다." }
+        val rows = backup.getJSONArray("meals")
+        require(rows.length() <= 10000) { "백업 기록이 너무 많습니다." }
+        val ids = mutableSetOf<String>()
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            require(ids.add(UUID.fromString(row.getString("id")).toString())) { "중복 식사 ID입니다." }
+            validate(row.getJSONObject("payload"))
+        }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index); val id = row.getString("id")
+                val version = get(id)?.version ?: 0
+                db.insertWithOnConflict("meals", null, ContentValues().apply {
+                    put("id", id); put("version", version); put("payload", row.getJSONObject("payload").toString())
+                    put("dirty", 1); put("analysis_id", UUID.randomUUID().toString())
+                }, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    suspend fun synchronize(sync: PcSync): String = syncMutex.withLock {
+        require(sync.isConfigured) { "PC 연결을 먼저 설정해 주세요. 앱 기록은 보관됩니다." }
+        // Re-pairing to a different PC keeps local records but starts a fresh merge.
+        synchronized(this) {
+            if (meta("server_id") != sync.serverId) {
+                writableDatabase.execSQL("UPDATE meals SET version=0,dirty=1")
+                setMeta("cursor", "0"); setMeta("server_id", sync.serverId)
+            }
+        }
+        for (meal in all().filter { it.dirty }) {
+            val change = JSONObject().put("id", meal.id).put("base_version", meal.version).put("payload", meal.payload ?: JSONObject.NULL)
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("since", 0).put("changes", JSONArray().put(change)))
+            val conflicts = response.getJSONArray("conflicts")
+            if (conflicts.length() > 0) throw MealConflict(meal.id, conflicts.getJSONObject(0))
+            acknowledge(meal, response.getJSONArray("accepted").getJSONObject(0).getLong("version"))
+        }
+        do {
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("since", meta("cursor")?.toLong() ?: 0).put("changes", JSONArray()))
+            applyPage(response)
+        } while (response.getBoolean("has_more"))
+        "식사 기록 PC 동기화 완료"
+    }
+
+    companion object {
+        @Volatile private var instance: MealStore? = null
+        fun get(context: Context): MealStore = instance ?: synchronized(this) {
+            instance ?: MealStore(context.applicationContext).also { instance = it }
+        }
+        fun total(payload: JSONObject): Double {
+            val items = payload.getJSONArray("items")
+            return (0 until items.length()).sumOf { items.getJSONObject(it).let { food -> food.getDouble("grams") * food.getDouble("kcal_per_100g") / 100.0 } }
+        }
+        fun validate(p: JSONObject) {
+            require(p.keys().asSequence().toSet() == setOf("date", "title", "photo", "items", "note", "confirmed"))
+            require(java.time.LocalDate.parse(p.getString("date")).toString() == p.getString("date"))
+            require(p.getString("title").length <= 100 && p.getString("note").length <= 2000)
+            require(p.get("confirmed") is Boolean)
+            val photo = p.getString("photo")
+            require(photo.length <= 800000)
+            if (photo.isNotEmpty()) {
+                val raw = android.util.Base64.decode(photo, android.util.Base64.NO_WRAP)
+                require(raw.size in 4..600000 && raw[0] == 0xff.toByte() && raw[1] == 0xd8.toByte() && raw[2] == 0xff.toByte())
+            }
+            val foods = p.getJSONArray("items")
+            require(foods.length() <= 30)
+            for (i in 0 until foods.length()) {
+                val food = foods.getJSONObject(i)
+                require(food.keys().asSequence().toSet() == setOf("name", "grams", "kcal_per_100g", "source"))
+                require(food.getString("name").isNotBlank() && food.getString("name").length <= 100 && food.getString("source").length <= 200)
+                val g = food.getDouble("grams"); val k = food.getDouble("kcal_per_100g")
+                require(g.isFinite() && g in 0.0..10000.0 && k.isFinite() && k in 0.0..1000.0)
+            }
+        }
+    }
+}
