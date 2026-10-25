@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LoopStartingTheme" parent="AppBaseTheme">
+        <item name="android:windowBackground">@color/loop_startup_background</item>
+        <item name="android:windowSplashScreenBackground">@color/loop_startup_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_loop_splash</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/loop_startup_background</item>
+        <item name="android:statusBarColor">@color/loop_startup_background</item>
+        <item name="android:navigationBarColor">@color/loop_startup_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

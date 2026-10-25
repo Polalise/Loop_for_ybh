@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="loop_brand_blue">#5275FF</color>
+    <color name="loop_startup_background">#F8FAFF</color>
+    <color name="loop_startup_text">#14254A</color>
+    <color name="loop_startup_muted">#60708A</color>
+    <string name="loop_startup_name" translatable="false">Loop</string>
+    <string name="loop_startup_tagline">좋은 루틴이 좋은 하루를 만듭니다.</string>
+    <string name="loop_startup_loading">오늘의 기록을 준비하고 있어요</string>
+    <style name="LoopStartingTheme" parent="AppBaseTheme">
+        <item name="android:windowBackground">@drawable/bg_loop_startup</item>
+        <item name="android:statusBarColor">@color/loop_startup_background</item>
+        <item name="android:navigationBarColor">@color/loop_startup_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

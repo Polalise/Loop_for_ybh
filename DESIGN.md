@@ -125,6 +125,16 @@ Android 시스템 산세리프와 시스템 한국어 폴백을 따른다. 크�
 
 ## Components
 
+### Loop launcher and startup · 2026-10-26
+
+사용자가 선택한 `outputs/logo-concepts-20261026/01-continuous-loop.png`의 연속 루프를 `design/assets/logo-v1/loop-symbol.svg`로 정리했다. 런처·시스템 스플래시·앱 시작 화면은 같은 벡터 실루엣을 사용한다. 런처는 파란 명암 배경 위 흰 심벌이며 adaptive icon의 안전 영역과 단색 레이어를 제공한다. 외곽 마스크는 런처가 결정한다.
+
+시작 화면 전용 색은 `res/values/loop_brand.xml`의 파랑(`#5275FF`), 차가운 흰 배경(`#F8FAFF`), 네이비 제목(`#14254A`), 보조 글자(`#60708A`)다. `LoopStartupView.kt`는 가운데 심벌(144×86dp), 둥근 시스템 서체의 굵은 Loop(34sp), “좋은 루틴이 좋은 하루를 만듭니다.”(14sp)를 네이티브 뷰로 표시한다. 글자 확대·스크롤·시스템 바와 화면 잘림 inset을 반영한다.
+
+Android 12 이상은 시스템 SplashScreen 속성, 이전 버전은 starting window를 사용한다. 앱 내부 화면은 새 Activity의 첫 데이터 로딩 동안만 표시하고 성공·실패 모두 해제한다. 복원·단순 복귀에 반복하거나 최소 대기 시간을 강제하지 않는다. 준비 문구(13sp)는 700ms 이후에만 표시하며 알림 권한 요청은 시작 화면이 닫힌 뒤로 미룬다. 심벌은 420ms로 은은하게 나타나고 화면은 140ms로 사라진다. 시스템 애니메이션이 꺼지면 즉시 전환하며 선을 따라 그리는 효과는 사용하지 않는다.
+
+검증 범위는 API 28 에뮬레이터의 컴포넌트·기능 확인이다. 컴포넌트 스크린샷은 실제 cold start의 표시 시간 검증이 아니며 API 31 이상 시스템 스플래시는 런타임 검증 전이다.
+
 ### Buttons
 
 홈 MaterialButton은 최소 48dp 높이, 대문자 변환 없음, body 크기다. 선택·주요 동작은 primary/on-primary, 일반 동작은 background/text 조합이다. 날짜와 분류는 선택 상태와 한국어 접근성 설명을 제공한다. 체크는 CheckBox 의미와 checked 상태, 수치 입력·달력·더보기는 Button 의미를 제공한다.
