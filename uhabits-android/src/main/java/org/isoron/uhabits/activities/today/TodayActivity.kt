@@ -452,7 +452,9 @@ class TodayActivity : AppCompatActivity() {
             metadata.text = "$group · $status${if (key(row) in saving) " · 저장 중" else if (key(row) in failures) " · 저장 실패" else ""}$period"
             metadata.setTextColor(color(when (row.category) { "exercise" -> R.attr.routineExercise; "nutrition" -> R.attr.routineFood; "life" -> R.attr.routineLife; else -> R.attr.routineMuted }))
             details.contentDescription = "${row.habit.name}, $group, $status$period, 상세 열기"
-            if (previousDescription != check.contentDescription) {
+            val accessibility = getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+            // Unchecked events throw on API 28 when no accessibility service is enabled.
+            if (previousDescription != check.contentDescription && accessibility?.isEnabled == true) {
                 // API 28 services may keep a custom checkbox node cached after its description changes.
                 container.sendAccessibilityEventUnchecked(
                     android.view.accessibility.AccessibilityEvent.obtain(android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {
