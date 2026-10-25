@@ -419,6 +419,9 @@ class TodayActivity : AppCompatActivity() {
         // Reuse the same row and check views on every write, preserving focus and scroll.
         if (holders.keys.toList() != ids || content.childCount == 0) {
             content.removeAllViews(); holders.clear()
+            content.addView(button("식사 사진·칼로리 기록") {
+                startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(selectedDay, "yyyy-MM-dd")))
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
             if (visible.isEmpty()) {
                 content.addView(text(if (rows.isEmpty()) "작은 실천부터 시작해요" else "이 분류는 아직 비어 있어요", 20f).apply { setPadding(dp(8), dp(32), 0, dp(12)) })
                 content.addView(text(if (rows.isEmpty()) "나에게 맞는 루틴을 추가하고, 하루의 기록을 쌓아 보세요." else "다른 분류를 선택하거나 루틴의 분류를 바꿔 보세요.", 15f, true))

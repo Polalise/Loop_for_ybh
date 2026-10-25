@@ -202,6 +202,9 @@ def prepare_identity(data: Path, port: int):
 
 
 def make_server(store: Store, token: str, address, cert=None, key=None):
+    from meals import MealError, MealService
+    meals = MealService(store)
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -215,10 +218,12 @@ def make_server(store: Store, token: str, address, cert=None, key=None):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Connection", "close")
+            # Finish a successful response by its Content-Length. Keeping TLS open
+            # lets older Android clients drain buffered records before disconnecting.
+            self.send_header("Connection", "keep-alive" if status == 200 else "close")
             self.end_headers()
             self.wfile.write(payload)
-            self.close_connection = True
+            self.close_connection = status != 200
 
         def authorized(self):
             self.connection.settimeout(20)
@@ -237,7 +242,7 @@ def make_server(store: Store, token: str, address, cert=None, key=None):
         def do_POST(self):
             if not self.authorized():
                 return
-            if self.path != "/v1/commit":
+            if self.path not in ("/v1/commit", "/v1/meals/sync", "/v1/meals/analyze"):
                 self.reply(404, {"error": "not_found"})
                 return
             try:
@@ -248,8 +253,16 @@ def make_server(store: Store, token: str, address, cert=None, key=None):
                 body = self.rfile.read(length)
                 if len(body) != length:
                     raise ValueError("Incomplete request")
-                status, result = store.commit(json.loads(body))
+                request = json.loads(body)
+                if self.path == "/v1/commit":
+                    status, result = store.commit(request)
+                else:
+                    result = meals.sync(request) if self.path.endswith("/sync") else meals.analysis(request)
+                    result.update(protocol=1, server_id=store.snapshot()["server_id"])
+                    status = 200
                 self.reply(status, result)
+            except MealError as error:
+                self.reply(error.status, {"error": error.code})
             except (ValueError, TypeError, KeyError, OverflowError):
                 self.reply(400, {"error": "invalid_request"})
             except sqlite3.Error:

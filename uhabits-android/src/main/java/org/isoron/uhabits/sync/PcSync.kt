@@ -91,6 +91,7 @@ class PcSync private constructor(private val context: Context) {
     } catch (_: java.io.FileNotFoundException) { JSONObject() }
 
     val isConfigured get() = state.has("connection")
+    val serverId get() = state.optJSONObject("connection")?.optString("server_id") ?: ""
     val endpoint get() = state.optJSONObject("connection")?.optString("url") ?: ""
     var status: String = if (isConfigured) "PC 동기화 준비" else "PC 연결 안 됨"
         private set
@@ -181,6 +182,12 @@ class PcSync private constructor(private val context: Context) {
         app.widgetUpdater.updateWidgets()
     }
 
+    suspend fun mealRequest(path: String, body: JSONObject): JSONObject = mutex.withLock {
+        require(isConfigured) { "사진 분석에는 PC 연결이 필요합니다. 오늘 화면에서 PC 연결을 설정해 주세요." }
+        require(path in listOf("/v1/meals/sync", "/v1/meals/analyze"))
+        withContext(Dispatchers.IO) { request(path, body) }
+    }
+
     internal fun request(path: String, body: JSONObject? = null): JSONObject {
         val config = state.getJSONObject("connection")
         val pin = config.getString("fingerprint").lowercase()
@@ -203,7 +210,7 @@ class PcSync private constructor(private val context: Context) {
                 val cert = session.peerCertificates.first() as X509Certificate
                 MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) } == pin
             }
-            connection.connectTimeout = 4000; connection.readTimeout = 12000
+            connection.connectTimeout = 4000; connection.readTimeout = if (path == "/v1/meals/analyze") 240000 else 12000
             connection.instanceFollowRedirects = false
             connection.setRequestProperty("Authorization", "Bearer ${config.getString("token")}")
             if (body != null) {
@@ -214,7 +221,24 @@ class PcSync private constructor(private val context: Context) {
                 connection.setFixedLengthStreamingMode(bytes.size)
                 connection.outputStream.use { it.write(bytes) }
             }
-            when (connection.responseCode) {
+            val code = connection.responseCode
+            if (code != 200 && path.startsWith("/v1/meals/")) {
+                val errorCode = try {
+                    JSONObject(connection.errorStream?.use { it.readBytesLimited(8192).toString(Charsets.UTF_8) } ?: "{}").optString("error")
+                } catch (_: Exception) { "" }
+                throw IOException(when (errorCode) {
+                    "analysis_key_missing" -> "PC 서버의 OpenAI API 키가 설정되지 않았습니다."
+                    "analysis_key_invalid" -> "PC 서버의 OpenAI API 키가 올바르지 않습니다."
+                    "analysis_quota_or_rate_limit" -> "분석 API 사용량 또는 호출 한도에 도달했습니다. 사진은 앱에 보관됩니다."
+                    "analysis_in_progress" -> "이 분석은 처리 중이거나 중단되었습니다. 기록을 확인한 뒤 새 분석을 요청해 주세요."
+                    "analysis_invalid_response" -> "분석 결과를 읽지 못했습니다. 수동으로 입력하거나 다시 분석해 주세요."
+                    "image_empty" -> "사진이 비어 있거나 너무 단순합니다. 음식이 선명하게 보이는 사진을 선택해 주세요."
+                    "unauthorized" -> "PC 연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요."
+                    "not_found" -> "PC 서버를 식사 분석 기능이 포함된 버전으로 재시작해 주세요."
+                    else -> "PC 분석 서버에 연결하지 못했습니다 ($code). 사진은 앱에 보관됩니다."
+                })
+            }
+            when (code) {
                 401 -> throw IOException("연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요.")
                 409 -> throw RevisionChanged()
                 200 -> Unit

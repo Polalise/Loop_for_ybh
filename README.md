@@ -11,7 +11,7 @@
 - **PC 양방향 동기화**: HTTPS API, 오프라인 기록, 변경 이력, 충돌 시 앱/PC 내용 선택
 - **네이티브 UI**: Kotlin Android Views와 Material Components, 밝은 Sage Calm / 어두운 Dark Mint 테마
 
-식단·생활 루틴 추가와 건강 데이터의 걸음 수 자동 수집은 후속 계획입니다. 자세한 범위는 [TODO](TODO.md)를 확인하세요.
+식사 사진 분석·칼로리 기록은 [식사 기능 안내](docs/MEAL_ANALYSIS.md)를 참고하세요. 식단·생활 루틴 추가와 건강 데이터의 걸음 수 자동 수집은 후속 계획입니다. 자세한 범위는 [TODO](TODO.md)를 확인하세요.
 
 ## 개발 환경
 
