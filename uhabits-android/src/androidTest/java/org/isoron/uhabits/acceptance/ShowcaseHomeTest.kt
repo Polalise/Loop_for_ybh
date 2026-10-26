@@ -42,7 +42,7 @@ class ShowcaseHomeTest {
         app.habitList.removeAll()
         app.preferences.theme = ThemeSwitcher.THEME_LIGHT
     }
-    @After fun restoreTheme() { app.preferences.theme = originalTheme }
+    @After fun restoreTheme() { if (context.packageName == "org.isoron.uhabits.quality") app.preferences.theme = originalTheme }
     private fun descendants(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
     private fun views(activity: TodayActivity) = descendants(activity.findViewById(android.R.id.content))
     private fun await(scenario: ActivityScenario<TodayActivity>, condition: (List<View>) -> Boolean) {

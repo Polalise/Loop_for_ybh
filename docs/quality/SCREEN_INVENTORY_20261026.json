@@ -284,7 +284,14 @@
         "touch_48dp"
       ],
       "reference_family": "workout",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Guide disclosure and pinned recording actions; real notes preserved."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "workout-009",
@@ -306,7 +313,14 @@
         "touch_48dp"
       ],
       "reference_family": "workout",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Expand/collapse exercise guidance and example memo shortcut."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "workout-010",
@@ -328,7 +342,14 @@
         "touch_48dp"
       ],
       "reference_family": "workout",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Record/memo tab and past-day recording do not change today."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "workout-011",
@@ -350,7 +371,14 @@
         "touch_48dp"
       ],
       "reference_family": "workout",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Memo save/cancel and return to same detail with original notes preserved."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "workout-012",
@@ -416,7 +444,14 @@
         "touch_48dp"
       ],
       "reference_family": "workout",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Future detail read-only actions; past-day notes preserve today."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "lifestyle-015",
@@ -438,7 +473,14 @@
         "touch_48dp"
       ],
       "reference_family": "lifestyle",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Real walking/weight/sleep display and large-type route reachability."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "lifestyle-016",
@@ -460,7 +502,14 @@
         "touch_48dp"
       ],
       "reference_family": "lifestyle",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Existing recorded routine reopens and meal route launches."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "lifestyle-017",
@@ -504,7 +553,14 @@
         "touch_48dp"
       ],
       "reference_family": "project",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Stored project records and display modes."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "project-019",
@@ -526,7 +582,14 @@
         "touch_48dp"
       ],
       "reference_family": "project",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Blank-name validation and valid daily-task creation persistence."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "project-020",
@@ -570,7 +633,14 @@
         "touch_48dp"
       ],
       "reference_family": "project",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Focus goal creation through real native form."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "project-022",
@@ -592,7 +662,14 @@
         "touch_48dp"
       ],
       "reference_family": "project",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Native focus amount entry/save in the selected fixture; fractional no-op boundaries not covered."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "project-023",
@@ -636,7 +713,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Completed prior-week report using actual synthetic routine entries."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "report-025",
@@ -658,7 +742,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Monthly report period switches preserve original records."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "report-026",
@@ -680,7 +771,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "All-time report period switches preserve original records."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "report-027",
@@ -702,7 +800,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Archived inclusion through report controls."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "report-028",
@@ -724,7 +829,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Empty report period and reentry."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "report-029",
@@ -768,7 +880,14 @@
         "touch_48dp"
       ],
       "reference_family": "report",
-      "evidence": []
+      "evidence": [],
+      "functional_evidence": [
+        "flow-native-baseline.log14/14,334.594s; RoutineDetail6/Lifestyle3/Project3/Report2. Before final meal-editor changes; these families have unchanged product source.",
+        "Report drill-down navigation preserves data."
+      ],
+      "remaining_conditions": [
+        "Partial operation evidence only. Complete this family-specific empty/error-retry/cancel/reentry/dark/font130/touch48 matrix before promoting status; no blanket confirmation from14 tests or captures."
+      ]
     },
     {
       "id": "meal-031",
@@ -878,7 +997,20 @@
         "touch_48dp"
       ],
       "reference_family": "meal",
-      "evidence": []
+      "evidence": [
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-combined-native.log",
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-compact-native.log"
+      ],
+      "implementation_checkpoint": "Native-tested meal editor follow-up on codex/showcase-flow-verification, based on merged PR7/dev f865713b",
+      "verification_scope": "Owned local dialogs with synthetic records in org.isoron.uhabits.quality. No per-food stable ID, real photo upload, remote analysis/sync or phone deployment is claimed.",
+      "verification": {
+        "normal/validation/success": "Title draft and validation errors survive recreate; blank/101-character titles rejected; valid title saved; unchanged Save leaves payload/dirty/analysisId/version intact.",
+        "cancel/reentry": "Explicit Cancel discards draft; changing original title while editing refuses stale restoration.",
+        "dark/font130/touch": "Both final native suites include this route; title input and Save/Cancel actual width/height are at least48dp."
+      },
+      "remaining_conditions": [
+        "Title-specific Back dismissal and a long title under an active landscape IME were not independently exercised. Food-dialog rotation/IME proof is not counted as a separate title route proof."
+      ]
     },
     {
       "id": "meal-036",
@@ -887,7 +1019,7 @@
       "source": "meals/MealActivity.kt",
       "owner": "app",
       "priority": "P0",
-      "status": "수정필요",
+      "status": "확인완료",
       "states": [
         "normal",
         "empty_or_initial",
@@ -901,11 +1033,29 @@
       ],
       "reference_family": "meal",
       "evidence": [
-        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after.",
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-combined-native.log",
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-compact-native.log",
+        "docs/quality/evidence/meal-editor-v1/meal-keyboard-final-compact-bounds.json",
+        "docs/quality/evidence/meal-editor-v1/meal-editor-meal-accepted-compact-food-landscape.png"
       ],
       "functional_evidence": [
         "MealEditingPrecisionTest 3 passed; data preservation verified separately from pending shared visual form styling."
-      ]
+      ],
+      "implementation_checkpoint": "Native-tested meal editor follow-up on codex/showcase-flow-verification, based on merged PR7/dev f865713b",
+      "verification_scope": "Owned local dialogs with synthetic records in org.isoron.uhabits.quality. No per-food stable ID, real photo upload, remote analysis/sync or phone deployment is claimed.",
+      "remaining_conditions": [],
+      "verification": {
+        "normal/no-op": "123.45g and75.125kcal/100g preserved exactly; unchanged Apply preserves full payload, confirmed, dirty, analysisId and version.",
+        "initial/error/success": "Blank/101-character names, blank/10001 grams and blank/1001 density reject without save; errors/raw strings survive recreate and correction applies once; zero boundary and30-item limit exercised.",
+        "cancel/back/reentry": "Cancel and Back discard drafts without rewriting; cancelled editor does not resurrect on recreate; deleted/changed target is not overwritten.",
+        "identity/duplicate": "MealID+index+name/grams/density/source comparison; original/current identical-item ambiguity refuses restoration. User can reselect remaining food and Cancel without mutation. No stable foodID claim.",
+        "repeated actions": "Two queued Apply callbacks add once; actual Espresso double tap after validation/recreate updates selected food and preserves neighbor content/source.",
+        "rotation": "Actual UiDevice landscape then natural portrait, explicit display dimension assertions, draft preservation and48dp actions; original auto-rotation mode restored.",
+        "keyboard": "After editor recreate, IME service confirms shown; real body swipe makes entire input visible; Apply remains above IME; keyboard hidden in finally, normal light and compact dark covered.",
+        "dark/font130/touch": "360dp/font100 light and320dp/font130 dark; native width/height48dp assertions for all3 fields and Apply/Delete/Cancel.",
+        "loading": "Not applicable to these local synchronous editors; remote tasks belong to separate inventory families."
+      }
     },
     {
       "id": "meal-037",
@@ -914,7 +1064,7 @@
       "source": "meals/MealActivity.kt",
       "owner": "app",
       "priority": "P0",
-      "status": "미검증",
+      "status": "확인완료",
       "states": [
         "normal",
         "empty_or_initial",
@@ -927,7 +1077,20 @@
         "touch_48dp"
       ],
       "reference_family": "meal",
-      "evidence": []
+      "evidence": [
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-combined-native.log",
+        "docs/quality/evidence/meal-editor-v1/meal-accepted-compact-native.log"
+      ],
+      "implementation_checkpoint": "Native-tested meal editor follow-up on codex/showcase-flow-verification, based on merged PR7/dev f865713b",
+      "verification_scope": "Owned local dialogs with synthetic records in org.isoron.uhabits.quality. No per-food stable ID, real photo upload, remote analysis/sync or phone deployment is claimed.",
+      "remaining_conditions": [],
+      "verification": {
+        "normal/empty/success": "Explicit Delete removes the selected food; last-food deletion leaves0items/confirmedfalse and existing photo-free direct-input route creates a new food successfully.",
+        "neighbor preservation": "Repeated queued Delete preserves the next distinct or identical neighboring item, including grams/density/source; dismissed dialog callback cannot remove another index.",
+        "cancel/back/reentry": "Cancel/Back from the same food editor do not delete; stale/deleted/ambiguous targets refuse restored editor; reselection works.",
+        "dark/font130/touch": "Both final suites include deletion; native Delete/Cancel/Apply dimensions at least48dp, landscape actions retained.",
+        "loading/error": "No loading or input validation applies to this synchronous local action; remote persistence/transport errors are not part of this UI-family closure."
+      }
     },
     {
       "id": "meal-038",
@@ -2628,13 +2791,14 @@
   ],
   "capture_caveat": "compact130-* initial 720x1280 captures cropped because display/viewport did not settle; excluded from confirmation evidence. compact130-confirm-* keeps physical1080x1920, density540 (320dp width), font1.3, force-stops isolated app before launch; display configuration restored in finally. Complete suite still needs confirmation after precise test fixes.",
   "last_checkpoint": {
-    "branch": "codex/showcase-common-surfaces",
-    "base": "a9cba31c",
+    "branch": "codex/showcase-flow-verification",
+    "base": "f865713b",
     "status_counts": {
-      "미검증": 82,
-      "수정필요": 8,
-      "확인완료": 3
+      "미검증": 81,
+      "수정필요": 7,
+      "확인완료": 5
     },
-    "whole_app_complete": false
+    "whole_app_complete": false,
+    "validation": "Meal editor25 normal-light operations +17 compact-dark repeats; scopes/limits recorded per family. Native process-loss proof is separate and predates final UI refinements."
   }
 }

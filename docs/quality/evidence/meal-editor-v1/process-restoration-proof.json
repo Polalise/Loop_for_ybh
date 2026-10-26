@@ -1,0 +1,48 @@
+{
+  "scope": "org.isoron.uhabits.quality on emulator-5558 only; synthetic fixture",
+  "observed_sequence": [
+    "launcher→Today→MealActivity→food editor; grams replaced with150.250",
+    "Home; saved activity dump records MealActivity STOPPED/task972/process20522",
+    "am kill org.isoron.uhabits.quality; pidof returned no process",
+    "launcher brings existing task972 forward; new process20731; MealActivity RESUMED",
+    "first UI dump while starting returned null root; one later ready dump shows150.250/75.125",
+    "Cancel observed editor button; verifier1/1 exact payload/dirty/analysis_id/version unchanged; fixture and marker removed"
+  ],
+  "evidence": [
+    {
+      "file": "process-before.xml",
+      "last_write_utc": "2026-10-26T18:12:12.5327389Z",
+      "sha256": "9DDD91F2E053623B70A1CEBFBBECCA9B377219C5E9315CF8493EB3181F35C2DE"
+    },
+    {
+      "file": "process-before.png",
+      "last_write_utc": "2026-10-26T18:12:12.9191204Z",
+      "sha256": "49A8FD7C3870AB64DFE88920C1ECAAFDCA07D27DF22FECCE75B9951814EB6B43"
+    },
+    {
+      "file": "process-background-activities.txt",
+      "last_write_utc": "2026-10-26T18:12:14.1267471Z",
+      "sha256": "2EB335A6CBE161064C6ACD7107B757D731508A9C7FA50FFCB8AC209FBCAB96DF"
+    },
+    {
+      "file": "process-after.xml",
+      "last_write_utc": "2026-10-26T18:12:47.8852940Z",
+      "sha256": "B30DB0D86CA525323C4F1245B75126C47B17870F4E31C0FF76A727AB1AB3187C"
+    },
+    {
+      "file": "process-after.png",
+      "last_write_utc": "2026-10-26T18:12:48.2961047Z",
+      "sha256": "698AAF028804C290B8CE17E031714F3BDE72C95C1AC7AD138A5EE42B838C6ADC"
+    },
+    {
+      "file": "process-restored-activities.txt",
+      "last_write_utc": "2026-10-26T18:12:36.2030161Z",
+      "sha256": "3049E4E969DF9391E9FBB501D690C5690E691B686D9EFD6E930E45F771C0DFBC"
+    },
+    {
+      "file": "process-cancel-verification.log",
+      "last_write_utc": "2026-10-26T18:13:02.4240538Z",
+      "sha256": "D38E1A13E288AD3D2186771EBB5255E141ABBB5C3CE784BC046DC3AC0F9AF225"
+    }
+  ]
+}

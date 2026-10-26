@@ -1,0 +1,25 @@
+
+org.isoron.uhabits.acceptance.MealEditorRecreationTest:
+Error in repeatedDeleteCallbackRemovesOnlySelectedFood(org.isoron.uhabits.acceptance.MealEditorRecreationTest):
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.MealEditorRecreationTest.repeatedDeleteCallbackRemovesOnlySelectedFood(MealEditorRecreationTest.kt:274)
+
+
+Time: 6.344
+There was 1 failure:
+1) repeatedDeleteCallbackRemovesOnlySelectedFood(org.isoron.uhabits.acceptance.MealEditorRecreationTest)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.MealEditorRecreationTest.repeatedDeleteCallbackRemovesOnlySelectedFood(MealEditorRecreationTest.kt:274)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

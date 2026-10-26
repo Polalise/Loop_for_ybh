@@ -36,7 +36,11 @@ class MealFeatureTest {
     private val created = mutableListOf<String>()
     private val pairingFile get() = File(context.noBackupFilesDir, "pc-sync.json")
     private var originalPairing: ByteArray? = null
+    private var ownsFixtures = false
     @Before fun isolatePairing() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
+        require(!PcSync.get(context).isConfigured) { "Local fixture must not use an existing server" }
+        ownsFixtures = true
         originalPairing = if (pairingFile.exists()) pairingFile.readBytes() else null
         runBlocking { PcSync.get(context).disconnect() }
     }
@@ -48,6 +52,7 @@ class MealFeatureTest {
         )))
     }
     @After fun cleanup() {
+        if (!ownsFixtures) return
         created.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it)) }
         runBlocking { PcSync.get(context).disconnect() }
         originalPairing?.let { pairingFile.writeBytes(it) } ?: pairingFile.delete()
