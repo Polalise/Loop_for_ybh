@@ -1,0 +1,16 @@
+Loop local quality pass 1 — meal edit preservation — 2026-10-26
+
+Defects reproduced in dedicated org.isoron.uhabits.quality test app on emulator-5558:
+1. Editing 123.45g / 76.54 kcal per 100g populated rounded 123.5 / 76.5 fields. Applying an unrelated gram edit also changed untouched density 75.125 to 75.1.
+2. Applying unchanged integer food changed confirmed=true to false and queued a sync write; the confirmed diary total dropped 165 -> 0 kcal.
+
+Fix: edit fields use a round-trip plain decimal representation. The rounded display formatter remains for summaries only. An exact no-op edit dismisses without a database write, preserving payload, confirmation, dirty state, version and analysis identity. Real edits still invalidate confirmation and retain the existing source rules. No schema/migration/backend/API change.
+
+Tests: baseline 3/3 failed for the reproduced defects; after fix 3/3 native regression tests passed (18.356s). Cases cover decimal precision, no-op apply/recreation/reentry/total, real edit/source/dirty state, and cancel preservation. Core JVM 283, Android JVM 9 passed; APKs compiled. New test file passed cached ktlint 0.47.1 formatting/check. git diff --check passed.
+Android lintDebug: BLOCKED, not passed. Offline lintAnalyzeDebug cannot resolve previously declared com.android.tools.lint:lint-gradle:31.9.2 because no cached version exists. No packages were installed and no checks disabled. Aggregate command containing lint failed; separate assemble/JVM command succeeded (after-build-unit.log). Required-check/merge eligibility remains pending independent review; do not infer lint success.
+
+Evidence (local, git ignored): F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/{before-device-tests.log,after-device-tests.log,before-*-editor.png,after-fractional-editor.png,before-unchanged-diary.png,after-unchanged-diary.png,after-build-unit.log,after-build-checks.log,ktlint-test.log}. Every meal shown is a synthetic 2045 fixture, not a user record or API recognition result.
+
+Ownership: only MealActivity.kt and new MealEditingPrecisionTest.kt in this clean managed worktree. Main F:/DevSpace/Loop_for_ybh dirty changes untouched; no reset/clean. Baseline status stored in local evidence. Personal app ID org.isoron.uhabits.ybh and phone were not modified. Dedicated test app was force-stopped after this pass; it remains installed for the authorized whole-app follow-up. Existing Gradle daemon not killed; no server/browser was started. No paid API, personal photos, keys, operating DB operations or deployments.
+
+Next priorities: complete route/dialog/state inventory; align native interaction surfaces with approved 00-loop-ui-showcase.png; improve dark/large-text forms and missing empty/error/return states. Do not repeat polish of already-fixed workout memo.

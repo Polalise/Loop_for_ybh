@@ -366,8 +366,8 @@ class MealActivity : AppCompatActivity() {
             }
         }
         val name = field("음식 이름", old?.getString("name") ?: "")
-        val grams = field("먹은 양 (g)", old?.getDouble("grams")?.let { kcal(it) } ?: "100", true)
-        val density = field("100g당 칼로리 (kcal)", old?.getDouble("kcal_per_100g")?.let { kcal(it) } ?: "", true)
+        val grams = field("먹은 양 (g)", old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true)
+        val density = field("100g당 칼로리 (kcal)", old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
         val builder = MaterialAlertDialogBuilder(this).setTitle(if (old == null) "음식 추가" else "음식 수정")
             .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
         if (index != null) builder.setNeutralButton("삭제") { _, _ -> items.remove(index); store.save(id, p.put("confirmed", false)); render(true) }
@@ -377,6 +377,15 @@ class MealActivity : AppCompatActivity() {
             if (n.isEmpty() || n.length > 100) { name.error = "1~100자로 입력해 주세요."; return@setOnClickListener }
             if (g == null || !g.isFinite() || g !in 0.0..10000.0) { grams.error = "0~10000g으로 입력해 주세요."; return@setOnClickListener }
             if (k == null || !k.isFinite() || k !in 0.0..1000.0) { density.error = "0~1000 kcal로 입력해 주세요."; return@setOnClickListener }
+            if (old != null &&
+                old.getString("name") == n &&
+                old.getDouble("grams") == g &&
+                old.getDouble("kcal_per_100g") == k
+            ) {
+                dialog.dismiss()
+                render(true)
+                return@setOnClickListener
+            }
             val source = if (old != null && old.getString("name") == n && old.getDouble("kcal_per_100g") == k) old.getString("source") else "사용자 입력"
             val food = JSONObject().put("name", n).put("grams", g).put("kcal_per_100g", k).put("source", source)
             if (index == null) items.put(food) else items.put(index, food)
@@ -430,5 +439,8 @@ class MealActivity : AppCompatActivity() {
             finally { busy = false; if (!isFinishing && !isDestroyed) render() }
         }
     }
+    // Display rounding must never become an implicit edit when a form is submitted.
+    private fun inputNumber(value: Double) =
+        java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
     private fun kcal(value: Double) = String.format(Locale.US, "%.1f", value).removeSuffix(".0")
 }
