@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "stage": "integrated-in-meal-activity",
+  "date": "2026-10-26",
+  "tool": "built-in image_gen",
+  "basis": "design/meal-photo-flow-v1/01-photo-entry.png",
+  "source": {
+    "path": "design/assets/meal-photo-v1/ill_meal_photo_empty.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "alphaBBox": [
+      31,
+      19,
+      1238,
+      1254
+    ],
+    "bytes": 922436,
+    "sha256": "66cf534d5ee21623450f5ffaafad562e9fa4f2e268b996dbc304c66eebb56419",
+    "visibleAlphaBBox16": [
+      79,
+      214,
+      1197,
+      1044
+    ],
+    "edgeAlphaMax": 1
+  },
+  "exports": [
+    {
+      "path": "design/assets/meal-photo-v1/exports/ill_showcase_meal_photo_512.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 116336,
+      "alphaRange": [
+        0,
+        255
+      ],
+      "pixelRoundTrip": "exact"
+    },
+    {
+      "path": "design/assets/meal-photo-v1/exports/ill_showcase_meal_photo_768.webp",
+      "size": [
+        768,
+        768
+      ],
+      "bytes": 240828,
+      "alphaRange": [
+        0,
+        255
+      ],
+      "pixelRoundTrip": "exact"
+    }
+  ],
+  "runtimeResource": "uhabits-android/src/main/res/drawable-nodpi/ill_showcase_meal_photo.webp",
+  "display": {
+    "scaleType": "FIT_CENTER",
+    "suggestedWidthDp": 192,
+    "decorative": true
+  },
+  "next": null,
+  "consumer": "uhabits-android/src/main/java/org/isoron/uhabits/meals/MealActivity.kt"
+}

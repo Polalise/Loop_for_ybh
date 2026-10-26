@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Applied only by TodayActivity; legacy records/settings keep their own theme. -->
+    <style name="ShowcaseHomeLight">
+        <item name="routineBackground">#F7F9FD</item>
+        <item name="routineSurface">#FFFFFF</item>
+        <item name="routineText">#17264A</item>
+        <item name="routineMuted">#60708A</item>
+        <item name="routinePrimary">#4266E8</item>
+        <item name="routineOnPrimary">#FFFFFF</item>
+        <item name="routineCompleted">#EDF2FF</item>
+        <item name="routineOutline">#D9E1EF</item>
+        <item name="routineHistoryOutline">#75839B</item>
+        <item name="routineExercise">#A64720</item>
+        <item name="routineFood">#087C69</item>
+        <item name="routineLife">#087C69</item>
+    </style>
+    <style name="ShowcaseHomeDark">
+        <item name="routineBackground">#121824</item>
+        <item name="routineSurface">#1C2535</item>
+        <item name="routineText">#EDF2FF</item>
+        <item name="routineMuted">#B0BED4</item>
+        <item name="routinePrimary">#A7B9FF</item>
+        <item name="routineOnPrimary">#15265D</item>
+        <item name="routineCompleted">#283754</item>
+        <item name="routineOutline">#4E607C</item>
+        <item name="routineHistoryOutline">#94A4BF</item>
+        <item name="routineExercise">#FFB38D</item>
+        <item name="routineFood">#78DCC8</item>
+        <item name="routineLife">#78DCC8</item>
+    </style>
+    <style name="ShowcaseHomeBlack" parent="ShowcaseHomeDark">
+        <item name="routineBackground">#000000</item>
+    </style>
+    <style name="ShowcaseWorkoutLight">
+        <item name="routinePrimary">#AC461F</item>
+        <item name="routineOnPrimary">#FFFFFF</item>
+        <item name="routineCompleted">#FFF1E9</item>
+        <item name="routineOutline">#E6D8D0</item>
+    </style>
+    <style name="ShowcaseWorkoutDark">
+        <item name="routinePrimary">#FFB38D</item>
+        <item name="routineOnPrimary">#3A1C0C</item>
+        <item name="routineCompleted">#352B2B</item>
+        <item name="routineOutline">#6E5C54</item>
+    </style>
+    <style name="ShowcaseLifestyleLight">
+        <item name="routinePrimary">#087C69</item>
+        <item name="routineOnPrimary">#FFFFFF</item>
+        <item name="routineCompleted">#EAF7F4</item>
+    </style>
+    <style name="ShowcaseLifestyleDark">
+        <item name="routinePrimary">#78DCC8</item>
+        <item name="routineOnPrimary">#103B32</item>
+        <item name="routineCompleted">#1B3337</item>
+    </style>
+    <style name="ShowcaseProjectLight">
+        <item name="routinePrimary">#6650BF</item>
+        <item name="routineOnPrimary">#FFFFFF</item>
+        <item name="routineCompleted">#F0EDFF</item>
+    </style>
+    <style name="ShowcaseProjectDark">
+        <item name="routinePrimary">#C3B5FF</item>
+        <item name="routineOnPrimary">#2A1D50</item>
+        <item name="routineCompleted">#302C44</item>
+    </style>
+</resources>

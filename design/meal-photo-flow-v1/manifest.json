@@ -1,0 +1,32 @@
+{
+  "stage": "meal-photo-flow-design-v1",
+  "date": "2026-10-26",
+  "tool": "built-in image_gen",
+  "images": [
+    {
+      "file": "01-photo-entry.png",
+      "width": 941,
+      "height": 1672,
+      "bytes": 1212757,
+      "role": "design-concept-only",
+      "containsIllustrativeMealData": true
+    },
+    {
+      "file": "02-review.png",
+      "width": 941,
+      "height": 1672,
+      "bytes": 1553783,
+      "role": "design-concept-only",
+      "containsIllustrativeMealData": true
+    },
+    {
+      "file": "03-saved-diary.png",
+      "width": 941,
+      "height": 1672,
+      "bytes": 1528245,
+      "role": "design-concept-only",
+      "containsIllustrativeMealData": true
+    }
+  ],
+  "next": "generate standalone transparent plate-camera illustration, then implement existing MealActivity UI"
+}

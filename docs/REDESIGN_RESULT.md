@@ -1,3 +1,41 @@
+# Showcase 생활 관리 · 2026-10-26
+
+- 메인 생활 카드 → 민트색 생활 상세 시트 → 기존 식사 사진·칼로리 화면/수치 입력으로 연결했다. 식단의 매일 루틴 요약, 실제 걸음 수·목표·최근 7일 추이, 체중·수면과 식단·생활 루틴을 배치했다. 미기록·건너뜀·미래는 0으로 바꾸지 않는다.
+- 걸음·체중·수면 원본 에셋을 128px WebP로 통합했다. 등록된 실제 수치형 루틴을 연결하며, 없을 때는 미연결 상태와 관리 동작을 제공한다. 식사 기능의 서버·분석·저장 코드는 수정하지 않았다.
+- 독립 빌드 출력 `work/lifestyle-isolated`와 전용 AVD `Loop_UI_API28` / emulator-5558을 사용했다. 공유 emulator-5554에는 설치·종료·복원·UI 입력을 하지 않았다.
+- 앱/테스트 APK 빌드 통과. `LifestyleDashboardTest` 3개가 26.8초에 통과했다. 실제 걸음 수·체중·수면 표시, 식사 화면 왕복, 체크 저장 시 메모 보존, 밝음/어두움, 큰 글꼴의 관리 버튼 접근, 운동 완료 저장 후 상세 재열기를 검증했다. 테스트는 기존 습관을 지우지 않고 자신이 만든 임시 습관만 정리한다.
+- 1080×1920·360dp·font_scale 1.0/1.3에서 캡처를 확인했다. 결과는 `outputs/showcase-lifestyle/`. `light.png`, `dark.png`, `additional.png`는 명시적 테스트 수치이며, `main.png`, `main-additional.png`는 원본 루틴 복원 후의 실제 화면이다. `Loop-YBH-lifestyle-debug.apk`도 같은 폴더에 보관했다.
+- 테스트 후 전용 기기의 루틴 DB와 설정을 `work/showcase-workout-before.tar`의 원본으로 복원하고 두 파일의 바이트 일치를 확인했다(`work/showcase-lifestyle-restore.json`). 공유 기기의 별도 식사 데이터·설정은 덮어쓰지 않았다. 최종 검증 로그는 `work/showcase-lifestyle-isolated-build.log`, `work/showcase-lifestyle-isolated-tests.log`다. 실제 기기·TalkBack·센서 수집은 이번 검증 범위가 아니다.
+
+---
+
+# Showcase 운동 상세 · 2026-10-26
+
+- 메인 운동 카드에서 예정된 프로그램으로 바로 진입하며, 예정 프로그램이 하나로 정해지지 않으면 운동 선택 목록을 제공한다. 일반 운동 습관의 기존 바로 체크 경로도 유지한다.
+- 완성된 운동 배너를 1080×360 WebP(11,416바이트)로 통합했다. 실제 루틴 이름·동작 수·기록 상태를 네이티브 글자로 표시한다. 동작 목록은 순서 번호·실제 세트/횟수·펼칠 수 있는 수행 방법과 휴식을 보여준다.
+- 운동 상세에만 주황색 선택 탭·완료 버튼을 적용했다. 메인 화면의 파란 강조, 기존 메모·날짜별 상태·수치 입력의 저장 모델은 유지한다. 종목별 완료율이나 새 타이머는 추가하지 않았다.
+- 앱 및 테스트 APK 빌드 통과. `RoutineDetailTest` 6개 중 수치형·미래 날짜 차단, 다크·글꼴 1.3배, 운동 카드 진입, 점검표·메모 예시 복귀, 과거 날짜 메모 저장 후 상세 유지의 5개가 통과했다. 종합 기록 테스트는 수행 방법 노출·완료 저장·메모/원문 보존까지 확인했으나, 저장 후 상세 재열기 단계에서 실패했다. 전체 6개 통과로 해석하지 않는다.
+- 배너가 설명을 밀어내는 문제를 수정해 수행 방법을 펼치면 첫 부분으로 자동 스크롤한다. 시스템 하단 탐색 바는 상세 표면색과 테마별 아이콘 대비를 적용했다.
+- 검증 로그: `work/showcase-workout-tests.log`, `work/showcase-workout-final-tests.log`, `work/showcase-workout-repair-tests.log`. 공유 기기 앱 재설치에 의한 중단 로그는 `work/showcase-workout-remaining-tests.log`다. 앱 데이터 원본: `work/showcase-workout-before.tar`(SQLite 무결성 검사 통과). 테스트 후 원본 DB·설정을 복원한다.
+- 당시 인계 상태: 운동 코드·빌드·5개 테스트 뒤 상세 재열기 확인과 원본 복원이 남았다. 후속 생활 관리 작업에서 전용 기기 emulator-5558에 원본 DB·설정을 복원하고, `LifestyleDashboardTest.recordedRoutineReopensWithoutAmbiguousBannerText`로 완료 저장 후 재열기를 확인했다. 기존의 긴 종합 테스트 전체를 다시 통과했다는 뜻은 아니다. 운동 캡처는 `outputs/showcase-workout/`, 추가 검증 캡처는 `outputs/showcase-lifestyle/workout-reopen.png`다.
+- 아이콘 채팅과의 기기 사용 조정은 사용자 승인으로 수행했고 해당 작업은 종료했다. 이후 식사 기능 채팅(`01a173c8-b7fc-7b20-a4c6-e5529d734ddf`)이 같은 기기에서 테스트를 실행해 수동 확인 중 앱이 종료됐다(`work/meal-device-tests.log`, `meal-https-device-retry.log`, `meal-https-chunks-test.log`의 실행 시각과 ActivityManager start/finished instrumentation 기록 확인). 이 새 대상에 대한 순서 조정 메시지는 사용자 승인 질문을 제시했으며 아직 전송하지 않았다. 재개 시 새 식사 기능의 DB·설정·파일도 먼저 별도 보존한 뒤 기존 루틴 데이터 복원 범위를 확인한다. 다른 작업 실행 중 기기를 종료하거나 원본 tar로 덮어쓰지 않는다.
+
+---
+
+# Showcase 메인 화면 · 2026-10-26
+
+사용자가 선택한 `outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png`를 기준으로 메인 화면을 실제 Android Views에 구현했다. 아래의 이전 Sage Calm 리디자인 기록과 구분한다.
+
+- 파란 공통 강조, 주황 운동·민트 생활·보라 프로젝트 요약 카드, 완성된 입체 아이콘 3종, 3:1 홈 풍경 배너, 아이콘+라벨 하단 탐색을 적용했다. 새 색상은 TodayActivity에만 적용한다.
+- 운동·생활 카드에서 실제 분류 목록으로 이동해 기존 체크·메모·수치 입력·최근 7일 기록을 사용할 수 있다. 집계는 실제 루틴과 선택 날짜에 기반한다. 프로젝트 기능은 준비 중으로 명시한다.
+- 기록·설정·백업·PC 연결의 기존 진입 경로를 유지한다. DB 스키마·원본 기록·동기화 모델은 변경하지 않았다. 상세 화면 재구성·집중 타이머·건강 데이터 자동 수집은 이번 범위 밖이다.
+- APK용 에셋은 `res/drawable-nodpi/*showcase*.webp` 4개, 합계 27,014바이트다. 고해상도 원본은 `design/assets/showcase-v1`에 유지한다.
+- Android 9/API 28 에뮬레이터 1080×1920, density 480(360dp)에서 `ShowcaseHomeTest` 3개가 통과했다. 실제 저장·메모 보존·행 재사용·카드 집계 갱신·분류 이동 후 체크 노출·네이티브 달력·미래 기록 차단·관리 메뉴를 확인했다. 별도로 font_scale 1.3의 캡처 테스트 1개가 통과했다.
+- 밝음·어두움·빈 상태·긴 이름과 큰 글꼴을 시각 확인했다. 작은 화면에서는 본문을 스크롤하며 글자나 터치 영역을 줄이지 않는다. 실제 기기·TalkBack·동기화 서버 회귀 시험은 이번에 수행하지 않았다.
+- 결과 캡처: `outputs/showcase-home/`. 테스트 로그: `work/showcase-home-tests.log`, `work/showcase-home-large-font-test.log`, 최종 빌드/테스트는 `work/showcase-home-delivery-*.log`. 테스트 전 에뮬레이터 앱 데이터는 `work/showcase-home-before.tar`로 보존했고, 테스트 후 DB·설정 원본 바이트 일치 검증을 거쳐 복원했다. 최종 `main.png`는 복원된 기존 데이터·density 420·font_scale 1.0·Asia/Seoul 환경의 실제 앱 캡처다.
+
+---
+
 # Loop YBH 리디자인 결과
 
 2026-10-21 · Kotlin Android Views / Material Components 유지
@@ -69,3 +107,9 @@
 - 기존 Kotlin/AGP/D8 경고와 저장소 전체의 테스트 코드 형식 위반은 남아 있다. 프레임워크 업그레이드나 관련 없는 사용자 파일 재포맷은 하지 않았다.
 
 결과물: `outputs/Loop-YBH-redesign-debug.apk` (기존 debug applicationId 유지). 폰 범위 디자인 검토 결과 SHIP, 세 개선 지적 사항 해결. 저장소 커밋·외부 게시·실기기 설치는 하지 않았다.
+
+## Showcase 프로젝트 추가
+2026-10-26 프로젝트 화면에 배너·매일 작업·집중 시간 기록을 연결했다. 실제 기능과 검증 범위는 [프로젝트 화면 결과](SHOWCASE_PROJECT_RESULT.md)를 참고한다.
+
+## Showcase 리포트 추가
+2026-10-26 홈 기록 탭에 리포트 화면을 연결했다. 기간별 원형 요약·요일별 기록·루틴 상세 이동과 집계 정의는 [리포트 결과](SHOWCASE_REPORT_RESULT.md)를 참고한다.

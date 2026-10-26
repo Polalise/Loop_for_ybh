@@ -12,6 +12,8 @@ import org.hamcrest.Matchers.equalTo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.isoron.platform.time.getToday
@@ -39,6 +41,7 @@ class RoutineDetailTest {
         device.waitForIdle()
     }
     private fun open(name: String) {
+        scrollHomeTo(name)
         tap(name)
         val opened = device.wait(Until.hasObject(By.desc("상세 닫기")), 5000)
         if (!opened) {
@@ -46,6 +49,12 @@ class RoutineDetailTest {
             device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "detail-open-failed.xml"))
         }
         assertTrue("Routine detail opened", opened)
+    }
+    private fun scrollHomeTo(name: String) {
+        if (!device.hasObject(By.text(name))) {
+            assertTrue(device.wait(Until.hasObject(By.clazz("android.widget.ScrollView")), 5000))
+            assertTrue(UiScrollable(UiSelector().className("android.widget.ScrollView")).setAsVerticalList().scrollTextIntoView(name))
+        }
     }
     private fun shot(name: String) {
         device.waitForIdle()
@@ -103,7 +112,7 @@ class RoutineDetailTest {
             shot("guidance")
             requireNotNull(device.findObject(By.descStartsWith("밴드 보조 풀업,"))).click()
             bottom()
-            assertTrue(device.hasObject(By.desc("상세 닫기")))
+            assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
             assertEquals(footer, requireNotNull(device.findObject(By.text("완료로 기록"))).visibleBounds)
             tap("메모 작성 예시 · 펼치기")
             bottom()
@@ -140,7 +149,7 @@ class RoutineDetailTest {
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 15000))
             assertTrue(device.wait(Until.hasObject(By.text("메모를 저장했어요")), 3000))
             assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "detail-memo-confirmation.png")))
-            assertTrue(device.hasObject(By.desc("상세 닫기")))
+            assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
             assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))
             assertTrue(device.hasObject(By.text("수정 메모: 풀업 3세트")))
             shot("memo-saved")
@@ -150,7 +159,7 @@ class RoutineDetailTest {
             requireNotNull(device.wait(Until.findObject(By.desc("운동·루틴 메모")), 3000)).text = "취소한 변경"
             tap("취소")
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 3000))
-            assertTrue(device.hasObject(By.desc("상세 닫기")))
+            assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
             assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))
             assertTrue(device.hasObject(By.text("수정 메모: 풀업 3세트")))
             assertEquals("수정 메모: 풀업 3세트", habit.originalEntries.get(getToday()).notes)
@@ -201,7 +210,7 @@ class RoutineDetailTest {
                 assertTrue(device.hasObject(By.text("완료로 기록")))
                 shot("dark-large")
                 bottom()
-                assertTrue(device.hasObject(By.desc("상세 닫기")))
+                assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
                 assertTrue(device.hasObject(By.text("완료로 기록")))
                 shot("dark-large-bottom")
                 tab("기록·메모")
@@ -250,7 +259,7 @@ class RoutineDetailTest {
         habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "오늘 메모"))
         habit.recompute()
         ActivityScenario.launch(TodayActivity::class.java).use {
-            assertTrue(device.wait(Until.hasObject(By.text(habit.name)), 5000))
+            scrollHomeTo(habit.name)
             pickDay(past)
             open(habit.name)
             tab("기록·메모")
@@ -259,13 +268,37 @@ class RoutineDetailTest {
             requireNotNull(device.wait(Until.findObject(By.desc("운동·루틴 메모")), 3000)).text = "어제 수정 메모"
             tap("저장")
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 15000))
-            assertTrue(device.hasObject(By.desc("상세 닫기")))
+            val returned = device.wait(Until.hasObject(By.desc("상세 닫기")), 5000)
+            if (!returned) {
+                shot("past-return-failed")
+                device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "detail-past-return-failed.xml"))
+            }
+            assertTrue("Past-day memo must return to its existing detail", returned)
             assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))
             assertTrue(device.hasObject(By.text("어제 수정 메모")))
             assertEquals(Entry.SKIP, habit.originalEntries.get(past).value)
             assertEquals("어제 수정 메모", habit.originalEntries.get(past).notes)
             assertEquals(Entry.YES_MANUAL, habit.originalEntries.get(getToday()).value)
             assertEquals("오늘 메모", habit.originalEntries.get(getToday()).notes)
+        }
+    }
+
+    @Test fun exerciseCardOpensScheduledWorkoutOrHonestSelection() {
+        ActivityScenario.launch(TodayActivity::class.java).use {
+            val card = requireNotNull(device.wait(Until.findObject(By.descStartsWith("운동, 등록된 운동 4개")), 5000))
+            card.click()
+            device.waitForIdle()
+            if (app.habitList.any { RoutineRepository.isWorkoutDue(it.uuid, getToday()) }) {
+                assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
+                assertTrue(device.hasObject(By.text("운동 순서")))
+                assertTrue(device.hasObject(By.text(java.util.regex.Pattern.compile("[0-9]+개 동작"))))
+                assertFalse(device.hasObject(By.textContains("50%")))
+            } else {
+                assertTrue(device.wait(Until.hasObject(By.text("운동 선택")), 5000))
+                tap("월 · 상체 A")
+                assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
+            }
+            shot("showcase-entry")
         }
     }
 }

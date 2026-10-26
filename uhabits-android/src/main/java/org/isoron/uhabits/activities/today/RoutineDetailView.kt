@@ -3,11 +3,15 @@ package org.isoron.uhabits.activities.today
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnLayout
 import com.google.android.material.button.MaterialButton
 import org.isoron.uhabits.R
 import org.isoron.uhabits.utils.sres
@@ -37,6 +41,37 @@ internal class RoutineDetailView(context: Context) : LinearLayout(context) {
         })
     }
 
+    fun workoutBanner(name: String, exerciseCount: Int, status: String) {
+        val dark = androidx.core.graphics.ColorUtils.calculateLuminance(sres.getColor(R.attr.routineBackground)) < 0.5
+        val copy = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(16), dp(16), dp(4), dp(16))
+            addView(label(name, 19f, bold = true))
+            addView(label("${exerciseCount}개 동작", 12f, true))
+            addView(label("루틴 · $status", 12f, bold = true))
+        }
+        val banner = object : FrameLayout(context) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                copy.layoutParams.width = (MeasureSpec.getSize(widthMeasureSpec) * 0.55f).toInt()
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }.apply {
+            background = GradientDrawable().apply {
+                setColor(sres.getColor(R.attr.routineCompleted)); cornerRadius = dp(20).toFloat()
+            }
+            clipToOutline = true
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.bg_showcase_workout)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                if (dark) setColorFilter(android.graphics.Color.parseColor("#586279"), android.graphics.PorterDuff.Mode.MULTIPLY)
+            }, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+            addView(copy, FrameLayout.LayoutParams(-2, -2))
+        }
+        addView(banner, LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+    }
+
     fun description(source: String, summary: String? = null, onMemo: (() -> Unit)? = null) {
         if (source.isBlank()) return
         val parsed = RoutineDescription.parse(source)
@@ -55,11 +90,19 @@ internal class RoutineDetailView(context: Context) : LinearLayout(context) {
             val labels = LinearLayout(context).apply {
                 orientation = VERTICAL
             }
-            labels.addView(label("${index + 1}. ${exercise.name}", 16f, bold = true))
+            labels.addView(label(exercise.name, 16f, bold = true))
             labels.addView(label(exercise.prescription))
             val item = LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, dp(8), 0, dp(8))
+                addView(label("${index + 1}", 13f, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    setTextColor(sres.getColor(R.attr.routinePrimary))
+                    background = GradientDrawable().apply {
+                        setColor(sres.getColor(R.attr.routineCompleted)); cornerRadius = dp(12).toFloat()
+                    }
+                    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(12) })
                 addView(labels, LayoutParams(0, -2, 1f))
             }
             addView(item, LayoutParams(-1, -2))
@@ -86,6 +129,10 @@ internal class RoutineDetailView(context: Context) : LinearLayout(context) {
                     details.visibility = if (expanded) VISIBLE else GONE
                     arrow.rotation = if (expanded) 180f else 0f
                     ViewCompat.setStateDescription(item, if (expanded) "펼쳐짐" else "접힘")
+                    if (expanded) details.doOnLayout {
+                        // The banner must not push newly opened guidance below the viewport.
+                        details.requestRectangleOnScreen(android.graphics.Rect(0, 0, details.width, minOf(details.height, dp(160))), false)
+                    }
                 }
             }
             divider()

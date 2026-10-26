@@ -1,0 +1,168 @@
+[
+  {
+    "file": "banners/bg_showcase_home.png",
+    "size": [
+      2172,
+      724
+    ],
+    "mode": "RGB",
+    "alpha_extrema": null,
+    "alpha_bbox": null,
+    "bytes": 1334274
+  },
+  {
+    "file": "banners/bg_showcase_project.png",
+    "size": [
+      2172,
+      724
+    ],
+    "mode": "RGB",
+    "alpha_extrema": null,
+    "alpha_bbox": null,
+    "bytes": 1365188
+  },
+  {
+    "file": "banners/bg_showcase_workout.png",
+    "size": [
+      2172,
+      724
+    ],
+    "mode": "RGB",
+    "alpha_extrema": null,
+    "alpha_bbox": null,
+    "bytes": 1494001
+  },
+  {
+    "file": "icons/ic_showcase_exercise.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      39,
+      1222,
+      1229
+    ],
+    "bytes": 685949
+  },
+  {
+    "file": "icons/ic_showcase_goal.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      35,
+      1234,
+      1230
+    ],
+    "bytes": 1085370
+  },
+  {
+    "file": "icons/ic_showcase_lifestyle.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      3,
+      1240,
+      1254
+    ],
+    "bytes": 1153344
+  },
+  {
+    "file": "icons/ic_showcase_project.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      25,
+      1238,
+      1254
+    ],
+    "bytes": 1075066
+  },
+  {
+    "file": "icons/ic_showcase_sleep.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      25,
+      1216,
+      1254
+    ],
+    "bytes": 931606
+  },
+  {
+    "file": "icons/ic_showcase_steps.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      19,
+      1234,
+      1254
+    ],
+    "bytes": 1106767
+  },
+  {
+    "file": "icons/ic_showcase_weight.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1220,
+      1254
+    ],
+    "bytes": 1258564
+  }
+]
