@@ -145,6 +145,10 @@ class CommonSurfaceInteractionTest {
             SystemClock.sleep(600)
             scenario.onActivity { activity ->
                 val notes = activity.findViewById<EditText>(R.id.notesInput)
+                val swatch = activity.findViewById<android.view.View>(R.id.colorButton)
+                val touchMinimum = (48 * activity.resources.displayMetrics.density).toInt()
+                assertTrue("Color swatch touch width ${swatch.width} vs $touchMinimum", swatch.width >= touchMinimum)
+                assertTrue("Color swatch touch height ${swatch.height} vs $touchMinimum", swatch.height >= touchMinimum)
                 val visible = Rect()
                 activity.window.decorView.getWindowVisibleDisplayFrame(visible)
                 val saveBounds = Rect()
