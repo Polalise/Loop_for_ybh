@@ -35,6 +35,7 @@ class TodayFlowTest {
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
 
     @Before fun setup() {
+        require(ApplicationProvider.getApplicationContext<HabitsApplication>().packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         runBlocking { PcSync.get(ApplicationProvider.getApplicationContext()).disconnect() }
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
         app.habitList.removeAll()

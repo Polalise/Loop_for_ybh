@@ -32,6 +32,9 @@ import java.io.File
 
 class ReportDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
+    @org.junit.Before fun guardQualityPackage() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
+    }
     private val app = context.component
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -46,7 +49,10 @@ class ReportDashboardTest {
         } while (SystemClock.uptimeMillis() < end)
         fail("Report did not load")
     }
-    private fun launch(day: Int = getToday().minus(1).daysSince2000): ActivityScenario<ReportActivity> =
+    private fun fixtureWeekEnd() = org.isoron.uhabits.core.models.RoutineReport.range(
+        org.isoron.uhabits.core.models.ReportPeriod.WEEK, getToday().minus(7), null
+    ).end
+    private fun launch(day: Int = fixtureWeekEnd().daysSince2000): ActivityScenario<ReportActivity> =
         ActivityScenario.launch<ReportActivity>(Intent(context, ReportActivity::class.java).putExtra("day", day))
     private fun shot(name: String) {
         SystemClock.sleep(1200)
@@ -69,7 +75,8 @@ class ReportDashboardTest {
         val project = seed("검증용 프로젝트 기록", "project")
         val archived = seed("검증용 보관 프로젝트", "project", archived = true)
         val fixtures = listOf(exercise, food, steps, project, archived)
-        val today = getToday()
+        // All six fixture days are in one completed week regardless of the current weekday.
+        val today = fixtureWeekEnd()
         exercise.originalEntries.add(Entry(today.minus(4), Entry.YES_MANUAL, "보존할 메모"))
         exercise.originalEntries.add(Entry(today.minus(3), Entry.NO))
         food.originalEntries.add(Entry(today.minus(2), Entry.YES_MANUAL)); food.originalEntries.add(Entry(today.minus(1), Entry.SKIP))

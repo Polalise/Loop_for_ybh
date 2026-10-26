@@ -27,7 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 
-/** Emulator-only: the runner backs up and restores app data around this destructive fixture suite. */
+/** Disposable quality application only: fixtures reset its synthetic habits. */
 class ShowcaseHomeTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val app = context.component
@@ -35,6 +35,7 @@ class ShowcaseHomeTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private var originalTheme = 0
     @Before fun setup() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         originalTheme = app.preferences.theme
         runBlocking { PcSync.get(context).disconnect() }
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)

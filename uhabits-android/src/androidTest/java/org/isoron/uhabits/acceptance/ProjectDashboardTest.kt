@@ -30,6 +30,9 @@ import java.io.File
 /** Scoped fixtures: never remove existing habits or touch the separate meals database. */
 class ProjectDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
+    @org.junit.Before fun guardQualityPackage() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
+    }
     private val app = context.component
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
