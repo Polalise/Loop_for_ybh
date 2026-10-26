@@ -1,0 +1,95 @@
+
+org.isoron.uhabits.acceptance.TodayFlowTest:
+Error in templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.IllegalArgumentException: Missing 기본 루틴 추가
+	at org.isoron.uhabits.acceptance.TodayFlowTest.tap(TodayFlowTest.kt:44)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:73)
+.
+Error in selectedDateDoesNotChangeTodaysRecord(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.waitState(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.selectedDateDoesNotChangeTodaysRecord(TodayFlowTest.kt:133)
+
+Error in rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.waitState(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation(TodayFlowTest.kt:106)
+
+Error in captureEmptyLongNamesLightDarkAndLargeType(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.captureEmptyLongNamesLightDarkAndLargeType(TodayFlowTest.kt:164)
+
+Error in numericalSkipAndPartialValuesRemainDistinct(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.numericalSkipAndPartialValuesRemainDistinct(TodayFlowTest.kt:204)
+
+org.isoron.uhabits.acceptance.ShowcaseHomeTest:...
+org.isoron.uhabits.acceptance.RoutineDetailTest:......
+org.isoron.uhabits.acceptance.LifestyleDashboardTest:...
+org.isoron.uhabits.acceptance.ProjectDashboardTest:.
+Error in projectRecordsAndDisplayModes(org.isoron.uhabits.acceptance.ProjectDashboardTest):
+java.lang.AssertionError: expected:<2> but was:<-1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.ProjectDashboardTest.projectRecordsAndDisplayModes(ProjectDashboardTest.kt:86)
+.
+org.isoron.uhabits.acceptance.ReportDashboardTest:..
+
+Time: 369.003
+There were 6 failures:
+1) templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.IllegalArgumentException: Missing 기본 루틴 추가
+	at org.isoron.uhabits.acceptance.TodayFlowTest.tap(TodayFlowTest.kt:44)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:73)
+2) selectedDateDoesNotChangeTodaysRecord(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.waitState(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.selectedDateDoesNotChangeTodaysRecord(TodayFlowTest.kt:133)
+3) rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.waitState(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation(TodayFlowTest.kt:106)
+4) captureEmptyLongNamesLightDarkAndLargeType(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.captureEmptyLongNamesLightDarkAndLargeType(TodayFlowTest.kt:164)
+5) numericalSkipAndPartialValuesRemainDistinct(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.numericalSkipAndPartialValuesRemainDistinct(TodayFlowTest.kt:204)
+6) projectRecordsAndDisplayModes(org.isoron.uhabits.acceptance.ProjectDashboardTest)
+java.lang.AssertionError: expected:<2> but was:<-1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.ProjectDashboardTest.projectRecordsAndDisplayModes(ProjectDashboardTest.kt:86)
+
+FAILURES!!!
+Tests run: 23,  Failures: 6
+
+
