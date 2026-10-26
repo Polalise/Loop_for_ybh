@@ -18,3 +18,5 @@ Build/JVM/format/lint: common-commit-checks.log build/JVM/format/lint command su
 References: design/quality-reference-v1 contains generated reference screens and prompt/source manifest; design/assets/quality-v1 contains transparent source assets and lossless WebP export manifest. References are not implementation completion evidence; invented mockup sample records/navigation were not imported into app data.
 
 Remaining: 93-family inventory still separates confirmed / needs-fix / unverified. Continue actual route/state verification and defects beyond this common-surface pass. PC transport states here are injected synthetic outcomes through the existing runTask boundary; no external PC server or real connection was used. OS-owned camera/permission/notification surfaces, API31+ runtime behavior, and widget-host integration are not confirmed by API28 captures.
+
+Final independent-review correction and authoritative current results: PR7_REVIEW_CORRECTION_20261027.txt; 15 regular tests plus4 small/font130 tests passed; final lint84 Error/843 Warning, zero new Errors. The836-warning snapshot above preceded added layout regression coverage.
