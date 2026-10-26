@@ -41,7 +41,7 @@ class MealTest(unittest.TestCase):
         return dict(id=meal_id or self.id, base_version=version, payload=value)
 
     def sync(self, change=None, since=0):
-        return self.service.sync(dict(since=since, changes=[] if change is None else [change]))
+        return self.service.sync(dict(server_id=self.store.snapshot()["server_id"], since=since, changes=[] if change is None else [change]))
 
     def test_create_retry_restart_conflict_and_delete(self):
         first = self.sync(self.change(payload()))
@@ -57,6 +57,21 @@ class MealTest(unittest.TestCase):
         self.assertIsNone(deleted["changes"][0]["payload"])
         self.assertEqual(deleted, self.sync(self.change(None, 2), since=2))
         self.assertEqual({}, self.store.snapshot()["records"])
+
+    def test_changed_server_rejects_writes_without_mutation(self):
+        request = dict(server_id=self.store.snapshot()["server_id"], since=0,
+                       changes=[self.change(payload())])
+        replacement = Store(Path(self.folder.name) / "replacement.db")
+        service = MealService(replacement)
+        with self.assertRaises(MealError) as error:
+            service.sync(request)
+        self.assertEqual((409, "server_changed"), (error.exception.status, error.exception.code))
+        self.assertEqual([], service.sync(dict(server_id=replacement.snapshot()["server_id"], since=0, changes=[]))["changes"])
+        with replacement.connect() as db:
+            self.assertEqual("0", db.execute("SELECT value FROM meta WHERE key='meal_revision'").fetchone()[0])
+        request.pop("server_id")
+        with self.assertRaises(ValueError):
+            service.sync(request)
 
     def test_validation_and_atomicity(self):
         for bad in (float("nan"), float("inf"), -1, 10001, True):
@@ -78,7 +93,7 @@ class MealTest(unittest.TestCase):
         self.assertFalse(second["has_more"])
         self.assertEqual(13, len(first["changes"]) + len(second["changes"]))
         backup = Store(self.store.backup())
-        self.assertEqual(13, len(MealService(backup).sync(dict(since=0, changes=[]))["changes"]) + 3)
+        self.assertEqual(13, len(MealService(backup).sync(dict(server_id=self.store.snapshot()["server_id"], since=0, changes=[]))["changes"]) + 3)
 
     def test_analysis_request_id_deduplicates_but_not_different_photo(self):
         calls = []
@@ -154,12 +169,16 @@ class MealTest(unittest.TestCase):
             response = client.getresponse(); status, result = response.status, json.loads(response.read()); client.close()
             return status, result
         try:
-            body = dict(since=0, changes=[self.change(payload())])
+            body = dict(server_id=self.store.snapshot()["server_id"], since=0, changes=[self.change(payload())])
             self.assertEqual(401, request("/v1/meals/sync", body, "bad")[0])
+            wrong_server = dict(body, server_id=str(uuid.uuid4()))
+            self.assertEqual((409, {"error": "server_changed"}), request("/v1/meals/sync", wrong_server))
+            self.assertEqual([], self.sync()["changes"])
+            self.assertEqual(400, request("/v1/meals/sync", {k: v for k, v in body.items() if k != "server_id"})[0])
             status, result = request("/v1/meals/sync", body)
             self.assertEqual(200, status); self.assertEqual(1, result["protocol"])
             self.assertEqual(self.store.snapshot()["server_id"], result["server_id"])
-            self.assertEqual(400, request("/v1/meals/sync", dict(since=-1, changes=[]))[0])
+            self.assertEqual(400, request("/v1/meals/sync", dict(server_id=self.store.snapshot()["server_id"], since=-1, changes=[]))[0])
             with patch("meals.settings", return_value={}):
                 status, result = request("/v1/meals/analyze", dict(request_id=str(uuid.uuid4()), photo=PHOTO))
                 self.assertEqual(503, status); self.assertEqual({"error": "analysis_key_missing"}, result)
@@ -177,7 +196,7 @@ class MealTest(unittest.TestCase):
         client = http.client.HTTPSConnection("127.0.0.1", server.server_port, context=ssl.create_default_context(cafile=str(cert)), timeout=5)
         try:
             for changes in ([self.change(value)], []):
-                client.request("POST", "/v1/meals/sync", json.dumps(dict(since=0, changes=changes)), {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                client.request("POST", "/v1/meals/sync", json.dumps(dict(server_id=self.store.snapshot()["server_id"], since=0, changes=changes)), {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
                 response = client.getresponse()
                 self.assertEqual(200, response.status)
                 self.assertEqual("keep-alive", response.getheader("Connection"))

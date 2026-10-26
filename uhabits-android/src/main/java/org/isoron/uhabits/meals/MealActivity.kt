@@ -39,7 +39,6 @@ import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.sync.PcSync
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
 import java.util.Locale
@@ -66,7 +65,7 @@ class MealActivity : AppCompatActivity() {
     private val exportBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) task("식사 백업을 저장하고 있어요…") {
             withContext(Dispatchers.IO) {
-                contentResolver.openOutputStream(uri, "wt")?.use { it.write(store.backup().toString().toByteArray(Charsets.UTF_8)) }
+                contentResolver.openOutputStream(uri, "wt")?.use { store.writeBackup(it) }
                     ?: error("백업 파일을 열지 못했습니다.")
             }
             "식사와 사진을 백업했습니다. 개인 파일이므로 안전하게 보관해 주세요."
@@ -75,16 +74,8 @@ class MealActivity : AppCompatActivity() {
     private val importBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) task("식사 백업을 복원하고 있어요…") {
             withContext(Dispatchers.IO) {
-                val bytes = contentResolver.openInputStream(uri)?.use { input ->
-                    val out = ByteArrayOutputStream(); val buffer = ByteArray(8192)
-                    while (true) {
-                        val count = input.read(buffer); if (count < 0) break
-                        require(out.size() + count <= 64 * 1024 * 1024) { "64MB 이하의 식사 백업을 선택해 주세요." }
-                        out.write(buffer, 0, count)
-                    }
-                    out.toByteArray()
-                } ?: error("백업 파일을 열지 못했습니다.")
-                store.restore(JSONObject(bytes.toString(Charsets.UTF_8)))
+                contentResolver.openInputStream(uri)?.use { store.readBackup(it) }
+                    ?: error("백업 파일을 열지 못했습니다.")
             }
             "식사 백업을 앱에 복원했습니다. PC 동기화는 별도로 실행해 주세요."
         }
