@@ -53,6 +53,14 @@ class ServerTest(unittest.TestCase):
             self.store.commit(changed)
         self.assertEqual("근력운동", self.store.snapshot()["records"][HABIT]["name"])
 
+    def test_project_category_round_trip_preserves_focus_records(self):
+        project = habit()
+        project.update(name="집중 시간", category="project", type=1, unit="분", targetValue=60.0)
+        status, snapshot = self.store.commit(self.request({HABIT: project, ENTRY: dict(value=45000, notes="집중 기록")}))
+        self.assertEqual(200, status)
+        self.assertEqual("project", snapshot["records"][HABIT]["category"])
+        self.assertEqual(45000, Store(self.store.path).snapshot()["records"][ENTRY]["value"])
+
     def test_invalid_batch_rolls_back_all_records(self):
         bad = self.request({HABIT: habit(), ENTRY: dict(value=2, notes=123)})
         with self.assertRaises(ValueError):

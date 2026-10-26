@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "basis": "outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png",
+  "generationTool": "built-in image_gen",
+  "status": "integrated-home-workout-lifestyle-project",
+  "integratedAssets": [
+    "ic_showcase_exercise",
+    "ic_showcase_lifestyle",
+    "ic_showcase_project",
+    "bg_showcase_home",
+    "bg_showcase_workout",
+    "ic_showcase_steps",
+    "ic_showcase_weight",
+    "ic_showcase_sleep",
+    "bg_showcase_project",
+    "ic_showcase_goal"
+  ],
+  "createdDate": "2026-10-25",
+  "assets": [
+    {
+      "id": "ic_showcase_exercise",
+      "file": "icons/ic_showcase_exercise.png",
+      "role": "운동",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        39,
+        1222,
+        1229
+      ],
+      "bytes": 685949,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_lifestyle",
+      "file": "icons/ic_showcase_lifestyle.png",
+      "role": "생활 관리",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        3,
+        1240,
+        1254
+      ],
+      "bytes": 1153344,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_project",
+      "file": "icons/ic_showcase_project.png",
+      "role": "프로젝트",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        25,
+        1238,
+        1254
+      ],
+      "bytes": 1075066,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_steps",
+      "file": "icons/ic_showcase_steps.png",
+      "role": "걷기",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        19,
+        1234,
+        1254
+      ],
+      "bytes": 1106767,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_weight",
+      "file": "icons/ic_showcase_weight.png",
+      "role": "체중",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        0,
+        1220,
+        1254
+      ],
+      "bytes": 1258564,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_sleep",
+      "file": "icons/ic_showcase_sleep.png",
+      "role": "수면",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        25,
+        1216,
+        1254
+      ],
+      "bytes": 931606,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "ic_showcase_goal",
+      "file": "icons/ic_showcase_goal.png",
+      "role": "프로젝트 목표",
+      "kind": "icon",
+      "requiresAlpha": true,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        0,
+        35,
+        1234,
+        1230
+      ],
+      "bytes": 1085370,
+      "recommendedDisplayDp": [
+        32,
+        48,
+        64
+      ],
+      "textSafeArea": null
+    },
+    {
+      "id": "bg_showcase_home",
+      "file": "banners/bg_showcase_home.png",
+      "role": "홈 풍경 배너",
+      "kind": "banner",
+      "requiresAlpha": false,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "alpha_bbox": null,
+      "bytes": 1334274,
+      "recommendedDisplayDp": [
+        320,
+        107
+      ],
+      "textSafeArea": {
+        "left": 0,
+        "top": 0,
+        "width": 0.55,
+        "height": 0.65
+      }
+    },
+    {
+      "id": "bg_showcase_workout",
+      "file": "banners/bg_showcase_workout.png",
+      "role": "운동 상세 배너",
+      "kind": "banner",
+      "requiresAlpha": false,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "alpha_bbox": null,
+      "bytes": 1494001,
+      "recommendedDisplayDp": [
+        320,
+        107
+      ],
+      "textSafeArea": {
+        "left": 0,
+        "top": 0,
+        "width": 0.55,
+        "height": 0.65
+      }
+    },
+    {
+      "id": "bg_showcase_project",
+      "file": "banners/bg_showcase_project.png",
+      "role": "프로젝트 목표 배너",
+      "kind": "banner",
+      "requiresAlpha": false,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "alpha_extrema": null,
+      "alpha_bbox": null,
+      "bytes": 1365188,
+      "recommendedDisplayDp": [
+        320,
+        107
+      ],
+      "textSafeArea": {
+        "left": 0,
+        "top": 0,
+        "width": 0.55,
+        "height": 0.65
+      }
+    }
+  ],
+  "implementationNotes": [
+    "아이콘은 fitCenter로 표시하고 앱에서 배경 타일과 터치 영역을 별도로 만든다.",
+    "배너는 3:1 비율로 전체 구도를 보존한다. 다른 비율에는 무조건 centerCrop하지 않는다.",
+    "문구·버튼·링·진행률·배지는 이미지에 합치지 않는다.",
+    "식사 사진·건강 수치·차트는 사용자 데이터와 실제 기능으로 채운다.",
+    "원본 PNG는 고해상도 보관본이다. APK 통합 시 실제 표시 크기에 맞춘 리소스 내보내기·최적화를 진행한다."
+  ]
+}

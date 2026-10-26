@@ -166,6 +166,7 @@ class PcSync private constructor(private val context: Context) {
                 habit.copyFrom(data)
                 app.habitList.update(listOf(habit))
                 val json = records.getValue(key)
+                if (json.optString("category") == "project") routine.ensureProjectCategory()
                 routine.assign(uuid, if (json.isNull("category")) null else json.getString("category"))
                 val desired = records.filterKeys { it.startsWith("entry:$uuid:") }.mapKeys { LocalDate.fromUnixTime(it.key.substringAfterLast(':').toLong()) }
                 habit.originalEntries.getKnown().filter { it.date !in desired }.forEach { habit.originalEntries.add(Entry(it.date, Entry.UNKNOWN, "")) }

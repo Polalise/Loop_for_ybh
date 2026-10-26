@@ -18,6 +18,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -82,6 +84,8 @@ class TodayActivity : AppCompatActivity() {
     private lateinit var syncLabel: TextView
     private lateinit var week: LinearLayout
     private lateinit var filters: LinearLayout
+    private lateinit var listContent: LinearLayout
+    private val areaCards = mutableMapOf<String, ShowcaseAreaCard>()
     private var rows = emptyList<Row>()
     private var categories = emptyList<RoutineCategory>()
     private var selectedCategory: String? = null
@@ -106,6 +110,9 @@ class TodayActivity : AppCompatActivity() {
     private val failures = mutableMapOf<Key, Change>()
     private var notificationRequested = false
     private var startup: LoopStartupView? = null
+    private var refreshLifestyle: (() -> Unit)? = null
+    private var refreshProject: (() -> Unit)? = null
+    private var projectDialog: BottomSheetDialog? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val handler = Handler(Looper.getMainLooper())
     private val dayCheck = object : Runnable {
@@ -169,6 +176,12 @@ class TodayActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         HabitsActivityComponent::class.create(parent = app, activityContext = this).themeSwitcher.apply()
+        val dark = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) < 0.5
+        theme.applyStyle(when {
+            dark && app.preferences.isPureBlackEnabled -> R.style.ShowcaseHomeBlack
+            dark -> R.style.ShowcaseHomeDark
+            else -> R.style.ShowcaseHomeLight
+        }, true)
         appliedTheme = app.preferences.theme; appliedPureBlack = app.preferences.isPureBlackEnabled
         currentDay = computeToday(app.preferences.midnightDelayHours, 0); setToday(currentDay)
         selectedDay = savedInstanceState?.getInt("day")?.let { LocalDate(it) } ?: currentDay
@@ -219,7 +232,11 @@ class TodayActivity : AppCompatActivity() {
         }
     }
     override fun onPause() { handler.removeCallbacks(dayCheck); super.onPause() }
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onDestroy() {
+        projectDialog?.dismiss()
+        scope.cancel()
+        super.onDestroy()
+    }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("category", selectedCategory); outState.putInt("day", selectedDay.daysSince2000)
         super.onSaveInstanceState(outState)
@@ -237,39 +254,89 @@ class TodayActivity : AppCompatActivity() {
             isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) > 0.5
             isAppearanceLightNavigationBars = isAppearanceLightStatusBars
         }
-        val header = column().apply { setPadding(dp(20), dp(8), dp(12), dp(4)) }
+        val header = column().apply { setPadding(dp(24), dp(12), dp(12), dp(4)) }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        heading = text("오늘", 26f).apply { setTypeface(typeface, Typeface.BOLD) }
-        val titleGroup = column().apply { addView(heading); addView(text(dateLabel(selectedDay, "M월 d일 E"), 12f, true).apply { tag = "date" }) }
+        heading = text("Loop", 28f).apply { setTypeface(typeface, Typeface.BOLD) }
+        val titleGroup = column().apply {
+            addView(heading)
+            addView(text("오늘도 좋은 하루예요!", 13f, true))
+            addView(text(dateLabel(selectedDay, "M월 d일 E"), 12f, true).apply { tag = "date" })
+        }
         titleRow.addView(titleGroup, LinearLayout.LayoutParams(0, -2, 1f))
         titleRow.addView(icon("calendar", "날짜 선택") { pickDate() })
         titleRow.addView(icon("more", "루틴 관리 메뉴") { management() })
         header.addView(titleRow)
-        val statusRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        summary = text("루틴을 불러오는 중…", 14f).apply { setPadding(0, 0, dp(8), 0) }
+        root.addView(header)
+        week = LinearLayout(this).apply { setPadding(dp(12), dp(6), dp(12), dp(10)) }
+        root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(week) })
+        content = column().apply { setPadding(dp(20), 0, dp(20), dp(24)) }
+        val statusRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, dp(4)) }
+        summary = text("루틴을 불러오는 중…", 12f, true).apply { setPadding(0, 0, dp(8), 0) }
         statusRow.addView(summary, LinearLayout.LayoutParams(0, -2, 1f))
         syncLabel = text("PC 연결", 12f, true).apply {
             minHeight = dp(48); maxWidth = dp(148); gravity = Gravity.CENTER_VERTICAL; isFocusable = true
             setPadding(dp(8), 0, dp(8), 0)
             setOnClickListener { startActivity(Intent(this@TodayActivity, PcConnectionActivity::class.java)) }
         }
-        statusRow.addView(syncLabel); header.addView(statusRow); root.addView(header)
-        week = LinearLayout(this).apply { setPadding(dp(8), 0, dp(8), dp(8)) }
-        root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(week) })
-        filters = LinearLayout(this).apply { setPadding(dp(16), 0, dp(16), dp(8)) }
-        root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(filters) })
-        content = column().apply { setPadding(dp(16), 0, dp(16), dp(24)) }
+        statusRow.addView(syncLabel); content.addView(statusRow)
+        content.addView(button("식사 사진·칼로리 기록") {
+            startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(selectedDay, "yyyy-MM-dd")))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        areaCards.clear()
+        listOf("exercise", "life", "project").forEach { area ->
+            val card = ShowcaseAreaCard(this, area)
+            card.bind("루틴을 불러오는 중…", "", 0, 0, null)
+            areaCards[area] = card
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        }
+        val banner = FrameLayout(this).apply {
+            background = shape(color(R.attr.routineSurface), 20); clipToOutline = true
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
+        // Keep the full 3:1 composition and place live text inside the supplied safe area.
+        banner.addView(ImageView(this).apply {
+            setImageResource(R.drawable.bg_showcase_home); adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            if (darkHome()) setColorFilter(android.graphics.Color.parseColor("#586279"), android.graphics.PorterDuff.Mode.MULTIPLY)
+        }, FrameLayout.LayoutParams(-1, -2))
+        banner.addView(text("작은 루틴이\n큰 변화를 만듭니다.", 15f).apply {
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(16), dp(14), dp(4), dp(12))
+            maxWidth = ((resources.displayMetrics.widthPixels - dp(40)) * 0.60f).toInt()
+        }, FrameLayout.LayoutParams(-2, -2))
+        content.addView(banner, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(24) })
+        content.addView(text("바로 체크하기", 18f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) })
+        filters = LinearLayout(this).apply { setPadding(0, dp(8), 0, dp(12)) }
+        content.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(filters) })
+        listContent = column()
+        content.addView(listContent)
         scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val nav = LinearLayout(this).apply {
-            setBackgroundColor(color(R.attr.routineSurface)); setPadding(dp(12), dp(4), dp(12), dp(4))
+            setBackgroundColor(color(R.attr.routineSurface)); setPadding(dp(12), dp(8), dp(12), dp(8))
         }
         listOf(
-            "오늘" to { selectDay(currentDay) },
-            "기록" to { startActivity(Intent(this, ListHabitsActivity::class.java)) },
+            "오늘" to {
+                selectedCategory = null; selectDay(currentDay); updateFilters(); reconcile()
+                scroll.smoothScrollTo(0, 0)
+            },
+            "기록" to { startActivity(Intent(this, ReportActivity::class.java).putExtra("day", selectedDay.daysSince2000)) },
             "설정" to { management() }
         ).forEachIndexed { index, (label, action) ->
-            nav.addView(button(label, index == 0, action), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+            val active = index == 0
+            val ink = color(if (active) R.attr.routinePrimary else R.attr.routineMuted)
+            nav.addView(column().apply {
+                gravity = Gravity.CENTER; minimumHeight = dp(56)
+                isClickable = true; isFocusable = true; isSelected = active
+                contentDescription = "$label${if (active) ", 선택됨" else ""}"
+                val selectable = android.util.TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackground, selectable, true)
+                setBackgroundResource(selectable.resourceId)
+                addView(ShowcaseNavIcon(this@TodayActivity, listOf("home", "records", "settings")[index], ink), LinearLayout.LayoutParams(dp(24), dp(24)))
+                addView(text(label, 12f).apply { gravity = Gravity.CENTER; setTextColor(ink); setPadding(0, dp(4), 0, 0) })
+                setOnClickListener { action() }
+                ViewCompat.setStateDescription(this, if (active) "선택됨" else "")
+            }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         root.addView(nav); setContentView(root)
     }
@@ -291,7 +358,7 @@ class TodayActivity : AppCompatActivity() {
         ).show()
     }
     private fun updateHeader() {
-        heading.text = if (selectedDay == currentDay) "오늘" else dateLabel(selectedDay, "M월 d일")
+        heading.text = "Loop"
         heading.contentDescription = dateLabel(selectedDay)
         root.findViewWithTag<TextView>("date").text = dateLabel(selectedDay, "M월 d일 E")
         val daily = rows.filter { it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY }
@@ -313,30 +380,85 @@ class TodayActivity : AppCompatActivity() {
             else -> pcSync.status
         }
         syncLabel.contentDescription = "${pcSync.status}, PC 연결 설정 열기"
+        updateAreaCards()
         week.removeAllViews()
         val first = selectedDay.startOfWeek(DayOfWeek.MONDAY)
         repeat(7) { offset ->
             val day = first.plus(offset)
             week.addView(
                 button("${dateLabel(day, "E")}\n${day.day}", day == selectedDay) { selectDay(day) }.apply {
-                    setPadding(0, dp(6), 0, dp(6)); textSize = 12f
+                    setPadding(0, dp(8), 0, dp(8)); textSize = 12f; cornerRadius = dp(24)
+                    backgroundTintList = ColorStateList.valueOf(color(if (day == selectedDay) R.attr.routineText else R.attr.routineBackground))
+                    setTextColor(color(if (day == selectedDay) R.attr.routineBackground else R.attr.routineMuted))
                     isSelected = day == selectedDay
                     tag = day.daysSince2000
                     contentDescription = "${dateLabel(day)}${if (day == selectedDay) ", 선택됨" else ""}${if (day > currentDay) ", 미래" else ""}"
                 },
-                LinearLayout.LayoutParams(maxOf(dp(48), (resources.displayMetrics.widthPixels - dp(16)) / 7), -2)
+                LinearLayout.LayoutParams(maxOf(dp(48), (resources.displayMetrics.widthPixels - dp(24)) / 7), -2)
             )
         }
     }
     private fun updateFilters() {
         filters.removeAllViews()
-        (listOf(RoutineCategory("all", "전체")) + categories + RoutineCategory("none", "미분류")).forEach { category ->
+        (listOf(RoutineCategory("all", "전체"), RoutineCategory("lifestyle", "생활 전체")) + categories + RoutineCategory("none", "미분류")).forEach { category ->
             val active = (selectedCategory ?: "all") == category.id
             filters.addView(
                 button(category.name, active) {
                     selectedCategory = category.id.takeUnless { it == "all" }; updateFilters(); reconcile()
                 }.apply { isSelected = active; contentDescription = "${category.name} 분류${if (active) ", 선택됨" else ""}" },
                 LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4) }
+            )
+        }
+    }
+    private fun darkHome() = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) < 0.5
+
+    private fun updateAreaCards() {
+        fun reveal(category: String) {
+            selectedCategory = category
+            updateFilters(); reconcile()
+            scroll.post { scroll.smoothScrollTo(0, (filters.parent as android.view.View).top - dp(32)) }
+        }
+        val exercise = rows.filter { it.category == "exercise" }
+        val planned = exercise.filter {
+            RoutineRepository.isWorkoutDue(it.habit.uuid, selectedDay) ||
+                (RoutineRepository.workoutDay(it.habit.uuid) == null && it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY)
+        }
+        val exerciseDone = planned.count { displayCompleted(it) }
+        val dayName = if (selectedDay == currentDay) "오늘" else "선택일"
+        areaCards["exercise"]?.bind(
+            if (exercise.isEmpty()) "나의 운동 루틴" else "등록된 운동 ${exercise.size}개",
+            when {
+                selectedDay > currentDay -> "예정된 날짜 · 기록 전"
+                exercise.isEmpty() -> "아직 등록된 루틴이 없어요"
+                planned.isEmpty() -> "$dayName 예정 없음 · 보충 기록 가능"
+                else -> "$dayName 예정 $exerciseDone / ${planned.size} 완료"
+            }, exerciseDone, planned.size
+        ) {
+            val programs = exercise.filter { RoutineDescription.parse(it.habit.description).exercises.isNotEmpty() }
+            val scheduled = programs.filter { RoutineRepository.isWorkoutDue(it.habit.uuid, selectedDay) }
+            when {
+                scheduled.size == 1 -> showDetails(scheduled.single())
+                programs.isNotEmpty() -> sheet("운동 선택", "선택한 날짜에 기록할 운동을 골라 주세요.", programs.map { program -> program.habit.name to { showDetails(program) } })
+                else -> reveal("exercise")
+            }
+        }
+        for ((area, group, category) in listOf(
+            Triple("life", rows.filter { it.category in listOf("nutrition", "life") }, "lifestyle"),
+            Triple("project", rows.filter { it.category == "project" }, "project")
+        )) {
+            val daily = group.filter { it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY && (area != "project" || !it.habit.isNumerical) }
+            val done = daily.count { displayCompleted(it) }
+            areaCards[area]?.bind(
+                if (area == "life") "식단과 일상의 작은 습관" else "집중해서 쌓는 나의 목표",
+                when {
+                    area == "project" && group.isEmpty() -> "첫 매일 작업을 추가해 보세요"
+                    group.isEmpty() -> "아직 등록된 루틴이 없어요"
+                    selectedDay > currentDay -> "예정된 날짜 · 기록 전"
+                    area == "project" -> "매일 작업 $done / ${daily.size} 완료 · 집중 시간 기록"
+                    daily.isEmpty() -> "주기 목표 ${group.size}개 · 상세에서 확인"
+                    else -> "매일 $done / ${daily.size} 완료${if (daily.size < group.size) " · 주기 목표 별도" else ""}"
+                }, done, daily.size,
+                ({ if (area == "life") showLifestyle() else showProject() })
             )
         }
     }
@@ -414,18 +536,15 @@ class TodayActivity : AppCompatActivity() {
         else -> "미기록"
     }
     private fun reconcile() {
-        val visible = rows.filter { selectedCategory == null || it.category == selectedCategory || (selectedCategory == "none" && it.category == null) }
+        val visible = rows.filter { selectedCategory == null || it.category == selectedCategory || (selectedCategory == "none" && it.category == null) || (selectedCategory == "lifestyle" && it.category in listOf("nutrition", "life")) }
         val ids = visible.map { it.habit.uuid!! }
         // Reuse the same row and check views on every write, preserving focus and scroll.
-        if (holders.keys.toList() != ids || content.childCount == 0) {
-            content.removeAllViews(); holders.clear()
-            content.addView(button("식사 사진·칼로리 기록") {
-                startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(selectedDay, "yyyy-MM-dd")))
-            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        if (holders.keys.toList() != ids || listContent.childCount == 0) {
+            listContent.removeAllViews(); holders.clear()
             if (visible.isEmpty()) {
-                content.addView(text(if (rows.isEmpty()) "작은 실천부터 시작해요" else "이 분류는 아직 비어 있어요", 20f).apply { setPadding(dp(8), dp(32), 0, dp(12)) })
-                content.addView(text(if (rows.isEmpty()) "나에게 맞는 루틴을 추가하고, 하루의 기록을 쌓아 보세요." else "다른 분류를 선택하거나 루틴의 분류를 바꿔 보세요.", 15f, true))
-                content.addView(
+                listContent.addView(text(if (rows.isEmpty()) "작은 실천부터 시작해요" else "이 분류는 아직 비어 있어요", 20f).apply { setPadding(dp(8), dp(32), 0, dp(12)) })
+                listContent.addView(text(if (rows.isEmpty()) "나에게 맞는 루틴을 추가하고, 하루의 기록을 쌓아 보세요." else "다른 분류를 선택하거나 루틴의 분류를 바꿔 보세요.", 15f, true))
+                listContent.addView(
                     button(if (rows.isEmpty()) "기본 루틴 추가" else "전체 보기", true) {
                         if (rows.isEmpty()) confirmTemplate() else { selectedCategory = null; updateFilters(); reconcile() }
                     }
@@ -433,17 +552,231 @@ class TodayActivity : AppCompatActivity() {
             }
             visible.forEach { row ->
                 val holder = RowView(row); holders[row.habit.uuid!!] = holder
-                content.addView(holder.container, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+                listContent.addView(holder.container, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             }
-            if (visible.isNotEmpty() && rows.size <= 8) content.addView(text("작은 격자는 선택한 날까지 최근 7일 · 상세에서 범례 보기", 12f, true).apply { setPadding(dp(8), dp(12), dp(8), 0) })
+            if (visible.isNotEmpty() && rows.size <= 8) listContent.addView(text("작은 격자는 선택한 날까지 최근 7일 · 상세에서 범례 보기", 12f, true).apply { setPadding(dp(8), dp(12), dp(8), 0) })
         }
         visible.forEach { holders[it.habit.uuid!!]?.bind(it) }
+        refreshLifestyle?.invoke()
+        refreshProject?.invoke()
     }
 
-    private inner class RowView(initial: Row) {
+    private fun showLifestyle() {
+        val day = selectedDay
+        val context = android.view.ContextThemeWrapper(this,
+            if (darkHome()) R.style.ShowcaseLifestyleDark else R.style.ShowcaseLifestyleLight)
+        val dialog = BottomSheetDialog(this)
+        val panel = column().apply { setBackgroundColor(color(R.attr.routineBackground)) }
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(20), dp(12), dp(12), dp(8))
+        }
+        header.addView(column().apply {
+            addView(text("생활 관리", 22f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) })
+            addView(text(dateLabel(day), 12f, true))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(icon("close", "생활 관리 닫기") { dialog.dismiss() })
+        panel.addView(header)
+        val dashboard = LifestyleDashboardView(context) {
+            startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(day, "yyyy-MM-dd")))
+        }
+        val listHolders = mutableMapOf<String, RowView>()
+        val manage = { startActivity(Intent(this, ListHabitsActivity::class.java)) }
+        fun value(row: Row?, date: LocalDate): Double? {
+            if (row == null || date > currentDay) return null
+            val v = if (date == selectedDay) displayValue(row) else row.habit.originalEntries.get(date).value
+            return if (v < 0 || v == Entry.SKIP || v == Entry.UNKNOWN) null else v / 1000.0
+        }
+        fun metric(row: Row?): LifestyleDashboardView.Metric? = row?.let {
+            LifestyleDashboardView.Metric(it.habit.name, value(it, day), it.habit.unit,
+                it.habit.targetValue.takeIf { goal -> goal > 0 && it.habit.targetType == org.isoron.uhabits.core.models.NumericalHabitType.AT_LEAST },
+                if (day <= currentDay) ({ editNumber(it.habit, day) }) else null)
+        }
+        refreshLifestyle = {
+            if (selectedDay != day) dialog.dismiss() else {
+                val group = rows.filter { it.category == "nutrition" || it.category == "life" }
+                val food = group.filter { it.category == "nutrition" }
+                val daily = food.filter { it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY }
+                val metricRows = group + rows.filter { it.category != "nutrition" && it.category != "life" }
+                val walk = metricRows.firstOrNull { it.habit.isNumerical && it.habit.unit.lowercase(Locale.ROOT) in listOf("걸음", "보", "steps") }
+                val weight = metricRows.firstOrNull { it.habit.isNumerical && it.habit.name.contains("체중") && it.habit.unit.lowercase(Locale.ROOT) == "kg" }
+                val sleep = metricRows.firstOrNull { it.habit.isNumerical && it.habit.name.contains("수면") }
+                val description = when {
+                    food.isEmpty() -> "등록된 식단 루틴이 없어요.\n사진으로 식사 기록을 시작할 수 있어요."
+                    daily.isEmpty() -> "주기 목표 ${food.size}개 · 아래 루틴에서 확인해요."
+                    else -> "매일 루틴 ${daily.count { displayCompleted(it) }} / ${daily.size} 완료${if (food.size > daily.size) " · 주기 목표 별도" else ""}"
+                }
+                val dates = (6 downTo 0).map { day.minus(it) }
+                dashboard.bind(description, metric(walk), metric(weight), metric(sleep), dates.map { value(walk, it) },
+                    dates.map { dateLabel(it, "d\nE") to dateLabel(it) }, manage)
+                if (listHolders.keys.toList() != group.map { it.habit.uuid!! } || dashboard.routines.childCount == 0) {
+                    dashboard.routines.removeAllViews(); listHolders.clear()
+                    if (group.isEmpty()) {
+                        dashboard.routines.addView(text("식단·생활 루틴을 등록하면 여기서 바로 체크할 수 있어요.", 14f, true))
+                        dashboard.routines.addView(button("루틴 관리", action = manage))
+                    }
+                    group.forEach { row ->
+                        val holder = RowView(row, context)
+                        listHolders[row.habit.uuid!!] = holder
+                        dashboard.routines.addView(holder.container, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+                    }
+                }
+                group.forEach { listHolders[it.habit.uuid!!]?.bind(it) }
+            }
+        }
+        panel.addView(NestedScrollView(this).apply { isFillViewport = true; addView(dashboard) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        dialog.setContentView(panel)
+        dialog.setOnDismissListener { refreshLifestyle = null }
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
+            sheet.layoutParams = sheet.layoutParams.apply { height = ((root.height - root.paddingTop - root.paddingBottom) * 0.94f).toInt() }
+            dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED; dialog.behavior.skipCollapsed = true
+            dialog.window?.let { window ->
+                window.navigationBarColor = color(R.attr.routineBackground)
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !darkHome()
+            }
+        }
+        refreshLifestyle?.invoke()
+        dialog.show()
+    }
+
+    private fun showProject() {
+        val day = selectedDay
+        val context = android.view.ContextThemeWrapper(this,
+            if (darkHome()) R.style.ShowcaseProjectDark else R.style.ShowcaseProjectLight)
+        projectDialog?.dismiss()
+        val dialog = BottomSheetDialog(this).also { projectDialog = it }
+        val panel = column().apply { setBackgroundColor(color(R.attr.routineBackground)) }
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(20), dp(12), dp(12), dp(8))
+        }
+        header.addView(column().apply {
+            addView(text("프로젝트", 22f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) })
+            addView(text(dateLabel(day), 12f, true))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(icon("close", "프로젝트 닫기") { dialog.dismiss() })
+        panel.addView(header)
+        val dashboard = ProjectDashboardView(context, { createProjectRoutine(false) }, {
+            val available = rows.filter { it.category != "project" }
+            sheet("기존 루틴 연결", "선택한 루틴의 분류를 프로젝트로 변경해요. 기존 기록과 주기는 유지돼요.",
+                available.map { row -> row.habit.name to { work { repository.ensureProjectCategory(); repository.assign(row.habit.uuid!!, "project") } } })
+        })
+        val listHolders = mutableMapOf<String, RowView>()
+        refreshProject = {
+            if (selectedDay != day) dialog.dismiss() else {
+                val group = rows.filter { it.category == "project" }
+                val focus = group.firstOrNull { it.habit.isNumerical && it.habit.name.contains("집중") && it.habit.unit == "분" }
+                val tasks = group.filter { it != focus }
+                val daily = tasks.filter { !it.habit.isNumerical && it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY }
+                fun minutes(date: LocalDate): Double? {
+                    if (focus == null || date > currentDay) return null
+                    val value = if (date == day) displayValue(focus) else focus.habit.originalEntries.get(date).value
+                    return if (value < 0 || value == Entry.SKIP || value == Entry.UNKNOWN) null else value / 1000.0
+                }
+                fun number(value: Double) = java.text.NumberFormat.getNumberInstance(Locale.KOREAN).apply { maximumFractionDigits = 1 }.format(value)
+                val recent = (6 downTo 0).joinToString("   ") { offset ->
+                    val date = day.minus(offset)
+                    "${dateLabel(date, "M/d")} ${minutes(date)?.let { "${number(it)}분" } ?: "–"}"
+                }
+                dashboard.bind(daily.count { displayCompleted(it) }, daily.size,
+                    minutes(day)?.let { "${number(it)} 분" },
+                    focus?.let { "${it.habit.name} · 하루 목표 ${number(it.habit.targetValue)}분\n실제로 집중한 시간을 직접 입력해요." }
+                        ?: "하루 목표를 정하고 실제 집중한 시간을 기록해요.",
+                    recent, focus != null, day <= currentDay,
+                    { if (focus == null) createProjectRoutine(true) else editProjectFocus(focus.habit, day) })
+                if (listHolders.keys.toList() != tasks.map { it.habit.uuid!! } || dashboard.tasks.childCount == 0) {
+                    dashboard.tasks.removeAllViews(); listHolders.clear()
+                    if (tasks.isEmpty()) dashboard.tasks.addView(text("등록된 매일 작업이 없어요.\n작게 시작할 수 있는 작업을 추가해 보세요.", 14f, true))
+                    tasks.forEach { row ->
+                        val holder = RowView(row, context)
+                        listHolders[row.habit.uuid!!] = holder
+                        dashboard.tasks.addView(holder.container, LinearLayout.LayoutParams(-1, -2))
+                    }
+                }
+                tasks.forEach { listHolders[it.habit.uuid!!]?.bind(it) }
+            }
+        }
+        panel.addView(NestedScrollView(this).apply { isFillViewport = true; addView(dashboard) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        dialog.setContentView(panel)
+        dialog.setOnDismissListener { refreshProject = null; projectDialog = null }
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
+            sheet.layoutParams = sheet.layoutParams.apply { height = ((root.height - root.paddingTop - root.paddingBottom) * 0.94f).toInt() }
+            dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED; dialog.behavior.skipCollapsed = true
+            dialog.window?.let { window ->
+                window.navigationBarColor = color(R.attr.routineBackground)
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !darkHome()
+            }
+        }
+        refreshProject?.invoke()
+        dialog.show()
+    }
+
+    private fun editProjectFocus(habit: Habit, day: LocalDate) {
+        if (day > currentDay || supportFragmentManager.findFragmentByTag("projectNumber") != null) return
+        val entry = habit.originalEntries.get(day)
+        org.isoron.uhabits.activities.common.dialogs.NumberDialog().apply {
+            arguments = Bundle().apply {
+                putDouble("value", entry.value / 1000.0)
+                putString("notes", entry.notes)
+                putInt("color", color(R.attr.routinePrimary))
+            }
+            onToggle = { value, notes -> saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, day) }
+        }.show(supportFragmentManager, "projectNumber")
+    }
+
+    private fun createProjectRoutine(focus: Boolean) {
+        val fields = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
+        val name = EditText(this).apply {
+            hint = if (focus) "하루 집중 목표(분)" else "작업 이름"
+            contentDescription = hint
+            inputType = if (focus) android.text.InputType.TYPE_CLASS_NUMBER else android.text.InputType.TYPE_CLASS_TEXT
+            minHeight = dp(48); setSingleLine()
+        }
+        val notes = EditText(this).apply { hint = "설명 (선택)"; contentDescription = hint; minHeight = dp(48) }
+        fields.addView(text(if (focus) "실제로 집중한 시간을 분 단위로 직접 기록해요." else "매일 반복하는 작업이에요. 완료와 메모는 날짜별로 저장돼요.", 14f, true))
+        fields.addView(name); if (!focus) fields.addView(notes)
+        val dialog = MaterialAlertDialogBuilder(this).setTitle(if (focus) "집중 루틴 추가" else "매일 작업 추가")
+            .setView(fields).setNegativeButton("취소", null).setPositiveButton("추가", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val value = name.text.toString().trim()
+                val goal = value.toDoubleOrNull()
+                val noteValue = notes.text.toString().trim()
+                if (value.isEmpty() || (focus && (goal == null || goal < 1 || goal > 1440))) {
+                    name.error = if (focus) "1~1440분 사이의 목표를 입력해 주세요" else "작업 이름을 입력해 주세요"
+                } else if (!busy) {
+                    busy = true
+                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                    scope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { modelLock.withLock {
+                                repository.ensureProjectCategory()
+                                val habit = app.modelFactory.buildHabit().apply {
+                                    this.name = if (focus) "집중 시간" else value
+                                    description = noteValue
+                                    frequency = org.isoron.uhabits.core.models.Frequency.DAILY
+                                    color = org.isoron.uhabits.core.models.PaletteColor(7)
+                                    if (focus) { type = org.isoron.uhabits.core.models.HabitType.NUMERICAL; unit = "분"; targetValue = goal!! }
+                                }
+                                app.habitList.add(habit)
+                                try { repository.assign(habit.uuid!!, "project"); habit.recompute() }
+                                catch (error: Exception) { app.habitList.remove(habit); throw error }
+                            } }
+                            load(); schedulePcSync(); dialog.dismiss()
+                        } catch (error: CancellationException) { throw error }
+                        catch (error: Exception) { name.error = "저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요." }
+                        finally { busy = false; dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled = true }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private inner class RowView(initial: Row, private val rowContext: android.content.Context = this@TodayActivity) {
         var row = initial
         val container = LinearLayout(this@TodayActivity).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(10), dp(4), dp(10)) }
-        val check = RoutineIcon(this@TodayActivity, "check").apply {
+        val check = RoutineIcon(rowContext, "check").apply {
             isClickable = true; isFocusable = true
             setOnClickListener {
                 if (selectedDay > currentDay) return@setOnClickListener
@@ -453,7 +786,7 @@ class TodayActivity : AppCompatActivity() {
         }
         val title = text(initial.habit.name, 16f).apply { setTypeface(typeface, Typeface.BOLD) }
         val metadata = text("", 12f, true)
-        val history = RoutineHistory(this@TodayActivity)
+        val history = RoutineHistory(rowContext)
         val details = column().apply {
             minimumHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), dp(2), dp(4), dp(2)); isClickable = true; isFocusable = true
@@ -502,7 +835,7 @@ class TodayActivity : AppCompatActivity() {
             }
             history.values = row.history.toMutableList().apply { if (!row.habit.isNumerical && pending.containsKey(key(row))) this[6] = value }
             history.invalidate()
-            val target = color(if (complete) R.attr.routineCompleted else R.attr.routineSurface)
+            val target = org.isoron.uhabits.utils.StyledResources(rowContext).getColor(if (complete) R.attr.routineCompleted else R.attr.routineSurface)
             val previous = (container.background as? GradientDrawable)?.color?.defaultColor
             if (previous != target) {
                 if (previous != null && ValueAnimator.areAnimatorsEnabled()) {
@@ -619,14 +952,31 @@ class TodayActivity : AppCompatActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
             contentDescription = "운동·루틴 메모"
         }
-        val container = column().apply { setPadding(dp(20), 0, dp(20), 0); addView(input) }
+        // Keep the native dialog's action panel outside the resizable, scrollable content.
+        val container = column().apply {
+            setPadding(dp(20), 0, dp(20), dp(8))
+            addView(text(habit.name, 14f, true))
+            addView(input)
+        }
+        val editorBody = NestedScrollView(this).apply { addView(container) }
         val editor = MaterialAlertDialogBuilder(this)
             .setTitle("${dateLabel(day, "M월 d일")} 메모")
-            .setMessage(habit.name)
-            .setView(container)
+            .setView(editorBody)
             .setNegativeButton("취소", null)
             .setPositiveButton("저장", null)
-            .show()
+            .create()
+        editor.window?.apply {
+            clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        editor.show()
+        val actionColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(color(R.attr.routinePrimary), color(R.attr.routineMuted))
+        )
+        listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
+            editor.getButton(it).setTextColor(actionColors)
+        }
         editor.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 input.error = null
                 input.isEnabled = false
@@ -648,12 +998,17 @@ class TodayActivity : AppCompatActivity() {
         }
     }
     private fun showDetails(row: Row) {
+        val parsed = RoutineDescription.parse(row.habit.description)
+        val workout = parsed.exercises.isNotEmpty()
+        val detailContext = if (workout) android.view.ContextThemeWrapper(this,
+            if (darkHome()) R.style.ShowcaseWorkoutDark else R.style.ShowcaseWorkoutLight) else this
+        val detailColors = org.isoron.uhabits.utils.StyledResources(detailContext)
         val dialog = BottomSheetDialog(this)
         val panel = column().apply { setBackgroundColor(color(R.attr.routineSurface)) }
         val day = selectedDay
         val header = column().apply { setPadding(dp(20), dp(4), dp(12), dp(4)) }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        titleRow.addView(text(row.habit.name, 20f).apply {
+        titleRow.addView(text(if (workout) "운동" else row.habit.name, 20f).apply {
             setTypeface(typeface, Typeface.BOLD)
             ViewCompat.setAccessibilityHeading(this, true)
         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -683,7 +1038,8 @@ class TodayActivity : AppCompatActivity() {
                 } else Snackbar.make(root, "메모를 저장했어요", Snackbar.LENGTH_SHORT).show()
             }
         }) else null
-        val body = RoutineDetailView(this)
+        val body = RoutineDetailView(detailContext)
+        if (workout) body.workoutBanner(row.habit.name, parsed.exercises.size, status)
         val plannedDay = RoutineRepository.workoutDay(row.habit.uuid)
         val summary = plannedDay?.let {
             val weekday = when (it) {
@@ -701,7 +1057,7 @@ class TodayActivity : AppCompatActivity() {
                 .filter { it.isNotBlank() }.joinToString(" · ")
         }
         body.description(row.habit.description, summary, memoAction)
-        val records = RoutineDetailView(this)
+        val records = RoutineDetailView(detailContext)
         records.heading("최근 기록")
         records.addView(text("${dateLabel(day.minus(6), "M/d")} – ${dateLabel(day, "M/d")} · 최근 7일", 14f))
         val datedHistory = LinearLayout(this)
@@ -720,7 +1076,7 @@ class TodayActivity : AppCompatActivity() {
         records.addView(datedHistory, LinearLayout.LayoutParams(-1, -2))
         records.addView(text("완료 ${row.history.count { it == Entry.YES_MANUAL }}일", 14f, true))
         records.heading("${dateLabel(day, "M월 d일")} 메모")
-        val memoContent = RoutineDetailView(this).apply { setPadding(0, 0, 0, 0) }
+        val memoContent = RoutineDetailView(detailContext).apply { setPadding(0, 0, 0, 0) }
         refreshMemo = {
             memoContent.removeAllViews()
             memoContent.prose(row.habit.originalEntries.get(day).notes.ifBlank { "아직 남긴 메모가 없어요." })
@@ -743,8 +1099,8 @@ class TodayActivity : AppCompatActivity() {
             recordScroll.visibility = if (record) android.view.View.VISIBLE else android.view.View.GONE
             listOf(guideTab to !record, recordTab to record).forEach { (tab, active) ->
                 tab.isSelected = active
-                tab.backgroundTintList = ColorStateList.valueOf(color(if (active) R.attr.routineCompleted else R.attr.routineSurface))
-                tab.setTextColor(color(if (active) R.attr.routineText else R.attr.routineMuted))
+                tab.backgroundTintList = ColorStateList.valueOf(detailColors.getColor(if (active) R.attr.routineCompleted else R.attr.routineSurface))
+                tab.setTextColor(detailColors.getColor(if (active) R.attr.routinePrimary else R.attr.routineMuted))
                 tab.contentDescription = "${tab.text}${if (active) ", 선택됨" else ""}"
             }
         }
@@ -766,6 +1122,10 @@ class TodayActivity : AppCompatActivity() {
             footer.addView(button(recordAction, true) {
                 dialog.dismiss()
                 if (row.habit.isNumerical) editNumber(row.habit, day) else saveEntry(row.habit, if (displayValue(row) == Entry.YES_MANUAL) Entry.UNKNOWN else Entry.YES_MANUAL, day = day)
+            }.apply {
+                backgroundTintList = ColorStateList.valueOf(detailColors.getColor(R.attr.routinePrimary))
+                setTextColor(detailColors.getColor(R.attr.routineOnPrimary))
+                cornerRadius = dp(24)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             if (!row.habit.isNumerical) footer.addView(button("상태") {
                 dialog.dismiss()
@@ -781,6 +1141,10 @@ class TodayActivity : AppCompatActivity() {
         dialog.setContentView(panel)
         dialog.setOnShowListener {
             val sheet = dialog.findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
+            dialog.window?.let { window ->
+                window.navigationBarColor = color(R.attr.routineSurface)
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !darkHome()
+            }
             // Use the activity's inset-safe height; header and actions never scroll away.
             val available = root.height - root.paddingTop - root.paddingBottom
             sheet.layoutParams = sheet.layoutParams.apply { height = (available * 0.94f).toInt() }

@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MAX_BODY = 16 * 1024 * 1024
-CATEGORIES = {None, "exercise", "nutrition", "life"}
+CATEGORIES = {None, "exercise", "nutrition", "life", "project"}
 
 
 def encode(value):
