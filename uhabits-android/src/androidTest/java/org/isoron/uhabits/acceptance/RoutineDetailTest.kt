@@ -5,6 +5,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.contrib.PickerActions
 import androidx.test.espresso.matcher.ViewMatchers.withClassName
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -145,9 +148,13 @@ class RoutineDetailTest {
             input.click()
             assertTrue(device.wait(Until.hasObject(By.pkg("com.android.inputmethod.latin")), 5000))
             shot("memo-keyboard")
-            tap("저장")
+            // Let the IME finish closing before Espresso injects the save-button tap.
+            device.pressBack()
+            assertTrue(device.wait(Until.gone(By.pkg("com.android.inputmethod.latin")), 5000))
+            // UiAutomator idle waits can outlast the short Snackbar; check it immediately.
+            onView(withText("저장")).perform(click())
+            onView(withText("메모를 저장했어요")).check(matches(isDisplayed()))
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 15000))
-            assertTrue(device.wait(Until.hasObject(By.text("메모를 저장했어요")), 3000))
             assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "detail-memo-confirmation.png")))
             assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
             assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))

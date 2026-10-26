@@ -4,6 +4,8 @@ package org.isoron.uhabits.acceptance
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.SystemClock
 import android.util.Base64
 import androidx.core.content.FileProvider
@@ -40,15 +42,27 @@ class MealShowcaseTest {
     private val pairingFile get() = File(context.noBackupFilesDir, "pc-sync.json")
     private var pairing: ByteArray? = null
     private var initial = emptySet<String>()
+    private var createdPhoto = false
     private val photoFile get() = File(context.getExternalFilesDir(null), "meal-showcase-test.jpg")
     @Before fun isolate() {
         require(android.os.Build.FINGERPRINT.contains("generic"))
         initial = store.all().map { it.id }.toSet()
         pairing = pairingFile.takeIf { it.exists() }?.readBytes()
         runBlocking { PcSync.get(context).disconnect() }
-        require(photoFile.exists())
+        if (!photoFile.exists()) {
+            // Deterministic import fixture; never sent for recognition or presented as a real meal.
+            val bitmap = Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)
+            try {
+                bitmap.eraseColor(Color.rgb(220, 235, 225))
+                photoFile.outputStream().use { require(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+                createdPhoto = true
+            } finally {
+                bitmap.recycle()
+            }
+        }
     }
     @After fun cleanup() {
+        if (createdPhoto) photoFile.delete()
         store.all().filter { it.id !in initial }.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it.id)) }
         runBlocking { PcSync.get(context).disconnect() }
         pairing?.let { pairingFile.writeBytes(it) } ?: pairingFile.delete()
