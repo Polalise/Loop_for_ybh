@@ -172,17 +172,16 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
     }
 
     private fun parseIntents() {
-        if (intent == null) return
-        if (intent.action == ACTION_EDIT) {
-            val habitId = intent.extras?.getLong("habit")
-            val timestampMillis = intent.extras?.getLong("timestamp")
-            if (habitId != null && timestampMillis != null) {
-                val habit = appComponent.habitList.getById(habitId)!!
-                val date = LocalDate.fromUnixTime(timestampMillis)
-                component.listHabitsBehavior.onEdit(habit, date, 0f, 0f)
-            }
-        }
-        intent = null
+        val incoming = intent ?: return
+        if (incoming.action != ACTION_EDIT || !incoming.hasExtra("habit") || !incoming.hasExtra("timestamp")) return
+        val habitId = incoming.getLongExtra("habit", -1)
+        val timestampMillis = incoming.getLongExtra("timestamp", 0)
+        // Consume only the one-shot payload. Keep the non-null launch intent and its action.
+        incoming.removeExtra("habit")
+        incoming.removeExtra("timestamp")
+        val habit = appComponent.habitList.getById(habitId) ?: return
+        val date = LocalDate.fromUnixTime(timestampMillis)
+        component.listHabitsBehavior.onEdit(habit, date, 0f, 0f)
     }
 
     override fun onNewIntent(intent: Intent?) {

@@ -1,0 +1,2474 @@
+{
+  "schema": 1,
+  "date": "2026-10-26",
+  "deadline_utc": "2026-10-26T20:46:18Z",
+  "reference": {
+    "path": "F:\\DevSpace\\Loop_for_ybh\\outputs\\visual-concepts-gpt-20261025\\00-loop-ui-showcase.png",
+    "sha256": "488ef467c40b7eeb36e10236c9782b818da659544a9fb03f3a71d76b16e64f25",
+    "origin": "User-approved Loop Showcase, existing generated project reference; inspected directly. No third-party website assets."
+  },
+  "approved_assets": "design/assets/showcase-v1/manifest.json; design/assets/meal-photo-v1/manifest.json",
+  "scope_note": "Inventory is not a claim of screen verification. Existing main-folder uncommitted design-alignment work is preserved and not imported into this worktree. App-owned surfaces follow Showcase; OS-owned permission/camera/document UIs keep platform behavior.",
+  "activities": [
+    {
+      "name": ".activities.habits.edit.EditHabitActivity",
+      "theme": null,
+      "exported": "true",
+      "label": null
+    },
+    {
+      "name": ".activities.habits.list.ListHabitsActivity",
+      "theme": null,
+      "exported": "true",
+      "label": "@string/main_activity_title"
+    },
+    {
+      "name": ".activities.today.TodayActivity",
+      "theme": "@style/LoopStartingTheme",
+      "exported": "false",
+      "label": null
+    },
+    {
+      "name": ".activities.today.ReportActivity",
+      "theme": null,
+      "exported": "false",
+      "label": null
+    },
+    {
+      "name": ".activities.today.PcConnectionActivity",
+      "theme": null,
+      "exported": "false",
+      "label": null
+    },
+    {
+      "name": ".meals.MealActivity",
+      "theme": null,
+      "exported": "false",
+      "label": null
+    },
+    {
+      "name": ".activities.habits.show.ShowHabitActivity",
+      "theme": null,
+      "exported": null,
+      "label": "@string/title_activity_show_habit"
+    },
+    {
+      "name": ".activities.settings.SettingsActivity",
+      "theme": null,
+      "exported": null,
+      "label": "@string/settings"
+    },
+    {
+      "name": ".activities.intro.IntroActivity",
+      "theme": "@style/Theme.AppCompat.Light.NoActionBar",
+      "exported": null,
+      "label": ""
+    },
+    {
+      "name": ".widgets.activities.HabitPickerDialog",
+      "theme": "@style/Theme.AppCompat.Light.Dialog.Alert",
+      "exported": "true",
+      "label": null
+    },
+    {
+      "name": ".widgets.activities.BooleanHabitPickerDialog",
+      "theme": "@style/Theme.AppCompat.Light.Dialog.Alert",
+      "exported": "true",
+      "label": null
+    },
+    {
+      "name": ".widgets.activities.NumericalHabitPickerDialog",
+      "theme": "@style/Theme.AppCompat.Light.Dialog.Alert",
+      "exported": "true",
+      "label": null
+    },
+    {
+      "name": ".activities.about.AboutActivity",
+      "theme": null,
+      "exported": null,
+      "label": "@string/about"
+    },
+    {
+      "name": ".notifications.SnoozeDelayPickerActivity",
+      "theme": "@android:style/Theme.Translucent.NoTitleBar",
+      "exported": null,
+      "label": null
+    },
+    {
+      "name": ".automation.EditSettingActivity",
+      "theme": null,
+      "exported": "true",
+      "label": "@string/app_name"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "home-001",
+      "group": "home",
+      "surface": "Today dashboard",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "home-002",
+      "group": "home",
+      "surface": "Week/date navigation",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "home-003",
+      "group": "home",
+      "surface": "Routine management action sheet",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "home-004",
+      "group": "home",
+      "surface": "Routine category picker",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "home-005",
+      "group": "home",
+      "surface": "Starter template confirmation",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "home-006",
+      "group": "home",
+      "surface": "Workout selection picker",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "home-007",
+      "group": "home",
+      "surface": "DB export result/error",
+      "source": "activities/today/TodayActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "home",
+      "evidence": []
+    },
+    {
+      "id": "workout-008",
+      "group": "workout",
+      "surface": "Workout guide",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-009",
+      "group": "workout",
+      "surface": "Expanded exercise guidance",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-010",
+      "group": "workout",
+      "surface": "Records/memo tab",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-011",
+      "group": "workout",
+      "surface": "Workout memo form",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-012",
+      "group": "workout",
+      "surface": "Record-state action sheet",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-013",
+      "group": "workout",
+      "surface": "Generic routine detail",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "workout-014",
+      "group": "workout",
+      "surface": "Future date read-only state",
+      "source": "activities/today/{TodayActivity,RoutineDetailView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "workout",
+      "evidence": []
+    },
+    {
+      "id": "lifestyle-015",
+      "group": "lifestyle",
+      "surface": "Lifestyle dashboard",
+      "source": "activities/today/LifestyleDashboardView.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "lifestyle",
+      "evidence": []
+    },
+    {
+      "id": "lifestyle-016",
+      "group": "lifestyle",
+      "surface": "Walk weight sleep detail links",
+      "source": "activities/today/LifestyleDashboardView.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "lifestyle",
+      "evidence": []
+    },
+    {
+      "id": "lifestyle-017",
+      "group": "lifestyle",
+      "surface": "Lifestyle empty state",
+      "source": "activities/today/LifestyleDashboardView.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "lifestyle",
+      "evidence": []
+    },
+    {
+      "id": "project-018",
+      "group": "project",
+      "surface": "Project dashboard",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "project-019",
+      "group": "project",
+      "surface": "Daily task create form",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "project-020",
+      "group": "project",
+      "surface": "Existing routine link picker",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "project-021",
+      "group": "project",
+      "surface": "Focus goal form",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "project-022",
+      "group": "project",
+      "surface": "Focus amount dialog",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "project-023",
+      "group": "project",
+      "surface": "Project empty state",
+      "source": "activities/today/{TodayActivity,ProjectDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "project",
+      "evidence": []
+    },
+    {
+      "id": "report-024",
+      "group": "report",
+      "surface": "Weekly report",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-025",
+      "group": "report",
+      "surface": "Monthly report",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-026",
+      "group": "report",
+      "surface": "All-time report",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-027",
+      "group": "report",
+      "surface": "Archived inclusion",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-028",
+      "group": "report",
+      "surface": "Report empty state",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-029",
+      "group": "report",
+      "surface": "Report load error/retry",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "report-030",
+      "group": "report",
+      "surface": "Routine drill-down",
+      "source": "activities/today/{ReportActivity,ReportDashboardView}.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "report",
+      "evidence": []
+    },
+    {
+      "id": "meal-031",
+      "group": "meal",
+      "surface": "Meal diary",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-032",
+      "group": "meal",
+      "surface": "New meal entry",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-033",
+      "group": "meal",
+      "surface": "Photo-ready state",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-034",
+      "group": "meal",
+      "surface": "Food review",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-035",
+      "group": "meal",
+      "surface": "Meal title form",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-036",
+      "group": "meal",
+      "surface": "Food add/edit form",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ],
+      "functional_evidence": [
+        "MealEditingPrecisionTest 3 passed; data preservation verified separately from pending shared visual form styling."
+      ]
+    },
+    {
+      "id": "meal-037",
+      "group": "meal",
+      "surface": "Food deletion",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-038",
+      "group": "meal",
+      "surface": "Meal management menu",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-039",
+      "group": "meal",
+      "surface": "Analysis consent",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-040",
+      "group": "meal",
+      "surface": "No PC connection state",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-041",
+      "group": "meal",
+      "surface": "Analysis failure/empty result",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-042",
+      "group": "meal",
+      "surface": "Meal deletion confirmation",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-043",
+      "group": "meal",
+      "surface": "Backup export status",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-044",
+      "group": "meal",
+      "surface": "Backup restore confirmation",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-045",
+      "group": "meal",
+      "surface": "Sync conflict choices",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "meal-046",
+      "group": "meal",
+      "surface": "Busy state/back/reentry",
+      "source": "meals/MealActivity.kt",
+      "owner": "app",
+      "priority": "P0",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "meal",
+      "evidence": []
+    },
+    {
+      "id": "pc-047",
+      "group": "pc",
+      "surface": "PC connection unpaired",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "pc-048",
+      "group": "pc",
+      "surface": "PC connection paired",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "pc-049",
+      "group": "pc",
+      "surface": "Connection import",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "pc-050",
+      "group": "pc",
+      "surface": "Sync busy/progress",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "pc-051",
+      "group": "pc",
+      "surface": "Sync failure/retry",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "pc-052",
+      "group": "pc",
+      "surface": "Record conflict choices",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "pc-053",
+      "group": "pc",
+      "surface": "Disconnect confirmation",
+      "source": "activities/today/PcConnectionActivity.kt",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "pc",
+      "evidence": []
+    },
+    {
+      "id": "habits-054",
+      "group": "habits",
+      "surface": "Routine list",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "habits-055",
+      "group": "habits",
+      "surface": "Routine list empty",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-056",
+      "group": "habits",
+      "surface": "Filter and sort menus",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-057",
+      "group": "habits",
+      "surface": "Multi-select action mode",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-058",
+      "group": "habits",
+      "surface": "Boolean routine create/edit",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "habits-059",
+      "group": "habits",
+      "surface": "Numeric routine create/edit",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "habits-060",
+      "group": "habits",
+      "surface": "Habit type picker",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-061",
+      "group": "habits",
+      "surface": "Frequency picker",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "habits-062",
+      "group": "habits",
+      "surface": "Weekday picker",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-063",
+      "group": "habits",
+      "surface": "Reminder time chooser",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-064",
+      "group": "habits",
+      "surface": "Habit color picker",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-065",
+      "group": "habits",
+      "surface": "Habit deletion confirmation",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "habits-066",
+      "group": "habits",
+      "surface": "Archive/unarchive action",
+      "source": "activities/habits/{list,edit}/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "habits",
+      "evidence": []
+    },
+    {
+      "id": "history-067",
+      "group": "history",
+      "surface": "Habit overview",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "history-068",
+      "group": "history",
+      "surface": "Score/frequency/streak charts",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "history-069",
+      "group": "history",
+      "surface": "History grid editing",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "history-070",
+      "group": "history",
+      "surface": "Boolean record popup",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "history-071",
+      "group": "history",
+      "surface": "Numeric/memo record dialog",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "history-072",
+      "group": "history",
+      "surface": "Notes list",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "history-073",
+      "group": "history",
+      "surface": "Range/period controls",
+      "source": "activities/habits/show/; activities/common/dialogs/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "history",
+      "evidence": []
+    },
+    {
+      "id": "settings-074",
+      "group": "settings",
+      "surface": "Settings list",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "settings-075",
+      "group": "settings",
+      "surface": "Interface preferences",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-076",
+      "group": "settings",
+      "surface": "Widget opacity picker",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-077",
+      "group": "settings",
+      "surface": "First weekday picker",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-078",
+      "group": "settings",
+      "surface": "Theme controls",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-079",
+      "group": "settings",
+      "surface": "Backup/export/import actions",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-080",
+      "group": "settings",
+      "surface": "Database repair confirmation",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "settings-081",
+      "group": "settings",
+      "surface": "Notification customization links",
+      "source": "activities/settings/; res/xml/preferences.xml",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "settings",
+      "evidence": []
+    },
+    {
+      "id": "auxiliary-082",
+      "group": "auxiliary",
+      "surface": "Onboarding slides",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": []
+    },
+    {
+      "id": "auxiliary-083",
+      "group": "auxiliary",
+      "surface": "About screen",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "수정필요",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": [
+        "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after."
+      ]
+    },
+    {
+      "id": "auxiliary-084",
+      "group": "auxiliary",
+      "surface": "Widget habit picker",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": []
+    },
+    {
+      "id": "auxiliary-085",
+      "group": "auxiliary",
+      "surface": "Widget boolean picker",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": []
+    },
+    {
+      "id": "auxiliary-086",
+      "group": "auxiliary",
+      "surface": "Widget numeric picker",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": []
+    },
+    {
+      "id": "auxiliary-087",
+      "group": "auxiliary",
+      "surface": "Snooze delay chooser",
+      "source": "activities/{intro,about}/; widgets/activities/; notifications/",
+      "owner": "app",
+      "priority": "P1",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "auxiliary",
+      "evidence": []
+    },
+    {
+      "id": "system-088",
+      "group": "system",
+      "surface": "Date picker",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    },
+    {
+      "id": "system-089",
+      "group": "system",
+      "surface": "Document/photo picker",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    },
+    {
+      "id": "system-090",
+      "group": "system",
+      "surface": "Camera capture",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    },
+    {
+      "id": "system-091",
+      "group": "system",
+      "surface": "Runtime permission prompts",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    },
+    {
+      "id": "system-092",
+      "group": "system",
+      "surface": "Sound selector",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    },
+    {
+      "id": "system-093",
+      "group": "system",
+      "surface": "Notification settings",
+      "source": "Android system components",
+      "owner": "system_native",
+      "priority": "P2",
+      "status": "미검증",
+      "states": [
+        "normal",
+        "empty_or_initial",
+        "loading_if_applicable",
+        "validation_or_error",
+        "success_if_applicable",
+        "cancel_back_reentry",
+        "dark",
+        "font_130",
+        "touch_48dp"
+      ],
+      "reference_family": "system",
+      "evidence": []
+    }
+  ],
+  "source_dialog_sites": [
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/meals/MealActivity.kt",
+      "sites": [
+        {
+          "line": 198,
+          "code": "private fun chooseDate(id: String? = null) {"
+        },
+        {
+          "line": 257,
+          "code": "private fun choosePhoto() {"
+        },
+        {
+          "line": 259,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"사진 바꾸기\").setItems(arrayOf(\"사진 촬영\", \"앨범에서 선택\")) { _, index ->"
+        },
+        {
+          "line": 263,
+          "code": "private fun editor(meal: Meal) {"
+        },
+        {
+          "line": 324,
+          "code": "private fun management() {"
+        },
+        {
+          "line": 331,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"식사 기록 삭제\").setMessage(\"이 식사와 사진을 삭제할까요? PC에는 다음 동기화 때 반영됩니다.\")"
+        },
+        {
+          "line": 338,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"식사 백업 복원\").setMessage(\"같은 식사 ID만 백업 내용으로 교체하고, 다른 식사와 습관은 유지합니다.\")"
+        },
+        {
+          "line": 342,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"식사 관리\").setItems(actions.map { it.first }.toTypedArray()) { _, index -> actions[index].second() }.setNegativeButton(\"닫기\", null).show()"
+        },
+        {
+          "line": 344,
+          "code": "private fun editTitle(id: String) {"
+        },
+        {
+          "line": 347,
+          "code": "val dialog = MaterialAlertDialogBuilder(this).setTitle(\"식사 이름\").setView(input).setNegativeButton(\"취소\", null).setPositiveButton(\"저장\", null).create()"
+        },
+        {
+          "line": 354,
+          "code": "private fun editFood(id: String, index: Int?) {"
+        },
+        {
+          "line": 371,
+          "code": "val builder = MaterialAlertDialogBuilder(this).setTitle(if (old == null) \"음식 추가\" else \"음식 수정\")"
+        },
+        {
+          "line": 408,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(if (fresh) \"새 분석 요청\" else \"식사 사진 분석\")"
+        },
+        {
+          "line": 433,
+          "code": "MaterialAlertDialogBuilder(this@MealActivity).setTitle(\"어떤 식사 기록을 사용할까요?\")"
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/notifications/SnoozeDelayPickerActivity.kt",
+      "sites": [
+        {
+          "line": 67,
+          "code": ".setTitle(R.string.select_snooze_delay)"
+        },
+        {
+          "line": 68,
+          "code": ".setItems(R.array.snooze_picker_names, null)"
+        },
+        {
+          "line": 86,
+          "code": "private fun showTimePicker() {"
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/activities/today/PcConnectionActivity.kt",
+      "sites": [
+        {
+          "line": 83,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"PC 연결 해제\")"
+        },
+        {
+          "line": 102,
+          "code": "MaterialAlertDialogBuilder(this@PcConnectionActivity).setTitle(\"양쪽에서 수정한 기록\")"
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/activities/today/TodayActivity.kt",
+      "sites": [
+        {
+          "line": 564,
+          "code": "private fun showLifestyle() {"
+        },
+        {
+          "line": 642,
+          "code": "private fun showProject() {"
+        },
+        {
+          "line": 714,
+          "code": "private fun editProjectFocus(habit: Habit, day: LocalDate) {"
+        },
+        {
+          "line": 738,
+          "code": "val dialog = MaterialAlertDialogBuilder(this).setTitle(if (focus) \"집중 루틴 추가\" else \"매일 작업 추가\")"
+        },
+        {
+          "line": 853,
+          "code": "private fun editNumber(habit: Habit, day: LocalDate = selectedDay) {"
+        },
+        {
+          "line": 919,
+          "code": "private fun sheet(title: String, description: String? = null, actions: List<Pair<String, () -> Unit>>) {"
+        },
+        {
+          "line": 942,
+          "code": "private fun editMemo(habit: Habit, day: LocalDate, onSaved: () -> Unit) {"
+        },
+        {
+          "line": 963,
+          "code": ".setTitle(\"${dateLabel(day, \"M월 d일\")} 메모\")"
+        },
+        {
+          "line": 1000,
+          "code": "private fun showDetails(row: Row) {"
+        },
+        {
+          "line": 1156,
+          "code": "private fun management() = sheet("
+        },
+        {
+          "line": 1167,
+          "code": "private fun chooseCategory(habit: Habit) {"
+        },
+        {
+          "line": 1169,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"분류 변경\").setItems(options.map { it.name }.toTypedArray()) { _, which ->"
+        },
+        {
+          "line": 1181,
+          "code": "MaterialAlertDialogBuilder(this).setTitle(\"주 4일 홈트레이닝 추가\")"
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/activities/common/dialogs/WeekdayPickerDialog.kt",
+      "sites": [
+        {
+          "line": 67,
+          "code": ".setTitle(R.string.select_weekdays)"
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/list/ListHabitsScreen.kt",
+      "sites": [
+        {
+          "line": 165,
+          "code": "override fun showAboutScreen() {"
+        },
+        {
+          "line": 170,
+          "code": "override fun showSelectHabitTypeDialog() {"
+        },
+        {
+          "line": 175,
+          "code": "override fun showDeleteConfirmationScreen(callback: OnConfirmedCallback, quantity: Int) {"
+        },
+        {
+          "line": 179,
+          "code": "override fun showEditHabitsScreen(selected: List<Habit>) {"
+        },
+        {
+          "line": 184,
+          "code": "override fun showFAQScreen() {"
+        },
+        {
+          "line": 189,
+          "code": "override fun showHabitScreen(h: Habit) {"
+        },
+        {
+          "line": 194,
+          "code": "fun showImportScreen() {"
+        },
+        {
+          "line": 199,
+          "code": "override fun showIntroScreen() {"
+        },
+        {
+          "line": 204,
+          "code": "override fun showMessage(m: ListHabitsBehavior.Message) {"
+        },
+        {
+          "line": 219,
+          "code": "override fun showSendBugReportToDeveloperScreen(log: String) {"
+        },
+        {
+          "line": 225,
+          "code": "override fun showSendFileScreen(filename: String) {"
+        },
+        {
+          "line": 229,
+          "code": "override fun showConfetti(color: PaletteColor, x: Float, y: Float) {"
+        },
+        {
+          "line": 261,
+          "code": "override fun showSettingsScreen() {"
+        },
+        {
+          "line": 266,
+          "code": "override fun showColorPicker(defaultColor: PaletteColor, callback: OnColorPickedCallback) {"
+        },
+        {
+          "line": 272,
+          "code": "override fun showNumberPopup("
+        },
+        {
+          "line": 287,
+          "code": "override fun showCheckmarkPopup("
+        }
+      ]
+    },
+    {
+      "file": "uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/show/ShowHabitActivity.kt",
+      "sites": [
+        {
+          "line": 162,
+          "code": "override fun showHistoryEditorDialog(listener: OnDateClickedListener) {"
+        },
+        {
+          "line": 171,
+          "code": "override fun showFeedback() {"
+        },
+        {
+          "line": 175,
+          "code": "override fun showNumberPopup("
+        },
+        {
+          "line": 189,
+          "code": "override fun showCheckmarkPopup("
+        },
+        {
+          "line": 212,
+          "code": "override fun showEditHabitScreen(habit: Habit) {"
+        },
+        {
+          "line": 216,
+          "code": "override fun showMessage(m: ShowHabitMenuPresenter.Message?) {"
+        },
+        {
+          "line": 244,
+          "code": "override fun showSendFileScreen(filename: String) {"
+        },
+        {
+          "line": 248,
+          "code": "override fun showDeleteConfirmationScreen(callback: OnConfirmedCallback) {"
+        }
+      ]
+    }
+  ],
+  "plan": {
+    "palette": {
+      "background": "#F7F9FD",
+      "surface": "#FFFFFF",
+      "text": "#17264A",
+      "muted": "#60708A",
+      "blue": "#4266E8",
+      "exercise": "#AC461F",
+      "lifestyle": "#087C69",
+      "project": "#6650BF"
+    },
+    "dark": {
+      "background": "#121824",
+      "surface": "#1C2535",
+      "text": "#EDF2FF",
+      "muted": "#B0BED4"
+    },
+    "forms": "Labels remain visible; 48dp controls; native editable inputs; keyboard-safe scroll body and fixed reachable actions. No whole-screen bitmap UI.",
+    "assets": "Reuse existing scenery/domain icons. Draw repo-native vector controls. Generate standalone missing screen mockups and only justified raster illustrations with built-in imagegen; no real photos sent.",
+    "sequence": [
+      "Complete meal precision/no-op defect pass",
+      "Capture native route/interaction baselines in quality app",
+      "Generate standalone missing surface concepts",
+      "Unify shared palette/dialog shapes/actions",
+      "Align settings, PC and legacy form surfaces",
+      "Verify cancel/back/reentry/invalid input/persistence and dark/font130",
+      "Independent review/final-head checks before any merge"
+    ]
+  },
+  "allowed_statuses": [
+    "미검증",
+    "수정필요",
+    "확인완료"
+  ]
+}
