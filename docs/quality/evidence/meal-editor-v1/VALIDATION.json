@@ -1,0 +1,49 @@
+{
+  "scope": "Final product/test tree; docs-only changes may follow.25 distinct selected native tests;17 compact repeats overlap them, not42 distinct tests.",
+  "source_sha256": {
+    "uhabits-android/src/main/java/org/isoron/uhabits/meals/MealActivity.kt": "3707a75c9f5b38cd2850e8809de7ae6f89bc6c82461ab42ebcb55821d3296192",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealEditingPrecisionTest.kt": "e8d639cd16a4025b6fe5c82ec4cc0ab2e101b293ca175f1e6c4eac5553aa9890",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealEditorRecreationTest.kt": "1c2dec46f83765136b92292f420d90bcfc06fdeb21c75f1eabf91c45f4553829",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealFeatureTest.kt": "8c9a5a66029019764ccd0968630be47f985ad36fcbf7ba547dc20e78c972203a",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealProcessFixtureTest.kt": "3260480527c55d46c4c8e6c9aea3ec97832c32df5efd96a2adff924bdde8cece",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealReviewRegressionTest.kt": "eddef06cb54c51aee778ff79489f9573e2c24eb05b1da782d98da956d35114c6",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealShowcaseTest.kt": "551bc1a4cc6546ab3672e70ff69a8ab9bb4c39a72b047dd67644c3b11cec3857",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealUploadedImagesTest.kt": "2c718476d2e7a82ecd9cdb73d0f785687dcaedc4d54ac6cfc64d3dcbb9d38aff",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/ShowcaseHomeTest.kt": "e6b95fcc0910ccdc95eee06a1daa8f5aa4e497bd413bf24df886e5b6f1c62b47"
+  },
+  "native": [
+    {
+      "log": "meal-accepted-combined-native.log",
+      "tests": 25,
+      "seconds": 199.549
+    },
+    {
+      "log": "meal-accepted-compact-native.log",
+      "tests": 17,
+      "seconds": 115.743
+    },
+    {
+      "log": "meal-accepted-compact-gate-native.log",
+      "tests": 2,
+      "seconds": 18.064
+    }
+  ],
+  "lint": {
+    "Error": 84,
+    "Warning": 843,
+    "added_diagnostics_ignoring_line_shifts": 0,
+    "removed_diagnostics_ignoring_line_shifts": 0
+  },
+  "hash_semantics": "source_sha256 fingerprints the raw native-tested working files; normalized_lf_sha256 is suitable for Git blob comparison across CRLF checkouts.",
+  "normalized_lf_sha256": {
+    "uhabits-android/src/main/java/org/isoron/uhabits/meals/MealActivity.kt": "8a9c684d90dc78f2f4532a51093a3d06fda1f0b81cf26e1180d3d11c41632919",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealEditingPrecisionTest.kt": "6df1b0f72b0881d1d21fa08c92034cba5041c66fd71527d316bdf0c1739fdab7",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealEditorRecreationTest.kt": "1512e4b40111e2105b859a6893d409b717178ed939d13acd958a9ec48f855c4b",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealFeatureTest.kt": "05ceaedc1f891dcdbd289e840b90b281343d0d63d1d3f2c659c4cfd82ede74b3",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealProcessFixtureTest.kt": "3260480527c55d46c4c8e6c9aea3ec97832c32df5efd96a2adff924bdde8cece",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealReviewRegressionTest.kt": "dc29e67c86c3038f0cd5b1d308650e8da6a4600755b8c5364f5e9e300257280f",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealShowcaseTest.kt": "2dc61bc5308e2e252b12ed8760db09cf3d1b1dcecc35e99619bb21c4e28f6935",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/MealUploadedImagesTest.kt": "2c718476d2e7a82ecd9cdb73d0f785687dcaedc4d54ac6cfc64d3dcbb9d38aff",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/ShowcaseHomeTest.kt": "617d2ae2fe23b8673d5ebee7fb13e1e7a55f67839bbdf516dc2b6db2667c4bac"
+  }
+}

@@ -1,0 +1,27 @@
+Meal editor follow-up — 2026-10-27 KST
+
+Result
+Food add/edit family meal-036 and food deletion family meal-037 meet their recorded local UI conditions. Title family meal-035 has verified normal/validation/save/cancel/recreate/dark/font130/touch behavior, with title-specific Back and long-title landscape IME conditions still open. Whole inventory:5 confirmed /7 needs-fix /81 unverified, total93. Whole-app completion is not claimed.
+
+Changes
+Editing a meal title or food no longer loses raw input/errors/focus/selection on Activity restoration. The saved Bundle contains no photo or draft autosave. Restoration requires the same meal and matching original food content/source at its index; originally or currently indistinguishable foods require reselection. There is no stable per-food ID or schema change. Deleted/changed targets are not overwritten.
+Correcting a field clears its stale error tooltip. Unchanged title saves preserve metadata. Apply/Delete callbacks stop once the dialog is dismissed, protecting adjacent foods. Input views have an actual48dp minimum after inputType setup.
+Native rounded field groups reuse bg_input_group and approved06-food-edit-dialog.png direction. Meal editor builders reduce Material's80dp top/bottom background insets to16dp, leaving room above the IME on ordinary and narrow displays. No new raster asset was needed.
+
+Final source validation
+- meal-accepted-combined-native.log:25/25 passed,199.549s. Editor17 +Precision3 +Showcase2 +selected non-network Feature3.
+- meal-accepted-compact-native.log:17/17 passed,115.743s,320dp/font130/dark. Repeats the editor tests; not17 additional distinct behaviors.
+- meal-accepted-compact-gate-native.log:2/2 passed,18.064s; actual device landscape→portrait/draft/touch and last-food deletion→empty direct-input→new food.
+- Actual rotation uses UiDevice orientation commands and display-width/height assertions. Keyboard is hidden for that probe; original auto-rotation mode is restored. Active-IME-after-editor-recreate is tested separately with read-only IME service confirmation, a real body swipe, whole-field visibility and keyboard cleanup in finally.
+- All3 food inputs, title input and relevant action buttons have native48dp width/height assertions. Final compact density field is162/162px visible; native bounds JSON retained. Landscape images are raw scrollable viewports, not a claim that all fields fit at once.
+- meal-accepted-all-checks.log:23s successful, debug/test APK build, targeted cached ktlint, Android/core JVM tasks(9+283 tests, cached results reused where unchanged) and lint.
+- Lint84 Error /843 Warning, unchanged from merged PR7. Zero added/removed diagnostics when source-line shifts are ignored. Existing abortOnError=false unchanged; lint is not clean.
+- VALIDATION.json records native counts/times and source fingerprints; SHA256 manifest covers retained raw evidence.
+
+Process restoration is separate
+Earlier host proof: task972 stopped, PID20522 absent after am kill on quality package, launcher restored MealActivity asPID20731 with150.250/75.125; Cancel verifier preserved exact payload/confirmed/dirty/analysisId/version. Owned fixture/marker removed. This predates final inset/touch/ambiguity refinements and is not relabeled as a final-head process-death run. ActivityScenario.recreate and physical rotation are not substituted for this proof.
+
+Evidence and limits
+Raw before/after images, baseline failures, final native logs, keyboard bounds and host process evidence are in docs/quality/evidence/meal-editor-v1. A stale screenshot/partial-visible assertion was rejected during audit; the final exact-height/native-swipe check remains strict. Intermediate failed runs remain in the local evidence directory rather than being represented as success.
+Photo test uses a synthetic bitmap and intercepted picker result; no real photo or remote analysis is sent. Feature tests include local draft/confirmation/backup rollback, excluding paired HTTPS analysis/sync. All fixtures target org.isoron.uhabits.quality on emulator-5558 only. The original phone app and operational/personal databases are untouched; no manual deployment occurred.
+ASSET_PROVENANCE_20261027.json fingerprints13 existing integrated source/runtime raster pairs and verifies all available declared hashes. Existing references/assets remain the source; full mockup screens are not used as runtime UI backgrounds.

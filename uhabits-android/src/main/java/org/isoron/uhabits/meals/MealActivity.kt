@@ -22,6 +22,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
@@ -61,6 +62,8 @@ class MealActivity : AppCompatActivity() {
     private var restoreScroll = 0
     private var appliedTheme = -1
     private var appliedBlack = false
+    private var editorDialog: androidx.appcompat.app.AlertDialog? = null
+    private var editorSnapshot: (() -> Bundle)? = null
     private val cameraFile get() = File(cacheDir, "meal-camera.jpg")
     private val gallery = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importPhoto(uri)
@@ -109,6 +112,7 @@ class MealActivity : AppCompatActivity() {
             }
         })
         render()
+        savedInstanceState?.getBundle("meal_editor")?.let { restoreEditor(it) }
     }
     override fun onResume() {
         super.onResume()
@@ -118,9 +122,16 @@ class MealActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("meal_day", day); outState.putString("meal_id", activeId)
         outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
+        if (editorDialog?.isShowing == true) editorSnapshot?.invoke()?.let { outState.putBundle("meal_editor", it) }
+        else outState.remove("meal_editor")
         super.onSaveInstanceState(outState)
     }
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onDestroy() {
+        editorDialog?.setOnDismissListener(null)
+        editorDialog?.dismiss()
+        editorDialog = null; editorSnapshot = null
+        scope.cancel(); super.onDestroy()
+    }
     private fun dp(n: Int) = (resources.displayMetrics.density * n).roundToInt()
     private fun color(attr: Int): Int = android.util.TypedValue().also { theme.resolveAttribute(attr, it, true) }.data
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -341,42 +352,131 @@ class MealActivity : AppCompatActivity() {
         actions.add((if (sync.isConfigured) "PC 연결 확인" else "PC 연결 설정") to { startActivity(Intent(this, PcConnectionActivity::class.java)) })
         org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this, "식사 관리", actions = actions)
     }
-    private fun editTitle(id: String) {
-        val p = store.get(id)?.payload ?: return
-        val input = EditText(this).apply { setText(p.getString("title")); hint = "아침, 점심, 저녁, 간식"; contentDescription = "식사 이름"; minHeight = dp(48) }
-        val dialog = MaterialAlertDialogBuilder(this).setTitle("식사 이름").setView(input).setNegativeButton("취소", null).setPositiveButton("저장", null).create()
-        dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
-            val title = input.text.toString().trim()
-            if (title.isEmpty() || title.length > 100) { input.error = "1~100자로 입력해 주세요."; return@setOnClickListener }
-            store.save(id, p.put("title", title)); dialog.dismiss(); render(true)
-        } }; dialog.show()
+    private fun editorField(form: LinearLayout, label: String, value: String, numeric: Boolean = false): EditText {
+        val group = column().apply { setBackgroundResource(R.drawable.bg_input_group) }
+        group.addView(text(label, 13f, true).apply { setPadding(dp(12), dp(10), dp(12), 0) })
+        return EditText(this).apply {
+            setText(value); contentDescription = label; textSize = 16f; minHeight = dp(48)
+            setTextColor(color(R.attr.routineText)); setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setPadding(dp(12), dp(6), dp(12), dp(12))
+            inputType = if (numeric) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            maxLines = if (numeric) 1 else 4
+            minimumHeight = dp(48)
+            doAfterTextChanged { error = null }
+            group.addView(this, LinearLayout.LayoutParams(-1, -2))
+            form.addView(group, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(12) })
+        }
     }
-    private fun editFood(id: String, index: Int?) {
+    private fun showEditor(
+        dialog: androidx.appcompat.app.AlertDialog, kind: String, id: String, index: Int?,
+        fields: Map<String, EditText>, restored: Bundle?, originalItem: JSONObject? = null, originalTitle: String? = null,
+        ambiguousItem: Boolean = false
+    ) {
+        editorDialog?.dismiss()
+        editorDialog = dialog
+        editorSnapshot = {
+            Bundle().apply {
+                putString("kind", kind); putString("id", id); putInt("index", index ?: -1)
+                originalItem?.let { putString("original_item", it.toString()) }
+                putBoolean("ambiguous_item", ambiguousItem)
+                originalTitle?.let { putString("original_title", it) }
+                fields.forEach { (key, field) -> putString(key, field.text.toString()); putString("$key.error", field.error?.toString()) }
+                fields.entries.firstOrNull { it.value.hasFocus() }?.let { (key, field) ->
+                    putString("focused_field", key); putInt("selection_start", field.selectionStart); putInt("selection_end", field.selectionEnd)
+                }
+            }
+        }
+        dialog.setOnDismissListener { if (editorDialog === dialog) { editorDialog = null; editorSnapshot = null } }
+        dialog.show()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (restored != null) {
+            fields.forEach { (key, field) -> field.error = restored.getString("$key.error") }
+            restored.getString("focused_field")?.let { key -> fields[key]?.let { field ->
+                field.requestFocus()
+                val start = restored.getInt("selection_start").coerceIn(0, field.length())
+                val end = restored.getInt("selection_end").coerceIn(start, field.length())
+                field.setSelection(start, end)
+            } }
+        }
+    }
+    private fun restoreEditor(state: Bundle) {
+        val id = state.getString("id") ?: return
+        if (id != activeId) return
+        when (state.getString("kind")) {
+            "title" -> {
+                if (state.containsKey("original_title") && store.get(id)?.payload?.optString("title") != state.getString("original_title")) {
+                    message = "식사 이름이 변경되어 편집창을 닫았어요. 현재 기록을 확인해 주세요."
+                    render(true); return
+                }
+                editTitle(id, state)
+            }
+            "food" -> {
+                val index = state.getInt("index", -1).takeIf { it >= 0 }
+                if (index != null) {
+                    val items = store.get(id)?.payload?.optJSONArray("items")
+                    val current = items?.optJSONObject(index)
+                    val original = state.getString("original_item")?.let { runCatching { JSONObject(it) }.getOrNull() }
+                    if (original == null || !sameFood(current, original)) {
+                        message = "음식 정보가 변경되어 편집창을 닫았어요. 현재 기록을 확인해 주세요."
+                        render(true); return
+                    }
+                    if (state.getBoolean("ambiguous_item") || foodMatches(items, original) > 1) {
+                        message = "같은 내용의 음식이 여러 개 있어 편집창을 닫았어요. 항목을 다시 선택해 주세요."
+                        render(true); return
+                    }
+                }
+                editFood(id, index, state)
+            }
+        }
+    }
+    private fun sameFood(left: JSONObject?, right: JSONObject): Boolean = left != null &&
+        left.optString("name") == right.optString("name") &&
+        left.optDouble("grams") == right.optDouble("grams") &&
+        left.optDouble("kcal_per_100g") == right.optDouble("kcal_per_100g") &&
+        left.optString("source") == right.optString("source")
+    private fun foodMatches(items: JSONArray?, food: JSONObject): Int =
+        (0 until (items?.length() ?: 0)).count { sameFood(items?.optJSONObject(it), food) }
+    private fun editorBuilder(title: String) = MaterialAlertDialogBuilder(this).setTitle(title).apply {
+        // Preserve room for a complete 48dp field when the form shares the display with the IME.
+        setBackgroundInsetTop(dp(16)); setBackgroundInsetBottom(dp(16))
+    }
+    private fun editTitle(id: String, restored: Bundle? = null) {
+        val p = store.get(id)?.payload ?: return
+        val form = column().apply { setPadding(dp(24), 0, dp(24), 0) }
+        val input = editorField(form, "식사 이름", restored?.getString("title") ?: p.getString("title"))
+        val dialog = editorBuilder("식사 이름")
+            .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("저장", null).create()
+        dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
+            val title = input.text.toString().trim()
+            input.error = null
+            if (title.isEmpty() || title.length > 100) { input.error = "1~100자로 입력해 주세요."; input.requestFocus(); return@setOnClickListener }
+            if (p.getString("title") != title) store.save(id, p.put("title", title))
+            dialog.dismiss(); render(true)
+        } }
+        showEditor(dialog, "title", id, null, mapOf("title" to input), restored, originalTitle = p.getString("title"))
+    }
+    private fun editFood(id: String, index: Int?, restored: Bundle? = null) {
         val p = store.get(id)?.payload ?: return
         val items = p.getJSONArray("items")
         if (index == null && items.length() >= 30) { message = "음식은 한 끼에 최대 30개까지 기록할 수 있어요."; render(); return }
-        val old = index?.let { items.getJSONObject(it) }
+        val old = index?.let { items.optJSONObject(it) ?: return }
         val form = column().apply { setPadding(dp(24), 0, dp(24), 0) }
-        fun field(label: String, value: String, numeric: Boolean = false): EditText {
-            form.addView(text(label, 14f))
-            return EditText(this).apply {
-                setText(value); hint = label; contentDescription = label; minHeight = dp(48)
-                inputType = if (numeric) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL else InputType.TYPE_CLASS_TEXT
-                form.addView(this)
-            }
-        }
-        val name = field("음식 이름", old?.getString("name") ?: "")
-        val grams = field("먹은 양 (g)", old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true)
-        val density = field("100g당 칼로리 (kcal)", old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
-        val builder = MaterialAlertDialogBuilder(this).setTitle(if (old == null) "음식 추가" else "음식 수정")
+        val name = editorField(form, "음식 이름", restored?.getString("name") ?: old?.getString("name") ?: "")
+        val grams = editorField(form, "먹은 양 (g)", restored?.getString("grams") ?: old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true)
+        val density = editorField(form, "100g당 칼로리 (kcal)", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
+        val builder = editorBuilder(if (old == null) "음식 추가" else "음식 수정")
             .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
-        if (index != null) builder.setNeutralButton("삭제") { _, _ -> items.remove(index); store.save(id, p.put("confirmed", false)); render(true) }
+        if (index != null) builder.setNeutralButton("삭제", null)
         val dialog = builder.create()
         dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
             val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
-            if (n.isEmpty() || n.length > 100) { name.error = "1~100자로 입력해 주세요."; return@setOnClickListener }
-            if (g == null || !g.isFinite() || g !in 0.0..10000.0) { grams.error = "0~10000g으로 입력해 주세요."; return@setOnClickListener }
-            if (k == null || !k.isFinite() || k !in 0.0..1000.0) { density.error = "0~1000 kcal로 입력해 주세요."; return@setOnClickListener }
+            listOf(name, grams, density).forEach { it.error = null }
+            if (n.isEmpty() || n.length > 100) { name.error = "1~100자로 입력해 주세요."; name.requestFocus(); return@setOnClickListener }
+            if (g == null || !g.isFinite() || g !in 0.0..10000.0) { grams.error = "0~10000g으로 입력해 주세요."; grams.requestFocus(); return@setOnClickListener }
+            if (k == null || !k.isFinite() || k !in 0.0..1000.0) { density.error = "0~1000 kcal로 입력해 주세요."; density.requestFocus(); return@setOnClickListener }
             if (old != null &&
                 old.getString("name") == n &&
                 old.getDouble("grams") == g &&
@@ -390,7 +490,16 @@ class MealActivity : AppCompatActivity() {
             val food = JSONObject().put("name", n).put("grams", g).put("kcal_per_100g", k).put("source", source)
             if (index == null) items.put(food) else items.put(index, food)
             store.save(id, p.put("confirmed", false)); dialog.dismiss(); render(true)
-        } }; dialog.show()
+        } }
+        showEditor(dialog, "food", id, index, mapOf("name" to name, "grams" to grams, "density" to density), restored, old,
+            ambiguousItem = old != null && foodMatches(items, old) > 1)
+        if (index != null) dialog.getButton(-3).setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
+            items.remove(index)
+            store.save(id, p.put("confirmed", false))
+            dialog.dismiss()
+            render(true)
+        }
     }
     private fun importPhoto(uri: Uri) {
         val id = activeId ?: return

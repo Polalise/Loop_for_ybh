@@ -43,9 +43,13 @@ class MealShowcaseTest {
     private var pairing: ByteArray? = null
     private var initial = emptySet<String>()
     private var createdPhoto = false
+    private var ownsFixtures = false
     private val photoFile get() = File(context.getExternalFilesDir(null), "meal-showcase-test.jpg")
     @Before fun isolate() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         require(android.os.Build.FINGERPRINT.contains("generic"))
+        require(!PcSync.get(context).isConfigured) { "Local photo fixtures must not use a server" }
+        ownsFixtures = true
         initial = store.all().map { it.id }.toSet()
         pairing = pairingFile.takeIf { it.exists() }?.readBytes()
         runBlocking { PcSync.get(context).disconnect() }
@@ -62,6 +66,7 @@ class MealShowcaseTest {
         }
     }
     @After fun cleanup() {
+        if (!ownsFixtures) return
         if (createdPhoto) photoFile.delete()
         store.all().filter { it.id !in initial }.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it.id)) }
         runBlocking { PcSync.get(context).disconnect() }
@@ -178,9 +183,9 @@ class MealShowcaseTest {
                 shot("dark-large-foods")
                 onView(withContentDescription("식사 관리")).perform(click())
                 onView(withText("새로 분석 요청")).check(matches(isDisplayed()))
-                onView(withText("식사·사진 백업 내보내기")).check(matches(isDisplayed()))
+                onView(withText("식사·사진 백업 내보내기")).perform(scrollTo()).check(matches(isDisplayed()))
                 shot("management")
-                onView(withText("이 식사 삭제")).perform(click())
+                onView(withText("이 식사 삭제")).perform(scrollTo(), click())
                 onView(withText("삭제")).perform(click())
                 assertNull(store.get(id)!!.payload)
                 onView(withText("확인한 식사 합계 · 약 0 kcal")).check(matches(isDisplayed()))

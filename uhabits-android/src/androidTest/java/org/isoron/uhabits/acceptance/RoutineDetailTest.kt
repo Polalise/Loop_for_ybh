@@ -100,6 +100,7 @@ class RoutineDetailTest {
         assertTrue("$name saved as $state", settled)
     }
     @Before fun setup() {
+        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         require(android.os.Build.FINGERPRINT.contains("generic")) { "Emulator only" }
         runBlocking { PcSync.get(context).disconnect() }
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
@@ -113,9 +114,7 @@ class RoutineDetailTest {
         val source = habit.description
         habit.originalEntries.add(Entry(getToday(), Entry.UNKNOWN, "기존 운동 메모"))
         habit.recompute()
-        val originalIme = device.executeShellCommand("settings get secure show_ime_with_hard_keyboard").trim()
-        device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
-        try { ActivityScenario.launch(TodayActivity::class.java).use {
+        ActivityScenario.launch(TodayActivity::class.java).use {
             open(habit.name)
             assertTrue(device.hasObject(By.text("운동 순서")))
             assertFalse(device.hasObject(By.textContains("처음에는 실패 직전")))
@@ -196,8 +195,6 @@ class RoutineDetailTest {
             assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))
             assertTrue(device.hasObject(By.text("수정 메모: 풀업 3세트")))
             assertEquals("수정 메모: 풀업 3세트", habit.originalEntries.get(getToday()).notes)
-        } } finally {
-            device.executeShellCommand(if (originalIme == "null") "settings delete secure show_ime_with_hard_keyboard" else "settings put secure show_ime_with_hard_keyboard $originalIme")
         }
     }
 
@@ -235,8 +232,6 @@ class RoutineDetailTest {
 
     @Test fun darkAndLargeTextKeepActionsVisible() {
         val before = device.executeShellCommand("settings get system font_scale").trim()
-        val beforeIme = device.executeShellCommand("settings get secure show_ime_with_hard_keyboard").trim()
-        device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         try {
             device.executeShellCommand("settings put system font_scale 1.3")
             app.preferences.theme = ThemeSwitcher.THEME_DARK
@@ -260,7 +255,6 @@ class RoutineDetailTest {
             }
         } finally {
             device.executeShellCommand("settings put system font_scale ${before.toFloatOrNull() ?: 1.0f}")
-            device.executeShellCommand(if (beforeIme == "null") "settings delete secure show_ime_with_hard_keyboard" else "settings put secure show_ime_with_hard_keyboard $beforeIme")
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
         }
     }
