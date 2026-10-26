@@ -106,6 +106,7 @@ class MealTest(unittest.TestCase):
 
     def test_ai_response_validation_and_nutrition_fallback(self):
         output = dict(is_food=True, items=[{k: v for k, v in payload()["items"][0].items() if k != "source"}], note="사진 중량 추정")
+        output["items"][0]["visible_evidence"] = "흰 밥알이 보입니다"
         response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(output))])])
         with patch("meals.verify_photo"), patch("meals.settings", return_value={"OPEN_AI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
             result = analyze(PHOTO)
@@ -117,6 +118,35 @@ class MealTest(unittest.TestCase):
         with patch("meals.verify_photo"), patch("meals.settings", return_value={"OPENAI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
             with self.assertRaises(MealError):
                 analyze(PHOTO)
+
+    def test_visual_evidence_is_required_and_kept_out_of_public_items(self):
+        item = dict(visible_evidence="갈색의 매끈한 직사각형 묵과 채썬 채소, 밥알은 보이지 않음", name="묵·채소무침 (묵 종류 확인 필요)", grams=250, kcal_per_100g=55)
+        for evidence in (item["visible_evidence"], "", None):
+            output = dict(is_food=True, items=[dict(item, visible_evidence=evidence)], note="묵 종류와 양념량 확인 필요")
+            response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(output))])])
+            with self.subTest(evidence=evidence), patch("meals.settings", return_value={"OPENAI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
+                if evidence:
+                    result = analyze(PHOTO)
+                    self.assertEqual(137.5, result["total_kcal"])
+                    self.assertEqual({"name", "grams", "kcal_per_100g", "source"}, set(result["items"][0]))
+                else:
+                    with self.assertRaises(MealError) as error:
+                        analyze(PHOTO)
+                    self.assertEqual("analysis_invalid_response", error.exception.code)
+
+    def test_reasoning_is_only_sent_to_supported_default_and_snapshot_models(self):
+        response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(dict(is_food=False, items=[], note="음식 없음")))])])
+        for model in (None, "gpt-5.2-2025-12-11", "gpt-4.1-mini"):
+            config = {"OPENAI_API_KEY": "test"}
+            if model:
+                config["MEAL_ANALYSIS_MODEL"] = model
+            with self.subTest(model=model), patch("meals.settings", return_value=config), patch("meals.remote_json", return_value=response) as remote:
+                analyze(PHOTO)
+                request = remote.call_args.args[2]
+                if model == "gpt-4.1-mini":
+                    self.assertNotIn("reasoning", request)
+                else:
+                    self.assertEqual({"effort": "low"}, request["reasoning"])
 
     def test_nutrition_exact_match_units_and_unmatched_names(self):
         rows = [dict(foodNm="쌀밥", nutConSrtrQua="50g", enerc="75")]
