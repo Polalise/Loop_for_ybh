@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">दिखावट</string>
+    <string name="showcase_pc_connection">PC कनेक्शन</string>
+    <string name="showcase_pc_summary">अपने PC से कनेक्ट करें और रिकॉर्ड सिंक करें</string>
+    <string name="frequency_range_error">1 से %1$d के बीच पूर्णांक दर्ज करें।</string>
+    <string name="showcase_close">बंद करें</string>
+    <string name="showcase_valid_target">शून्य से बड़ी या बराबर संख्या दर्ज करें।</string>
+    <string-array name="showcase_theme_names">
+        <item>सिस्टम सेटिंग का उपयोग करें</item>
+        <item>हल्का</item>
+        <item>गहरा</item>
+    </string-array>
+</resources>

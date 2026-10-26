@@ -20,7 +20,9 @@ package org.isoron.uhabits.activities.habits.show.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import org.isoron.platform.gui.toInt
 import org.isoron.uhabits.R
@@ -32,6 +34,34 @@ import kotlin.math.abs
 class OverviewCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
 
     private val binding = ShowHabitOverviewBinding.inflate(LayoutInflater.from(context), this)
+    private val overviewColumns = (0 until binding.llOverview.childCount).map { binding.llOverview.getChildAt(it) }
+    private var compactOverview: Boolean? = null
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val density = resources.displayMetrics.density
+        val availableWidth = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        val compact = resources.configuration.fontScale > 1.15f || availableWidth / density < 300f
+        if (compactOverview != compact) {
+            compactOverview = compact
+            overviewColumns.forEach { (it.parent as? ViewGroup)?.removeView(it) }
+            binding.llOverview.removeAllViews()
+            if (compact) {
+                binding.llOverview.addView(overviewColumns[0], LayoutParams((48 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_VERTICAL })
+                val statistics = LinearLayout(context).apply { orientation = VERTICAL }
+                overviewColumns.drop(1).chunked(2).forEach { pair ->
+                    val row = LinearLayout(context).apply { orientation = HORIZONTAL; isBaselineAligned = false }
+                    pair.forEach { column -> row.addView(column, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)) }
+                    statistics.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = (8 * density).toInt() })
+                }
+                binding.llOverview.addView(statistics, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            } else {
+                overviewColumns.forEachIndexed { index, column ->
+                    binding.llOverview.addView(column, LayoutParams(0, LayoutParams.WRAP_CONTENT, if (index == 0) 5f else 4f))
+                }
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
 
     private fun formatPercentageDiff(percentageDiff: Float): String {
         return String.format(

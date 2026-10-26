@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Облик</string>
+    <string name="showcase_pc_connection">Връзка с компютър</string>
+    <string name="showcase_pc_summary">Свързване и синхронизиране на записите с компютъра</string>
+    <string name="frequency_range_error">Въведете цяло число от 1 до %1$d.</string>
+    <string name="showcase_close">Затваряне</string>
+    <string name="showcase_valid_target">Въведете число, по-голямо или равно на нула.</string>
+    <string-array name="showcase_theme_names">
+        <item>Системна настройка</item>
+        <item>Светъл</item>
+        <item>Тъмен</item>
+    </string-array>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">كۆرۈنۈش</string>
+    <string name="showcase_pc_connection">كومپيۇتېرغا ئۇلاش</string>
+    <string name="showcase_pc_summary">كومپيۇتېرغا ئۇلاپ خاتىرىلەرنى ماسقەدەم قىلىڭ</string>
+    <string name="frequency_range_error">1 دىن %1$d گىچە پۈتۈن سان كىرگۈزۈڭ.</string>
+    <string name="showcase_close">تاقاش</string>
+    <string name="showcase_valid_target">نۆلدىن چوڭ ياكى نۆلگە تەڭ سان كىرگۈزۈڭ.</string>
+    <string-array name="showcase_theme_names">
+        <item>سىستېما تەڭشىكىنى ئىشلىتىش</item>
+        <item>يورۇق</item>
+        <item>قاراڭغۇ</item>
+    </string-array>
+</resources>

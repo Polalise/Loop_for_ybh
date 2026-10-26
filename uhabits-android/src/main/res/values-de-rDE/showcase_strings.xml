@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Darstellung</string>
+    <string name="showcase_pc_connection">PC-Verbindung</string>
+    <string name="showcase_pc_summary">Mit dem PC verbinden und Einträge synchronisieren</string>
+    <string name="frequency_range_error">Gib eine ganze Zahl von 1 bis %1$d ein.</string>
+    <string name="showcase_close">Schließen</string>
+    <string name="showcase_valid_target">Gib eine Zahl größer oder gleich null ein.</string>
+    <string-array name="showcase_theme_names">
+        <item>Systemeinstellung verwenden</item>
+        <item>Hell</item>
+        <item>Dunkel</item>
+    </string-array>
+</resources>

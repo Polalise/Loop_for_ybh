@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">രൂപഭാവം</string>
+    <string name="showcase_pc_connection">PC കണക്ഷൻ</string>
+    <string name="showcase_pc_summary">നിങ്ങളുടെ PC-യുമായി ബന്ധിപ്പിച്ച് രേഖകൾ സമന്വയിപ്പിക്കുക</string>
+    <string name="frequency_range_error">1 മുതൽ %1$d വരെയുള്ള പൂർണ്ണസംഖ്യ നൽകുക.</string>
+    <string name="showcase_close">അടയ്ക്കുക</string>
+    <string name="showcase_valid_target">പൂജ്യത്തേക്കാൾ വലുതോ തുല്യമോ ആയ സംഖ്യ നൽകുക.</string>
+    <string-array name="showcase_theme_names">
+        <item>സിസ്റ്റം ക്രമീകരണം ഉപയോഗിക്കുക</item>
+        <item>ഇളം</item>
+        <item>ഇരുണ്ട</item>
+    </string-array>
+</resources>

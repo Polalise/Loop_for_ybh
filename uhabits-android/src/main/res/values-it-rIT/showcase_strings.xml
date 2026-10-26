@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Aspetto</string>
+    <string name="showcase_pc_connection">Connessione al PC</string>
+    <string name="showcase_pc_summary">Collega e sincronizza i dati con il PC</string>
+    <string name="frequency_range_error">Inserisci un numero intero da 1 a %1$d.</string>
+    <string name="showcase_close">Chiudi</string>
+    <string name="showcase_valid_target">Inserisci un numero maggiore o uguale a zero.</string>
+    <string-array name="showcase_theme_names">
+        <item>Usa impostazione di sistema</item>
+        <item>Chiaro</item>
+        <item>Scuro</item>
+    </string-array>
+</resources>

@@ -24,12 +24,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/contrast0"
+    android:background="?attr/routineBackground"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
     tools:context=".activities.habits.edit.EditHabitActivity">
 
     <com.google.android.material.appbar.AppBarLayout
+        app:elevation="0dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -37,13 +38,13 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
-            android:elevation="2dp"
+            android:background="?attr/routineBackground"
+            android:elevation="0dp"
             android:gravity="end"
             android:minHeight="?attr/actionBarSize"
-            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            android:theme="@style/ShowcaseToolbarOverlay"
             app:title="@string/create_habit"
-            app:titleTextColor="@color/white">
+            app:titleTextColor="?attr/routineText">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSave"
@@ -53,7 +54,7 @@
                 android:layout_gravity="end"
                 android:layout_marginEnd="16dp"
                 android:text="@string/save"
-                android:textColor="@color/white"
+                android:textColor="?attr/routinePrimary"
                 app:rippleColor="@color/white"
                 app:strokeColor="@color/white" />
         </androidx.appcompat.widget.Toolbar>
@@ -65,15 +66,15 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:background="?attr/contrast0">
+        android:background="?attr/routineBackground">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="8dp"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
+            android:paddingTop="16dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
 
             <!-- Title and color -->
             <LinearLayout
@@ -86,6 +87,7 @@
                 <FrameLayout
                     style="@style/FormOuterBox"
                     android:layout_width="0dp"
+                    android:layout_height="match_parent"
                     android:layout_weight="1">
                     <LinearLayout style="@style/FormInnerBox">
                         <TextView
@@ -106,6 +108,7 @@
                 <FrameLayout
                     style="@style/FormOuterBox"
                     android:layout_width="80dp"
+                    android:layout_marginStart="8dp"
                     android:layout_height="match_parent">
                     <LinearLayout style="@style/FormInnerBox">
                         <TextView
@@ -113,11 +116,13 @@
                             android:text="@string/color" />
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/colorButton"
+                            android:minWidth="48dp"
+                            android:minHeight="48dp"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layout_marginLeft="16dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="12dp"
                             android:layout_marginTop="8dp"
-                            android:layout_marginRight="16dp"
+                            android:layout_marginEnd="12dp"
                             android:layout_marginBottom="8dp"
                             android:backgroundTint="#E23673" />
 

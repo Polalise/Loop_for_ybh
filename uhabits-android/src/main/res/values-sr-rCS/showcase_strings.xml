@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Изглед</string>
+    <string name="showcase_pc_connection">Веза са рачунаром</string>
+    <string name="showcase_pc_summary">Повежите и синхронизујте записе са рачунаром</string>
+    <string name="frequency_range_error">Унесите цео број од 1 до %1$d.</string>
+    <string name="showcase_close">Затвори</string>
+    <string name="showcase_valid_target">Унесите број већи или једнак нули.</string>
+    <string-array name="showcase_theme_names">
+        <item>Користи системско подешавање</item>
+        <item>Светла</item>
+        <item>Тамна</item>
+    </string-array>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">தோற்றம்</string>
+    <string name="showcase_pc_connection">PC இணைப்பு</string>
+    <string name="showcase_pc_summary">உங்கள் PC உடன் இணைத்து பதிவுகளை ஒத்திசைக்கவும்</string>
+    <string name="frequency_range_error">1 முதல் %1$d வரையிலான முழு எண்ணை உள்ளிடவும்.</string>
+    <string name="showcase_close">மூடு</string>
+    <string name="showcase_valid_target">பூஜ்ஜியத்திற்குச் சமமான அல்லது பெரிய எண்ணை உள்ளிடவும்.</string>
+    <string-array name="showcase_theme_names">
+        <item>கணினி அமைப்பைப் பயன்படுத்து</item>
+        <item>வெளிர்</item>
+        <item>அடர்</item>
+    </string-array>
+</resources>

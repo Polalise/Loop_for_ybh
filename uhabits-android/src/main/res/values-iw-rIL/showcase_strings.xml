@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">מראה</string>
+    <string name="showcase_pc_connection">חיבור למחשב</string>
+    <string name="showcase_pc_summary">חיבור וסנכרון הרשומות עם המחשב</string>
+    <string name="frequency_range_error">יש להזין מספר שלם בין 1 ל-%1$d.</string>
+    <string name="showcase_close">סגירה</string>
+    <string name="showcase_valid_target">יש להזין מספר גדול מאפס או שווה לאפס.</string>
+    <string-array name="showcase_theme_names">
+        <item>שימוש בהגדרת המערכת</item>
+        <item>בהיר</item>
+        <item>כהה</item>
+    </string-array>
+</resources>

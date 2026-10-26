@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Appearance</string>
+    <string name="showcase_pc_connection">PC connection</string>
+    <string name="showcase_pc_summary">Connect and sync records with your PC</string>
+    <string name="frequency_range_error">Enter a whole number from 1 to %1$d.</string>
+    <string-array name="showcase_theme_names"><item>Use system setting</item><item>Light</item><item>Dark</item></string-array>
+    <string name="showcase_close">Close</string>
+    <string name="showcase_valid_target">Enter a number greater than or equal to zero.</string>
+</resources>

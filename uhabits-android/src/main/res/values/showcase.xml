@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Applied only by TodayActivity; legacy records/settings keep their own theme. -->
+    <!-- Showcase palette shared by native routes; domain overlays supply their own accents. -->
     <style name="ShowcaseHomeLight">
         <item name="routineBackground">#F7F9FD</item>
         <item name="routineSurface">#FFFFFF</item>

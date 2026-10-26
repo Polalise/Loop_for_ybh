@@ -36,17 +36,21 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.about.AboutActivity
 import org.isoron.uhabits.activities.habits.list.RESULT_BUG_REPORT
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_DB
 import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.activities.habits.list.RESULT_REPAIR_DB
+import org.isoron.uhabits.activities.today.PcConnectionActivity
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.NotificationTray
+import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.notifications.AndroidNotificationTray.Companion.createAndroidNotificationChannel
 import org.isoron.uhabits.notifications.RingtoneManager
 import org.isoron.uhabits.utils.StyledResources
@@ -90,6 +94,17 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
             prefs = appContext.component.preferences
             widgetUpdater = appContext.component.widgetUpdater
         }
+        fun styleRows(group: androidx.preference.PreferenceGroup) {
+            for (index in 0 until group.preferenceCount) {
+                val preference = group.getPreference(index)
+                if (preference is androidx.preference.PreferenceGroup) {
+                    styleRows(preference)
+                } else {
+                    preference.layoutResource = R.layout.preference_showcase
+                }
+            }
+        }
+        styleRows(preferenceScreen)
         setResultOnPreferenceClick("importData", RESULT_IMPORT_DATA)
         setResultOnPreferenceClick("exportCSV", RESULT_EXPORT_CSV)
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
@@ -108,7 +123,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val sr = StyledResources(context!!)
-        view.setBackgroundColor(sr.getColor(R.attr.contrast0))
+        view.setBackgroundColor(sr.getColor(R.attr.routineBackground))
         super.onViewCreated(view, savedInstanceState)
     }
 
@@ -124,6 +139,26 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         val key = preference.key ?: return false
         when (key) {
+            "appearanceTheme" -> {
+                val labels = resources.getStringArray(R.array.showcase_theme_names)
+                val values = intArrayOf(ThemeSwitcher.THEME_AUTOMATIC, ThemeSwitcher.THEME_LIGHT, ThemeSwitcher.THEME_DARK)
+                MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.showcase_theme)
+                    .setSingleChoiceItems(labels, values.indexOf(prefs.theme)) { dialog, index ->
+                        val changed = prefs.theme != values[index]
+                        prefs.theme = values[index]
+                        dialog.dismiss()
+                        if (changed) requireActivity().recreate()
+                    }.setNegativeButton(android.R.string.cancel, null).show()
+                return true
+            }
+            "pcConnection" -> {
+                startActivity(Intent(requireContext(), PcConnectionActivity::class.java))
+                return true
+            }
+            "aboutApp" -> {
+                startActivity(Intent(requireContext(), AboutActivity::class.java))
+                return true
+            }
             "reminderSound" -> {
                 showRingtonePicker()
                 return true
@@ -165,6 +200,8 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
             devCategory.isVisible = false
         }
         updateWeekdayPreference()
+        val themeValues = listOf(ThemeSwitcher.THEME_AUTOMATIC, ThemeSwitcher.THEME_LIGHT, ThemeSwitcher.THEME_DARK)
+        findPreference("appearanceTheme").summary = resources.getStringArray(R.array.showcase_theme_names)[themeValues.indexOf(prefs.theme).coerceAtLeast(0)]
         updatePublicBackupFolderSummary()
 
         findPreference("reminderSound").isVisible = false
@@ -191,6 +228,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         }
         BackupManager.dataChanged(requireContext().packageName)
         updateWeekdayPreference()
+        if (key == "pref_pure_black") requireActivity().recreate()
     }
 
     private fun setResultOnPreferenceClick(key: String, result: Int) {

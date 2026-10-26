@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">表示設定</string>
+    <string name="showcase_pc_connection">PCとの接続</string>
+    <string name="showcase_pc_summary">PCに接続して記録を同期します</string>
+    <string name="frequency_range_error">1〜%1$dの整数を入力してください。</string>
+    <string name="showcase_close">閉じる</string>
+    <string name="showcase_valid_target">0以上の数値を入力してください。</string>
+    <string-array name="showcase_theme_names">
+        <item>システム設定に従う</item>
+        <item>ライト</item>
+        <item>ダーク</item>
+    </string-array>
+</resources>

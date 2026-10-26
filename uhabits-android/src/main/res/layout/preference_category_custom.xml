@@ -20,7 +20,10 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:layout_marginBottom="0dip"
-          android:textColor="?aboutScreenColor"
+          android:textColor="?attr/routineMuted"
           android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
           android:paddingStart="?android:attr/listPreferredItemPaddingLeft"
-          android:paddingTop="8dip" />
+          android:paddingTop="20dp"
+          android:paddingBottom="8dp"
+          android:textSize="14sp"
+          android:textStyle="bold" />

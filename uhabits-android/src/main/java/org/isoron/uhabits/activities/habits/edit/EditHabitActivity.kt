@@ -129,6 +129,7 @@ class EditHabitActivity : AppCompatActivity() {
             color = PaletteColor(state.getInt("paletteColor"))
             freqNum = state.getInt("freqNum")
             freqDen = state.getInt("freqDen")
+            targetType = NumericalHabitType.fromInt(state.getInt("targetType", targetType.value))
             reminderHour = state.getInt("reminderHour")
             reminderMin = state.getInt("reminderMin")
             reminderDays = WeekdayList(state.getInt("reminderDays"))
@@ -152,7 +153,8 @@ class EditHabitActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.elevation = 10.0f
+        supportActionBar?.elevation = 0.0f
+        updateColors()
 
         val colorPickerDialogFactory = ColorPickerDialogFactory(this)
         binding.colorButton.setOnClickListener {
@@ -307,13 +309,14 @@ class EditHabitActivity : AppCompatActivity() {
 
     private fun validate(): Boolean {
         var isValid = true
-        if (binding.nameInput.text.isEmpty()) {
+        if (binding.nameInput.text.isBlank()) {
             binding.nameInput.error = getFormattedValidationError(R.string.validation_cannot_be_blank)
             isValid = false
         }
         if (habitType == HabitType.NUMERICAL) {
-            if (binding.targetInput.text.isEmpty()) {
-                binding.targetInput.error = getString(R.string.validation_cannot_be_blank)
+            val target = binding.targetInput.text.toString().toDoubleOrNull()
+            if (target == null || !target.isFinite() || target < 0) {
+                binding.targetInput.error = getString(R.string.showcase_valid_target)
                 isValid = false
             }
         }
@@ -355,10 +358,18 @@ class EditHabitActivity : AppCompatActivity() {
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
         binding.colorButton.backgroundTintList = ColorStateList.valueOf(androidColor)
-        if (!themeSwitcher.isNightMode) {
-            window.statusBarColor = androidColor
-            binding.toolbar.setBackgroundColor(androidColor)
-        }
+        val resources = org.isoron.uhabits.utils.StyledResources(this)
+        val background = resources.getColor(R.attr.routineBackground)
+        val ink = resources.getColor(R.attr.routineText)
+        window.statusBarColor = background
+        binding.toolbar.setBackgroundColor(background)
+        binding.toolbar.setTitleTextColor(ink)
+        binding.toolbar.navigationIcon?.mutate()?.setTint(ink)
+        binding.colorButton.contentDescription = getString(R.string.color)
+        binding.buttonSave.setTextColor(resources.getColor(R.attr.routinePrimary))
+        binding.buttonSave.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.attr.routineCompleted))
+        binding.buttonSave.strokeWidth = 0
+        binding.buttonSave.minimumHeight = (48 * this.resources.displayMetrics.density).toInt()
     }
 
     private fun getFormattedValidationError(@StringRes resId: Int): Spanned {
@@ -375,6 +386,7 @@ class EditHabitActivity : AppCompatActivity() {
             putInt("androidColor", androidColor)
             putInt("freqNum", freqNum)
             putInt("freqDen", freqDen)
+            putInt("targetType", targetType.value)
             putInt("reminderHour", reminderHour)
             putInt("reminderMin", reminderMin)
             putInt("reminderDays", reminderDays.toInteger())

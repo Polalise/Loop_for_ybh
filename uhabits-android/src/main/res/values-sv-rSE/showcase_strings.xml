@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Utseende</string>
+    <string name="showcase_pc_connection">PC-anslutning</string>
+    <string name="showcase_pc_summary">Anslut och synkronisera poster med din PC</string>
+    <string name="frequency_range_error">Ange ett heltal från 1 till %1$d.</string>
+    <string name="showcase_close">Stäng</string>
+    <string name="showcase_valid_target">Ange ett tal som är större än eller lika med noll.</string>
+    <string-array name="showcase_theme_names">
+        <item>Använd systeminställning</item>
+        <item>Ljust</item>
+        <item>Mörkt</item>
+    </string-array>
+</resources>
