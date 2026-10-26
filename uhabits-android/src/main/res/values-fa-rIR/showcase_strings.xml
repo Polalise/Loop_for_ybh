@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">ظاهر</string>
+    <string name="showcase_pc_connection">اتصال به رایانه</string>
+    <string name="showcase_pc_summary">اتصال و همگام‌سازی سوابق با رایانه</string>
+    <string name="frequency_range_error">یک عدد صحیح از 1 تا %1$d وارد کنید.</string>
+    <string name="showcase_close">بستن</string>
+    <string name="showcase_valid_target">عددی بزرگ‌تر یا مساوی صفر وارد کنید.</string>
+    <string-array name="showcase_theme_names">
+        <item>استفاده از تنظیم سیستم</item>
+        <item>روشن</item>
+        <item>تیره</item>
+    </string-array>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">外观</string>
+    <string name="showcase_pc_connection">连接电脑</string>
+    <string name="showcase_pc_summary">连接电脑并同步记录</string>
+    <string name="frequency_range_error">请输入 1 到 %1$d 之间的整数。</string>
+    <string name="showcase_close">关闭</string>
+    <string name="showcase_valid_target">请输入大于或等于零的数字。</string>
+    <string-array name="showcase_theme_names">
+        <item>跟随系统设置</item>
+        <item>浅色</item>
+        <item>深色</item>
+    </string-array>
+</resources>

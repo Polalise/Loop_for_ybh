@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Aparença</string>
+    <string name="showcase_pc_connection">Connexió amb el PC</string>
+    <string name="showcase_pc_summary">Connecta i sincronitza els registres amb el PC</string>
+    <string name="frequency_range_error">Introdueix un nombre enter entre 1 i %1$d.</string>
+    <string name="showcase_close">Tanca</string>
+    <string name="showcase_valid_target">Introdueix un nombre més gran o igual que zero.</string>
+    <string-array name="showcase_theme_names">
+        <item>Segueix el sistema</item>
+        <item>Clar</item>
+        <item>Fosc</item>
+    </string-array>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Görünüm</string>
+    <string name="showcase_pc_connection">PC bağlantısı</string>
+    <string name="showcase_pc_summary">PC ile bağlanın ve kayıtları eşitleyin</string>
+    <string name="frequency_range_error">1 ile %1$d arasında bir tam sayı girin.</string>
+    <string name="showcase_close">Kapat</string>
+    <string name="showcase_valid_target">Sıfırdan büyük veya sıfıra eşit bir sayı girin.</string>
+    <string-array name="showcase_theme_names">
+        <item>Sistem ayarını kullan</item>
+        <item>Açık</item>
+        <item>Koyu</item>
+    </string-array>
+</resources>

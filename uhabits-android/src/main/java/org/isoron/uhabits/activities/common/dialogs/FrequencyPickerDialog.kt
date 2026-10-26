@@ -25,6 +25,7 @@ import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
@@ -49,6 +50,8 @@ class FrequencyPickerDialog(
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = FrequencyPickerDialogBinding.inflate(LayoutInflater.from(requireActivity()))
+        freqNumerator = savedInstanceState?.getInt("frequencyNumerator") ?: freqNumerator
+        freqDenominator = savedInstanceState?.getInt("frequencyDenominator") ?: freqDenominator
 
         addBeforeAfterText(
             this.getString(R.string.every_x_days),
@@ -115,79 +118,74 @@ class FrequencyPickerDialog(
             if (hasFocus) check(binding.xTimesPerYDaysRadioButton)
         }
 
-        return AlertDialog.Builder(requireActivity())
-            .setView(binding.root)
-            .setPositiveButton(R.string.save) { _, _ -> onSaveClicked() }
-            .create()
+        binding.everyDayRadioButton.contentDescription = getString(R.string.every_day)
+        populateViews()
+        return com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.frequency)
+            .setView(ScrollView(requireContext()).apply { addView(binding.root) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.save, null)
+            .create().also { dialog ->
+                dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { onSaveClicked() } }
+            }
     }
 
     private fun addBeforeAfterText(
         str: String,
         container: LinearLayout
     ) {
+        val radio = container.getChildAt(0) as RadioButton
+        radio.contentDescription = str.replace("%d", "…")
+        container.setOnClickListener { radio.performClick() }
         val parts = str.split("%d")
         for (i in parts.indices) {
             container.addView(
-                TextView(activity).apply { text = parts[i].trim() },
+                TextView(activity).apply {
+                    text = parts[i].trim()
+                    if (text.isEmpty()) visibility = android.view.View.GONE
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, text.length.coerceAtLeast(1).toFloat())
+                },
                 2 * i + 1
             )
         }
     }
 
     private fun onSaveClicked() {
-        var numerator = 1
-        var denominator = 1
-        when {
-            binding.everyDayRadioButton.isChecked -> {
-                // NOP
+        fun value(input: EditText, maximum: Int): Int? {
+            val number = input.text.toString().trim().toIntOrNull()
+            if (number == null || number !in 1..maximum) {
+                input.error = getString(R.string.frequency_range_error, maximum)
+                input.requestFocus()
+                return null
             }
-
-            binding.everyXDaysRadioButton.isChecked -> {
-                if (binding.everyXDaysTextView.text.isNotEmpty()) {
-                    denominator = Integer.parseInt(binding.everyXDaysTextView.text.toString())
-                }
-            }
-
-            binding.xTimesPerWeekRadioButton.isChecked -> {
-                if (binding.xTimesPerWeekTextView.text.isNotEmpty()) {
-                    numerator = Integer.parseInt(binding.xTimesPerWeekTextView.text.toString())
-                    denominator = 7
-                }
-            }
-
-            binding.xTimesPerYDaysRadioButton.isChecked -> {
-                if (binding.xTimesPerYDaysXTextView.text.isNotEmpty() && binding.xTimesPerYDaysYTextView.text.isNotEmpty()) {
-                    numerator =
-                        Integer.parseInt(binding.xTimesPerYDaysXTextView.text.toString())
-                    denominator =
-                        Integer.parseInt(binding.xTimesPerYDaysYTextView.text.toString())
-                }
-            }
-
+            input.error = null
+            return number
+        }
+        val (numerator, denominator) = when {
+            binding.everyDayRadioButton.isChecked -> 1 to 1
+            binding.everyXDaysRadioButton.isChecked -> 1 to (value(binding.everyXDaysTextView, 999) ?: return)
+            binding.xTimesPerWeekRadioButton.isChecked -> (value(binding.xTimesPerWeekTextView, 7) ?: return) to 7
+            binding.xTimesPerMonthRadioButton.isChecked -> (value(binding.xTimesPerMonthTextView, 30) ?: return) to 30
             else -> {
-                if (binding.xTimesPerMonthTextView.text.isNotEmpty()) {
-                    numerator = Integer.parseInt(binding.xTimesPerMonthTextView.text.toString())
-                    denominator = 30
-                }
+                val denominator = value(binding.xTimesPerYDaysYTextView, 999) ?: return
+                val numerator = value(binding.xTimesPerYDaysXTextView, denominator) ?: return
+                numerator to denominator
             }
         }
-        if (numerator >= denominator || numerator < 1) {
-            numerator = 1
-            denominator = 1
-        }
-        onFrequencyPicked(numerator, denominator)
+        if (numerator == denominator) onFrequencyPicked(1, 1) else onFrequencyPicked(numerator, denominator)
         dismiss()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("frequencyNumerator", freqNumerator)
+        outState.putInt("frequencyDenominator", freqDenominator)
     }
 
     private fun check(view: RadioButton) {
         uncheckAll()
         view.isChecked = true
         view.requestFocus()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        populateViews()
     }
 
     private fun populateViews() {

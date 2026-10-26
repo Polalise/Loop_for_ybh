@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">દેખાવ</string>
+    <string name="showcase_pc_connection">PC જોડાણ</string>
+    <string name="showcase_pc_summary">તમારા PC સાથે જોડાઓ અને નોંધો સમન્વયિત કરો</string>
+    <string name="frequency_range_error">1 થી %1$d વચ્ચેનો પૂર્ણાંક દાખલ કરો.</string>
+    <string name="showcase_close">બંધ કરો</string>
+    <string name="showcase_valid_target">શૂન્ય કરતાં મોટો અથવા બરાબર અંક દાખલ કરો.</string>
+    <string-array name="showcase_theme_names">
+        <item>સિસ્ટમ સેટિંગ વાપરો</item>
+        <item>પ્રકાશિત</item>
+        <item>ઘેરો</item>
+    </string-array>
+</resources>

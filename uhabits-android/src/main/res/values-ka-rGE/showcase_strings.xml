@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">გარეგნობა</string>
+    <string name="showcase_pc_connection">კომპიუტერთან კავშირი</string>
+    <string name="showcase_pc_summary">დააკავშირეთ და დაასინქრონეთ ჩანაწერები კომპიუტერთან</string>
+    <string name="frequency_range_error">შეიყვანეთ მთელი რიცხვი 1-დან %1$d-მდე.</string>
+    <string name="showcase_close">დახურვა</string>
+    <string name="showcase_valid_target">შეიყვანეთ ნულზე მეტი ან ტოლი რიცხვი.</string>
+    <string-array name="showcase_theme_names">
+        <item>სისტემის პარამეტრის გამოყენება</item>
+        <item>ღია</item>
+        <item>მუქი</item>
+    </string-array>
+</resources>

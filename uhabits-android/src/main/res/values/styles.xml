@@ -230,16 +230,16 @@
         <item name="android:paddingBottom">16dp</item>
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">4dp</item>
-        <item name="android:layout_marginBottom">3dp</item>
-        <item name="android:layout_marginLeft">3dp</item>
-        <item name="android:layout_marginRight">3dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
         <item name="android:background">?cardBackground</item>
     </style>
 
     <style name="Card" parent="CardCommon">
-        <item name="android:layout_marginBottom">1dp</item>
-        <item name="android:elevation">1dp</item>
-        <item name="android:background">?attr/cardBgColor</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:background">@drawable/bg_showcase_card</item>
     </style>
 
     <style name="CardHeader">
@@ -277,8 +277,9 @@
     <style name="Toolbar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?colorPrimary</item>
-        <item name="android:theme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
+        <item name="android:background">?attr/routineBackground</item>
+        <item name="android:theme">@style/ShowcaseToolbarOverlay</item>
+        <item name="android:minHeight">56dp</item>
     </style>
 
     <style name="Preference.Category.Material">
@@ -342,56 +343,40 @@
     <style name="FormLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginStart">8dp</item>
-        <item name="android:layout_marginTop">-15dp</item>
-        <item name="android:layout_marginBottom">-4dp</item>
-        <item name="android:background">?attr/contrast0</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:textSize">@dimen/smallerTextSize</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:textColor">?attr/routineMuted</item>
+        <item name="android:textSize">13sp</item>
     </style>
-
     <style name="FormInput">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@color/transparent</item>
-        <item name="android:paddingLeft">16dp</item>
-        <item name="android:paddingRight">16dp</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:paddingBottom">16dp</item>
-        <item name="android:textSize">@dimen/regularTextSize</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:textColorHint">?attr/routineMuted</item>
+        <item name="android:textSize">16sp</item>
     </style>
-
-    <style name="FormDropdown">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:drawableEnd">@drawable/ic_arrow_drop_down_dark</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:paddingBottom">14dp</item>
-        <item name="android:paddingLeft">16dp</item>
-        <item name="android:paddingRight">16dp</item>
-        <item name="android:textSize">@dimen/regularTextSize</item>
+    <style name="FormDropdown" parent="FormInput">
+        <item name="android:drawableEnd">@drawable/ic_showcase_chevron_down</item>
+        <item name="android:drawableTint">?attr/routineMuted</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
-
     <style name="FormInnerBox">
         <item name="android:background">@drawable/bg_input_group</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
         <item name="android:orientation">vertical</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>
-
     <style name="FormOuterBox">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:paddingBottom">8dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingLeft">4dp</item>
-        <item name="android:paddingRight">4dp</item>
+        <item name="android:paddingBottom">12dp</item>
     </style>
 
     <style name="FormDivider">

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Wygląd</string>
+    <string name="showcase_pc_connection">Połączenie z komputerem</string>
+    <string name="showcase_pc_summary">Połącz komputer i synchronizuj wpisy</string>
+    <string name="frequency_range_error">Wpisz liczbę całkowitą od 1 do %1$d.</string>
+    <string name="showcase_close">Zamknij</string>
+    <string name="showcase_valid_target">Wpisz liczbę większą lub równą zero.</string>
+    <string-array name="showcase_theme_names">
+        <item>Użyj ustawienia systemu</item>
+        <item>Jasny</item>
+        <item>Ciemny</item>
+    </string-array>
+</resources>

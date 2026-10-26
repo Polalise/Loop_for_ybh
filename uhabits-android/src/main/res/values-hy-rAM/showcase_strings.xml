@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Տեսք</string>
+    <string name="showcase_pc_connection">Միացում համակարգչին</string>
+    <string name="showcase_pc_summary">Միացրեք և համաժամացրեք գրառումները համակարգչի հետ</string>
+    <string name="frequency_range_error">Մուտքագրեք 1-ից %1$d ամբողջ թիվ։</string>
+    <string name="showcase_close">Փակել</string>
+    <string name="showcase_valid_target">Մուտքագրեք զրոյից մեծ կամ հավասար թիվ։</string>
+    <string-array name="showcase_theme_names">
+        <item>Օգտագործել համակարգի կարգավորումը</item>
+        <item>Բաց</item>
+        <item>Մուգ</item>
+    </string-array>
+</resources>

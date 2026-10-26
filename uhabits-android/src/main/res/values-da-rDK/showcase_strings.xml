@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Udseende</string>
+    <string name="showcase_pc_connection">PC-forbindelse</string>
+    <string name="showcase_pc_summary">Forbind og synkroniser registreringer med din PC</string>
+    <string name="frequency_range_error">Indtast et heltal fra 1 til %1$d.</string>
+    <string name="showcase_close">Luk</string>
+    <string name="showcase_valid_target">Indtast et tal større end eller lig med nul.</string>
+    <string-array name="showcase_theme_names">
+        <item>Brug systemindstilling</item>
+        <item>Lys</item>
+        <item>Mørk</item>
+    </string-array>
+</resources>

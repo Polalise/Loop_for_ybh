@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Voorkoms</string>
+    <string name="showcase_pc_connection">PC-verbinding</string>
+    <string name="showcase_pc_summary">Koppel en sinkroniseer rekords met jou PC</string>
+    <string name="frequency_range_error">Voer ’n heelgetal van 1 tot %1$d in.</string>
+    <string name="showcase_close">Sluit</string>
+    <string name="showcase_valid_target">Voer ’n getal groter as of gelyk aan nul in.</string>
+    <string-array name="showcase_theme_names">
+        <item>Gebruik stelselinstelling</item>
+        <item>Lig</item>
+        <item>Donker</item>
+    </string-array>
+</resources>

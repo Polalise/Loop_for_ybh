@@ -100,6 +100,11 @@ class WholeAppSurfaceCaptureTest {
             app.preferences.theme = ThemeSwitcher.THEME_DARK
             visit(SettingsActivity::class.java, "settings-dark")
             visit(PcConnectionActivity::class.java, "pc-unpaired-dark")
+            ActivityScenario.launch<EditHabitActivity>(intent(EditHabitActivity::class.java).putExtra("habitType", HabitType.YES_NO.value)).use { scenario ->
+                shot("boolean-create-dark")
+                scenario.onActivity { FrequencyPickerDialog(3, 7).show(it.supportFragmentManager, "quality-frequency-dark") }
+                shot("frequency-dark")
+            }
             assertTrue(app.habitList.getByUUID(habit.uuid!!)!!.originalEntries.get(getToday()).notes == "화면 검증용 메모")
         } finally {
             created.forEach { app.habitList.remove(it) }

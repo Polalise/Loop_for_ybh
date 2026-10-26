@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Ulkoasu</string>
+    <string name="showcase_pc_connection">PC-yhteys</string>
+    <string name="showcase_pc_summary">Yhdistä tietokoneeseen ja synkronoi merkinnät</string>
+    <string name="frequency_range_error">Anna kokonaisluku väliltä 1–%1$d.</string>
+    <string name="showcase_close">Sulje</string>
+    <string name="showcase_valid_target">Anna luku, joka on vähintään nolla.</string>
+    <string-array name="showcase_theme_names">
+        <item>Käytä järjestelmän asetusta</item>
+        <item>Vaalea</item>
+        <item>Tumma</item>
+    </string-array>
+</resources>

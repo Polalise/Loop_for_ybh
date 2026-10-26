@@ -917,12 +917,7 @@ class TodayActivity : AppCompatActivity() {
         }
     }
     private fun sheet(title: String, description: String? = null, actions: List<Pair<String, () -> Unit>>) {
-        val dialog = BottomSheetDialog(this)
-        val body = column().apply { setPadding(dp(20), dp(20), dp(20), dp(24)); setBackgroundColor(color(R.attr.routineSurface)) }
-        body.addView(text(title, 20f).apply { setTypeface(typeface, Typeface.BOLD) })
-        if (!description.isNullOrBlank()) body.addView(text(description, 14f, true))
-        actions.forEach { (label, action) -> body.addView(button(label) { dialog.dismiss(); action() }) }
-        dialog.setContentView(ScrollView(this).apply { addView(body) }); dialog.show()
+        org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this, title, description, actions)
     }
     private fun rowMenu(row: Row) {
         val actions = mutableListOf<Pair<String, () -> Unit>>()

@@ -339,7 +339,7 @@ class MealActivity : AppCompatActivity() {
                 .setNegativeButton("취소", null).setPositiveButton("백업 파일 선택") { _, _ -> importBackup.launch(arrayOf("application/json", "text/plain")) }.show()
         })
         actions.add((if (sync.isConfigured) "PC 연결 확인" else "PC 연결 설정") to { startActivity(Intent(this, PcConnectionActivity::class.java)) })
-        MaterialAlertDialogBuilder(this).setTitle("식사 관리").setItems(actions.map { it.first }.toTypedArray()) { _, index -> actions[index].second() }.setNegativeButton("닫기", null).show()
+        org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this, "식사 관리", actions = actions)
     }
     private fun editTitle(id: String) {
         val p = store.get(id)?.payload ?: return
@@ -430,10 +430,14 @@ class MealActivity : AppCompatActivity() {
             catch (e: CancellationException) { throw e }
             catch (e: MealConflict) {
                 message = "식사 수정 충돌 · 선택 필요"
-                MaterialAlertDialogBuilder(this@MealActivity).setTitle("어떤 식사 기록을 사용할까요?")
-                    .setMessage("${e.message}\n앱: ${store.get(e.mealId)?.payload?.optString("title") ?: "삭제됨"}\nPC: ${e.remote.optJSONObject("payload")?.optString("title") ?: "삭제됨"}")
-                    .setNegativeButton("나중에", null).setNeutralButton("PC 기록 사용") { _, _ -> store.resolve(e, false); synchronize() }
-                    .setPositiveButton("앱 기록 사용") { _, _ -> store.resolve(e, true); synchronize() }.show()
+                if (!isFinishing && !isDestroyed) org.isoron.uhabits.activities.common.dialogs.showShowcaseConflictDialog(
+                    this@MealActivity,
+                    "어떤 식사 기록을 사용할까요?",
+                    "${e.message}\n앱: ${store.get(e.mealId)?.payload?.optString("title") ?: "삭제됨"}\nPC: ${e.remote.optJSONObject("payload")?.optString("title") ?: "삭제됨"}",
+                    "앱 기록 사용", "PC 기록 사용",
+                    onApp = { store.resolve(e, true); synchronize() },
+                    onPc = { store.resolve(e, false); synchronize() }
+                )
             }
             catch (e: Exception) { message = e.message ?: "처리하지 못했습니다. 앱 기록은 보관됩니다." }
             finally { busy = false; if (!isFinishing && !isDestroyed) render() }

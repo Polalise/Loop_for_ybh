@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Izgled</string>
+    <string name="showcase_pc_connection">Veza s računalom</string>
+    <string name="showcase_pc_summary">Povežite i sinkronizirajte zapise s računalom</string>
+    <string name="frequency_range_error">Unesite cijeli broj od 1 do %1$d.</string>
+    <string name="showcase_close">Zatvori</string>
+    <string name="showcase_valid_target">Unesite broj veći ili jednak nuli.</string>
+    <string-array name="showcase_theme_names">
+        <item>Koristi postavku sustava</item>
+        <item>Svijetlo</item>
+        <item>Tamno</item>
+    </string-array>
+</resources>
