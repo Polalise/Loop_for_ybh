@@ -952,14 +952,31 @@ class TodayActivity : AppCompatActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
             contentDescription = "운동·루틴 메모"
         }
-        val container = column().apply { setPadding(dp(20), 0, dp(20), 0); addView(input) }
+        // Keep the native dialog's action panel outside the resizable, scrollable content.
+        val container = column().apply {
+            setPadding(dp(20), 0, dp(20), dp(8))
+            addView(text(habit.name, 14f, true))
+            addView(input)
+        }
+        val editorBody = NestedScrollView(this).apply { addView(container) }
         val editor = MaterialAlertDialogBuilder(this)
             .setTitle("${dateLabel(day, "M월 d일")} 메모")
-            .setMessage(habit.name)
-            .setView(container)
+            .setView(editorBody)
             .setNegativeButton("취소", null)
             .setPositiveButton("저장", null)
-            .show()
+            .create()
+        editor.window?.apply {
+            clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        editor.show()
+        val actionColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(color(R.attr.routinePrimary), color(R.attr.routineMuted))
+        )
+        listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
+            editor.getButton(it).setTextColor(actionColors)
+        }
         editor.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 input.error = null
                 input.isEnabled = false

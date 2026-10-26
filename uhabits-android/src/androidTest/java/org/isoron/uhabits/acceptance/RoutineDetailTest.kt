@@ -5,9 +5,14 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.TextView
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import androidx.test.espresso.contrib.PickerActions
 import androidx.test.espresso.matcher.ViewMatchers.withClassName
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -66,6 +71,14 @@ class RoutineDetailTest {
     private fun bottom() {
         repeat(5) { device.swipe(540, 1350, 540, 650, 25); device.waitForIdle() }
     }
+    private fun descendants(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
+    private fun assertMemoActionsAboveKeyboard() {
+        val keyboard = requireNotNull(device.wait(Until.findObject(By.pkg("com.android.inputmethod.latin")), 5000)).visibleBounds
+        listOf("저장", "취소").forEach { label ->
+            val bounds = requireNotNull(device.wait(Until.findObject(By.text(label)), 5000)).visibleBounds
+            assertTrue("$label must stay above the IME: $bounds vs $keyboard", bounds.height() > 0 && bounds.bottom <= keyboard.top)
+        }
+    }
     private fun tab(label: String) {
         requireNotNull(device.wait(Until.findObject(By.descStartsWith(label)), 3000)).click()
         assertTrue(device.wait(Until.hasObject(By.desc("$label, 선택됨")), 3000))
@@ -110,7 +123,7 @@ class RoutineDetailTest {
             shot("light")
             requireNotNull(device.findObject(By.descStartsWith("밴드 보조 풀업,"))).click()
             assertTrue(device.wait(Until.hasObject(By.textContains("처음에는 실패 직전")), 3000))
-            assertTrue(device.hasObject(By.text("세트 간 휴식 · 2~3분")))
+            assertTrue("Expanded rest guidance must enter the viewport", device.wait(Until.hasObject(By.text("세트 간 휴식 · 2~3분")), 5000))
             assertTrue(device.hasObject(By.text("상태")))
             shot("guidance")
             requireNotNull(device.findObject(By.descStartsWith("밴드 보조 풀업,"))).click()
@@ -142,18 +155,31 @@ class RoutineDetailTest {
             assertEquals(Entry.SKIP, habit.originalEntries.get(getToday()).value)
             open(habit.name)
             tab("기록·메모")
+            lateinit var detailWindow: View
+            onView(isRoot()).check { view, error -> if (error != null) throw error; detailWindow = view }
             tap("메모 작성·수정")
             val input = requireNotNull(device.wait(Until.findObject(By.desc("운동·루틴 메모")), 3000))
             input.text = "수정 메모: 풀업 3세트"
             input.click()
             assertTrue(device.wait(Until.hasObject(By.pkg("com.android.inputmethod.latin")), 5000))
             shot("memo-keyboard")
-            // Let the IME finish closing before Espresso injects the save-button tap.
-            device.pressBack()
-            assertTrue(device.wait(Until.gone(By.pkg("com.android.inputmethod.latin")), 5000))
-            // UiAutomator idle waits can outlast the short Snackbar; check it immediately.
-            onView(withText("저장")).perform(click())
-            onView(withText("메모를 저장했어요")).check(matches(isDisplayed()))
+            assertMemoActionsAboveKeyboard()
+            // Observe real visible feedback as it appears; later idle waits may outlive it.
+            val feedbackSeen = CountDownLatch(1)
+            val feedbackListener = ViewTreeObserver.OnPreDrawListener {
+                if (descendants(detailWindow).filterIsInstance<TextView>().any {
+                    it.text == "메모를 저장했어요" && it.isShown && it.getGlobalVisibleRect(android.graphics.Rect())
+                }) feedbackSeen.countDown()
+                true
+            }
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            instrumentation.runOnMainSync { detailWindow.viewTreeObserver.addOnPreDrawListener(feedbackListener) }
+            try {
+                onView(withText("저장")).perform(click())
+                assertTrue("Visible save feedback was announced", feedbackSeen.await(5, TimeUnit.SECONDS))
+            } finally {
+                instrumentation.runOnMainSync { detailWindow.viewTreeObserver.removeOnPreDrawListener(feedbackListener) }
+            }
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 15000))
             assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "detail-memo-confirmation.png")))
             assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))
@@ -209,6 +235,8 @@ class RoutineDetailTest {
 
     @Test fun darkAndLargeTextKeepActionsVisible() {
         val before = device.executeShellCommand("settings get system font_scale").trim()
+        val beforeIme = device.executeShellCommand("settings get secure show_ime_with_hard_keyboard").trim()
+        device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
         try {
             device.executeShellCommand("settings put system font_scale 1.3")
             app.preferences.theme = ThemeSwitcher.THEME_DARK
@@ -223,9 +251,16 @@ class RoutineDetailTest {
                 tab("기록·메모")
                 assertTrue(device.hasObject(By.text("최근 기록")))
                 shot("dark-large-records")
+                tap("메모 작성·수정")
+                requireNotNull(device.wait(Until.findObject(By.desc("운동·루틴 메모")), 5000)).click()
+                assertMemoActionsAboveKeyboard()
+                shot("dark-large-memo-keyboard")
+                onView(withText("취소")).perform(click())
+                assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 5000))
             }
         } finally {
             device.executeShellCommand("settings put system font_scale ${before.toFloatOrNull() ?: 1.0f}")
+            device.executeShellCommand(if (beforeIme == "null") "settings delete secure show_ime_with_hard_keyboard" else "settings put secure show_ime_with_hard_keyboard $beforeIme")
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
         }
     }
