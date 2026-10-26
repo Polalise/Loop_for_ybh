@@ -1,3 +1,4 @@
 # Keep native QA captures and command transcripts byte-exact for their SHA manifests.
 docs/quality/evidence/meal-editor-v1/** -text
 docs/quality/evidence/flows-baseline-v1/** -text
+docs/quality/evidence/integration-v1/** -text

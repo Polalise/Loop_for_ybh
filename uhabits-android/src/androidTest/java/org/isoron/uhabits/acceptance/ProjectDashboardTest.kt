@@ -52,6 +52,19 @@ class ProjectDashboardTest {
     private fun openProject(scenario: ActivityScenario<TodayActivity>) {
         await(scenario)
         scenario.onActivity { activity -> all(activity.findViewById(android.R.id.content)).filterIsInstance<ShowcaseAreaCard>().first { it.area == "project" }.performClick() }
+        val end = SystemClock.uptimeMillis() + 5000
+        do {
+            var expanded = false
+            scenario.onActivity { activity ->
+                val dialog = activity.javaClass.getDeclaredField("projectDialog").apply { isAccessible = true }
+                    .get(activity) as? com.google.android.material.bottomsheet.BottomSheetDialog
+                expanded = dialog?.isShowing == true && dialog.behavior.state ==
+                    com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            }
+            if (expanded) return
+            SystemClock.sleep(50)
+        } while (SystemClock.uptimeMillis() < end)
+        fail("Project sheet did not settle before interaction")
     }
     private fun shot(name: String) {
         // Capture the settled Material sheet, rather than a frame in its opening animation.
@@ -83,6 +96,24 @@ class ProjectDashboardTest {
                 onView(withContentDescription(org.hamcrest.Matchers.startsWith("${task.name}, 오늘 미기록,"))).perform(click())
                 val end = SystemClock.uptimeMillis() + 5000
                 while (task.originalEntries.get(getToday()).value != Entry.YES_MANUAL && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+                val persisted = (task.originalEntries as org.isoron.uhabits.core.models.sqlite.SQLiteEntryList)
+                    .repository.findAllByHabitId(task.id!!)
+                val probe = org.json.JSONObject().put("cached", task.originalEntries.get(getToday()).value)
+                    .put("today", getToday().daysSince2000).put("entries", org.json.JSONArray().apply {
+                        persisted.forEach { put(org.json.JSONObject().put("timestamp", it.timestamp).put("value", it.value).put("notes", it.notes)) }
+                    })
+                scenario.onActivity { activity ->
+                    listOf("selectedDay", "currentDay").forEach { name ->
+                        probe.put(name, activity.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(activity).toString())
+                    }
+                    probe.put("visible_text", all(activity.findViewById(android.R.id.content)).filterIsInstance<android.widget.TextView>().map { it.text.toString() }.joinToString(" | "))
+                }
+                File(context.getExternalFilesDir(null), "project-persisted-probe.json").writeText(probe.toString(2))
+                device.takeScreenshot(File(context.getExternalFilesDir(null), "project-persisted-probe.png"))
+                val saved = persisted.firstOrNull { it.timestamp == getToday().unixTime }
+                assertNotNull("Actual database row must exist", saved)
+                assertEquals(Entry.YES_MANUAL, saved!!.value)
+                assertEquals("보존할 프로젝트 메모", saved.notes)
                 assertEquals(Entry.YES_MANUAL, task.originalEntries.get(getToday()).value)
                 assertEquals("보존할 프로젝트 메모", task.originalEntries.get(getToday()).notes)
                 assertEquals(Entry.UNKNOWN, task.originalEntries.get(getToday().minus(1)).value)
