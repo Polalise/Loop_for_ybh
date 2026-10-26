@@ -222,7 +222,7 @@ class MealService:
             """)
 
     def sync(self, request):
-        if not isinstance(request, dict) or set(request) != {"since", "changes"}:
+        if not isinstance(request, dict) or set(request) != {"server_id", "since", "changes"}:
             raise ValueError("Invalid sync fields")
         since, changes = request["since"], request["changes"]
         if type(since) is not int or since < 0 or not isinstance(changes, list) or len(changes) > 1:
@@ -239,6 +239,9 @@ class MealService:
         from loop_server import encode
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            server_id = db.execute("SELECT value FROM meta WHERE key='server_id'").fetchone()[0]
+            if request["server_id"] != server_id:
+                raise MealError(409, "server_changed")
             revision = int(db.execute("SELECT value FROM meta WHERE key='meal_revision'").fetchone()[0])
             if since > revision:
                 raise ValueError("Invalid cursor")

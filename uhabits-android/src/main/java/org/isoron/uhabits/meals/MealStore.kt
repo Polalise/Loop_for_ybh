@@ -5,6 +5,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.util.JsonReader
+import android.util.JsonToken
+import java.io.InputStream
+import java.io.OutputStream
 import org.isoron.uhabits.sync.PcSync
 import org.json.JSONArray
 import org.json.JSONObject
@@ -57,7 +61,12 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
     @Synchronized fun resolve(conflict: MealConflict, keepLocal: Boolean) {
         writableDatabase.update("meals", ContentValues().apply {
             put("version", conflict.remote.getLong("version")); put("dirty", if (keepLocal) 1 else 0)
-            if (!keepLocal) put("payload", conflict.remote.optJSONObject("payload")?.toString())
+            if (!keepLocal) {
+                val payload = conflict.remote.optJSONObject("payload")
+                put("payload", payload?.toString())
+                if (this@MealStore.get(conflict.mealId)?.payload?.optString("photo") != payload?.optString("photo"))
+                    put("analysis_id", UUID.randomUUID().toString())
+            }
         }, "id=?", arrayOf(conflict.mealId))
     }
     @Synchronized private fun acknowledge(meal: Meal, version: Long) {
@@ -77,14 +86,100 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
                 val id = remote.getString("id")
                 val local = get(id)
                 if (local?.dirty == true) throw MealConflict(id, remote)
+                val payload = remote.optJSONObject("payload")
+                val analysisId = local?.analysisId?.takeIf { local.payload?.optString("photo") == payload?.optString("photo") }
+                    ?: UUID.randomUUID().toString()
                 db.insertWithOnConflict("meals", null, ContentValues().apply {
-                    put("id", id); put("version", remote.getLong("version")); put("payload", remote.optJSONObject("payload")?.toString())
-                    put("dirty", 0); put("analysis_id", local?.analysisId ?: UUID.randomUUID().toString())
+                    put("id", id); put("version", remote.getLong("version")); put("payload", payload?.toString())
+                    put("dirty", 0); put("analysis_id", analysisId)
                 }, SQLiteDatabase.CONFLICT_REPLACE)
             }
             setMeta("cursor", response.getLong("cursor").toString())
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
+    }
+
+    /** Stream one record at a time so photo backups do not need to fit in memory. */
+    @Synchronized fun writeBackup(output: OutputStream) {
+        val writer = output.bufferedWriter(Charsets.UTF_8)
+        writer.write("{\"format\":\"loop-meals-v1\",\"meals\":[")
+        readableDatabase.rawQuery("SELECT id,payload FROM meals WHERE payload IS NOT NULL ORDER BY id", null).use { cursor ->
+            var first = true
+            while (cursor.moveToNext()) {
+                if (!first) writer.write(",")
+                first = false
+                writer.write(JSONObject().put("id", cursor.getString(0)).put("payload", JSONObject(cursor.getString(1))).toString())
+            }
+        }
+        writer.write("]}")
+        writer.flush()
+    }
+
+    /** Validate and restore in one transaction, including errors near the end of a large file. */
+    @Synchronized fun readBackup(input: InputStream) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            JsonReader(input.reader(Charsets.UTF_8).buffered()).use { reader ->
+                val fields = mutableSetOf<String>()
+                val ids = mutableSetOf<String>()
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val field = reader.nextName()
+                    require(fields.add(field)) { "중복 백업 필드입니다." }
+                    when (field) {
+                        "format" -> require(reader.nextString() == "loop-meals-v1") { "식사 백업 파일이 아닙니다." }
+                        "meals" -> {
+                            reader.beginArray()
+                            while (reader.hasNext()) {
+                                val row = readBackupValue(reader, 0) as? JSONObject ?: error("잘못된 식사 기록입니다.")
+                                require(row.keys().asSequence().toSet() == setOf("id", "payload"))
+                                val id = row.getString("id")
+                                require(UUID.fromString(id).toString() == id && ids.add(id)) { "잘못되거나 중복된 식사 ID입니다." }
+                                val payload = row.getJSONObject("payload")
+                                validate(payload)
+                                db.insertWithOnConflict("meals", null, ContentValues().apply {
+                                    put("id", id); put("version", this@MealStore.get(id)?.version ?: 0)
+                                    put("payload", payload.toString()); put("dirty", 1)
+                                    put("analysis_id", UUID.randomUUID().toString())
+                                }, SQLiteDatabase.CONFLICT_REPLACE)
+                            }
+                            reader.endArray()
+                        }
+                        else -> error("알 수 없는 백업 필드입니다.")
+                    }
+                }
+                reader.endObject()
+                require(fields == setOf("format", "meals") && reader.peek() == JsonToken.END_DOCUMENT)
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    private fun readBackupValue(reader: JsonReader, depth: Int): Any {
+        require(depth <= 8) { "백업 구조가 너무 깊습니다." }
+        return when (reader.peek()) {
+            JsonToken.BEGIN_OBJECT -> JSONObject().apply {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    require(length() < 16)
+                    val key = reader.nextName()
+                    require(!has(key))
+                    put(key, readBackupValue(reader, depth + 1))
+                }
+                reader.endObject()
+            }
+            JsonToken.BEGIN_ARRAY -> JSONArray().apply {
+                reader.beginArray()
+                while (reader.hasNext()) { require(length() < 30); put(readBackupValue(reader, depth + 1)) }
+                reader.endArray()
+            }
+            JsonToken.STRING -> reader.nextString().also { require(it.length <= 800000) }
+            JsonToken.NUMBER -> reader.nextDouble().also { require(it.isFinite()) }
+            JsonToken.BOOLEAN -> reader.nextBoolean()
+            JsonToken.NULL -> { reader.nextNull(); JSONObject.NULL }
+            else -> error("잘못된 백업 값입니다.")
+        }
     }
 
     @Synchronized fun backup(): JSONObject = JSONObject().put("format", "loop-meals-v1").put("meals", JSONArray().apply {
@@ -127,13 +222,13 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
         }
         for (meal in all().filter { it.dirty }) {
             val change = JSONObject().put("id", meal.id).put("base_version", meal.version).put("payload", meal.payload ?: JSONObject.NULL)
-            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("since", 0).put("changes", JSONArray().put(change)))
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", 0).put("changes", JSONArray().put(change)))
             val conflicts = response.getJSONArray("conflicts")
             if (conflicts.length() > 0) throw MealConflict(meal.id, conflicts.getJSONObject(0))
             acknowledge(meal, response.getJSONArray("accepted").getJSONObject(0).getLong("version"))
         }
         do {
-            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("since", meta("cursor")?.toLong() ?: 0).put("changes", JSONArray()))
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", meta("cursor")?.toLong() ?: 0).put("changes", JSONArray()))
             applyPage(response)
         } while (response.getBoolean("has_more"))
         "식사 기록 PC 동기화 완료"

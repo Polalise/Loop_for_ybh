@@ -227,6 +227,7 @@ class PcSync private constructor(private val context: Context) {
                     JSONObject(connection.errorStream?.use { it.readBytesLimited(8192).toString(Charsets.UTF_8) } ?: "{}").optString("error")
                 } catch (_: Exception) { "" }
                 throw IOException(when (errorCode) {
+                    "server_changed" -> "연결된 PC DB가 달라졌습니다. 연결 정보를 확인해 주세요."
                     "analysis_key_missing" -> "PC 서버의 OpenAI API 키가 설정되지 않았습니다."
                     "analysis_key_invalid" -> "PC 서버의 OpenAI API 키가 올바르지 않습니다."
                     "analysis_quota_or_rate_limit" -> "분석 API 사용량 또는 호출 한도에 도달했습니다. 사진은 앱에 보관됩니다."
