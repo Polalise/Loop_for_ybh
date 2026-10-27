@@ -1,0 +1,11 @@
+{
+  "base": "66b2535a647de3939d6feb65dd9351046f19703b",
+  "normalization": "CRLF to LF matching Git blob",
+  "files": {
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/ProjectDashboardTest.kt": "c84bc0bf617e918d8a7dc5206cb277074323dee0811a5714f52a272520df3411",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/ProjectCreationFixture.kt": "86b252f22e18259ff605f76eb2da3bffd5e3a04249fb175c7a7d9d5f24fb9f45"
+  },
+  "testApkSHA256": "9b5b66edfebb7683277cd5e4a4a71436cfb992e55bbfe67f58aa0831ad406833",
+  "temporaryProbeExcluded": true,
+  "productCodeUnchanged": true
+}

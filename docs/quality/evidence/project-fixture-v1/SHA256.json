@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "scope": "Owned synthetic quality emulator only; historical failures retained separately from fixed source runs",
+  "files": [
+    {
+      "path": "number-postmerge-after-failed-project-fixture.json",
+      "sha256": "020825d3c5c2e32f97bc16d2cf4c1912f1c714eb0cc226b77e2bb45cd5d27e8c",
+      "originalBytes": 888,
+      "originalSHA256": "020825d3c5c2e32f97bc16d2cf4c1912f1c714eb0cc226b77e2bb45cd5d27e8c",
+      "gzip": false
+    },
+    {
+      "path": "number-postmerge-after-failed-project-test.db.gz",
+      "sha256": "630b2b76dbdc162bd61f9f75707b7d953b5dfbd081942ddff69969cbce7c85a7",
+      "originalBytes": 94208,
+      "originalSHA256": "04c40067b068cfb9a1448cc19a4265821e29fe4e42e25ce760f207455c19a0a7",
+      "gzip": true
+    },
+    {
+      "path": "number-postmerge-failure-analysis.json",
+      "sha256": "51cbcf2982d4604b2596a7d9119ba60e40af495af2eb31de24bde26ada0b0455",
+      "originalBytes": 1386,
+      "originalSHA256": "51cbcf2982d4604b2596a7d9119ba60e40af495af2eb31de24bde26ada0b0455",
+      "gzip": false
+    },
+    {
+      "path": "number-postmerge-failure-logcat.log.gz",
+      "sha256": "0c82abaa641851b6ae1c55ef805f1dda15265ca5be54898e6036b5f6543aa4f8",
+      "originalBytes": 222091,
+      "originalSHA256": "b5af1699caa883c11a29e93f7a76953ce9fd4c09da7d979181a115ea63fefaa8",
+      "gzip": true
+    },
+    {
+      "path": "number-postmerge-integration-native.log",
+      "sha256": "06ac0bd8cec5b137f9ca3aab9d6b29b6453cd64ad78e9e06b4905e6241c889d4",
+      "originalBytes": 2949,
+      "originalSHA256": "06ac0bd8cec5b137f9ca3aab9d6b29b6453cd64ad78e9e06b4905e6241c889d4",
+      "gzip": false
+    },
+    {
+      "path": "project-cold-fixture-probe.jsonl",
+      "sha256": "219b05e0eb6ecdfb0fe900709112b2280aeea6cad2def380dd59eb57e32dce76",
+      "originalBytes": 2448,
+      "originalSHA256": "219b05e0eb6ecdfb0fe900709112b2280aeea6cad2def380dd59eb57e32dce76",
+      "gzip": false
+    },
+    {
+      "path": "project-cold-probe-build.log.gz",
+      "sha256": "75347121f1d778683e1bdf83b13c89ed35e850e74ede1832a4b8e75eef79a26f",
+      "originalBytes": 936822,
+      "originalSHA256": "90f0b0f62862467aa689b30b4c88c13e99f4a40c1ed9ad540119629c6e59df12",
+      "gzip": true
+    },
+    {
+      "path": "project-cold-probe-native.log",
+      "sha256": "56d864eae8e090076c209b617476421665c1b3a4429dd5b764e922547a979c85",
+      "originalBytes": 3004,
+      "originalSHA256": "56d864eae8e090076c209b617476421665c1b3a4429dd5b764e922547a979c85",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-daily-after-fixture.json",
+      "sha256": "8cb7a504509c72356069fe599e892355c59033a67a3385028f68e464aeae25da",
+      "originalBytes": 912,
+      "originalSHA256": "8cb7a504509c72356069fe599e892355c59033a67a3385028f68e464aeae25da",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-daily-after-test.db.gz",
+      "sha256": "380de271a8a23fbaee978eb5a7ae7f5dec8171e059a80c7f397d0568ec2c2f47",
+      "originalBytes": 110592,
+      "originalSHA256": "962bf67fcb1af5fdf1e3532568cca77b09c34d2cf2be7903475e2e2e6a713e3e",
+      "gzip": true
+    },
+    {
+      "path": "project-fixture-daily-cleanup.log",
+      "sha256": "0984f3a2c0c6004be580943644b57e5b60ca58b31ce3813833926809b6511198",
+      "originalBytes": 944,
+      "originalSHA256": "0984f3a2c0c6004be580943644b57e5b60ca58b31ce3813833926809b6511198",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-existing-records-native.log",
+      "sha256": "3d60bc4f393baa548fe442916fdd4b75034c02f5e1aa2083474be56c9605d2ea",
+      "originalBytes": 798,
+      "originalSHA256": "3d60bc4f393baa548fe442916fdd4b75034c02f5e1aa2083474be56c9605d2ea",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-captures/project-daily-fixture-4119.jsonl",
+      "sha256": "3b18bd7a9a8a681eede32a41d4c2e34373a21f51eb6f265df200b06768800293",
+      "originalBytes": 87094,
+      "originalSHA256": "3b18bd7a9a8a681eede32a41d4c2e34373a21f51eb6f265df200b06768800293",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-captures/project-focus-fixture-4035.jsonl",
+      "sha256": "5a824b761532b3d98e6f3cf9d1f03be0b8d0e54695840d3cb0d7254e9799446a",
+      "originalBytes": 87042,
+      "originalSHA256": "5a824b761532b3d98e6f3cf9d1f03be0b8d0e54695840d3cb0d7254e9799446a",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-cleanup-fixture.json",
+      "sha256": "acd74e85078664b030ad88e48e1bad879546c28a1b033e654a8338c9527b6555",
+      "originalBytes": 912,
+      "originalSHA256": "acd74e85078664b030ad88e48e1bad879546c28a1b033e654a8338c9527b6555",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-cleanup-test.db.gz",
+      "sha256": "a103e8cfd9c0dca2a3f09ea2fcc8eb29b2b50e1734c8db2ddd8ac7bcb7906d66",
+      "originalBytes": 118784,
+      "originalSHA256": "be425a654c222041957c655bfeb56563ac5fab3cdfebd339cd7c75481893a59e",
+      "gzip": true
+    },
+    {
+      "path": "project-fixture-final-cleanup.log",
+      "sha256": "5629335d00063c5ca7db8e2b4e1c78891f848f930160e01d5cca645098abc8fe",
+      "originalBytes": 944,
+      "originalSHA256": "5629335d00063c5ca7db8e2b4e1c78891f848f930160e01d5cca645098abc8fe",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-device-state.txt",
+      "sha256": "9dfd00f6022b6a4655c969cdda36087f4c9f1ec4fac3ed8ecd4982b2eeb0db4b",
+      "originalBytes": 51,
+      "originalSHA256": "9dfd00f6022b6a4655c969cdda36087f4c9f1ec4fac3ed8ecd4982b2eeb0db4b",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-fixed-checks.log.gz",
+      "sha256": "109768138b54e5611f40855f7bf070a21bc1a04349cdc7b6c31b0b8165c101a0",
+      "originalBytes": 946725,
+      "originalSHA256": "4453f1595da868fa1c478d355ed9a239099baf1746c35190cfb773d865da8a61",
+      "gzip": true
+    },
+    {
+      "path": "project-fixture-fixed-cold-daily-native.log",
+      "sha256": "ada4c90e1b35976741374b60024e837b492dc65213837babf3dd7cd8c0b0fe30",
+      "originalBytes": 820,
+      "originalSHA256": "ada4c90e1b35976741374b60024e837b492dc65213837babf3dd7cd8c0b0fe30",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-fixed-same-order-native.log",
+      "sha256": "0c0fcf3bebfcafdc6c18b5edc8dd551ec0f3339a2ef17c50cd9c504b779d0cac",
+      "originalBytes": 1546,
+      "originalSHA256": "0c0fcf3bebfcafdc6c18b5edc8dd551ec0f3339a2ef17c50cd9c504b779d0cac",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-focus-after-fixture.json",
+      "sha256": "b72d179d9c20f13e543c3500427255a4144a83b067c263778cfc62f017e49ad4",
+      "originalBytes": 912,
+      "originalSHA256": "b72d179d9c20f13e543c3500427255a4144a83b067c263778cfc62f017e49ad4",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-focus-after-test.db.gz",
+      "sha256": "01eee8768e9b3f79d154e6871c07cbc47e2b4f9bbbfed3f0a1c26e9fb17a1f48",
+      "originalBytes": 110592,
+      "originalSHA256": "174128090eba7c9f72f126528c06d03683cf156a8266e52a914d24ce322b3821",
+      "gzip": true
+    },
+    {
+      "path": "project-fixture-focus-cleanup.log",
+      "sha256": "5fe36635fe2d928fa80991e6a588cbe6c0c00eb2367600f5e6e42124e30b3117",
+      "originalBytes": 944,
+      "originalSHA256": "5fe36635fe2d928fa80991e6a588cbe6c0c00eb2367600f5e6e42124e30b3117",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-lint-comparison.json",
+      "sha256": "583e03c19e26918d50d73293ef09a3b482c4d7d136d70a46585eaf03f00467ce",
+      "originalBytes": 673,
+      "originalSHA256": "583e03c19e26918d50d73293ef09a3b482c4d7d136d70a46585eaf03f00467ce",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-preservation-proof.json",
+      "sha256": "12bbc7adbb70ce1a20433d4e7f27ca42175a50ccdd7624fe7f69b38c550bcbe4",
+      "originalBytes": 1024,
+      "originalSHA256": "12bbc7adbb70ce1a20433d4e7f27ca42175a50ccdd7624fe7f69b38c550bcbe4",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-source-proof.json",
+      "sha256": "281713e7b8f5e890c68f3ee9f05c0ad6e80b3380be3b8bf146b0aad8de898d48",
+      "originalBytes": 621,
+      "originalSHA256": "281713e7b8f5e890c68f3ee9f05c0ad6e80b3380be3b8bf146b0aad8de898d48",
+      "gzip": false
+    },
+    {
+      "path": "diagnostic/ProjectColdStartProbeTest.kt",
+      "sha256": "2e2c599d51244832b03cc2d12f65d6b2b58a7ccc79c5527b7e7b5146a44b4601",
+      "originalBytes": 15037,
+      "originalSHA256": "2e2c599d51244832b03cc2d12f65d6b2b58a7ccc79c5527b7e7b5146a44b4601",
+      "gzip": false
+    },
+    {
+      "path": "diagnostic/quality-project-cold-probe.init.gradle",
+      "sha256": "2e98b401bb894f063f5826041b6151133937ba37edb775da94b0a0f5c502f6f9",
+      "originalBytes": 165,
+      "originalSHA256": "2e98b401bb894f063f5826041b6151133937ba37edb775da94b0a0f5c502f6f9",
+      "gzip": false
+    },
+    {
+      "path": "baseline-ProjectDashboardTest.kt",
+      "sha256": "a6b09b81ab10bee9383b40b5ad9cd9c632f29fc4a035701ef09386963795e388",
+      "originalBytes": 12902,
+      "originalSHA256": "a6b09b81ab10bee9383b40b5ad9cd9c632f29fc4a035701ef09386963795e388",
+      "gzip": false
+    },
+    {
+      "path": "project-fixture-final-lint.xml.gz",
+      "sha256": "3e6f31c082f62a6d5e393ff444c09f9504c7d899fa18423e3c15284c9d381dee",
+      "originalBytes": 1148570,
+      "originalSHA256": "a4f832aa93f526b2e9bcde46bbc265e1845c90fbcee8ff2dc7250e2103504653",
+      "gzip": true
+    }
+  ]
+}

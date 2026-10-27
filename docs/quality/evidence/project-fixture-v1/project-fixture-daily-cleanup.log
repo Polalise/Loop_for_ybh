@@ -1,0 +1,31 @@
+{
+  "database": "quality/test.db",
+  "rawSHA256": "962bf67fcb1af5fdf1e3532568cca77b09c34d2cf2be7903475e2e2e6a713e3e",
+  "habitCount": 4,
+  "starterMappings": [
+    {
+      "habit_uuid": "5b424800000040008000000000000101",
+      "name": "�� �� ��ü A",
+      "template_category": "exercise",
+      "retained_category": "exercise"
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000102",
+      "name": "ȭ �� ��ü A",
+      "template_category": "exercise",
+      "retained_category": "exercise"
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000103",
+      "name": "�� �� ��ü B",
+      "template_category": "exercise",
+      "retained_category": "exercise"
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000104",
+      "name": "�� �� ��ü B",
+      "template_category": "exercise",
+      "retained_category": "exercise"
+    }
+  ]
+}
