@@ -1,0 +1,124 @@
+Routine forms: habits-058 Boolean create/edit and shared habits-059 numerical regression
+Base: dev3ce05bf2a89c72c5b364ce3e701e3370549a3485 (PR11/12 preserved).
+
+Scope and visual direction
+Only EditHabitActivity.kt, activity_edit_habit.xml and one new native test source
+change. The approved 00-loop-ui-showcase.png was directly inspected; reference
+SHA488ef467c40b7eeb36e10236c9782b818da659544a9fb03f3a71d76b16e64f25.
+PR7 already supplies the calm navy/blue, light cards, spacing and dark scheme.
+Before/after native images preserve that incumbent system. No new raster asset,
+package, theme replacement, Core model/schema, manifest permission/export change,
+NumberDialog recording-window rework or PR11/12 test repetition.
+
+All operations use emulator-5558 API28, org.isoron.uhabits.quality/test.db and
+synthetic records. Package and unconfigured PC-sync guards precede UI work.
+Home bootstrap completes before taking the baseline. Creations are tracked by
+the actual CreateHabitCommand UUID; seeded/edit UUIDs are explicitly owned.
+Cleanup never uses an empty pre-bootstrap UUID difference. Baseline Habits fields
+and category metadata are compared after removing only owned UUIDs.
+No personal DB, real photo, paid API, phone deployment or operational work.
+
+Confirmed defects and priorities
+P1: Missing/deleted edit target and unsupported numeric habitType42 crash the
+exported Activity (actual baseline process crashes: null lookup at onCreate106
+and HabitType.fromInt at123). Valid create/edit contracts are retained; invalid
+or missing targets now finish RESULT_CANCELED. Save also rechecks a deleted
+target and dispatches no command, instead of touching a different habit.
+P1: onCreate dismissed every restored picker. Pending frequency/weekdays were
+lost, and isolated color/time cases confirmed their windows disappeared after
+recreation. An old weak fragment reference also caused subsequent dialog opens
+to throw "not associated with a fragment manager". Only this editor's four
+known picker tags now rebind callbacks to the new Activity and preserve native
+dialog state; onDestroy clears this editor's own weak reference. Shared dialog
+implementations, DialogUtils and other hosts are not rewritten.
+P1/P2: From a long scrolled memo, invalid Save left the name field offscreen;
+correcting its text left a stale error. Validation now focuses the first invalid
+field and edited name/goal fields clear their own errors. Plain native error
+text replaces forced-white HTML styling.
+P2: German decimal goal70,125 could not save. Goal parsing now uses the Activity
+locale, disabled grouping, whole-input consumption, finite/nonnegative checks.
+Stored Double text keeps round-trip precision with the local decimal separator.
+Goal0.003 remains valid; it is NOT the numeric-record SKIP policy.
+
+Baseline results and test-defect separation
+- First normal8:1pass/7fail86.719s, NOT seven separate product bugs. Boolean
+  creation, color/frequency/time/weekday completion, main-form recreation and
+  native Save/reentry passed on the baseline product.
+- Numeric edit originally searched application-context English "At most" in a
+  ko-KR Activity. Fixing only the test to use actual Activity resources, plus
+  adding real Boolean edit/save/reentry/back, yielded2/2 pass50.101s on the
+  unchanged product. UUID, existing records and category were preserved.
+- Initial color/time PerformExceptions were caused by stale Frequency/Weekday
+  fragments, not proof of an animation defect. Isolated fresh-process color
+  and time runs still failed13.467s/13.646s after recreation, confirming the
+  shared owner-restoration defect. No animation setting was changed.
+- Initial compact failed15.117s on an offscreen invalid name. Its filename
+  "notes-ime" did not show an actual keyboard and is only dark/font/scroll
+  evidence. A stronger probe on the verified OLD installed appSHA bf65e7f3...
+  showed the real keyboard and failed the same offscreen-name check15.795s.
+  That actual-IME before image is retained separately. No speculative inset
+  rewrite was needed: memo cursor and Save already fit above the keyboard.
+
+Accessibility and disclosed lint difference
+Purpose labels are connected to fields while existing example hints remain.
+Official Android Views guidance describes example hints and labelFor relations:
+https://developer.android.com/guide/topics/ui/accessibility/views/principles-views#editable_elements
+Current lint31.9.2 reports five LabelFor warnings when both are supplied. The
+temporary hint-only variant was reconsidered before final native acceptance.
+Actual UiAutomation AccessibilityNodeInfo checks passed1/1 in23.812s: Boolean3
+and numerical5 input nodes expose the expected labeledBy text, distinct hint
+text and editable role. JSON evidence retains each pair. This verifies node
+metadata, not actual TalkBack speech or every assistive-service version.
+Lint is84errors847warnings versus the preserved84/843 baseline: new LabelFor5,
+resolved locale-format SetTextI18n1, no other delta. No suppression, new baseline,
+lint-policy change or hidden original84 errors. The conflict is documented,
+not described as a clean lint run.
+
+Final native coverage and exact source relationship
+- Native-node1 passed23.812s.
+- Frozen production source normal14 finished13pass/1test-framework failure in
+  149.184s. All four restored picker completion paths, actual Boolean/numerical
+  create/edit/save/reentry/cancel, same UUID/history/category, invalid entry,
+  repeated-comma no-command correction and goal0.003 passed. The failure was
+  ActivityScenario.getState during transient CREATED, not an application crash.
+- ONLY the test waiting helper and its two callers then changed. It now
+  registers a lifecycle callback before acting; recreation waits for a DIFFERENT
+  editor instance with the SAME habitId to reach DESTROYED, while deleted Save
+  waits for the original instance. Callback removal is in finally. No exception
+  is swallowed, timeout raised or assertion removed. Retarget2/2 passed14.521s.
+- Compact1/1 passed18.554s at320dp/dark/font130: actual native keyboard visible,
+  long Korean memo cursor, invalid-name/error and Save above its real boundary;
+  five controls retain full48dp targets. Correcting the name then saves the
+  full12-line memo through the real command. Actual keyboard top927px, error
+  name field bottom432px, Save bottom256px and name cursor390px. Final screenshots
+  show the full native error message above the keyboard.
+- Method-level latest results cover16 distinct cases. Do NOT describe this as
+  one16-test run on the final APK. The original13/14 candidate remains failed;
+  only the two affected test-wait paths were repeated. Production source2 hashes
+  stayed identical. The pre-wait test was reconstructed from the reversible
+  patch and its normalized SHA exactly matches the retained pre-wait fingerprint;
+  the source relationship and delta are archived for independent review.
+- Final scoped source/test style, app/test APK, existing JVM/unit tasks and lint
+  checks passed30s. Core283 results were up-to-date; Android9 unit tests executed
+  after the initial production change. Final source3/APK2 hashes are retained.
+
+Scoped native audit (heuristic, not release certification)
+Accessibility3/4; performance3/4 (source only, no frame profiling); appearance4/4;
+platform3/4; adaptivity3/4. Total16/20 on the inspected source/phone states.
+Maintain native controls, existing palette and keyboard-safe scrolling; no
+cosmetic polish loop or wholesale common-style replacement was performed.
+
+Limits and preservation
+Picker restoration uses ActivityScenario.recreate; actual device landscape/portrait
+rotation remains unverified. This integration bundle does not claim rotation proof.
+OS notification delivery/permission on newer Android, hardware/Hangul IME
+composition, TalkBack speech, RTL, tablets and other shared-picker hosts remain
+unverified. Reminder time/days were checked as UI completion and persisted model
+fields only. No real-user or meal database, photo or external API was used.
+Historical PR11 mixed-profile Save timeout and earlier cache failures are not
+claimed solved by this unrelated form work. Family/inventory updates must keep
+this bounded scope explicit; whole-app completion is false.
+
+Raw baselines, corrected harness, isolated crashes, actual-IME before/after,
+native nodes/geometry, failed candidate, targeted repair and fingerprints live
+under docs/quality/evidence/routine-form-v1 with original/archive SHA256 hashes.

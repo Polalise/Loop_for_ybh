@@ -1,0 +1,18 @@
+{
+  "actualKeyboardTop": 927,
+  "field": "nameInput",
+  "cursorBottom": 390,
+  "value": "",
+  "nameInput": {
+    "x": 68,
+    "y": 270,
+    "width": 647,
+    "height": 162
+  },
+  "buttonSave": {
+    "x": 729,
+    "y": 94,
+    "width": 297,
+    "height": 162
+  }
+}

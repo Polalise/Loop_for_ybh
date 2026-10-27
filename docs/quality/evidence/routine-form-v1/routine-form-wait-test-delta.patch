@@ -1,0 +1,65 @@
+--- pre-wait-test
++++ final-test
+@@ -23,6 +23,9 @@
+ import androidx.test.espresso.matcher.ViewMatchers.withId
+ import androidx.test.espresso.matcher.ViewMatchers.withText
+ import androidx.test.platform.app.InstrumentationRegistry
++import androidx.test.runner.lifecycle.ActivityLifecycleCallback
++import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
++import androidx.test.runner.lifecycle.Stage
+ import androidx.test.uiautomator.By
+ import androidx.test.uiautomator.UiDevice
+ import androidx.test.uiautomator.Until
+@@ -261,10 +264,26 @@
+         File(context.getExternalFilesDir(null), "form-$stage-$label-keyboard.json").writeText(metrics.toString(2))
+     }
+ 
+-    private fun awaitDestroyed(scenario: ActivityScenario<EditHabitActivity>) {
+-        val end = SystemClock.uptimeMillis() + 5000
+-        while (scenario.state != Lifecycle.State.DESTROYED && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+-        assertEquals(Lifecycle.State.DESTROYED, scenario.state)
++    private fun awaitEditorExit(scenario: ActivityScenario<EditHabitActivity>, recreated: Boolean, action: () -> Unit) {
++        lateinit var original: EditHabitActivity
++        scenario.onActivity { original = it }
++        val monitor = ActivityLifecycleMonitorRegistry.getInstance()
++        val closed = CountDownLatch(1)
++        val callback = ActivityLifecycleCallback { activity, stage ->
++            if (activity is EditHabitActivity && stage == Stage.DESTROYED) {
++                val matches = if (recreated) {
++                    activity !== original && activity.intent.getLongExtra("habitId", -1) == original.intent.getLongExtra("habitId", -1)
++                } else {
++                    activity === original
++                }
++                if (matches) closed.countDown()
++            }
++        }
++        instrumentation.runOnMainSync { monitor.addLifecycleCallback(callback) }
++        try {
++            action()
++            assertTrue("The target editor must actually finish", closed.await(5, TimeUnit.SECONDS))
++        } finally { instrumentation.runOnMainSync { monitor.removeLifecycleCallback(callback) } }
+     }
+ 
+     private fun shot(label: String) {
+@@ -529,8 +548,7 @@
+             app.habitList.remove(habit)
+             repo.assign(habit.uuid!!, null)
+             // ActivityScenario.recreate waits for RESUMED; this missing target should finish.
+-            scenario.onActivity { it.recreate() }
+-            awaitDestroyed(scenario)
++            awaitEditorExit(scenario, recreated = true) { scenario.onActivity { it.recreate() } }
+         }
+         assertEquals(baseline, rows())
+     }
+@@ -547,8 +565,9 @@
+         edit(habit).use { scenario ->
+             field(R.id.nameInput, "삭제 후 저장하지 않을 값")
+             repo.assign(habit.uuid!!, null); app.habitList.remove(habit)
+-            assertNoHabitWrite { onView(withId(R.id.buttonSave)).perform(click()) }
+-            awaitDestroyed(scenario)
++            awaitEditorExit(scenario, recreated = false) {
++                assertNoHabitWrite { onView(withId(R.id.buttonSave)).perform(click()) }
++            }
+         }
+         assertEquals(baseline, rows())
+     }

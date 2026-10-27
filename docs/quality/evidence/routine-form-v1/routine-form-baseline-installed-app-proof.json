@@ -1,0 +1,5 @@
+{
+  "installedAppSHA256": "bf65e7f3ab5f5b02d0a0d90663d74474ae28397a7d3fd6e2ea8c797bb18c6e68",
+  "stillBaselineApp": true,
+  "note": "New test APK strengthens actual keyboard observation; only test APK installed, product fix APK not yet installed. Existing resource IDs/public editor APIs unchanged."
+}
