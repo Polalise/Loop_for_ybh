@@ -1,0 +1,26 @@
+Configuration on demand is an incubating feature.
+
+> Configure project :uhabits-android
+WARNING: The option setting 'android.defaults.buildfeatures.buildconfig=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+To keep using this feature, add the following to your module-level build.gradle files:
+    android.buildFeatures.buildConfig = true
+or from Android Studio, click: `Refactor` > `Migrate BuildConfig to Gradle Build Files`.
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Initialization script 'C:\Users\user\.codex\worktrees\showcase-ui-pr\Loop_for_ybh\work\quality-project-original.init.gradle' line: 3
+
+* What went wrong:
+A problem occurred configuring project ':uhabits-android'.
+> Could not get unknown property 'rootDir' for build 'Loop_for_ybh' of type org.gradle.invocation.DefaultGradle.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2s

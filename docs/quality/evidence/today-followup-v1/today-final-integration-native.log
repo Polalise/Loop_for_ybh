@@ -1,0 +1,33 @@
+
+org.isoron.uhabits.acceptance.TodayFlowTest:......
+org.isoron.uhabits.acceptance.ShowcaseHomeTest:
+Error in captureLightDarkEmptyAndLongNames(org.isoron.uhabits.acceptance.ShowcaseHomeTest):
+java.lang.AssertionError: Home did not reach the expected state
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.isoron.uhabits.acceptance.ShowcaseHomeTest.await(ShowcaseHomeTest.kt:56)
+	at org.isoron.uhabits.acceptance.ShowcaseHomeTest.captureLightDarkEmptyAndLongNames(ShowcaseHomeTest.kt:137)
+..
+org.isoron.uhabits.acceptance.RoutineDetailTest:...
+Error in exerciseCardOpensScheduledWorkoutOrHonestSelection(org.isoron.uhabits.acceptance.RoutineDetailTest):
+java.lang.IllegalArgumentException: Required value was null.
+	at org.isoron.uhabits.acceptance.RoutineDetailTest.exerciseCardOpensScheduledWorkoutOrHonestSelection(RoutineDetailTest.kt:324)
+..
+org.isoron.uhabits.acceptance.LifestyleDashboardTest:...
+org.isoron.uhabits.acceptance.ProjectDashboardTest:...
+org.isoron.uhabits.acceptance.ReportDashboardTest:..
+
+Time: 499.165
+There were 2 failures:
+1) captureLightDarkEmptyAndLongNames(org.isoron.uhabits.acceptance.ShowcaseHomeTest)
+java.lang.AssertionError: Home did not reach the expected state
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.isoron.uhabits.acceptance.ShowcaseHomeTest.await(ShowcaseHomeTest.kt:56)
+	at org.isoron.uhabits.acceptance.ShowcaseHomeTest.captureLightDarkEmptyAndLongNames(ShowcaseHomeTest.kt:137)
+2) exerciseCardOpensScheduledWorkoutOrHonestSelection(org.isoron.uhabits.acceptance.RoutineDetailTest)
+java.lang.IllegalArgumentException: Required value was null.
+	at org.isoron.uhabits.acceptance.RoutineDetailTest.exerciseCardOpensScheduledWorkoutOrHonestSelection(RoutineDetailTest.kt:324)
+
+FAILURES!!!
+Tests run: 23,  Failures: 2
+
+
