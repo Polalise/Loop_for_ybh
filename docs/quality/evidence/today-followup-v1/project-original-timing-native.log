@@ -1,0 +1,47 @@
+
+org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest:
+Error in initializationError(org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest):
+java.lang.RuntimeException: Failed loading specified test class 'org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest'
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:50)
+	at androidx.test.internal.runner.TestLoader.getRunnersFor(TestLoader.java:64)
+	at androidx.test.internal.runner.TestRequestBuilder.build(TestRequestBuilder.java:842)
+	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:663)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:437)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2145)
+Caused by: java.lang.ClassNotFoundException: org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest
+	at java.lang.Class.classForName(Native Method)
+	at java.lang.Class.forName(Class.java:453)
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:44)
+	... 5 more
+Caused by: java.lang.ClassNotFoundException: Didn't find class "org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/system/framework/android.test.mock.jar", zip file "/data/app/org.isoron.uhabits.quality.test-XWRvWjo7YP0yY4zjIp9KMQ==/base.apk", zip file "/data/app/org.isoron.uhabits.quality--k7CHA8XtX8BR6mrksGFdQ==/base.apk"],nativeLibraryDirectories=[/data/app/org.isoron.uhabits.quality.test-XWRvWjo7YP0yY4zjIp9KMQ==/lib/x86_64, /data/app/org.isoron.uhabits.quality--k7CHA8XtX8BR6mrksGFdQ==/lib/x86_64, /system/lib64]]
+	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:134)
+	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+	... 8 more
+
+
+Time: 0.014
+There was 1 failure:
+1) initializationError(org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest)
+java.lang.RuntimeException: Failed loading specified test class 'org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest'
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:50)
+	at androidx.test.internal.runner.TestLoader.getRunnersFor(TestLoader.java:64)
+	at androidx.test.internal.runner.TestRequestBuilder.build(TestRequestBuilder.java:842)
+	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:663)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:437)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2145)
+Caused by: java.lang.ClassNotFoundException: org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest
+	at java.lang.Class.classForName(Native Method)
+	at java.lang.Class.forName(Class.java:453)
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:44)
+	... 5 more
+Caused by: java.lang.ClassNotFoundException: Didn't find class "org.isoron.uhabits.acceptance.ProjectOriginalTimingProbeTest" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/system/framework/android.test.mock.jar", zip file "/data/app/org.isoron.uhabits.quality.test-XWRvWjo7YP0yY4zjIp9KMQ==/base.apk", zip file "/data/app/org.isoron.uhabits.quality--k7CHA8XtX8BR6mrksGFdQ==/base.apk"],nativeLibraryDirectories=[/data/app/org.isoron.uhabits.quality.test-XWRvWjo7YP0yY4zjIp9KMQ==/lib/x86_64, /data/app/org.isoron.uhabits.quality--k7CHA8XtX8BR6mrksGFdQ==/lib/x86_64, /system/lib64]]
+	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:134)
+	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+	... 8 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

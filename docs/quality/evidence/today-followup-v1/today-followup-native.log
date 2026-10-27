@@ -1,0 +1,86 @@
+
+org.isoron.uhabits.acceptance.TodayFlowTest:
+Error in templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest):
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "분류 변경"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.tap(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:112)
+	... 32 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+....
+Error in numericalSkipAndPartialValuesRemainDistinct(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.numericalSkipAndPartialValuesRemainDistinct(TodayFlowTest.kt:239)
+
+
+Time: 65.264
+There were 2 failures:
+1) templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest)
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "분류 변경"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.tap(TodayFlowTest.kt:48)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:112)
+	... 32 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+2) numericalSkipAndPartialValuesRemainDistinct(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.numericalSkipAndPartialValuesRemainDistinct(TodayFlowTest.kt:239)
+
+FAILURES!!!
+Tests run: 6,  Failures: 2
+
+
