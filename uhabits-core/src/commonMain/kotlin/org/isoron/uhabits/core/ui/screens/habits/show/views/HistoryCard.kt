@@ -34,6 +34,7 @@ import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerCallback
+import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
 import org.isoron.uhabits.core.ui.views.HistoryChart
 import org.isoron.uhabits.core.ui.views.HistoryChart.Square.DIMMED
 import org.isoron.uhabits.core.ui.views.HistoryChart.Square.GREY
@@ -130,19 +131,17 @@ class HistoryCardPresenter(
         val oldValue = entry.value
         screen.showNumberPopup(
             value = oldValue / 1000.0,
-            notes = entry.notes
-        ) { newValue: Double, newNotes: String ->
-            val thousands = (newValue * 1000).roundToInt()
-            commandRunner.run(
-                CreateRepetitionCommand(
-                    habitList,
-                    habit,
-                    date,
-                    thousands,
-                    newNotes
-                )
-            )
-        }
+            notes = entry.notes,
+            callback = object : NumberPickerCallback {
+                override val target = habit.uuid?.let { NumberPickerTarget(it, date) }
+
+                override fun onNumberPicked(newValue: Double, notes: String) {
+                    commandRunner.run(
+                        CreateRepetitionCommand(habitList, habit, date, (newValue * 1000).roundToInt(), notes)
+                    )
+                }
+            }
+        )
     }
 
     fun onClickEditButton() {

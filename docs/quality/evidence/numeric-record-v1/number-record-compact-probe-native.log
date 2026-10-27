@@ -1,0 +1,42 @@
+
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:
+Error in compactDarkLargeTypeKeepsValueAndActionsReadable(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: unknownBtnNumber must have48dp target
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable(NumericRecordFlowTest.kt:260)
+
+Error in invalidSeparatorPreservesOriginalAmountAndOtherDay(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+org.junit.runners.model.TestTimedOutException: test timed out after 60 seconds
+	at org.isoron.uhabits.core.ui.screens.habits.list.HabitCardListCache$RefreshTask.cancel(Unknown Source:0)
+	at org.isoron.uhabits.core.ui.screens.habits.list.HabitCardListCache.refreshAllHabits(HabitCardListCache.kt:154)
+	at org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter.refresh(HabitCardListAdapter.kt:218)
+	at org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior.updateAdapterFilter(ListHabitsMenuBehavior.kt:130)
+	at org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior.onPreferencesChanged(ListHabitsMenuBehavior.kt:109)
+	at org.isoron.uhabits.activities.habits.list.ListHabitsActivity.onQuestionMarksChanged(ListHabitsActivity.kt:78)
+	at org.isoron.uhabits.core.preferences.Preferences.setAreQuestionMarksEnabled(Preferences.kt:218)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.cleanup(NumericRecordFlowTest.kt:84)
+
+
+Time: 68.031
+There were 2 failures:
+1) compactDarkLargeTypeKeepsValueAndActionsReadable(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: unknownBtnNumber must have48dp target
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable(NumericRecordFlowTest.kt:260)
+2) invalidSeparatorPreservesOriginalAmountAndOtherDay(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+org.junit.runners.model.TestTimedOutException: test timed out after 60 seconds
+	at org.isoron.uhabits.core.ui.screens.habits.list.HabitCardListCache$RefreshTask.cancel(Unknown Source:0)
+	at org.isoron.uhabits.core.ui.screens.habits.list.HabitCardListCache.refreshAllHabits(HabitCardListCache.kt:154)
+	at org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter.refresh(HabitCardListAdapter.kt:218)
+	at org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior.updateAdapterFilter(ListHabitsMenuBehavior.kt:130)
+	at org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior.onPreferencesChanged(ListHabitsMenuBehavior.kt:109)
+	at org.isoron.uhabits.activities.habits.list.ListHabitsActivity.onQuestionMarksChanged(ListHabitsActivity.kt:78)
+	at org.isoron.uhabits.core.preferences.Preferences.setAreQuestionMarksEnabled(Preferences.kt:218)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.cleanup(NumericRecordFlowTest.kt:84)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+

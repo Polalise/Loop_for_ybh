@@ -1,0 +1,47 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:
+Error in typedSkipCollisionPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<0.003>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:105)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.typedSkipCollisionPreservesOriginalAmount(NumberDialogPrecisionTest.kt:114)
+
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:
+Error in typedSkipCollisionCannotTurnARecordIntoSkip(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: expected:<70125> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:147)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:144)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.typedSkipCollisionCannotTurnARecordIntoSkip(NumericRecordFlowTest.kt:282)
+
+
+Time: 14.649
+There were 2 failures:
+1) typedSkipCollisionPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<0.003>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:105)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.typedSkipCollisionPreservesOriginalAmount(NumberDialogPrecisionTest.kt:114)
+2) typedSkipCollisionCannotTurnARecordIntoSkip(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: expected:<70125> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:147)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:144)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.typedSkipCollisionCannotTurnARecordIntoSkip(NumericRecordFlowTest.kt:282)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+

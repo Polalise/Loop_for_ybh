@@ -1,0 +1,63 @@
+{
+  "scenario": "one unchanged Save immediately after compact profile restoration in the same instrumentation method/process",
+  "freshSQLiteBefore": {
+    "field": "70.125",
+    "stored": 70125,
+    "storedNotes": "기존 메모",
+    "storage": "fresh SQLite query",
+    "previousDayValue": 33333,
+    "previousDayNotes": "전날 보존",
+    "habitUuid": "f763d175594e4643b81855ccf89b991a",
+    "day": 9796,
+    "locale": "en-US"
+  },
+  "freshSQLiteReopened": {
+    "field": "70.125",
+    "stored": 70125,
+    "storedNotes": "기존 메모",
+    "storage": "fresh SQLite query",
+    "previousDayValue": 33333,
+    "previousDayNotes": "전날 보존",
+    "habitUuid": "f763d175594e4643b81855ccf89b991a",
+    "day": 9796,
+    "locale": "en-US"
+  },
+  "stages": [
+    {
+      "stage": "action_start",
+      "habitUuid": "f763d175594e4643b81855ccf89b991a",
+      "day": 9796,
+      "uptimeMs": 132055423
+    },
+    {
+      "stage": "command_finished",
+      "habitUuid": "f763d175594e4643b81855ccf89b991a",
+      "day": 9796,
+      "uptimeMs": 132056106,
+      "commandValue": 70125,
+      "commandNotes": "기존 메모"
+    },
+    {
+      "stage": "action_returned",
+      "habitUuid": "f763d175594e4643b81855ccf89b991a",
+      "day": 9796,
+      "uptimeMs": 132056443
+    },
+    {
+      "stage": "command_observed",
+      "habitUuid": "f763d175594e4643b81855ccf89b991a",
+      "day": 9796,
+      "uptimeMs": 132056444
+    },
+    {
+      "stage": "listener_cleanup",
+      "habitUuid": "f763d175594e4643b81855ccf89b991a",
+      "day": 9796,
+      "uptimeMs": 132056445
+    }
+  ],
+  "commandFinishedAfterActionStartMs": 683,
+  "actionReturnedAfterStartMs": 1020,
+  "source": "NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable final call after configuration-restoration assertion",
+  "historicalFailure": "Old mixed24 candidate remains23pass/1timeout; old commit/UI completion unknown; this single current non-reproduction does not establish its cause"
+}

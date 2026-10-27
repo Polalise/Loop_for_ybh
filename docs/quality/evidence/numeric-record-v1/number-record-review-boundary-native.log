@@ -1,0 +1,82 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:
+Error in oneThousandthSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<0.001> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.oneThousandthSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:82)
+
+Error in twoThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<0.002> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.twoThousandthsSurviveUnchangedSave(NumberDialogPrecisionTest.kt:84)
+
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:
+Error in destroyedRecordActivityUnsubscribesPreferences(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: Destroyed record activity must unsubscribe preferences
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.destroyedRecordActivityUnsubscribesPreferences$lambda$2(NumericRecordFlowTest.kt:244)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$UCJkxmRPZTkAbl3Rt9Xfok5LWcU(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:458)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2163)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+
+Time: 14.779
+There were 3 failures:
+1) oneThousandthSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<0.001> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.oneThousandthSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:82)
+2) twoThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<0.002> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.twoThousandthsSurviveUnchangedSave(NumberDialogPrecisionTest.kt:84)
+3) destroyedRecordActivityUnsubscribesPreferences(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: Destroyed record activity must unsubscribe preferences
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.destroyedRecordActivityUnsubscribesPreferences$lambda$2(NumericRecordFlowTest.kt:244)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$UCJkxmRPZTkAbl3Rt9Xfok5LWcU(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:458)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2163)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+FAILURES!!!
+Tests run: 3,  Failures: 3
+
+

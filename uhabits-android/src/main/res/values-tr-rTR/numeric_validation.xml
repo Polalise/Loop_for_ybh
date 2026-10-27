@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 ile %1$s arasında bir sayı girin.</string>
+    <string name="numeric_amount_unavailable_error">Bu değer kaydedilemiyor. Başka bir değer seçin.</string>
+    <string name="numeric_amount_skip_hint">Bu günü atlamak için %1$s kullanın.</string>
+</resources>

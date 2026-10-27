@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Introdueix un nombre de 0 a %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Aquest valor no es pot registrar. Tria un altre valor.</string>
+    <string name="numeric_amount_skip_hint">Per ometre aquest dia, fes servir %1$s.</string>
+</resources>

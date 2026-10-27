@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Nhập một số từ 0 đến %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Không thể ghi lại giá trị này. Hãy chọn giá trị khác.</string>
+    <string name="numeric_amount_skip_hint">Để bỏ qua ngày này, hãy dùng %1$s.</string>
+</resources>

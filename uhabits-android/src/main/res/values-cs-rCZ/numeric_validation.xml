@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Zadejte číslo od 0 do %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Tuto hodnotu nelze zaznamenat. Zvolte jinou hodnotu.</string>
+    <string name="numeric_amount_skip_hint">Chcete-li tento den přeskočit, použijte %1$s.</string>
+</resources>

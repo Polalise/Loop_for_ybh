@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0부터 %1$s까지의 숫자를 입력해 주세요.</string>
+    <string name="numeric_amount_unavailable_error">이 값은 수치로 기록할 수 없어요. 다른 값을 입력해 주세요.</string>
+    <string name="numeric_amount_skip_hint">이 날을 건너뛰려면 %1$s 버튼을 사용해 주세요.</string>
+</resources>

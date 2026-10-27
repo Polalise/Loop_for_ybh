@@ -51,8 +51,10 @@ import org.isoron.platform.time.setToday
 import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.dialogs.NumberDialog
 import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
+import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
 import org.isoron.uhabits.core.database.RoutineCategory
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.Entry
@@ -70,7 +72,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** Daily workspace. Views survive record writes; the existing command/model owns all calculations. */
-class TodayActivity : AppCompatActivity() {
+class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val modelLock = Mutex()
     private val app by lazy { (application as HabitsApplication).component }
@@ -714,14 +716,21 @@ class TodayActivity : AppCompatActivity() {
     private fun editProjectFocus(habit: Habit, day: LocalDate) {
         if (day > currentDay || supportFragmentManager.findFragmentByTag("projectNumber") != null) return
         val entry = habit.originalEntries.get(day)
-        org.isoron.uhabits.activities.common.dialogs.NumberDialog().apply {
+        NumberDialog().apply {
             arguments = Bundle().apply {
                 putDouble("value", entry.value / 1000.0)
                 putString("notes", entry.notes)
                 putInt("color", color(R.attr.routinePrimary))
             }
+            setRecordTarget(habit.uuid?.let { NumberPickerTarget(it, day) })
             onToggle = { value, notes -> saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, day) }
         }.show(supportFragmentManager, "projectNumber")
+    }
+
+    override fun onRestoredNumberPicked(target: NumberPickerTarget, value: Double, notes: String) {
+        val habit = app.habitList.getByUUID(target.habitUuid) ?: return
+        if (!habit.isNumerical || target.date > currentDay) return
+        saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, target.date)
     }
 
     private fun createProjectRoutine(focus: Boolean) {

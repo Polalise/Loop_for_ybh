@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 થી %1$s સુધીની સંખ્યા દાખલ કરો.</string>
+    <string name="numeric_amount_unavailable_error">આ મૂલ્ય નોંધાઈ શકતું નથી. બીજું મૂલ્ય પસંદ કરો.</string>
+    <string name="numeric_amount_skip_hint">આ દિવસ છોડવા માટે %1$s વાપરો.</string>
+</resources>

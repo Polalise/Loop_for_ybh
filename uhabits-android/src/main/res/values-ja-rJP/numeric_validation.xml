@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 から %1$s までの数値を入力してください。</string>
+    <string name="numeric_amount_unavailable_error">この値は記録できません。別の値を選んでください。</string>
+    <string name="numeric_amount_skip_hint">この日をスキップするには %1$s を使ってください。</string>
+</resources>

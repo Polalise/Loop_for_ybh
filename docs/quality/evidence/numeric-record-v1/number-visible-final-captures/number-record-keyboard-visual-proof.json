@@ -1,0 +1,13 @@
+{
+  "screenshot": "number-record-compact-dark-error.png",
+  "size": [
+    1080,
+    1920
+  ],
+  "keyboardTopPx": 1062,
+  "keyboardBoundarySource": "actual screenshot, left-edge dark app to light native keyboard boundary; directly inspected screenshot confirms IME panel",
+  "highestControlBottomPx": 908,
+  "clearancePx": 154,
+  "applicationVisibleFrameCaveat": "getWindowVisibleDisplayFrame includes IME area for this dialog; actual keyboard boundary is verified from screenshot, not inferred from that frame",
+  "verdict": "all four screen bounds above actual keyboard"
+}

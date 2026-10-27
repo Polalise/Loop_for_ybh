@@ -1,0 +1,34 @@
+{
+  "value": {
+    "widthDp": 83.25926,
+    "heightDp": 48,
+    "visibleWidth": 281,
+    "visibleHeight": 162,
+    "width": 281,
+    "height": 162
+  },
+  "saveBtn": {
+    "widthDp": 63.407406,
+    "heightDp": 48,
+    "visibleWidth": 214,
+    "visibleHeight": 162,
+    "width": 214,
+    "height": 162
+  },
+  "skipBtnNumber": {
+    "widthDp": 58.666668,
+    "heightDp": 48,
+    "visibleWidth": 198,
+    "visibleHeight": 162,
+    "width": 198,
+    "height": 162
+  },
+  "unknownBtnNumber": {
+    "widthDp": 48,
+    "heightDp": 48,
+    "visibleWidth": 162,
+    "visibleHeight": 162,
+    "width": 162,
+    "height": 162
+  }
+}

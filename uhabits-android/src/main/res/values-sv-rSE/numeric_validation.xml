@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Ange ett tal från 0 till %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Det här värdet kan inte registreras. Välj ett annat värde.</string>
+    <string name="numeric_amount_skip_hint">Använd %1$s för att hoppa över dagen.</string>
+</resources>

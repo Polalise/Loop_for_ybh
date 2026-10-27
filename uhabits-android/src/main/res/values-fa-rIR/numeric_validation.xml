@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">عددی از 0 تا %1$s وارد کنید.</string>
+    <string name="numeric_amount_unavailable_error">این مقدار قابل ثبت نیست. مقدار دیگری انتخاب کنید.</string>
+    <string name="numeric_amount_skip_hint">برای رد کردن این روز، از %1$s استفاده کنید.</string>
+</resources>

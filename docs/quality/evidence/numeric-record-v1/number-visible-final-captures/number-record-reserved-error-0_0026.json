@@ -1,0 +1,12 @@
+{
+  "field": "0.0026",
+  "stored": 70125,
+  "storedNotes": "기존 메모",
+  "storage": "fresh SQLite query",
+  "previousDayValue": 33333,
+  "previousDayNotes": "전날 보존",
+  "habitUuid": "092445d482274cbd97381517f407e91c",
+  "day": 9796,
+  "error": "This amount cannot be recorded. Choose another amount. To skip this day, use Skip.",
+  "locale": "en-US"
+}

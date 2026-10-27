@@ -1,0 +1,11 @@
+{
+  "baseCommit": "26816a184961b6ab0b786b8db77c40fec40cd454",
+  "normalization": "CRLF to LF only",
+  "sources": {
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/common/dialogs/NumberDialog.kt": "6bfb89e90a12b814c584d757823b8125027c4b230f13c5f25fc5cbd3aa114b6d",
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/list/ListHabitsActivity.kt": "10f7c5b998243563d5b293848088deb7f2c6b527dabf7de919cfa96f3f78d737",
+    "uhabits-android/src/main/res/layout/checkmark_popup.xml": "3d8929fb7d1d015cee90971e276a04a89eb58f90f9d2ec0f88f6dabc0a5d251e",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/NumberDialogPrecisionTest.kt": "2e48108f2774c5b8fa429be3a9e01abb2227ac68f6631658a35f01a3ee711be7",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/NumericRecordFlowTest.kt": "7f7754dd7e646e7a1b0ebcb5bb514b38df71cfec2ffae9217b4bb50e99ecb3d7"
+  }
+}

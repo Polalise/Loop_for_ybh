@@ -1,0 +1,12 @@
+{
+  "field": ".",
+  "stored": 70125,
+  "storedNotes": "기존 메모",
+  "storage": "fresh SQLite query",
+  "previousDayValue": 33333,
+  "previousDayNotes": "전날 보존",
+  "habitUuid": "954a8156d0844c6d9ec66a5c24e3f06f",
+  "day": 9796,
+  "error": "Enter a number from 0 to 2147483.647.",
+  "locale": "en-US"
+}

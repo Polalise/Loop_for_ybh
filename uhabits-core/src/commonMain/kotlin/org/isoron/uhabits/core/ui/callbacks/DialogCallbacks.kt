@@ -18,7 +18,13 @@
  */
 package org.isoron.uhabits.core.ui.callbacks
 
+import org.isoron.platform.time.LocalDate
+
+data class NumberPickerTarget(val habitUuid: String, val date: LocalDate)
+
 fun interface NumberPickerCallback {
+    val target: NumberPickerTarget? get() = null
+
     fun onNumberPicked(
         newValue: Double,
         notes: String

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Εισαγάγετε έναν αριθμό από 0 έως %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Αυτή η τιμή δεν μπορεί να καταγραφεί. Επιλέξτε άλλη τιμή.</string>
+    <string name="numeric_amount_skip_hint">Για παράλειψη αυτής της ημέρας, χρησιμοποιήστε %1$s.</string>
+</resources>

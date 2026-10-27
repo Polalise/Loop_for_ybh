@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Введите число от 0 до %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Это значение нельзя записать. Выберите другое значение.</string>
+    <string name="numeric_amount_skip_hint">Чтобы пропустить этот день, используйте %1$s.</string>
+</resources>

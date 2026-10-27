@@ -1,0 +1,12 @@
+{
+  "database": "quality/test.db read-only host snapshot",
+  "remainingHabits": 4,
+  "remainingNumericFixtures": 0,
+  "remainingHabitUUIDs": [
+    "5b424800000040008000000000000101",
+    "5b424800000040008000000000000102",
+    "5b424800000040008000000000000103",
+    "5b424800000040008000000000000104"
+  ],
+  "note": "four app-owned starter workout fixtures remain; numeric fixtures removed, no personal data/app touched"
+}

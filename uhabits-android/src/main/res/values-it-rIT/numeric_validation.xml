@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Inserisci un numero da 0 a %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Questo valore non può essere registrato. Scegli un altro valore.</string>
+    <string name="numeric_amount_skip_hint">Per saltare questo giorno, usa %1$s.</string>
+</resources>

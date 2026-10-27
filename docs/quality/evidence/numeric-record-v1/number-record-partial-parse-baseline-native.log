@@ -1,0 +1,87 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:
+Error in repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<123.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedCommaSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:107)
+
+Error in repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<1.2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedDecimalSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:105)
+
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:.
+Error in repeatedDecimalSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: expected:<70125> but was:<1200>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:134)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:131)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:252)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedDecimalSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:256)
+
+Error in repeatedCommaSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: expected:<70125> but was:<123000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:134)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:131)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:252)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedCommaSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:258)
+
+
+Time: 33.696
+There were 4 failures:
+1) repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<123.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedCommaSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:107)
+2) repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<1.2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedDecimalSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:105)
+3) repeatedDecimalSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: expected:<70125> but was:<1200>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:134)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:131)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:252)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedDecimalSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:256)
+4) repeatedCommaSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: expected:<70125> but was:<123000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:134)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:131)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:252)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedCommaSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:258)
+
+FAILURES!!!
+Tests run: 5,  Failures: 4
+
+
