@@ -32,6 +32,7 @@ class ProjectDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     @org.junit.Before fun guardQualityPackage() {
         require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
+        require(!org.isoron.uhabits.sync.PcSync.get(context).isConfigured)
     }
     private val app = context.component
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
@@ -141,21 +142,23 @@ class ProjectDashboardTest {
     }
 
     @Test fun focusCreationAndNativeNumericEntry() {
-        val initial = app.habitList.map { it.uuid }.toSet()
+        var fixture: ProjectCreationFixture? = null
         try {
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
                 openProject(scenario)
+                val creation = ProjectCreationFixture(context, "focus").also { fixture = it }
                 onView(withText("집중 루틴 추가")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click())
                 onView(withContentDescription("하루 집중 목표(분)")).perform(androidx.test.espresso.action.ViewActions.replaceText("0"))
                 onView(withId(android.R.id.button1)).perform(click())
                 onView(withContentDescription("하루 집중 목표(분)")).check(matches(hasErrorText("1~1440분 사이의 목표를 입력해 주세요")))
                 onView(withContentDescription("하루 집중 목표(분)")).perform(androidx.test.espresso.action.ViewActions.replaceText("60"))
                 onView(withId(android.R.id.button1)).perform(click())
-                val end = SystemClock.uptimeMillis() + 5000
-                while (app.habitList.none { it.uuid !in initial } && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
-                val created = app.habitList.first { it.uuid !in initial }
+                val created = creation.awaitCreated()
+                assertEquals(HabitType.NUMERICAL, created.type)
+                assertEquals("집중 시간", created.name)
                 assertEquals(60.0, created.targetValue, 0.0)
                 assertEquals("분", created.unit)
+                creation.assertPersisted(created, "집중 시간", HabitType.NUMERICAL, "분", 60.0)
                 onView(withText("집중 시간 입력")).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click())
                 onView(withId(R.id.value)).perform(androidx.test.espresso.action.ViewActions.replaceText("35"))
                 onView(withId(R.id.notes)).perform(androidx.test.espresso.action.ViewActions.replaceText("실제 집중 기록"))
@@ -164,32 +167,39 @@ class ProjectDashboardTest {
                 while (created.originalEntries.get(getToday()).value != 35000 && SystemClock.uptimeMillis() < saved) SystemClock.sleep(50)
                 assertEquals(35000, created.originalEntries.get(getToday()).value)
                 assertEquals("실제 집중 기록", created.originalEntries.get(getToday()).notes)
+                val persisted = (created.originalEntries as org.isoron.uhabits.core.models.sqlite.SQLiteEntryList)
+                    .repository.findAllByHabitId(created.id!!).single { it.timestamp == getToday().unixTime }
+                assertEquals(35000, persisted.value)
+                assertEquals("실제 집중 기록", persisted.notes)
                 onView(withText("35 분")).check(matches(isDisplayed()))
                 shot("numeric-saved")
             }
-        } finally { cleanup(app.habitList.filter { it.uuid !in initial }) }
+        } finally { fixture?.close() }
     }
 
     @Test fun creationValidatesAndPersistsDailyRoutine() {
-        val initial = app.habitList.map { it.uuid }.toSet()
+        var fixture: ProjectCreationFixture? = null
         try {
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
                 openProject(scenario)
+                val creation = ProjectCreationFixture(context, "daily").also { fixture = it }
                 onView(withText("매일 작업 추가")).perform(click())
                 onView(withId(android.R.id.button1)).perform(click())
                 onView(withContentDescription("작업 이름")).check(matches(hasErrorText("작업 이름을 입력해 주세요")))
                 onView(withContentDescription("작업 이름")).perform(androidx.test.espresso.action.ViewActions.replaceText("검증용 새 매일 작업"))
                 onView(withContentDescription("설명 (선택)")).perform(androidx.test.espresso.action.ViewActions.replaceText("유지할 설명"))
                 onView(withId(android.R.id.button1)).perform(click())
-                val end = SystemClock.uptimeMillis() + 5000
-                while (app.habitList.none { it.name == "검증용 새 매일 작업" } && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
-                val created = app.habitList.first { it.name == "검증용 새 매일 작업" }
+                val created = creation.awaitCreated()
                 assertEquals("project", repo.categoryFor(created.uuid!!))
+                assertEquals("검증용 새 매일 작업", created.name)
+                assertEquals(HabitType.YES_NO, created.type)
+                assertEquals("", created.unit)
+                creation.assertPersisted(created, "검증용 새 매일 작업", HabitType.YES_NO, "", 0.0)
                 assertEquals("유지할 설명", created.description)
                 assertEquals(org.isoron.uhabits.core.models.Frequency.DAILY, created.frequency)
                 onView(withText("검증용 새 매일 작업")).check(matches(isDisplayed()))
                 shot("created")
             }
-        } finally { cleanup(app.habitList.filter { it.uuid !in initial }) }
+        } finally { fixture?.close() }
     }
 }

@@ -1,0 +1,94 @@
+Project creation fixture isolation after PR11
+
+Base: merged dev66b2535a647de3939d6feb65dd9351046f19703b.
+The reviewed numeric head fc177317 remains intact on its original branch.
+This follow-up changes only two Android test sources and supporting evidence.
+No application/Core source, schema, numeric parsing, assets or deployment.
+
+Observed failure, not a product goal failure in this reproduction
+PR11 merged normally after independent review. Its minimal postmerge sequence,
+NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens followed by
+ProjectDashboardTest.focusCreationAndNativeNumericEntry, finished1pass/1fail
+in22.612s: expected goal60, actual0 atProjectDashboardTest:157, BEFORE opening
+the numerical record dialog. The numeric Save/reentry case passed.
+
+An ignored diagnostic copy retained the original native actions, first-new-UUID
+selection, expected60 assertion and original cleanup. It added read-only SQL
+snapshots and a bounded observation of the creation completing, without changing
+the selected object or its assertion. Same order:1pass/1expectedfail21.187s.
+Actual database evidence in project-cold-fixture-probe.jsonl:
+- Before Today launch: initial UUIDs[], Habits[], RoutineProgramState[].
+- After home bootstrap: four Boolean exercise routines, stableUUID...0101..0104,
+  type0, empty unit, target0, and program marker home4-v1.
+- Original selection: UUID5b424800000040008000000000000101, a Boolean exercise
+  routine with goal0. In that SAME fresh SQL snapshot, actual new project UUID
+  5c8275c961c84636bb6c13311bf584cb exists with type1, unit분, target60,
+  categoryproject and name집중 시간.
+- Original finally deletes every UUID absent from the pre-launch snapshot:
+  all five rows disappear, including the four app-created starter routines.
+
+Thus the test selected a starter habit added during asynchronous first-home
+bootstrap, rather than the actual new project. Its overly broad cleanup also
+deleted those startup routines. This is distinct from the historical numeric
+Save timeout and earlier cache-value failures, whose causes remain unconfirmed.
+
+Minimal test repair
+- Capture the fixture baseline only AFTER openProject confirms home loading
+  and the real project sheet have settled.
+- After the native creation action, wait at most5s for the real creation dialog
+  to dismiss, then find the new database UUID difference. Assert exactly one
+  new UUID, its model identity and project category. Do not select candidates
+  using expected goal60, expected name, type or unit.
+- Independently assert name/type/unit/goal in the model and fresh SQLite row.
+  The focus record still uses the real numeric dialog, Save, cache assertions,
+  fresh SQLite35000/notes assertions and the visible35-minute UI assertion.
+- Track the actual created UUID set. Finally removes only those UUIDs, after
+  the Activity scenario closes. Compare every baseline Habit column, category
+  metadata and RoutineProgramState after cleanup to the original snapshot.
+- Both focus and daily-task creation had the unsafe pre-launch cleanup, so
+  both use the same fixture. The existing project-record/display test remains
+  unchanged. The test-class guard also rejects configured PC sync.
+
+Failure-path ownership (source review, not a claim of injected native failures)
+- Before a creation UUID is registered, the owned set is empty and close never
+  deletes arbitrary UUID differences. It still records and compares baseline
+  state, so an unexpected unregistered row causes an explicit preservation
+  failure rather than being silently removed or accepted.
+- A normal creation-dialog timeout still takes the database snapshot and
+  registers the new UUIDs BEFORE asserting that dismissal succeeded. The same
+  applies to wrong count/category/type/unit/goal assertions: discovered creation
+  UUIDs are already tracked, and finally removes only that tracked set.
+- If the wait or snapshot itself throws before registration, unknown rows are
+  not broadly deleted. Cleanup/preservation can fail visibly; universal cleanup
+  after infrastructure errors is not claimed. Existing rows are never selected
+  for deletion by a pre-launch UUID difference.
+
+Final frozen-source verification
+- Original failed order, Numeric unchanged Save -> Project focus creation:
+  2/2 passed27.582s. Actual focus UUID is distinct from all four bootstrap
+  UUIDs; new row type1/unit분/target60/categoryproject asserted separately.
+- Daily creation alone in a fresh test process:1/1 passed13.273s. New row
+  type0/empty unit/target0/categoryproject; original name/description/frequency
+  and visible creation assertions retained.
+- Existing project records, reentry, light/dark and font130:1/1 passed32.824s.
+  Four distinct cases total, including all three existing Project tests.
+- Both creation proof logs show four original starter rows/categories exactly
+  equal after cleanup, all18 Habit columns plus category compared, unchanged
+  home4-v1 marker and exactly one owned UUID removed per case. Separate read-only
+  SQLite exports contain starter4 and no project habit mappings after cleanup.
+- New helper scoped style, default testAPK, existing JVM/unit tasks and lint
+  passed24s. Core283/Android9 unit task results remained up-to-date; they were
+  not unnecessarily re-executed for this test-only change. Lint remains exactly
+  84errors843warnings, with no diagnostic delta or suppression.
+- Final default testAPK excludes the temporary ProjectColdStartProbeTest.
+  project-fixture-source-proof.json identifies both normalized source hashes
+  and the final testAPK hash. Product sources are identical to merged PR11.
+- Final owned quality/test processes absent; display480/font1.0 restored.
+  Original F:/DevSpace/Loop_for_ybh dirty-status69 entries unchanged.
+
+Evidence: docs/quality/evidence/project-fixture-v1/SHA256.json includes original
+postmerge failure, diagnostic source/SQL/expected failure, fixed runs, fresh
+SQLite exports, preservation proofs and checks. Large logs/XML and SQLite
+exports use gzip with both original and compressed-byte hashes. Only synthetic
+org.isoron.uhabits.quality data from emulator-5558 was read or changed.
+PR11 evidence and reports are preserved; no whole-app verification promotion.
