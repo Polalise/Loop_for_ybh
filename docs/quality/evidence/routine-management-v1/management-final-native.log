@@ -1,0 +1,97 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineManagementSheetTest:
+INSTRUMENTATION_STATUS: test=compactDarkLargeFontActionsAndRealRotationRemainReachable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Native sheet swipes could not fully reveal 전체 기록
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.revealAction(RoutineManagementSheetTest.kt:153)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:188)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:304)
+
+INSTRUMENTATION_STATUS: stream=
+Error in compactDarkLargeFontActionsAndRealRotationRemainReachable(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+java.lang.AssertionError: Native sheet swipes could not fully reveal 전체 기록
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.revealAction(RoutineManagementSheetTest.kt:153)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:188)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:304)
+
+INSTRUMENTATION_STATUS: test=compactDarkLargeFontActionsAndRealRotationRemainReachable
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=defaultTemplateCancelBackAndRapidReentryDoNotWrite
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=defaultTemplateCancelBackAndRapidReentryDoNotWrite
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 102.229
+There was 1 failure:
+1) compactDarkLargeFontActionsAndRealRotationRemainReachable(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+java.lang.AssertionError: Native sheet swipes could not fully reveal 전체 기록
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.revealAction(RoutineManagementSheetTest.kt:153)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:188)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:304)
+
+FAILURES!!!
+Tests run: 5,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

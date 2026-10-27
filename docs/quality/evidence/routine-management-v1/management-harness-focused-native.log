@@ -1,0 +1,61 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineManagementSheetTest:
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:253)
+
+INSTRUMENTATION_STATUS: stream=
+Error in backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:253)
+
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 40.615
+There was 1 failure:
+1) backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:253)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

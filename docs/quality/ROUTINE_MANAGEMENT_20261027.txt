@@ -1,0 +1,101 @@
+home-003: Routine management action sheet
+Base dev1be8328ad73f7c8c86652e82bfd34dc84e01bee8 (PR13).
+
+Outcome and scope
+No product defect was confirmed in this bounded pass. TodayActivity and the
+existing ShowcaseActionSheet remain unchanged. Add one native regression source,
+evidence and a scoped inventory update. Preserve approved Showcase palette,
+native bottom-sheet gestures, scrollable actions, semantic colors and48dp targets.
+The approved00-loop-ui-showcase.png was directly inspected; no artwork/packages.
+Impeccable native audit/context was applied once for TodayActivity; this was a
+bounded audit/confirmation, without cosmetic rewrites or whole-app completion.
+
+All runs use emulator5558; tests require org.isoron.uhabits.quality and unconfigured PcSync.
+They never disconnect a configured account, touch the phone, original app/data,
+meal database, real photo/API or operational environment. Startup completes before
+the baseline. No routine fixture is inserted, deleted, archived or reclassified.
+Every column/row of Habits, Repetitions, RoutineHabitMeta, RoutineCategories,
+RoutineTemplates, RoutineTemplateItems and RoutineProgramState is compared before
+and after every case. Existing4 starter UUIDs/categories remain intact.
+
+Accepted native verification
+One final test APK/source ran6/6 PASS in137.995s (management-accepted-native.log).
+1. Real menu taps launch ListHabitsActivity, PcConnectionActivity and
+   SettingsActivity. Actual ActivityMonitor hits1 and a single resumed destination
+   are asserted separately for each route, then native Back returns to Today.
+   Opening, closing, Back and reentry preserve all selected database fields.
+2. Default-template confirmation opens through the actual menu; negative button
+   and Back both cancel without writes. Two native taps on the observed menu
+   trigger do not add records; the menu can subsequently reopen and cancel.
+3. Manual backup really exports the synthetic database. Startup automatic backup
+   finishes BEFORE changing the quality-only publicBackupFolder to an owned cache
+   directory. A MIME-exact ACTION_SEND/application/zip ActivityMonitor blocks the
+   external handoff and records exactly1 hit. The single exported SQLite file's
+   selected7 tables/columns/values equal the baseline. Folder preference restores
+   its original presence/value and only owned export files/directory are deleted
+   in finally. No recipient or external app is selected; transport is unverified.
+4. At320dp/dark/font1.3, each5 menu actions plus Close is fully revealed by native
+   handle expansion/content swipes and retains48dp width/height. Text layout has
+   no ellipsis or vertical clipping. PC navigation and template cancellation also
+   operate in the compact profile. The REAL display rotates1920x1080 landscape
+   and back to1080x1920 portrait; actions, scrolling/cancellation/reopening work.
+   This opens a fresh menu after each rotation. It does NOT prove preservation of
+   an already-open/pending sheet across rotation or process death.
+5. An empty action list uses the existing public showShowcaseActionSheet helper
+   with the real Today context and a controlled emptyList. Description and Close
+   work and the real menu reopens. The actual management list is STATIC5; this is
+   helper-fixture coverage, not a real home empty-state or dynamic-data claim.
+6. All stable starter UUIDs must ALREADY exist before the positive-add test.
+   Two native taps at the observed confirmation button, repeated in2 fresh
+   launches, create no duplicate/changed rows. The existing private busy flag is
+   observed read-only via reflection because work exposes no public busy UI;
+   no hidden method/callback is invoked or private state mutated. This proves
+   idempotence for already-installed templates, not first-install concurrency.
+
+Initial failures and corrections (all retained)
+Initial5 cases:1 pass/4 failures, not4 product bugs. Three Espresso scrollTo
+failures tried to reveal buttons while the bottom sheet was still collapsed.
+The original backup monitor omitted the actual MIME type and had0 hits; this
+is not proof that backup's callback failed. No recipient/send target was chosen.
+An exact application/zip filter then observed/blocked1 external intent. Its first
+file-count assertion found2 files because the fixture redirected startup automatic
+backup as well as manual backup. Move the redirect after finished startup; do not
+change AutoBackup/ExportDBTask or weaken the count/assertions.
+
+The next5-case run had4 pass/1 landscape helper failure102.229s. A bounded
+diagnostic preserved before/after native1920x1080 images: sheet top864px, only
+216px visible; the former gesture ended at sheet.top+40, remaining in the peek.
+It therefore did not demonstrate actual unusable content. Drag the observed
+handle to the real viewport top, then use native bidirectional content scrolling.
+Keep full visible bounds,48dp, text-height and no-ellipsis assertions unchanged.
+Focused compact/real-rotation1/1 passed42.349s. Final6/6 then passed on one APK,
+including stronger7-table preservation and already-installed rapid-confirmation.
+All failed logs/test snapshots remain separate; no animation/security changes.
+
+Checks and source relationship
+Final scoped ktlint, test APK, existing JVM/unit tasks and lint passed13s.
+Core283 and Android9 result files remain green; tasks were up-to-date, not a new
+292-test execution. Lint84 errors/847 warnings EXACTLY matches merged PR13, with
+no new/resolved diagnostics, suppressions or baseline edits. The5 LabelFor warnings
+already reviewed in PR13 are not introduced by this test-only change.
+Installed main APK SHA equals PR13-tested main APK; Today/common-sheet source
+hashes match dev1be8328a. The accepted test source/APK hashes are frozen separately.
+Archive SHA256.json verifies raw/compressed bytes and decompressed originals.
+
+Scoped heuristic audit, not certification: accessibility3/4, performance3/4
+(source only, no frame profiling), appearance4/4, platform3/4, adaptivity3/4.
+Native48/56dp source/control roles and source-level semantic colors were read;
+actual actions are asserted at48dp. Existing collapsed/expanded behavior is kept.
+
+Limits and cleanup
+No first-install/empty database, injected export failure, destination-internal
+settings/restore/PC transport, new OS permissions, TalkBack speech, RTL/tablet,
+pending-sheet rotation restoration or physical phone certification is claimed.
+Actual outgoing send is blocked, so no external delivery is claimed. Baseline
+backup filter mismatch and every later failure remain visible in the archive.
+Final only-owned quality/test processes are stopped. Density480/font1.0 and
+auto-rotation1/user_rotation0 restored. Original dirty worktree is preserved.
+An independent read-only host SQLite comparison also preserves all7 tables;
+only4 REAL target-value0.0/native0 numeric string representations require exact
+Decimal normalization. All other values and nulls compare exactly.
+Other screens and earlier unrelated intermittent failures remain open.
