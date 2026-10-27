@@ -714,17 +714,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
     }
 
     private fun editProjectFocus(habit: Habit, day: LocalDate) {
-        if (day > currentDay || supportFragmentManager.findFragmentByTag("projectNumber") != null) return
-        val entry = habit.originalEntries.get(day)
-        NumberDialog().apply {
-            arguments = Bundle().apply {
-                putDouble("value", entry.value / 1000.0)
-                putString("notes", entry.notes)
-                putInt("color", color(R.attr.routinePrimary))
-            }
-            setRecordTarget(habit.uuid?.let { NumberPickerTarget(it, day) })
-            onToggle = { value, notes -> saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, day) }
-        }.show(supportFragmentManager, "projectNumber")
+        editNumber(habit, day)
     }
 
     override fun onRestoredNumberPicked(target: NumberPickerTarget, value: Double, notes: String) {
@@ -860,13 +850,22 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
     }
 
     private fun editNumber(habit: Habit, day: LocalDate = selectedDay) {
-        if (day > currentDay) return
-        startActivity(
-            Intent(this, ListHabitsActivity::class.java).apply {
-                action = ListHabitsActivity.ACTION_EDIT; putExtra("habit", habit.id!!); putExtra("timestamp", day.unixTime)
+        if (day > currentDay || supportFragmentManager.findFragmentByTag("interactionNumber") != null) return
+        val entry = habit.originalEntries.get(day)
+        NumberDialog().apply {
+            arguments = Bundle().apply {
+                putDouble("value", entry.value / 1000.0)
+                putString("notes", entry.notes)
+                putInt("color", color(R.attr.routinePrimary))
+                putBoolean("interactionStyle", true)
+                putString("recordName", habit.name)
+                putString("recordUnit", habit.unit)
             }
-        )
+            setRecordTarget(habit.uuid?.let { NumberPickerTarget(it, day) })
+            onToggle = { value, notes -> saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, day) }
+        }.show(supportFragmentManager, "interactionNumber")
     }
+
     private fun saveEntry(
         habit: Habit, value: Int, notes: String? = null, day: LocalDate = selectedDay,
         onSaved: (() -> Unit)? = null, onFailure: (() -> Unit)? = null
@@ -943,63 +942,105 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
         sheet(row.habit.name, dateLabel(selectedDay), actions)
     }
     private fun openHabit(habit: Habit) { startActivity(app.intentFactory.startShowHabitActivity(this, habit)) }
+    private fun prepareDashboardWindow(dialog: androidx.appcompat.app.AppCompatDialog, panel: LinearLayout) {
+        dialog.setOnShowListener {
+            dialog.window?.let { window ->
+                window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(color(R.attr.routineBackground)))
+                window.statusBarColor = color(R.attr.routineBackground)
+                window.navigationBarColor = color(R.attr.routineBackground)
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+                androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(panel) { view, insets ->
+                    val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.ime())
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                    insets
+                }
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !darkHome(); isAppearanceLightNavigationBars = !darkHome()
+                }
+                androidx.core.view.ViewCompat.requestApplyInsets(panel)
+            }
+        }
+    }
+
     private fun editMemo(habit: Habit, day: LocalDate, onSaved: () -> Unit) {
         if (day > currentDay) return
         val key = Key(habit.uuid!!, day)
-        val input = EditText(this).apply {
+        val editor = androidx.appcompat.app.AppCompatDialog(this, R.style.InteractionFullScreen)
+        val ui = InteractionUi(this)
+        val panel = ui.column().apply { setBackgroundColor(ui.color(R.attr.loopInteractionBackground)) }
+        val heading = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(8), dp(20), dp(8)) }
+        val back = icon("back", "메모 편집 닫기") { editor.cancel() }
+        heading.addView(back)
+        heading.addView(ui.column().apply {
+            addView(ui.text("메모", 22f, true).apply { ViewCompat.setAccessibilityHeading(this, true) })
+            addView(ui.text("${dateLabel(day, "M월 d일 EEEE")} · ${habit.name}", 13f, muted = true).apply { setPadding(0, dp(4), 0, 0) })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        panel.addView(heading)
+        panel.addView(ui.text("오늘의 메모", 17f, true).apply { setPadding(dp(20), dp(16), dp(20), dp(12)) })
+        val input = EditText(ui.context).apply {
             hint = "중량·횟수·느낌 등을 남겨 보세요."
             setText(pending[key]?.notes ?: habit.originalEntries.get(day).notes)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            minLines = 4
-            maxLines = 8
+            textSize = 16f
             gravity = Gravity.TOP
+            minimumHeight = 0
             setPadding(dp(12), dp(12), dp(12), dp(12))
             contentDescription = "운동·루틴 메모"
+            setTextColor(color(R.attr.routineText))
+            setHintTextColor(color(R.attr.routineMuted))
+            setBackgroundResource(R.drawable.bg_li_memo)
         }
-        // Keep the native dialog's action panel outside the resizable, scrollable content.
-        val container = column().apply {
-            setPadding(dp(20), 0, dp(20), dp(8))
-            addView(text(habit.name, 14f, true))
-            addView(input)
+        panel.addView(input, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            marginStart = dp(20); marginEnd = dp(20)
+        })
+        val failure = ui.failurePanel("메모를 저장하지 못했어요", "작성한 내용은 그대로 유지돼요.\n다시 저장해 주세요.").apply {
+            visibility = android.view.View.GONE
         }
-        val editorBody = NestedScrollView(this).apply { addView(container) }
-        val editor = MaterialAlertDialogBuilder(this)
-            .setTitle("${dateLabel(day, "M월 d일")} 메모")
-            .setView(editorBody)
-            .setNegativeButton("취소", null)
-            .setPositiveButton("저장", null)
-            .create()
-        editor.window?.apply {
-            clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
-            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        panel.addView(failure, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(20); marginEnd = dp(20); topMargin = dp(12)
+        })
+        val actions = LinearLayout(ui.context).apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        val cancel = ui.button("취소") {
+            if (failure.visibility == android.view.View.VISIBLE) {
+                input.requestFocus()
+                editor.window?.let { window -> androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.ime()) }
+            } else editor.cancel()
+        }
+        val save = ui.button("저장", true) { }
+        actions.addView(cancel, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        actions.addView(save, LinearLayout.LayoutParams(0, -2, 1f))
+        panel.addView(actions)
+        editor.setContentView(panel)
+        prepareDashboardWindow(editor, panel)
+        editor.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        save.setOnClickListener {
+            failure.visibility = android.view.View.GONE
+            input.isEnabled = false
+            editor.setCancelable(false)
+            save.isEnabled = false; cancel.isEnabled = false; back.isEnabled = false
+            save.text = "저장 중…"
+            val value = pending[key]?.value ?: habit.originalEntries.get(day).value
+            saveEntry(habit, value, input.text.toString(), day,
+                onSaved = {
+                    editor.window?.let { window ->
+                        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                            .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+                    }
+                    editor.dismiss()
+                    onSaved()
+                },
+                onFailure = {
+                    if (editor.isShowing) {
+                        input.isEnabled = true
+                        failure.visibility = android.view.View.VISIBLE
+                        editor.setCancelable(true)
+                        save.isEnabled = true; cancel.isEnabled = true; back.isEnabled = true
+                        save.text = "다시 저장"; cancel.text = "계속 편집"
+                    }
+                })
         }
         editor.show()
-        val actionColors = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()),
-            intArrayOf(color(R.attr.routinePrimary), color(R.attr.routineMuted))
-        )
-        listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
-            editor.getButton(it).setTextColor(actionColors)
-        }
-        editor.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                input.error = null
-                input.isEnabled = false
-                editor.setCancelable(false)
-                editor.getButton(android.content.DialogInterface.BUTTON_POSITIVE).isEnabled = false
-                editor.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).isEnabled = false
-                val value = pending[key]?.value ?: habit.originalEntries.get(day).value
-                saveEntry(habit, value, input.text.toString(), day,
-                    onSaved = { editor.dismiss(); onSaved() },
-                    onFailure = {
-                        if (editor.isShowing) {
-                            input.isEnabled = true
-                            input.error = "메모 저장을 확인하지 못했어요. 다시 저장해 주세요."
-                            editor.setCancelable(true)
-                            editor.getButton(android.content.DialogInterface.BUTTON_POSITIVE).isEnabled = true
-                            editor.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).isEnabled = true
-                        }
-                    })
-        }
     }
     private fun showDetails(row: Row) {
         val parsed = RoutineDescription.parse(row.habit.description)

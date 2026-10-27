@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="loopInteractionPrimary" format="color"/>
+    <attr name="loopInteractionOnPrimary" format="color"/>
+    <attr name="loopInteractionBackground" format="color"/>
+    <attr name="loopInteractionSurface" format="color"/>
+    <attr name="loopInteractionText" format="color"/>
+    <attr name="loopInteractionMuted" format="color"/>
+    <attr name="loopInteractionOutline" format="color"/>
+    <attr name="loopInteractionSelected" format="color"/>
+    <attr name="loopInteractionDisabled" format="color"/>
+    <attr name="loopInteractionOnDisabled" format="color"/>
+    <attr name="loopInteractionError" format="color"/>
+    <attr name="loopInteractionOnError" format="color"/>
+    <attr name="loopInteractionErrorContainer" format="color"/>
+    <attr name="loopInteractionOnErrorContainer" format="color"/>
+    <attr name="loopInteractionInfoContainer" format="color"/>
+    <attr name="loopInteractionOnInfoContainer" format="color"/>
+    <attr name="loopInteractionRipple" format="color"/>
+</resources>

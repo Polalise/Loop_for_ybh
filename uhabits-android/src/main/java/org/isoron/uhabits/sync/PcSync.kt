@@ -29,7 +29,14 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 enum class ConflictChoice { APP, PC }
-class SyncConflict(val labels: List<String>) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
+data class SyncConflictItem(
+    val key: String,
+    val label: String,
+    val appRecord: JSONObject?,
+    val pcRecord: JSONObject?,
+    val habit: JSONObject?
+)
+class SyncConflict(val labels: List<String>, val items: List<SyncConflictItem> = emptyList()) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
 
 /** Three-way record merge. Absence is a deletion, never a blanket snapshot overwrite. */
 object SyncMerge {
@@ -70,12 +77,18 @@ object SyncMerge {
                 source.filterKeys { it == "habit:$uuid" || it.startsWith("entry:$uuid:") }.forEach { (key, value) -> result[key] = value }
             }
         }
-        if (conflicts.isNotEmpty()) throw SyncConflict(conflicts.sorted().map { key ->
-            val uuid = key.split(':')[1]
-            val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
-            val title = habit?.optString("name") ?: uuid
-            if (key.startsWith("entry:")) "$title · ${key.substringAfterLast(':').toLong().let { LocalDate.fromUnixTime(it) }}" else title
-        })
+        if (conflicts.isNotEmpty()) {
+            val items = conflicts.sorted().map { key ->
+                val uuid = key.split(':')[1]
+                val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
+                val title = habit?.optString("name") ?: uuid
+                val date = if (key.startsWith("entry:")) LocalDate.fromUnixTime(key.substringAfterLast(':').toLong()) else null
+                val label = if (date != null) "$title · ${date.year}년 ${date.month}월 ${date.day}일" else title
+                fun copy(record: JSONObject?) = record?.let { JSONObject(it.toString()) }
+                SyncConflictItem(key, label, copy(local[key]), copy(remote[key]), copy(habit))
+            }
+            throw SyncConflict(items.map { it.label }, items)
+        }
         return result
     }
 }

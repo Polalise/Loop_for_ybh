@@ -1,0 +1,8 @@
+// Disposable application id required by the native acceptance suites.
+gradle.beforeProject { p ->
+    p.plugins.withId('com.android.application') {
+        p.androidComponents.finalizeDsl { android ->
+            android.buildTypes.getByName('debug').applicationIdSuffix = '.quality'
+        }
+    }
+}
