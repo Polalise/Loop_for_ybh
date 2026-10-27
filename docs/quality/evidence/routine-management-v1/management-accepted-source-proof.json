@@ -1,0 +1,13 @@
+{
+  "base": "1be8328ad73f7c8c86652e82bfd34dc84e01bee8",
+  "normalization": "CRLF to LF",
+  "files": {
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/today/TodayActivity.kt": "c9a196ad1b0c3e3a19386b2110550f7d4774ffcc60e765739c783da4c7f061f8",
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/common/dialogs/ShowcaseActionSheet.kt": "0e0266dd9873b7f95c372c7caa7c49215ebfcf182ff9202c022423a09fae3867",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/RoutineManagementSheetTest.kt": "03fc814b82809316397d21c2470972449565373b88e593fc980afa2ce830e67e"
+  },
+  "productDiffEmpty": true,
+  "installedMainAPKsha256": "25a9140d9a940a8d40f1297c56ed759f7c8f68ea745bc048e308354f59ccbf71",
+  "mainAPKsha256": "25a9140d9a940a8d40f1297c56ed759f7c8f68ea745bc048e308354f59ccbf71",
+  "testAPKsha256": "def1c2a934dd68263a67baa6552b8c7dffb580e6efc6ba322842424ff31313fd"
+}

@@ -1,0 +1,382 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineManagementSheetTest:
+INSTRUMENTATION_STATUS: test=compactDarkLargeFontActionsAndRealRotationRemainReachable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "앱 설정·백업 복원"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:263)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: stream=
+Error in compactDarkLargeFontActionsAndRealRotationRemainReachable(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "앱 설정·백업 복원"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:263)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: test=compactDarkLargeFontActionsAndRealRotationRemainReachable
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=defaultTemplateCancelBackAndRapidReentryDoNotWrite
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=defaultTemplateCancelBackAndRapidReentryDoNotWrite
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.nativeDestinationsReturnWithoutChangingExistingRecords(RoutineManagementSheetTest.kt:189)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: stream=
+Error in nativeDestinationsReturnWithoutChangingExistingRecords(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.nativeDestinationsReturnWithoutChangingExistingRecords(RoutineManagementSheetTest.kt:189)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: test=nativeDestinationsReturnWithoutChangingExistingRecords
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.tap(RoutineManagementSheetTest.kt:134)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines(RoutineManagementSheetTest.kt:300)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: stream=
+Error in emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.tap(RoutineManagementSheetTest.kt:134)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines(RoutineManagementSheetTest.kt:300)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: test=emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineManagementSheetTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Real callback reached external boundary once; send blocked expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:231)
+
+INSTRUMENTATION_STATUS: stream=
+Error in backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(org.isoron.uhabits.acceptance.RoutineManagementSheetTest):
+java.lang.AssertionError: Real callback reached external boundary once; send blocked expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:231)
+
+INSTRUMENTATION_STATUS: test=backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.007
+There were 4 failures:
+1) compactDarkLargeFontActionsAndRealRotationRemainReachable(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "앱 설정·백업 복원"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.compactDarkLargeFontActionsAndRealRotationRemainReachable(RoutineManagementSheetTest.kt:263)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+2) nativeDestinationsReturnWithoutChangingExistingRecords(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.assertTouch(RoutineManagementSheetTest.kt:170)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.nativeDestinationsReturnWithoutChangingExistingRecords(RoutineManagementSheetTest.kt:189)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+3) emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+androidx.test.espresso.PerformException: Error performing 'scroll to' on view 'Animations or transitions are enabled on the target device.
+For more info check: https://developer.android.com/training/testing/espresso/setup#set-up-environment
+
+an instance of android.widget.TextView and view.getText() with or without transformation to match: is "닫기"'.
+	at androidx.test.espresso.PerformException$Builder.build(PerformException.java:86)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:56)
+	at androidx.test.espresso.base.PerformExceptionHandler.handleSafely(PerformExceptionHandler.java:31)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:385)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.tap(RoutineManagementSheetTest.kt:134)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.emptyActionsFixtureClosesAndReopensWithoutDeletingRoutines(RoutineManagementSheetTest.kt:300)
+	... 10 trimmed
+Caused by: java.lang.RuntimeException: Scrolling to view was attempted, but the view is not displayed
+	at androidx.test.espresso.action.ScrollToAction.perform(ScrollToAction.java:102)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAction.perform(ViewInteraction.java:429)
+	at androidx.test.espresso.ViewInteraction.doPerform(ViewInteraction.java:297)
+	at androidx.test.espresso.ViewInteraction.access$300(ViewInteraction.java:70)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:193)
+	at androidx.test.espresso.ViewInteraction$1.call(ViewInteraction.java:182)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+4) backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(org.isoron.uhabits.acceptance.RoutineManagementSheetTest)
+java.lang.AssertionError: Real callback reached external boundary once; send blocked expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.isoron.uhabits.acceptance.RoutineManagementSheetTest.backupCallbackExportsOnlySyntheticDatabaseAndBlocksExternalSend(RoutineManagementSheetTest.kt:231)
+
+FAILURES!!!
+Tests run: 5,  Failures: 4
+
+
+INSTRUMENTATION_CODE: -1

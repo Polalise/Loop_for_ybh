@@ -153,7 +153,7 @@
       "source": "activities/today/TodayActivity.kt",
       "owner": "app",
       "priority": "P1",
-      "status": "수정필요",
+      "status": "확인완료",
       "states": [
         "normal",
         "empty_or_initial",
@@ -169,12 +169,18 @@
       "evidence": [
         "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after.",
         "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-after-* (actual native UI, regular display)",
-        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)"
+        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)",
+        "docs/quality/evidence/routine-management-v1/SHA256.json"
       ],
-      "implementation_checkpoint": "Common Showcase source applied in codex/showcase-common-surfaces; uncommitted at checkpoint. State-family status remains open until remaining checks complete.",
+      "implementation_checkpoint": "Test-only final6/6 native verification on unchanged dev1be8328a product. See ROUTINE_MANAGEMENT_20261027.txt.",
       "remaining_conditions": [
-        "Verify actual menu navigation callbacks, default template cancellation, empty dynamic action list, dark/font130 operation rather than capture only"
-      ]
+        "First-install/empty database concurrency",
+        "Injected backup I/O failure or actual external delivery",
+        "Destination-internal restore/PC/settings behavior",
+        "Pending sheet recreation/process death",
+        "Newer Android, TalkBack speech, RTL/tablet/phone"
+      ],
+      "verification_scope": "Real5menu callbacks, actual3destination launches/Back, template cancellation and already-installed rapidAdd, blocked external backup with7-table full-field equality, native gestures/48dp/dark/font130/real landscape-portrait. EmptyList is existing helper fixture only; static management list is not dynamically empty. Pending sheet restoration during rotation not tested."
     },
     {
       "id": "home-004",
@@ -2861,6 +2867,17 @@
       "미검증": 81,
       "수정필요": 5,
       "확인완료": 7
+    }
+  },
+  "last_management_checkpoint": {
+    "branch": "codex/routine-management-sheet",
+    "base": "1be8328a",
+    "family": "home-003",
+    "whole_app_complete": false,
+    "status_counts": {
+      "미검증": 81,
+      "확인완료": 8,
+      "수정필요": 4
     }
   }
 }
