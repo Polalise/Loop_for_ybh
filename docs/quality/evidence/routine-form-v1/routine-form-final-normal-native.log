@@ -1,0 +1,233 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineFormCompletionTest:
+INSTRUMENTATION_STATUS: test=booleanEditSaveReentryAndBackKeepUuidRecordsAndCategory
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=booleanEditSaveReentryAndBackKeepUuidRecordsAndCategory
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=correctedNameClearsItsValidationError
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=correctedNameClearsItsValidationError
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=frequencyDraftSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=frequencyDraftSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=colorPickerSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=colorPickerSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=weekdayDraftSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=weekdayDraftSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=timePickerSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=timePickerSurvivesRecreationAndFinishes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidMissingIdEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=invalidMissingIdEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=booleanCreateSelectionsSaveAndReenter
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=booleanCreateSelectionsSaveAndReenter
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=commaLocaleGoalCreatesWithoutLosingPrecision
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=commaLocaleGoalCreatesWithoutLosingPrecision
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=deletedTargetRecreationClosesWithoutWritingAnotherRoutine
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stack=java.lang.NullPointerException: Could not get current state of activity org.isoron.uhabits.activities.habits.edit.EditHabitActivity@ef2671c due to the transition is incomplete. Current stage = CREATED
+	at androidx.test.internal.util.Checks.checkNotNull(Checks.java:62)
+	at androidx.test.core.app.ActivityScenario.getState(ActivityScenario.java:847)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.awaitDestroyed(RoutineFormCompletionTest.kt:266)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.deletedTargetRecreationClosesWithoutWritingAnotherRoutine(RoutineFormCompletionTest.kt:533)
+
+INSTRUMENTATION_STATUS: stream=
+Error in deletedTargetRecreationClosesWithoutWritingAnotherRoutine(org.isoron.uhabits.acceptance.RoutineFormCompletionTest):
+java.lang.NullPointerException: Could not get current state of activity org.isoron.uhabits.activities.habits.edit.EditHabitActivity@ef2671c due to the transition is incomplete. Current stage = CREATED
+	at androidx.test.internal.util.Checks.checkNotNull(Checks.java:62)
+	at androidx.test.core.app.ActivityScenario.getState(ActivityScenario.java:847)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.awaitDestroyed(RoutineFormCompletionTest.kt:266)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.deletedTargetRecreationClosesWithoutWritingAnotherRoutine(RoutineFormCompletionTest.kt:533)
+
+INSTRUMENTATION_STATUS: test=deletedTargetRecreationClosesWithoutWritingAnotherRoutine
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=numericEditRecreateCancelAndSaveKeepsUuidAndEntries
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=numericEditRecreateCancelAndSaveKeepsUuidAndEntries
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=deletedTargetSaveClosesWithoutWritingAnotherRoutine
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=deletedTargetSaveClosesWithoutWritingAnotherRoutine
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidNumericGoalsDoNotWriteAndCorrectionSaves
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=invalidNumericGoalsDoNotWriteAndCorrectionSaves
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidTypeEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=14
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=invalidTypeEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 149.184
+There was 1 failure:
+1) deletedTargetRecreationClosesWithoutWritingAnotherRoutine(org.isoron.uhabits.acceptance.RoutineFormCompletionTest)
+java.lang.NullPointerException: Could not get current state of activity org.isoron.uhabits.activities.habits.edit.EditHabitActivity@ef2671c due to the transition is incomplete. Current stage = CREATED
+	at androidx.test.internal.util.Checks.checkNotNull(Checks.java:62)
+	at androidx.test.core.app.ActivityScenario.getState(ActivityScenario.java:847)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.awaitDestroyed(RoutineFormCompletionTest.kt:266)
+	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.deletedTargetRecreationClosesWithoutWritingAnotherRoutine(RoutineFormCompletionTest.kt:533)
+	Suppressed: java.lang.NullPointerException: Current state was null unexpectedly. Last stage = CREATED
+		at androidx.test.internal.util.Checks.checkNotNull(Checks.java:50)
+		at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:657)
+		at androidx.test.core.app.ActivityScenario.close(ActivityScenario.java:421)
+		at kotlin.io.CloseableKt.closeFinally(Closeable.kt:50)
+		at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.deletedTargetRecreationClosesWithoutWritingAnotherRoutine(RoutineFormCompletionTest.kt:528)
+		... 11 more
+
+FAILURES!!!
+Tests run: 14,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

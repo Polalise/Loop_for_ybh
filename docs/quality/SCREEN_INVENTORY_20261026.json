@@ -1626,7 +1626,7 @@
       "source": "activities/habits/{list,edit}/",
       "owner": "app",
       "priority": "P1",
-      "status": "수정필요",
+      "status": "확인완료",
       "states": [
         "normal",
         "empty_or_initial",
@@ -1642,18 +1642,23 @@
       "evidence": [
         "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after.",
         "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-after-* (actual native UI, regular display)",
-        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)"
+        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)",
+        "docs/quality/evidence/routine-form-v1/SHA256.json"
       ],
-      "implementation_checkpoint": "Common Showcase source applied in codex/showcase-common-surfaces; uncommitted at checkpoint. State-family status remains open until remaining checks complete.",
+      "implementation_checkpoint": "Routine-form completion on dev3ce05bf2; source and evidence in ROUTINE_FORM_20261027.txt.",
       "verified_partial": [
         "Long Korean note, visible cursor/save above IME, recreate and cancel preserving original (boolean)",
         "Numeric invalid target stays open; target type preserved on recreate",
         "Actual normal/dark form captures and font130 route captures"
       ],
       "remaining_conditions": [
-        "Actual valid create/edit/save and subsequent record reopening",
-        "Color/reminder/weekday picker completion paths"
-      ]
+        "Actual device rotation",
+        "Newer OS notification delivery/permissions",
+        "Hangul composition",
+        "TalkBack speech",
+        "RTL/tablet and other shared-picker hosts"
+      ],
+      "verification_scope": "Scoped API28 native create/edit, picker Activity recreation, save/reentry/cancel, validation and owned data preservation. See ROUTINE_FORM_20261027.txt; 16 latest-method passes across separate runs, not one final16 run. Physical rotation, newer OS delivery, Hangul composition and TalkBack speech unverified."
     },
     {
       "id": "habits-059",
@@ -1662,7 +1667,7 @@
       "source": "activities/habits/{list,edit}/",
       "owner": "app",
       "priority": "P1",
-      "status": "수정필요",
+      "status": "확인완료",
       "states": [
         "normal",
         "empty_or_initial",
@@ -1678,18 +1683,23 @@
       "evidence": [
         "Native baseline capture exists; opening/visual audit only, not full functional/state coverage. See local-quality-meal-editing/before-surfaces-* or meal editing before/after.",
         "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-after-* (actual native UI, regular display)",
-        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)"
+        "F:/DevSpace/Loop_for_ybh/work/local-quality-meal-editing/common-state-tests.log (8 native interactions passed)",
+        "docs/quality/evidence/routine-form-v1/SHA256.json"
       ],
-      "implementation_checkpoint": "Common Showcase source applied in codex/showcase-common-surfaces; uncommitted at checkpoint. State-family status remains open until remaining checks complete.",
+      "implementation_checkpoint": "Routine-form completion on dev3ce05bf2; source and evidence in ROUTINE_FORM_20261027.txt.",
       "verified_partial": [
         "Long Korean note, visible cursor/save above IME, recreate and cancel preserving original (boolean)",
         "Numeric invalid target stays open; target type preserved on recreate",
         "Actual normal/dark form captures and font130 route captures"
       ],
       "remaining_conditions": [
-        "Actual valid create/edit/save and subsequent record reopening",
-        "Color/reminder/weekday picker completion paths"
-      ]
+        "Actual device rotation",
+        "Newer OS notification delivery/permissions",
+        "Hangul composition",
+        "TalkBack speech",
+        "RTL/tablet and other shared-picker hosts"
+      ],
+      "verification_scope": "Scoped API28 native create/edit, picker Activity recreation, save/reentry/cancel, validation and owned data preservation. See ROUTINE_FORM_20261027.txt; 16 latest-method passes across separate runs, not one final16 run. Physical rotation, newer OS delivery, Hangul composition and TalkBack speech unverified."
     },
     {
       "id": "habits-060",
@@ -2838,5 +2848,19 @@
     "verification": "partial, exact source/run relationship in report",
     "whole_app_complete": false,
     "status_counts_unchanged": true
+  },
+  "last_routine_form_checkpoint": {
+    "branch": "codex/routine-form-completion",
+    "base": "3ce05bf2",
+    "families": [
+      "habits-058",
+      "habits-059"
+    ],
+    "whole_app_complete": false,
+    "status_counts": {
+      "미검증": 81,
+      "수정필요": 5,
+      "확인완료": 7
+    }
   }
 }

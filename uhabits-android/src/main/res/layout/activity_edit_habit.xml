@@ -92,6 +92,7 @@
                     <LinearLayout style="@style/FormInnerBox">
                         <TextView
                             style="@style/FormLabel"
+                            android:labelFor="@id/nameInput"
                             android:text="@string/name" />
                         <EditText
                             android:id="@+id/nameInput"
@@ -135,6 +136,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/questionInput"
                         android:text="@string/question" />
                     <EditText
                         android:id="@+id/questionInput"
@@ -152,6 +154,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/boolean_frequency_picker"
                         android:text="@string/frequency" />
                     <TextView
                         style="@style/FormDropdown"
@@ -167,6 +170,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/unitInput"
                         android:text="@string/unit" />
                     <EditText
                         style="@style/FormInput"
@@ -190,6 +194,7 @@
                     <LinearLayout style="@style/FormInnerBox">
                         <TextView
                             style="@style/FormLabel"
+                            android:labelFor="@id/targetInput"
                             android:text="@string/target" />
                         <EditText
                             style="@style/FormInput"
@@ -206,6 +211,7 @@
                     <LinearLayout style="@style/FormInnerBox">
                         <TextView
                             style="@style/FormLabel"
+                            android:labelFor="@id/numericalFrequencyPicker"
                             android:text="@string/frequency" />
                         <TextView
                             style="@style/FormDropdown"
@@ -223,6 +229,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/targetTypePicker"
                         android:text="@string/target_type" />
                     <TextView
                         style="@style/FormDropdown"
@@ -238,6 +245,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/reminderTimePicker"
                         android:text="@string/reminder" />
 
                     <TextView
@@ -262,6 +270,7 @@
                 <LinearLayout style="@style/FormInnerBox">
                     <TextView
                         style="@style/FormLabel"
+                        android:labelFor="@id/notesInput"
                         android:text="@string/notes" />
 
                     <EditText

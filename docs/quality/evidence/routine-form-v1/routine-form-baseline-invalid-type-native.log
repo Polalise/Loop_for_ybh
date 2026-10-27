@@ -1,0 +1,58 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineFormCompletionTest:
+INSTRUMENTATION_STATUS: test=invalidTypeEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException
+	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+	at android.app.Activity.performCreate(Activity.java:7136)
+	at android.app.Activity.performCreate(Activity.java:7127)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: stream=
+Process crashed while executing invalidTypeEntryExitsWithoutChangingRoutines(org.isoron.uhabits.acceptance.RoutineFormCompletionTest):
+java.lang.IllegalStateException
+	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+	at android.app.Activity.performCreate(Activity.java:7136)
+	at android.app.Activity.performCreate(Activity.java:7127)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: test=invalidTypeEntryExitsWithoutChangingRoutines
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
