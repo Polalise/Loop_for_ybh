@@ -27,6 +27,10 @@ class RoutineIcon(context: Context, var kind: String) : View(context) {
         paint.color = sres.getColor(R.attr.routineMuted); paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1.8f; paint.strokeCap = Paint.Cap.ROUND; paint.strokeJoin = Paint.Join.ROUND
         when (kind) {
+            "back" -> {
+                canvas.drawLine(14f, 6f, 8f, 12f, paint)
+                canvas.drawLine(8f, 12f, 14f, 18f, paint)
+            }
             "expand" -> {
                 canvas.drawLine(6f, 9f, 12f, 15f, paint)
                 canvas.drawLine(12f, 15f, 18f, 9f, paint)

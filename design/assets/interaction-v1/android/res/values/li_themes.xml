@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LoopInteractionLight" parent="">
+        <item name="loopInteractionPrimary">#4266E8</item>
+        <item name="loopInteractionOnPrimary">#FFFFFF</item>
+        <item name="loopInteractionBackground">#F7F9FD</item>
+        <item name="loopInteractionSurface">#FFFFFF</item>
+        <item name="loopInteractionText">#17264A</item>
+        <item name="loopInteractionMuted">#60708A</item>
+        <item name="loopInteractionOutline">#D9E1EF</item>
+        <item name="loopInteractionSelected">#EDF2FF</item>
+        <item name="loopInteractionDisabled">#DFE5EF</item>
+        <item name="loopInteractionOnDisabled">#66758D</item>
+        <item name="loopInteractionError">#B4233C</item>
+        <item name="loopInteractionOnError">#FFFFFF</item>
+        <item name="loopInteractionErrorContainer">#FFF0F2</item>
+        <item name="loopInteractionOnErrorContainer">#762235</item>
+        <item name="loopInteractionInfoContainer">#EDF2FF</item>
+        <item name="loopInteractionOnInfoContainer">#233E86</item>
+        <item name="loopInteractionRipple">#244266E8</item>
+    </style>
+    <style name="LoopInteractionDark" parent="">
+        <item name="loopInteractionPrimary">#A7B9FF</item>
+        <item name="loopInteractionOnPrimary">#15265D</item>
+        <item name="loopInteractionBackground">#121824</item>
+        <item name="loopInteractionSurface">#1C2535</item>
+        <item name="loopInteractionText">#EDF2FF</item>
+        <item name="loopInteractionMuted">#B0BED4</item>
+        <item name="loopInteractionOutline">#4E607C</item>
+        <item name="loopInteractionSelected">#283754</item>
+        <item name="loopInteractionDisabled">#354155</item>
+        <item name="loopInteractionOnDisabled">#A3B1C6</item>
+        <item name="loopInteractionError">#FFB3C0</item>
+        <item name="loopInteractionOnError">#5B0B20</item>
+        <item name="loopInteractionErrorContainer">#3B202B</item>
+        <item name="loopInteractionOnErrorContainer">#FFD9DF</item>
+        <item name="loopInteractionInfoContainer">#283754</item>
+        <item name="loopInteractionOnInfoContainer">#D9E2FF</item>
+        <item name="loopInteractionRipple">#33A7B9FF</item>
+    </style>
+</resources>

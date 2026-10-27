@@ -192,15 +192,7 @@ class PcConnectionActivity : AppCompatActivity() {
                 throw e
             } catch (e: SyncConflict) {
                 if (!isFinishing && !isDestroyed) {
-                    org.isoron.uhabits.activities.common.dialogs.showShowcaseConflictDialog(
-                        this@PcConnectionActivity,
-                        "양쪽에서 수정한 기록",
-                        e.labels.take(8).joinToString("\n") + "\n\n충돌한 항목에 어떤 내용을 사용할까요? 나머지 변경은 함께 합칩니다. PC 변경 이력은 유지됩니다.",
-                        "앱 내용 사용",
-                        "PC 내용 사용",
-                        onApp = { runTask { sync.synchronize(ConflictChoice.APP) } },
-                        onPc = { runTask { sync.synchronize(ConflictChoice.PC) } }
-                    )
+                    SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
                 }
             } catch (e: Exception) {
                 message = if (e is java.net.ConnectException || e is java.net.SocketTimeoutException) {

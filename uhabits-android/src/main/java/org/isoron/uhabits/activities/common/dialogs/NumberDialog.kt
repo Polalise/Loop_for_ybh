@@ -10,7 +10,10 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
 import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -18,6 +21,7 @@ import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.today.InteractionUi
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
@@ -145,6 +149,7 @@ class NumberDialog : AppCompatDialogFragment() {
             view.value.setSelection(it.getInt("valueSelection", view.value.length()).coerceIn(0, view.value.length()))
             view.notes.setSelection(it.getInt("notesSelection", view.notes.length()).coerceIn(0, view.notes.length()))
         }
+        if (requireArguments().getBoolean("interactionStyle")) return interactionDialog()
         val dialog = Dialog(requireContext())
         dialog.setContentView(view.root)
         dialog.window?.apply {
@@ -157,7 +162,7 @@ class NumberDialog : AppCompatDialogFragment() {
         val changingConfiguration = activity?.isChangingConfigurations == true
         super.onDismiss(dialog)
 
-        if (!dismissedViaSaveAction && !changingConfiguration) {
+        if (!requireArguments().getBoolean("interactionStyle") && !dismissedViaSaveAction && !changingConfiguration) {
             val currentNotes = view.notes.text.toString().trim()
             if (currentNotes != originalNotes) {
                 onToggle(originalValue, currentNotes)
@@ -182,7 +187,7 @@ class NumberDialog : AppCompatDialogFragment() {
         outState.putString("draftValue", view.value.text.toString())
         outState.putString("draftNotes", view.notes.text.toString())
         outState.putString("valueLocale", valueLocale.toLanguageTag())
-        outState.putInt("focus", view.root.findFocus()?.id ?: View.NO_ID)
+        outState.putInt("focus", dialog?.currentFocus?.id ?: view.root.findFocus()?.id ?: View.NO_ID)
         outState.putInt("valueSelection", view.value.selectionStart)
         outState.putInt("notesSelection", view.notes.selectionStart)
         outState.putInt("inputError", inputError)
@@ -201,6 +206,66 @@ class NumberDialog : AppCompatDialogFragment() {
         if (currKeyboard.contains("swiftkey") || currKeyboard.contains("samsung")) {
             view.value.inputType = EditorInfo.TYPE_CLASS_TEXT
         }
+    }
+
+    /** Reuses the existing parser, restoration and record-target callbacks. */
+    private fun interactionDialog(): Dialog {
+        val ui = InteractionUi(requireContext())
+        val panel = ui.column().apply { setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(12)) }
+        val name = requireArguments().getString("recordName").orEmpty()
+        val unit = requireArguments().getString("recordUnit").orEmpty()
+        val date = LocalDate(requireArguments().getInt("recordDay"))
+        val dateText = java.text.SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(java.util.Date(date.unixTime))
+        val heading = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL }
+        heading.addView(ui.text(if (name.endsWith("기록")) name else "$name 기록", 22f, true), LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(ui.close("수치 입력 닫기") { dialog?.cancel() })
+        panel.addView(heading)
+        panel.addView(ui.text("$dateText · $name", 13f, muted = true))
+        val fields = ui.column().apply { setPadding(0, ui.dp(10), 0, 0) }
+        fields.addView(ui.text(name, 14f, true))
+        val valueBox = LinearLayout(ui.context).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(ui.dp(12), 0, ui.dp(16), 0)
+            minimumHeight = ui.dp(56); setBackgroundResource(R.drawable.bg_li_input)
+        }
+        listOf(view.value, view.notes, view.numberError, view.saveBtn).forEach { (it.parent as? ViewGroup)?.removeView(it) }
+        view.value.apply {
+            background = null; textSize = 30f; gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+            setTextColor(ui.color(R.attr.loopInteractionText)); setPadding(0, 0, 0, 0)
+            minimumHeight = ui.dp(56); contentDescription = "$name, 값, $unit"
+            setOnFocusChangeListener { _, focused -> valueBox.isActivated = focused }
+        }
+        valueBox.addView(view.value, LinearLayout.LayoutParams(0, -2, 1f))
+        valueBox.addView(ui.text(unit, 18f, muted = true))
+        fields.addView(valueBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+        fields.addView(ui.text("메모 · 선택", 13f, muted = true).apply { setPadding(0, ui.dp(8), 0, ui.dp(4)) })
+        view.notes.apply {
+            background = ui.context.getDrawable(R.drawable.bg_li_input); textSize = 14f
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL; minimumHeight = ui.dp(48); maxLines = 3
+            setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8))
+            setTextColor(ui.color(R.attr.loopInteractionText)); setHintTextColor(ui.color(R.attr.loopInteractionMuted))
+            contentDescription = "수치 기록 메모"
+            hint = "짧은 메모를 남겨 보세요"
+        }
+        fields.addView(view.notes, LinearLayout.LayoutParams(-1, -2))
+        view.numberError.apply { maxWidth = Int.MAX_VALUE; setTextColor(ui.color(R.attr.loopInteractionError)) }
+        fields.addView(view.numberError, LinearLayout.LayoutParams(-1, -2))
+        // Record-state commands remain in Today's state menu; no invisible button hints.
+        view.skipBtnNumber.visibility = View.GONE; view.unknownBtnNumber.visibility = View.GONE
+        panel.addView(ScrollView(ui.context).apply { addView(fields) }, LinearLayout.LayoutParams(-1, -2, 1f))
+        val actions = LinearLayout(ui.context).apply { setPadding(0, ui.dp(12), 0, 0) }
+        actions.addView(ui.button("취소") { dialog?.cancel() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ui.dp(8) })
+        view.saveBtn.apply {
+            gravity = Gravity.CENTER; textSize = 16f; minimumHeight = ui.dp(52)
+            text = "저장"; isAllCaps = false
+            setTextColor(ui.context.getColorStateList(R.color.li_primary_text))
+            background = ui.context.getDrawable(R.drawable.bg_li_button_primary)
+            setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8)); isFocusable = true
+        }
+        actions.addView(view.saveBtn, LinearLayout.LayoutParams(0, -2, 1f)); panel.addView(actions)
+        return ui.sheet(requireActivity() as androidx.appcompat.app.AppCompatActivity, panel)
     }
 
     fun save() {
