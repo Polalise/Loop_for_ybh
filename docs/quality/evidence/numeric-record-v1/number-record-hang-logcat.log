@@ -1,0 +1,451 @@
+--------- beginning of main
+10-27 13:01:09.245 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296746/org.isoron.uhabits.quality:id/saveBtn>
+10-27 13:01:09.304 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:09.551 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9d68cf00 (RippleDrawable) with handle 0x748e9d645720
+10-27 13:01:10.359 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@1056cc3 in: PAUSED
+10-27 13:01:10.360 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@1056cc3
+10-27 13:01:11.128 32205 32230 I OpenGLRenderer: Davey! duration=732ms; Flags=0, IntendedVsync=125374629080988, Vsync=125374629080988, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=125374635234900, AnimationStart=125374636960600, PerformTraversalsStart=125374636994600, DrawStart=125374637487400, SyncQueued=125374638113200, SyncStart=125374638477300, IssueDrawCommandsStart=125374638665300, SwapBuffers=125375343767900, FrameCompleted=125375361749300, DequeueBufferDuration=54000, QueueBufferDuration=4771000, 
+10-27 13:01:11.133 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:11.411 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@1056cc3 in: STOPPED
+10-27 13:01:11.411 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@1056cc3
+10-27 13:01:11.418 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@1056cc3 in: DESTROYED
+10-27 13:01:11.418 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:11.419 32205 32221 I TestRunner: finished: smallValidAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+10-27 13:01:11.423 32205 32221 I TestRunner: started: explicitSpecialActionsKeepTheirSentinels(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+10-27 13:01:11.441 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:11.624 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@ede6806
+10-27 13:01:11.660 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: PRE_ON_CREATE
+10-27 13:01:11.660 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:11.758 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: CREATED
+10-27 13:01:11.758 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@aba568c
+10-27 13:01:11.777 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: STARTED
+10-27 13:01:11.777 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@aba568c
+10-27 13:01:11.786 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: RESUMED
+10-27 13:01:11.787 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@aba568c
+10-27 13:01:11.845 32205 32227 D ReminderScheduler: Scheduling all alarms
+10-27 13:01:11.845 32205 32227 I AutoBackup: Starting automatic backups...
+10-27 13:01:11.876 32205 32227 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:12.048 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:12.732 32205 32216 I uhabits.qualit: Background concurrent copying GC freed 82075(3MB) AllocSpace objects, 0(0B) LOS objects, 45% free, 7MB/13MB, paused 417us total 195.692ms
+10-27 13:01:13.230 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:13.261 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:13.270 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@a5a89b]
+10-27 13:01:13.270 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:13.271 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@a5a89b]
+10-27 13:01:13.289 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296788/org.isoron.uhabits.quality:id/skipBtnNumber>
+10-27 13:01:13.321 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:13.544 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:13.622 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:14.072 32205 32205 W MotionEvents: Overslept and turned a tap into a long press
+10-27 13:01:14.286 32205 32205 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+10-27 13:01:14.363 32205 32205 W IInputConnectionWrapper: requestCursorAnchorInfo on inactive InputConnection
+10-27 13:01:14.551 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:14.555 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:14.563 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:14.831 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:14.902 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:14.905 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@2abdb6a]
+10-27 13:01:14.906 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:14.906 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@2abdb6a]
+10-27 13:01:14.941 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296908/org.isoron.uhabits.quality:id/unknownBtnNumber>
+10-27 13:01:15.228 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:15.487 32205 32230 I chatty  : uid=10071(org.isoron.uhabits.quality) RenderThread identical 1 line
+10-27 13:01:15.512 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:15.514 32205 32205 W MotionEvents: Overslept and turned a tap into a long press
+10-27 13:01:15.687 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:15.702 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:16.042 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:16.048 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: PAUSED
+10-27 13:01:16.048 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@aba568c
+10-27 13:01:16.353 32205 32205 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+10-27 13:01:16.731 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:16.747 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: STOPPED
+10-27 13:01:16.750 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@aba568c
+10-27 13:01:16.780 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@aba568c in: DESTROYED
+10-27 13:01:16.780 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:16.793 32205 32221 I TestRunner: finished: explicitSpecialActionsKeepTheirSentinels(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+10-27 13:01:16.798 32205 32221 I TestRunner: started: thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+10-27 13:01:16.815 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:16.940 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@4d8dcb1
+10-27 13:01:17.050 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: PRE_ON_CREATE
+10-27 13:01:17.050 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:17.171 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: CREATED
+10-27 13:01:17.172 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@c4d900f
+10-27 13:01:17.175 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: STARTED
+10-27 13:01:17.176 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@c4d900f
+10-27 13:01:17.180 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: RESUMED
+10-27 13:01:17.182 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@c4d900f
+10-27 13:01:17.231 32205 32227 D ReminderScheduler: Scheduling all alarms
+10-27 13:01:17.233 32205 32227 I AutoBackup: Starting automatic backups...
+10-27 13:01:17.245 32205 32227 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:17.304 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.228 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.265 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:18.271 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@2fcaf63]
+10-27 13:01:18.273 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:18.273 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@2fcaf63]
+10-27 13:01:18.279 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.291 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296746/org.isoron.uhabits.quality:id/saveBtn>
+10-27 13:01:18.517 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.608 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.618 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9d488100 (RippleDrawable) with handle 0x748e9d1f7d40
+10-27 13:01:18.649 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:18.666 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:18.673 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:18.999 32205 32205 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+10-27 13:01:19.679 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: PAUSED
+10-27 13:01:19.679 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@c4d900f
+10-27 13:01:20.553 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:20.559 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: STOPPED
+10-27 13:01:20.560 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@c4d900f
+10-27 13:01:20.624 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@c4d900f in: DESTROYED
+10-27 13:01:20.627 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:20.694 32205 32221 I TestRunner: finished: thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+10-27 13:01:20.727 32205 32221 I TestRunner: started: notesOnlyDismissalPreservesAmount(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:20.801 32205 32221 I UiDevice: Creating a new instance, old instance exists: false
+10-27 13:01:20.866 32205 32221 D UiDevice: Setting accessibility service flags: 65618
+10-27 13:01:21.151 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:21.599 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@51bb5c0
+10-27 13:01:21.742 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: PRE_ON_CREATE
+10-27 13:01:21.743 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:22.383 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: CREATED
+10-27 13:01:22.384 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97
+10-27 13:01:22.387 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: STARTED
+10-27 13:01:22.387 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97
+10-27 13:01:22.391 32205 32205 I MidnightTimer: Scheduling refresh for 39518609 ms from now
+10-27 13:01:22.393 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:22.395 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:22.469 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: RESUMED
+10-27 13:01:22.470 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97
+10-27 13:01:22.794 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:22.879 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:23.160 32205 32205 W uhabits.qualit: Accessing hidden method Landroid/widget/AutoCompleteTextView;->doBeforeTextChanged()V (light greylist, reflection)
+10-27 13:01:23.160 32205 32205 W uhabits.qualit: Accessing hidden method Landroid/widget/AutoCompleteTextView;->doAfterTextChanged()V (light greylist, reflection)
+10-27 13:01:23.160 32205 32205 W uhabits.qualit: Accessing hidden method Landroid/widget/AutoCompleteTextView;->ensureImeVisible(Z)V (light greylist, reflection)
+10-27 13:01:23.414 32205 32205 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+10-27 13:01:23.424 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:23.434 32205 32216 I uhabits.qualit: NativeAlloc concurrent copying GC freed 116056(5MB) AllocSpace objects, 2(104KB) LOS objects, 44% free, 7MB/13MB, paused 510us total 212.609ms
+10-27 13:01:23.514 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:23.692 32205 32230 I OpenGLRenderer: Davey! duration=883ms; Flags=0, IntendedVsync=125387039008333, Vsync=125387639008309, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=125387648182900, AnimationStart=125387648291700, PerformTraversalsStart=125387650963500, DrawStart=125387726560000, SyncQueued=125387746351900, SyncStart=125387749514400, IssueDrawCommandsStart=125387750029600, SwapBuffers=125387917195100, FrameCompleted=125387925829500, DequeueBufferDuration=55000, QueueBufferDuration=365000, 
+10-27 13:01:23.859 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:23.866 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@1a9c0bc]
+10-27 13:01:24.797 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@1a9c0bc]
+10-27 13:01:24.810 32205 32205 I ViewInteraction: Performing 'replace text(메모만 수정)' action on view view.getId() is <2131296677/org.isoron.uhabits.quality:id/notes>
+10-27 13:01:24.930 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:24.937 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:24.951 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@64b7766]
+10-27 13:01:24.959 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:24.960 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@64b7766]
+10-27 13:01:25.421 32205 32221 D UiDevice: Pressing back button.
+10-27 13:01:25.437 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:25.446 32205 32205 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+10-27 13:01:25.568 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:26.013 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:26.014 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: PAUSED
+10-27 13:01:26.014 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97
+10-27 13:01:26.416 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:26.478 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: STOPPED
+10-27 13:01:26.479 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97
+10-27 13:01:26.676 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@4ad0c97 in: DESTROYED
+10-27 13:01:26.676 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:26.800 32205 32221 I TestRunner: finished: notesOnlyDismissalPreservesAmount(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:26.810 32205 32221 I TestRunner: started: unchangedSmallValidAmountSurvives(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:27.026 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:27.374 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@43c717f
+10-27 13:01:27.619 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: PRE_ON_CREATE
+10-27 13:01:27.620 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:27.675 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: CREATED
+10-27 13:01:27.675 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d
+10-27 13:01:27.685 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: STARTED
+10-27 13:01:27.686 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d
+10-27 13:01:27.688 32205 32205 I MidnightTimer: Scheduling refresh for 39513312 ms from now
+10-27 13:01:27.689 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:27.691 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:27.771 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: RESUMED
+10-27 13:01:27.771 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d
+10-27 13:01:28.040 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.083 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.315 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.376 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.690 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.719 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:28.754 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:28.755 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@ae05a65]
+10-27 13:01:29.322 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@ae05a65]
+10-27 13:01:29.339 32205 32205 I ViewInteraction: Checking 'org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda6@e2bebeb' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:29.513 32205 32221 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/org.isoron.uhabits.quality/files/number-record-small-before.png.
+10-27 13:01:29.809 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296746/org.isoron.uhabits.quality:id/saveBtn>
+10-27 13:01:29.815 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:29.873 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:29.877 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9b32c200 (RippleDrawable) with handle 0x748eae2cc9a0
+10-27 13:01:30.097 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:30.321 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:30.323 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: PAUSED
+10-27 13:01:30.323 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d
+10-27 13:01:30.479 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:31.519 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: STOPPED
+10-27 13:01:31.519 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d
+10-27 13:01:31.536 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c3d64d in: DESTROYED
+10-27 13:01:31.536 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:31.625 32205 32221 I TestRunner: finished: unchangedSmallValidAmountSurvives(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:31.649 32205 32221 I TestRunner: started: unchangedSavePreservesThirdDecimalAndReopens(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:31.841 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:31.973 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@268c1fd
+10-27 13:01:32.021 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: PRE_ON_CREATE
+10-27 13:01:32.022 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:32.078 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: CREATED
+10-27 13:01:32.078 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb
+10-27 13:01:32.089 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: STARTED
+10-27 13:01:32.089 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb
+10-27 13:01:32.090 32205 32205 I MidnightTimer: Scheduling refresh for 39508910 ms from now
+10-27 13:01:32.091 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:32.094 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:32.214 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: RESUMED
+10-27 13:01:32.215 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb
+10-27 13:01:32.586 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:32.675 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:33.080 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:33.230 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:33.365 32205 32230 I OpenGLRenderer: Davey! duration=780ms; Flags=0, IntendedVsync=125396810518866, Vsync=125397260518848, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=125397275517500, AnimationStart=125397277232800, PerformTraversalsStart=125397280361300, DrawStart=125397451158800, SyncQueued=125397459002900, SyncStart=125397466852800, IssueDrawCommandsStart=125397467073600, SwapBuffers=125397588121200, FrameCompleted=125397598935000, DequeueBufferDuration=73000, QueueBufferDuration=830000, 
+10-27 13:01:33.647 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:33.649 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@5cc64d0]
+10-27 13:01:34.206 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@5cc64d0]
+10-27 13:01:34.215 32205 32205 I ViewInteraction: Checking 'org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda6@4f68fce' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:34.397 32205 32221 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/org.isoron.uhabits.quality/files/number-record-unchanged-before.png.
+10-27 13:01:34.587 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296746/org.isoron.uhabits.quality:id/saveBtn>
+10-27 13:01:34.603 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:34.635 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:34.641 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9aed8a00 (RippleDrawable) with handle 0x748e9b2731e0
+10-27 13:01:34.863 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:35.259 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:35.260 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: PAUSED
+10-27 13:01:35.260 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb
+10-27 13:01:35.375 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:35.522 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: STOPPED
+10-27 13:01:35.529 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb
+10-27 13:01:35.544 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@cd12dbb in: DESTROYED
+10-27 13:01:35.558 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:35.619 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:35.896 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@7889048
+10-27 13:01:35.973 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: PRE_ON_CREATE
+10-27 13:01:35.974 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:36.050 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: CREATED
+10-27 13:01:36.051 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde
+10-27 13:01:36.060 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: STARTED
+10-27 13:01:36.060 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde
+10-27 13:01:36.062 32205 32205 I MidnightTimer: Scheduling refresh for 39504938 ms from now
+10-27 13:01:36.066 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:36.070 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:36.123 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: RESUMED
+10-27 13:01:36.124 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde
+10-27 13:01:36.382 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:36.428 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:36.638 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:36.706 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:37.108 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:37.143 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:37.149 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@d7f38b1]
+10-27 13:01:37.302 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:37.846 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@d7f38b1]
+10-27 13:01:37.861 32205 32205 I ViewInteraction: Checking 'MatchesViewAssertion{viewMatcher=an instance of android.widget.TextView and view.getText() with or without transformation to match: is "70.125"}' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:37.877 32205 32205 I ViewInteraction: Checking 'MatchesViewAssertion{viewMatcher=an instance of android.widget.TextView and view.getText() with or without transformation to match: is "기존 메모"}' assertion on view view.getId() is <2131296677/org.isoron.uhabits.quality:id/notes>
+10-27 13:01:37.881 32205 32205 I ViewInteraction: Checking 'org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda6@b1daeed' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:37.936 32205 32221 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/org.isoron.uhabits.quality/files/number-record-unchanged-reopened.png.
+10-27 13:01:38.108 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:38.212 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: PAUSED
+10-27 13:01:38.212 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde
+10-27 13:01:38.796 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:38.825 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: STOPPED
+10-27 13:01:38.825 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde
+10-27 13:01:38.852 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@dca1dde in: DESTROYED
+10-27 13:01:38.852 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:38.930 32205 32221 I TestRunner: finished: unchangedSavePreservesThirdDecimalAndReopens(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:38.946 32205 32221 I TestRunner: started: editSaveAndValueCancelPreserveOtherDayAndNotes(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:39.110 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:39.620 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@20c9882
+10-27 13:01:39.739 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: PRE_ON_CREATE
+10-27 13:01:39.739 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:39.886 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: CREATED
+10-27 13:01:39.887 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8
+10-27 13:01:39.892 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: STARTED
+10-27 13:01:39.893 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8
+10-27 13:01:39.899 32205 32205 I MidnightTimer: Scheduling refresh for 39501101 ms from now
+10-27 13:01:39.902 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:39.906 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:40.082 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: RESUMED
+10-27 13:01:40.082 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8
+10-27 13:01:40.234 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:40.275 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:40.551 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:40.606 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:40.901 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:40.943 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:41.010 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:41.018 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@58c0b99]
+10-27 13:01:41.726 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@58c0b99]
+10-27 13:01:41.745 32205 32205 I ViewInteraction: Performing 'replace text(71.375)' action on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:41.850 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:41.856 32205 32205 I ViewInteraction: Performing 'replace text(수정 메모)' action on view view.getId() is <2131296677/org.isoron.uhabits.quality:id/notes>
+10-27 13:01:41.972 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:41.974 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@1c3635b]
+10-27 13:01:41.976 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:41.976 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@1c3635b]
+10-27 13:01:41.983 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296746/org.isoron.uhabits.quality:id/saveBtn>
+10-27 13:01:42.055 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:42.064 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9afc6b00 (RippleDrawable) with handle 0x748e9b35dcc0
+10-27 13:01:42.255 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:43.213 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:43.215 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: PAUSED
+10-27 13:01:43.218 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8
+10-27 13:01:43.679 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:44.391 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: STOPPED
+10-27 13:01:44.398 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8
+10-27 13:01:44.402 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5cfd0e8 in: DESTROYED
+10-27 13:01:44.403 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:44.413 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:44.661 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@31cdc22
+10-27 13:01:44.750 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: PRE_ON_CREATE
+10-27 13:01:44.750 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:44.903 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: CREATED
+10-27 13:01:44.911 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188
+10-27 13:01:44.922 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: STARTED
+10-27 13:01:44.932 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188
+10-27 13:01:44.939 32205 32205 I MidnightTimer: Scheduling refresh for 39496061 ms from now
+10-27 13:01:44.940 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:44.946 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:45.186 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: RESUMED
+10-27 13:01:45.191 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188
+10-27 13:01:45.546 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:45.605 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:45.839 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:45.891 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:46.298 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:46.330 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:46.332 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@4e99581]
+10-27 13:01:46.440 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:47.029 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@4e99581]
+10-27 13:01:47.038 32205 32205 I ViewInteraction: Checking 'MatchesViewAssertion{viewMatcher=an instance of android.widget.TextView and view.getText() with or without transformation to match: is "71.375"}' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:47.043 32205 32205 I ViewInteraction: Checking 'MatchesViewAssertion{viewMatcher=an instance of android.widget.TextView and view.getText() with or without transformation to match: is "수정 메모"}' assertion on view view.getId() is <2131296677/org.isoron.uhabits.quality:id/notes>
+10-27 13:01:47.054 32205 32205 I ViewInteraction: Performing 'replace text(88.125)' action on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:47.125 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:47.131 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:47.132 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@c807eb2]
+10-27 13:01:47.133 32205 32205 W CloseKeyboardAction: Attempting to close soft keyboard, while it is not shown.
+10-27 13:01:47.133 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@c807eb2]
+10-27 13:01:47.567 32205 32221 D UiDevice: Pressing back button.
+10-27 13:01:47.592 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:47.632 32205 32205 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+10-27 13:01:47.711 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:47.970 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:47.970 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: PAUSED
+10-27 13:01:47.971 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188
+10-27 13:01:48.108 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:48.970 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: STOPPED
+10-27 13:01:48.970 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188
+10-27 13:01:48.972 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@5d8c188 in: DESTROYED
+10-27 13:01:48.972 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:48.981 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:49.185 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@990564f
+10-27 13:01:49.239 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: PRE_ON_CREATE
+10-27 13:01:49.240 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:49.367 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: CREATED
+10-27 13:01:49.377 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d
+10-27 13:01:49.382 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: STARTED
+10-27 13:01:49.382 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d
+10-27 13:01:49.389 32205 32205 I MidnightTimer: Scheduling refresh for 39491611 ms from now
+10-27 13:01:49.390 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:49.398 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:49.571 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: RESUMED
+10-27 13:01:49.571 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d
+10-27 13:01:49.908 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:49.975 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:50.209 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:50.296 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:50.646 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:50.709 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:50.713 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@dcccaf2]
+10-27 13:01:50.832 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:51.462 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@dcccaf2]
+10-27 13:01:51.474 32205 32205 I ViewInteraction: Checking 'MatchesViewAssertion{viewMatcher=an instance of android.widget.TextView and view.getText() with or without transformation to match: is "71.375"}' assertion on view view.getId() is <2131296912/org.isoron.uhabits.quality:id/value>
+10-27 13:01:51.517 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:51.710 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: PAUSED
+10-27 13:01:51.710 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d
+10-27 13:01:52.239 32205 32230 I OpenGLRenderer: Davey! duration=700ms; Flags=0, IntendedVsync=125415771154679, Vsync=125416021154669, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=125416027188300, AnimationStart=125416029721300, PerformTraversalsStart=125416175161000, DrawStart=125416185318600, SyncQueued=125416186231400, SyncStart=125416186626500, IssueDrawCommandsStart=125416186697200, SwapBuffers=125416454065500, FrameCompleted=125416472112100, DequeueBufferDuration=91000, QueueBufferDuration=1310000, 
+10-27 13:01:52.240 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:52.275 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: STOPPED
+10-27 13:01:52.280 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d
+10-27 13:01:52.287 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@6da99d in: DESTROYED
+10-27 13:01:52.287 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:52.447 32205 32221 I TestRunner: finished: editSaveAndValueCancelPreserveOtherDayAndNotes(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:52.452 32205 32221 I TestRunner: started: explicitSkipAndUnknownWriteTheirReservedStates(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+10-27 13:01:52.642 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:52.939 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@6191025
+10-27 13:01:52.983 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: PRE_ON_CREATE
+10-27 13:01:52.984 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:53.169 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: CREATED
+10-27 13:01:53.169 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123
+10-27 13:01:53.202 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: STARTED
+10-27 13:01:53.203 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123
+10-27 13:01:53.216 32205 32205 I MidnightTimer: Scheduling refresh for 39487784 ms from now
+10-27 13:01:53.219 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:53.222 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:53.345 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: RESUMED
+10-27 13:01:53.345 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123
+10-27 13:01:53.570 32205 32216 I uhabits.qualit: Background concurrent copying GC freed 100983(4MB) AllocSpace objects, 8(416KB) LOS objects, 42% free, 8MB/14MB, paused 2.097ms total 172.829ms
+10-27 13:01:53.681 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:53.734 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:53.965 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:54.012 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:54.258 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:54.260 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@949a5ad]
+10-27 13:01:54.954 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@949a5ad]
+10-27 13:01:54.960 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296788/org.isoron.uhabits.quality:id/skipBtnNumber>
+10-27 13:01:55.065 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:55.116 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:55.120 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9d65f500 (RippleDrawable) with handle 0x748e9b32fba0
+10-27 13:01:55.365 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:56.214 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:56.214 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: PAUSED
+10-27 13:01:56.214 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123
+10-27 13:01:56.334 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:56.416 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: STOPPED
+10-27 13:01:56.420 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123
+10-27 13:01:56.426 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@73db123 in: DESTROYED
+10-27 13:01:56.426 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:01:56.549 32205 32221 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 13:01:56.735 32205 32205 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@f805d9a
+10-27 13:01:56.795 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: PRE_ON_CREATE
+10-27 13:01:56.796 32205 32205 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 13:01:56.834 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: CREATED
+10-27 13:01:56.834 32205 32205 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0
+10-27 13:01:56.840 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: STARTED
+10-27 13:01:56.840 32205 32205 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0
+10-27 13:01:56.848 32205 32205 I MidnightTimer: Scheduling refresh for 39484152 ms from now
+10-27 13:01:56.852 32205 32205 I AutoBackup: Starting automatic backups...
+10-27 13:01:56.858 32205 32205 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 13:01:56.951 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: RESUMED
+10-27 13:01:56.951 32205 32205 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0
+10-27 13:01:57.108 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:57.173 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:57.394 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:57.458 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:57.785 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:57.874 32205 32205 I ViewInteraction: Performing 'close keyboard' action on view view.getRootView() to equal view
+10-27 13:01:57.877 32205 32205 D IdlingRegistry: Registering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@75c4715]
+10-27 13:01:58.040 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:58.666 32205 32205 D IdlingRegistry: Unregistering idling resources: [androidx.test.espresso.action.CloseKeyboardAction$CloseKeyboardIdlingResult@75c4715]
+10-27 13:01:58.671 32205 32205 I ViewInteraction: Performing 'single click' action on view view.getId() is <2131296908/org.isoron.uhabits.quality:id/unknownBtnNumber>
+10-27 13:01:58.742 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:58.782 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:58.791 32205 32230 D OpenGLRenderer: endAllActiveAnimators on 0x748e9af51300 (RippleDrawable) with handle 0x748e9d1b5580
+10-27 13:01:59.000 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:01:59.921 32205 32205 I MidnightTimer: Pausing timer
+10-27 13:01:59.924 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: PAUSED
+10-27 13:01:59.926 32205 32205 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0
+10-27 13:02:00.088 32205 32230 D EGL_emulation: eglMakeCurrent: 0x748eae3d54a0: ver 2 0 (tinfo 0x748eae3c77e0)
+10-27 13:02:01.133 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: STOPPED
+10-27 13:02:01.134 32205 32205 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0
+10-27 13:02:01.170 32205 32205 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.list.ListHabitsActivity@1c31ac0 in: DESTROYED
+10-27 13:02:01.176 32205 32205 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 13:05:11.889 32205 32211 I uhabits.qualit: Thread[3,tid=32211,WaitingInMainSignalCatcherLoop,Thread*=0x748eb7416400,peer=0x12fc7970,"Signal Catcher"]: reacting to signal 3
+10-27 13:05:11.889 32205 32211 I uhabits.qualit: 

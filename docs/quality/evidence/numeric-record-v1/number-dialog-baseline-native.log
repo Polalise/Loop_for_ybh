@@ -1,0 +1,61 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:.
+Error in commaLocalePreservesThirdDecimal(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<70.12>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.commaLocalePreservesThirdDecimal(NumberDialogPrecisionTest.kt:78)
+
+Error in smallValidAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<0.005> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.smallValidAmountSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:77)
+.
+Error in thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<70.12>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.thirdDecimalSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:76)
+
+
+Time: 23.928
+There were 3 failures:
+1) commaLocalePreservesThirdDecimal(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<70.12>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.commaLocalePreservesThirdDecimal(NumberDialogPrecisionTest.kt:78)
+2) smallValidAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<0.005> but was:<0.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.smallValidAmountSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:77)
+3) thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<70.12>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveUnchanged(NumberDialogPrecisionTest.kt:72)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.thirdDecimalSurvivesUnchangedSave(NumberDialogPrecisionTest.kt:76)
+
+FAILURES!!!
+Tests run: 5,  Failures: 3
+
+

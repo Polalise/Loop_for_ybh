@@ -1,0 +1,191 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:
+Error in repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedCommaSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:109)
+	... 33 trimmed
+Caused by: junit.framework.AssertionFailedError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at androidx.test.espresso.matcher.ViewMatchers.assertThat(ViewMatchers.java:620)
+	at androidx.test.espresso.assertion.ViewAssertions$MatchesViewAssertion.check(ViewAssertions.java:97)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+Error in repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.AssertionError: expected:<70.125> but was:<1.2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:103)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedDecimalSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:107)
+
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:
+Error in repeatedDecimalSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+java.lang.AssertionError: expected:<70125> but was:<1200>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:136)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:133)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:254)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedDecimalSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:258)
+
+Error in repeatedCommaSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:251)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedCommaSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:260)
+	... 10 trimmed
+Caused by: junit.framework.AssertionFailedError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at androidx.test.espresso.matcher.ViewMatchers.assertThat(ViewMatchers.java:620)
+	at androidx.test.espresso.assertion.ViewAssertions$MatchesViewAssertion.check(ViewAssertions.java:97)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+
+Time: 25.168
+There were 4 failures:
+1) repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:101)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedCommaSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:109)
+	... 33 trimmed
+Caused by: junit.framework.AssertionFailedError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at androidx.test.espresso.matcher.ViewMatchers.assertThat(ViewMatchers.java:620)
+	at androidx.test.espresso.assertion.ViewAssertions$MatchesViewAssertion.check(ViewAssertions.java:97)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+2) repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.AssertionError: expected:<70.125> but was:<1.2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.saveMalformedAmount(NumberDialogPrecisionTest.kt:103)
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.repeatedDecimalSeparatorPreservesAmount(NumberDialogPrecisionTest.kt:107)
+3) repeatedDecimalSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+java.lang.AssertionError: expected:<70125> but was:<1200>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored(NumericRecordFlowTest.kt:136)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.assertStored$default(NumericRecordFlowTest.kt:133)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:254)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedDecimalSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:258)
+4) repeatedCommaSeparatorCannotOverwriteDatabase(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.saveRepeatedSeparator(NumericRecordFlowTest.kt:251)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.repeatedCommaSeparatorCannotOverwriteDatabase(NumericRecordFlowTest.kt:260)
+	... 10 trimmed
+Caused by: junit.framework.AssertionFailedError: 'an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"' doesn't match the selected view.
+Expected: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "1,2,3"
+     Got: view.getText() was "123" transformed text was "123"
+View Details: AppCompatEditText{id=2131296912, res-name=value, visibility=VISIBLE, width=303, height=144, has-focus=true, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=true, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=androidx.appcompat.widget.LinearLayoutCompat$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x2 imeOptions=0x4000006 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=3 initialSelEnd=3 initialCapsMode=0x0 hintText=null label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=3, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=123}] hintLocales=null contentMimeTypes=null ], x=0.0, y=0.0, text=123, input-type=2, ime-target=true, has-links=false}
+
+	at androidx.test.espresso.matcher.ViewMatchers.assertThat(ViewMatchers.java:620)
+	at androidx.test.espresso.assertion.ViewAssertions$MatchesViewAssertion.check(ViewAssertions.java:97)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+FAILURES!!!
+Tests run: 4,  Failures: 4
+
+

@@ -1,0 +1,72 @@
+Configuration on demand is an incubating feature.
+
+> Configure project :uhabits-android
+WARNING: The option setting 'android.defaults.buildfeatures.buildconfig=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+To keep using this feature, add the following to your module-level build.gradle files:
+    android.buildFeatures.buildConfig = true
+or from Android Studio, click: `Refactor` > `Migrate BuildConfig to Gradle Build Files`.
+
+> Configure project :uhabits-core
+w: 'org.jetbrains.kotlin.multiplatform' plugin 'withJava()' configuration deprecation.
+Kotlin multiplatform plugin always configures Java sources compilation and 'withJava()' configuration is deprecated.
+Solution: Please remove 'withJava()' method call from build configuration.
+
+w: Unsupported `compileOnly` Dependencies in Kotlin Targets
+A compileOnly dependency is used in targets: Kotlin/JS.
+Dependencies:
+    - me.tatarka.inject:kotlin-inject-runtime:0.9.0 (source sets: jsMain)
+
+Using compileOnly dependencies in these targets is not currently supported, because compileOnly dependencies must be present during the compilation of projects that depend on this project.
+
+To ensure consistent compilation behaviour, compileOnly dependencies should be exposed as api dependencies.
+
+Example:
+
+    kotlin {
+        sourceSets {
+            nativeMain {
+                dependencies {
+                    compileOnly("org.example:lib:1.2.3")
+                    // additionally add the compileOnly dependency as an api dependency:
+                    api("org.example:lib:1.2.3")
+                }
+            }
+        }
+    }
+
+This warning can be suppressed in gradle.properties:
+
+    kotlin.suppressGradlePluginWarnings=IncorrectCompileOnlyDependencyWarning
+Solution: Please expose compileOnly dependencies as api dependencies.
+
+w: Kotlin targets do not support Configuration on Demand
+Gradle Configuration on Demand is enabled, but project ':uhabits-core' has Kotlin targets that do not support this feature.
+This may lead to unpredictable and inconsistent behaviour during a Gradle build.
+
+Unsupported targets: [js]
+
+See https://youtrack.jetbrains.com/issue/KT-52074 for the status of Configuration on Demand support.
+Solution: Do not enable Configuration on Demand
+See https://docs.gradle.org/current/userguide/configuration_on_demand.html for more details.
+
+
+> Task :uhabits-android:formatNumericSources FAILED
+C:\Users\user\.codex\worktrees\showcase-ui-pr\Loop_for_ybh\uhabits-core\src\commonMain\kotlin\org\isoron\uhabits\core\ui\screens\habits\list\ListHabitsBehavior.kt:60:63: Argument should be on a separate line (unless all arguments can fit a single line) (argument-list-wrapping)
+[Incubating] Problems report is available at: file:///C:/Users/user/.codex/worktrees/showcase-ui-pr/Loop_for_ybh/work/quality-build/Loop_for_ybh/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':uhabits-android:formatNumericSources'.
+> Process 'command 'F:\DevSpace\Loop_for_ybh\work\tools\jdk17\jdk-17.0.20.1+1\bin\java.exe'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 5s
+1 actionable task: 1 executed

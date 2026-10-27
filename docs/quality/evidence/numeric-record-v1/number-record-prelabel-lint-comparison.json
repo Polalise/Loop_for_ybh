@@ -1,0 +1,42 @@
+{
+  "baseline": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\meal-accepted-lint.xml",
+  "baselineCounts": {
+    "Error": 84,
+    "Warning": 843
+  },
+  "finalCounts": {
+    "Error": 84,
+    "Warning": 844
+  },
+  "comparison": "severity/id/message/module-relative file paths, ignores line offsets",
+  "newDiagnostics": [
+    {
+      "key": [
+        "Warning",
+        "UseKtx",
+        "Use the KTX extension property `View.isVisible` instead?",
+        [
+          "uhabits-android/src/main/java/org/isoron/uhabits/activities/common/dialogs/NumberDialog.kt"
+        ]
+      ],
+      "count": 1
+    }
+  ],
+  "removedDiagnostics": [],
+  "unitResults": {
+    "uhabits-core": {
+      "files": 56,
+      "tests": 283,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "uhabits-android": {
+      "files": 3,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

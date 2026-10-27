@@ -1,0 +1,11 @@
+{
+  "field": "70.125",
+  "stored": 70125,
+  "storedNotes": "기존 메모",
+  "storage": "fresh SQLite query",
+  "previousDayValue": 33333,
+  "previousDayNotes": "전날 보존",
+  "habitUuid": "f763d175594e4643b81855ccf89b991a",
+  "day": 9796,
+  "locale": "en-US"
+}

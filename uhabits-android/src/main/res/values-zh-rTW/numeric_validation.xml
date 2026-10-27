@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">請輸入 0 到 %1$s 之間的數字。</string>
+    <string name="numeric_amount_unavailable_error">無法記錄此數值，請輸入其他數值。</string>
+    <string name="numeric_amount_skip_hint">如需略過這一天，請使用 %1$s。</string>
+</resources>

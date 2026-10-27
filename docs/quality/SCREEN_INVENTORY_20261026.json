@@ -1977,7 +1977,37 @@
         "touch_48dp"
       ],
       "reference_family": "history",
-      "evidence": []
+      "evidence": [
+        "docs/quality/NUMERIC_RECORD_20261027.txt",
+        "docs/quality/evidence/numeric-record-v1/SHA256.json"
+      ],
+      "verification_scope": "Partial numerical record-family verification on owned emulator-5558 API28 quality app; status remains unverified for the complete family, no whole-app promotion.",
+      "verification": {
+        "date": "2026-10-27",
+        "status": "partial",
+        "report": "docs/quality/NUMERIC_RECORD_20261027.txt",
+        "evidence": "docs/quality/evidence/numeric-record-v1/SHA256.json",
+        "prelabel_native": "37/37 ordinary cases; source fingerprint retained separately",
+        "final_source_native": "13/13 affected error/recreation consumers; compact1/1 includes same-process post-profile original unchanged-save diagnostic",
+        "unit_tests": "Core283 + Android9 passed",
+        "lint": "84 errors /843 warnings, no diagnostic delta or suppression",
+        "confirmed": [
+          "third-decimal and raw1/2 precision",
+          "full locale parse and range validation",
+          "ordinary SKIP collision rejected, explicit special actions preserved",
+          "invalid input no command/DB write and visible wrapping error",
+          "List/Today project/ShowHabit history recreation, same UUID/day save and cancel",
+          "numeric48dp actions and full text at320dp/font130/dark",
+          "actual keyboard-open error/value/notes/Save accessibility in captured compact case",
+          "destroyed List activity preference listener removed"
+        ],
+        "remaining": [
+          "OS process loss for numerical dialog",
+          "other Android versions and all-language visual review",
+          "future/deleted target recreation and other consumers not blanket-verified",
+          "historical mixed-profile Espresso timeout root cause remains unconfirmed"
+        ]
+      }
     },
     {
       "id": "history-072",
@@ -2800,5 +2830,13 @@
     },
     "whole_app_complete": false,
     "validation": "Meal editor25 normal-light operations +17 compact-dark repeats; scopes/limits recorded per family. Native process-loss proof is separate and predates final UI refinements."
+  },
+  "last_numeric_checkpoint": {
+    "branch": "codex/numeric-record-precision",
+    "base": "26816a184961b6ab0b786b8db77c40fec40cd454",
+    "family": "history-071",
+    "verification": "partial, exact source/run relationship in report",
+    "whole_app_complete": false,
+    "status_counts_unchanged": true
   }
 }

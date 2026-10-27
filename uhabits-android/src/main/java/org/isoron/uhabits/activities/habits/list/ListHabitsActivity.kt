@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseExceptionHandler
 import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.activities.common.dialogs.NumberDialog
 import org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.TaskRunner
@@ -45,6 +46,7 @@ import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.applyRootViewInsets
+import org.isoron.uhabits.utils.currentDialogFragment
 import org.isoron.uhabits.utils.dismissCurrentDialog
 import org.isoron.uhabits.utils.restartWithFade
 
@@ -107,8 +109,14 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         midnightTimer.onPause()
         screen.onDetached()
         adapter.cancelRefresh()
-        dismissCurrentDialog()
+        val numberDialog = currentDialogFragment.get()
+        if (!isChangingConfigurations || numberDialog !is NumberDialog || numberDialog.activity !== this) dismissCurrentDialog()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (::prefs.isInitialized) prefs.removeListener(this)
+        super.onDestroy()
     }
 
     override fun onResume() {

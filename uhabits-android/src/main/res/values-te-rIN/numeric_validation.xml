@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 నుండి %1$s వరకు సంఖ్యను నమోదు చేయండి.</string>
+    <string name="numeric_amount_unavailable_error">ఈ విలువను నమోదు చేయలేరు. మరో విలువను ఎంచుకోండి.</string>
+    <string name="numeric_amount_skip_hint">ఈ రోజును దాటవేయడానికి %1$s ఉపయోగించండి.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 മുതൽ %1$s വരെയുള്ള സംഖ്യ നൽകുക.</string>
+    <string name="numeric_amount_unavailable_error">ഈ മൂല്യം രേഖപ്പെടുത്താനാവില്ല. മറ്റൊരു മൂല്യം തിരഞ്ഞെടുക്കുക.</string>
+    <string name="numeric_amount_skip_hint">ഈ ദിവസം ഒഴിവാക്കാൻ %1$s ഉപയോഗിക്കുക.</string>
+</resources>

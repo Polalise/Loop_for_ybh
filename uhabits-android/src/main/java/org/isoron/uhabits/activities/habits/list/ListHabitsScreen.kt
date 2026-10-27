@@ -280,6 +280,7 @@ class ListHabitsScreen(
             putDouble("value", value)
             putString("notes", notes)
         }
+        dialog.setRecordTarget(callback.target)
         dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
         dialog.dismissCurrentAndShow(fm, "numberDialog")
     }

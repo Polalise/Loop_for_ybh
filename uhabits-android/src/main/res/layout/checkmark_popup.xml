@@ -77,6 +77,7 @@
         android:id="@+id/numberButtons"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:minWidth="256dp"
         android:orientation="horizontal"
         android:visibility="gone"
         app:divider="@drawable/checkmark_dialog_divider"
@@ -106,6 +107,19 @@
         <TextView
             android:id="@+id/unknownBtnNumber"
             style="@style/CheckmarkPopupBtn"
+            android:layout_width="48dp"
+            android:layout_weight="0"
             android:text="@string/fa_question" />
     </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <TextView
+        android:id="@+id/numberError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:maxWidth="256dp"
+        android:padding="12dp"
+        android:textColor="?attr/routineError"
+        android:textSize="14sp"
+        android:visibility="gone" />
 </androidx.appcompat.widget.LinearLayoutCompat>

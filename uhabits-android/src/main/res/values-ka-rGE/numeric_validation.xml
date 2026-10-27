@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">შეიყვანეთ რიცხვი 0-დან %1$s-მდე.</string>
+    <string name="numeric_amount_unavailable_error">ამ მნიშვნელობის ჩაწერა შეუძლებელია. აირჩიეთ სხვა მნიშვნელობა.</string>
+    <string name="numeric_amount_skip_hint">ამ დღის გამოსატოვებლად გამოიყენეთ %1$s.</string>
+</resources>

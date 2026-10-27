@@ -1,0 +1,284 @@
+Configuration on demand is an incubating feature.
+
+> Configure project :uhabits-android
+WARNING: The option setting 'android.defaults.buildfeatures.buildconfig=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+To keep using this feature, add the following to your module-level build.gradle files:
+    android.buildFeatures.buildConfig = true
+or from Android Studio, click: `Refactor` > `Migrate BuildConfig to Gradle Build Files`.
+
+> Configure project :uhabits-core
+w: 'org.jetbrains.kotlin.multiplatform' plugin 'withJava()' configuration deprecation.
+Kotlin multiplatform plugin always configures Java sources compilation and 'withJava()' configuration is deprecated.
+Solution: Please remove 'withJava()' method call from build configuration.
+
+w: Unsupported `compileOnly` Dependencies in Kotlin Targets
+A compileOnly dependency is used in targets: Kotlin/JS.
+Dependencies:
+    - me.tatarka.inject:kotlin-inject-runtime:0.9.0 (source sets: jsMain)
+
+Using compileOnly dependencies in these targets is not currently supported, because compileOnly dependencies must be present during the compilation of projects that depend on this project.
+
+To ensure consistent compilation behaviour, compileOnly dependencies should be exposed as api dependencies.
+
+Example:
+
+    kotlin {
+        sourceSets {
+            nativeMain {
+                dependencies {
+                    compileOnly("org.example:lib:1.2.3")
+                    // additionally add the compileOnly dependency as an api dependency:
+                    api("org.example:lib:1.2.3")
+                }
+            }
+        }
+    }
+
+This warning can be suppressed in gradle.properties:
+
+    kotlin.suppressGradlePluginWarnings=IncorrectCompileOnlyDependencyWarning
+Solution: Please expose compileOnly dependencies as api dependencies.
+
+w: Kotlin targets do not support Configuration on Demand
+Gradle Configuration on Demand is enabled, but project ':uhabits-core' has Kotlin targets that do not support this feature.
+This may lead to unpredictable and inconsistent behaviour during a Gradle build.
+
+Unsupported targets: [js]
+
+See https://youtrack.jetbrains.com/issue/KT-52074 for the status of Configuration on Demand support.
+Solution: Do not enable Configuration on Demand
+See https://docs.gradle.org/current/userguide/configuration_on_demand.html for more details.
+
+
+> Task :uhabits-android:formatNumericRecordTests
+> Task :uhabits-android:checkNumericRecordTests
+> Task :uhabits-core:kmpPartiallyResolvedDependenciesChecker
+> Task :uhabits-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :uhabits-core:compileKotlinJvm UP-TO-DATE
+> Task :uhabits-core:compileJava NO-SOURCE
+> Task :uhabits-core:compileJvmMainJava SKIPPED
+> Task :uhabits-core:jvmProcessResources UP-TO-DATE
+> Task :uhabits-core:processJvmMainResources SKIPPED
+> Task :uhabits-core:jvmMainClasses UP-TO-DATE
+> Task :uhabits-core:jvmJar UP-TO-DATE
+> Task :uhabits-android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :uhabits-android:preBuild UP-TO-DATE
+> Task :uhabits-android:preDebugBuild UP-TO-DATE
+> Task :uhabits-android:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :uhabits-android:generateDebugResValues UP-TO-DATE
+> Task :uhabits-android:generateDebugResources UP-TO-DATE
+> Task :uhabits-android:mergeDebugResources UP-TO-DATE
+> Task :uhabits-android:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :uhabits-android:generateDebugBuildConfig UP-TO-DATE
+> Task :uhabits-android:checkDebugAarMetadata UP-TO-DATE
+> Task :uhabits-android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :uhabits-android:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :uhabits-android:extractDeepLinksDebug UP-TO-DATE
+> Task :uhabits-android:processDebugMainManifest UP-TO-DATE
+> Task :uhabits-android:processDebugManifest UP-TO-DATE
+> Task :uhabits-android:processDebugManifestForPackage UP-TO-DATE
+> Task :uhabits-android:processDebugResources UP-TO-DATE
+> Task :uhabits-android:kspDebugKotlin UP-TO-DATE
+> Task :uhabits-android:compileDebugKotlin UP-TO-DATE
+> Task :uhabits-android:javaPreCompileDebug UP-TO-DATE
+> Task :uhabits-android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :uhabits-android:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :uhabits-android:preDebugAndroidTestBuild SKIPPED
+> Task :uhabits-android:dataBindingMergeDependencyArtifactsDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:dataBindingGenBaseClassesDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestManifest UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestBuildConfig UP-TO-DATE
+> Task :uhabits-android:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :uhabits-android:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :uhabits-android:compileDebugAndroidTestShaders NO-SOURCE
+> Task :uhabits-android:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :uhabits-android:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :uhabits-android:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :uhabits-android:mergeDebugJniLibFolders UP-TO-DATE
+> Task :uhabits-android:mergeDebugNativeLibs NO-SOURCE
+> Task :uhabits-android:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :uhabits-android:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :uhabits-android:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :uhabits-android:kspDebugAndroidTestKotlin
+> Task :uhabits-android:compileDebugAndroidTestKotlin
+> Task :uhabits-android:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+
+> Task :uhabits-android:dexBuilderDebugAndroidTest
+WARNING: D8: Unexpected error during rewriting of Kotlin metadata for class 'org.isoron.uhabits.acceptance.NumberDialogPrecisionTest':
+com.android.tools.r8.internal.Yu0: Should never be called
+	at com.android.tools.r8.kotlin.a0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:185)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:184)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:23)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:34)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:17)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:131)
+	at com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:75)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:82)
+	at com.google.common.util.concurrent.MoreExecutors$DirectExecutorService.execute(MoreExecutors.java:327)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at com.google.common.util.concurrent.AbstractListeningExecutorService.submit(AbstractListeningExecutorService.java:79)
+	at com.google.common.util.concurrent.AbstractListeningExecutorService.submit(AbstractListeningExecutorService.java:37)
+	at com.android.tools.r8.internal.Yq0.submit(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Kq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:19)
+	at com.android.tools.r8.internal.zx.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:3)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at com.android.tools.r8.internal.zx.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:10)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:33)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:25)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:22)
+	at com.android.tools.r8.J.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:3)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:9)
+	at com.android.tools.r8.D8.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:31)
+	at com.android.tools.r8.internal.Ar0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:33)
+	at com.android.tools.r8.D8.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:73)
+	at com.android.tools.r8.D8.d(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:136)
+	at com.android.tools.r8.D8.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Nu.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:28)
+	at com.android.tools.r8.internal.Nu.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.D8.run(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:11)
+	at com.android.builder.dexing.D8DexArchiveBuilder.convert(D8DexArchiveBuilder.java:127)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.process(DexWorkAction.kt:178)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.processIncrementally(DexWorkAction.kt:117)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.launchProcessing(DexWorkAction.kt:71)
+	at com.android.build.gradle.internal.dexing.DexWorkAction.run(DexWorkAction.kt:45)
+	at com.android.build.gradle.internal.profile.ProfileAwareWorkAction.execute(ProfileAwareWorkAction.kt:74)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+WARNING: D8: Unexpected error during rewriting of Kotlin metadata for class 'org.isoron.uhabits.acceptance.NumericRecordFlowTest':
+com.android.tools.r8.internal.Yu0: Should never be called
+	at com.android.tools.r8.kotlin.a0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:185)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:184)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:23)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:34)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:17)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:131)
+	at com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:75)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:82)
+	at com.google.common.util.concurrent.MoreExecutors$DirectExecutorService.execute(MoreExecutors.java:327)
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:145)
+	at com.google.common.util.concurrent.AbstractListeningExecutorService.submit(AbstractListeningExecutorService.java:79)
+	at com.google.common.util.concurrent.AbstractListeningExecutorService.submit(AbstractListeningExecutorService.java:37)
+	at com.android.tools.r8.internal.Yq0.submit(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Kq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:19)
+	at com.android.tools.r8.internal.zx.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:3)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at com.android.tools.r8.internal.zx.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:10)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:33)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:25)
+	at com.android.tools.r8.internal.Xq0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:22)
+	at com.android.tools.r8.J.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:3)
+	at com.android.tools.r8.kotlin.Z.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:9)
+	at com.android.tools.r8.D8.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:31)
+	at com.android.tools.r8.internal.Ar0.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:33)
+	at com.android.tools.r8.D8.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:73)
+	at com.android.tools.r8.D8.d(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:136)
+	at com.android.tools.r8.D8.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:1)
+	at com.android.tools.r8.internal.Nu.a(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:28)
+	at com.android.tools.r8.internal.Nu.b(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:2)
+	at com.android.tools.r8.D8.run(R8_8.9.35_b4dbea2f8bdfdf2cab3ae611558fd558945d3a458bfc50ef035fc9f5ad630d56:11)
+	at com.android.builder.dexing.D8DexArchiveBuilder.convert(D8DexArchiveBuilder.java:127)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.process(DexWorkAction.kt:178)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.processIncrementally(DexWorkAction.kt:117)
+	at com.android.build.gradle.internal.dexing.DexWorkActionKt.launchProcessing(DexWorkAction.kt:71)
+	at com.android.build.gradle.internal.dexing.DexWorkAction.run(DexWorkAction.kt:45)
+	at com.android.build.gradle.internal.profile.ProfileAwareWorkAction.execute(ProfileAwareWorkAction.kt:74)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+
+> Task :uhabits-android:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :uhabits-android:mergeProjectDexDebugAndroidTest
+> Task :uhabits-android:packageDebugAndroidTest
+> Task :uhabits-android:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :uhabits-android:assembleDebugAndroidTest
+[Incubating] Problems report is available at: file:///C:/Users/user/.codex/worktrees/showcase-ui-pr/Loop_for_ybh/work/quality-build/Loop_for_ybh/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 15s
+57 actionable tasks: 8 executed, 49 up-to-date

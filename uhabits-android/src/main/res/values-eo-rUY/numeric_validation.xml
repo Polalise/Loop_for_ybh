@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Enigu nombron de 0 ĝis %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Ĉi tiu valoro ne povas esti registrita. Elektu alian valoron.</string>
+    <string name="numeric_amount_skip_hint">Por preterlasi ĉi tiun tagon, uzu %1$s.</string>
+</resources>

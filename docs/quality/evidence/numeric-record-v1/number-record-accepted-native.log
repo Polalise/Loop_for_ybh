@@ -1,0 +1,50 @@
+
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:........
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:...
+Error in unchangedSavePreservesThirdDecimalAndReopens(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+org.junit.runners.model.TestTimedOutException: test timed out after 60 seconds
+	at java.lang.Object.wait(Native Method)
+	at java.lang.Thread.parkFor$(Thread.java:2137)
+	at sun.misc.Unsafe.park(Unsafe.java:358)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:190)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2059)
+	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+	at androidx.test.espresso.InteractionResultsHandler.gatherAnyResult(InteractionResultsHandler.java:83)
+	at androidx.test.espresso.InteractionResultsHandler.gatherAnyResult(InteractionResultsHandler.java:52)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:383)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens$lambda$0$0(NumericRecordFlowTest.kt:160)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$yfLL32gHziTiumnWSXnEPk5PGS8(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.awaitWrite(NumericRecordFlowTest.kt:124)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens(NumericRecordFlowTest.kt:160)
+......
+org.isoron.uhabits.acceptance.ProjectDashboardTest:...
+org.isoron.uhabits.acceptance.LifestyleDashboardTest:...
+
+Time: 354.04
+There was 1 failure:
+1) unchangedSavePreservesThirdDecimalAndReopens(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+org.junit.runners.model.TestTimedOutException: test timed out after 60 seconds
+	at java.lang.Object.wait(Native Method)
+	at java.lang.Thread.parkFor$(Thread.java:2137)
+	at sun.misc.Unsafe.park(Unsafe.java:358)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:190)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2059)
+	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+	at androidx.test.espresso.InteractionResultsHandler.gatherAnyResult(InteractionResultsHandler.java:83)
+	at androidx.test.espresso.InteractionResultsHandler.gatherAnyResult(InteractionResultsHandler.java:52)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:383)
+	at androidx.test.espresso.ViewInteraction.desugaredPerform(ViewInteraction.java:212)
+	at androidx.test.espresso.ViewInteraction.perform(ViewInteraction.java:140)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens$lambda$0$0(NumericRecordFlowTest.kt:160)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$yfLL32gHziTiumnWSXnEPk5PGS8(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda4.invoke(D8$$SyntheticClass:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.awaitWrite(NumericRecordFlowTest.kt:124)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens(NumericRecordFlowTest.kt:160)
+
+FAILURES!!!
+Tests run: 24,  Failures: 1
+
+

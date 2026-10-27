@@ -1,0 +1,179 @@
+Configuration on demand is an incubating feature.
+
+> Configure project :uhabits-android
+WARNING: The option setting 'android.defaults.buildfeatures.buildconfig=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+To keep using this feature, add the following to your module-level build.gradle files:
+    android.buildFeatures.buildConfig = true
+or from Android Studio, click: `Refactor` > `Migrate BuildConfig to Gradle Build Files`.
+
+> Configure project :uhabits-core
+w: 'org.jetbrains.kotlin.multiplatform' plugin 'withJava()' configuration deprecation.
+Kotlin multiplatform plugin always configures Java sources compilation and 'withJava()' configuration is deprecated.
+Solution: Please remove 'withJava()' method call from build configuration.
+
+w: Unsupported `compileOnly` Dependencies in Kotlin Targets
+A compileOnly dependency is used in targets: Kotlin/JS.
+Dependencies:
+    - me.tatarka.inject:kotlin-inject-runtime:0.9.0 (source sets: jsMain)
+
+Using compileOnly dependencies in these targets is not currently supported, because compileOnly dependencies must be present during the compilation of projects that depend on this project.
+
+To ensure consistent compilation behaviour, compileOnly dependencies should be exposed as api dependencies.
+
+Example:
+
+    kotlin {
+        sourceSets {
+            nativeMain {
+                dependencies {
+                    compileOnly("org.example:lib:1.2.3")
+                    // additionally add the compileOnly dependency as an api dependency:
+                    api("org.example:lib:1.2.3")
+                }
+            }
+        }
+    }
+
+This warning can be suppressed in gradle.properties:
+
+    kotlin.suppressGradlePluginWarnings=IncorrectCompileOnlyDependencyWarning
+Solution: Please expose compileOnly dependencies as api dependencies.
+
+w: Kotlin targets do not support Configuration on Demand
+Gradle Configuration on Demand is enabled, but project ':uhabits-core' has Kotlin targets that do not support this feature.
+This may lead to unpredictable and inconsistent behaviour during a Gradle build.
+
+Unsupported targets: [js]
+
+See https://youtrack.jetbrains.com/issue/KT-52074 for the status of Configuration on Demand support.
+Solution: Do not enable Configuration on Demand
+See https://docs.gradle.org/current/userguide/configuration_on_demand.html for more details.
+
+
+> Task :uhabits-android:checkNumericRecordTests
+> Task :uhabits-android:preBuild UP-TO-DATE
+> Task :uhabits-android:preDebugBuild UP-TO-DATE
+> Task :uhabits-android:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :uhabits-core:kmpPartiallyResolvedDependenciesChecker
+> Task :uhabits-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :uhabits-core:compileKotlinJvm UP-TO-DATE
+> Task :uhabits-core:compileJava NO-SOURCE
+> Task :uhabits-core:compileJvmMainJava SKIPPED
+> Task :uhabits-core:jvmProcessResources UP-TO-DATE
+> Task :uhabits-core:processJvmMainResources SKIPPED
+> Task :uhabits-core:jvmMainClasses UP-TO-DATE
+> Task :uhabits-core:jvmJar UP-TO-DATE
+> Task :uhabits-android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :uhabits-android:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :uhabits-android:generateDebugResValues UP-TO-DATE
+> Task :uhabits-android:generateDebugResources UP-TO-DATE
+> Task :uhabits-android:mergeDebugResources UP-TO-DATE
+> Task :uhabits-android:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :uhabits-android:generateDebugBuildConfig UP-TO-DATE
+> Task :uhabits-android:checkDebugAarMetadata UP-TO-DATE
+> Task :uhabits-android:mapDebugSourceSetPaths UP-TO-DATE
+> Task :uhabits-android:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :uhabits-android:extractDeepLinksDebug UP-TO-DATE
+> Task :uhabits-android:processDebugMainManifest UP-TO-DATE
+> Task :uhabits-android:processDebugManifest UP-TO-DATE
+> Task :uhabits-android:processDebugManifestForPackage UP-TO-DATE
+> Task :uhabits-android:processDebugResources UP-TO-DATE
+> Task :uhabits-android:kspDebugKotlin UP-TO-DATE
+> Task :uhabits-android:compileDebugKotlin UP-TO-DATE
+> Task :uhabits-android:javaPreCompileDebug UP-TO-DATE
+> Task :uhabits-android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :uhabits-android:mergeDebugShaders UP-TO-DATE
+> Task :uhabits-android:compileDebugShaders NO-SOURCE
+> Task :uhabits-android:generateDebugAssets UP-TO-DATE
+> Task :uhabits-android:mergeDebugAssets UP-TO-DATE
+> Task :uhabits-android:compressDebugAssets UP-TO-DATE
+> Task :uhabits-android:l8DexDesugarLibDebug UP-TO-DATE
+> Task :uhabits-android:desugarDebugFileDependencies UP-TO-DATE
+> Task :uhabits-android:dexBuilderDebug UP-TO-DATE
+> Task :uhabits-android:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :uhabits-android:processDebugJavaRes UP-TO-DATE
+> Task :uhabits-android:mergeDebugJavaResource UP-TO-DATE
+> Task :uhabits-android:checkDebugDuplicateClasses UP-TO-DATE
+> Task :uhabits-android:mergeExtDexDebug UP-TO-DATE
+> Task :uhabits-android:mergeLibDexDebug UP-TO-DATE
+> Task :uhabits-android:mergeProjectDexDebug UP-TO-DATE
+> Task :uhabits-android:mergeDebugJniLibFolders UP-TO-DATE
+> Task :uhabits-android:mergeDebugNativeLibs NO-SOURCE
+> Task :uhabits-android:stripDebugDebugSymbols NO-SOURCE
+> Task :uhabits-android:validateSigningDebug UP-TO-DATE
+> Task :uhabits-android:writeDebugAppMetadata UP-TO-DATE
+> Task :uhabits-android:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :uhabits-android:packageDebug UP-TO-DATE
+> Task :uhabits-android:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :uhabits-android:assembleDebug UP-TO-DATE
+> Task :uhabits-android:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :uhabits-android:preDebugAndroidTestBuild SKIPPED
+> Task :uhabits-android:dataBindingMergeDependencyArtifactsDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:dataBindingGenBaseClassesDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestManifest UP-TO-DATE
+> Task :uhabits-android:generateDebugAndroidTestBuildConfig UP-TO-DATE
+> Task :uhabits-android:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :uhabits-android:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestResources UP-TO-DATE
+> Task :uhabits-android:kspDebugAndroidTestKotlin UP-TO-DATE
+> Task :uhabits-android:compileDebugAndroidTestKotlin UP-TO-DATE
+> Task :uhabits-android:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :uhabits-android:compileDebugAndroidTestShaders NO-SOURCE
+> Task :uhabits-android:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :uhabits-android:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :uhabits-android:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :uhabits-android:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :uhabits-android:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :uhabits-android:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :uhabits-android:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :uhabits-android:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :uhabits-android:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :uhabits-android:packageDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :uhabits-android:assembleDebugAndroidTest UP-TO-DATE
+> Task :uhabits-android:bundleDebugClassesToRuntimeJar
+> Task :uhabits-android:preDebugUnitTestBuild UP-TO-DATE
+> Task :uhabits-android:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :uhabits-core:compileJvmTestJava SKIPPED
+> Task :uhabits-android:kspDebugUnitTestKotlin
+> Task :uhabits-core:compileTestKotlinJvm UP-TO-DATE
+> Task :uhabits-core:compileTestJava NO-SOURCE
+> Task :uhabits-core:jvmTestProcessResources NO-SOURCE
+> Task :uhabits-core:processJvmTestResources SKIPPED
+> Task :uhabits-core:jvmTestClasses UP-TO-DATE
+> Task :uhabits-android:compileDebugUnitTestKotlin
+> Task :uhabits-core:jvmTest UP-TO-DATE
+> Task :uhabits-android:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :uhabits-android:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :uhabits-android:testDebugUnitTest
+> Task :uhabits-android:generateDebugAndroidTestLintModel
+> Task :uhabits-android:extractProguardFiles UP-TO-DATE
+> Task :uhabits-android:generateDebugLintReportModel
+> Task :uhabits-android:generateDebugUnitTestLintModel
+> Task :uhabits-android:lintAnalyzeDebug
+> Task :uhabits-android:lintAnalyzeDebugAndroidTest
+> Task :uhabits-android:lintAnalyzeDebugUnitTest
+
+> Task :uhabits-android:lintReportDebug
+Wrote HTML report to file:///C:/Users/user/.codex/worktrees/showcase-ui-pr/Loop_for_ybh/work/quality-build/uhabits-android/reports/lint-results-debug.html
+
+> Task :uhabits-android:lintDebug
+[Incubating] Problems report is available at: file:///C:/Users/user/.codex/worktrees/showcase-ui-pr/Loop_for_ybh/work/quality-build/Loop_for_ybh/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 11s
+91 actionable tasks: 14 executed, 77 up-to-date

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 से %1$s तक की संख्या दर्ज करें।</string>
+    <string name="numeric_amount_unavailable_error">यह मान दर्ज नहीं किया जा सकता। दूसरा मान चुनें।</string>
+    <string name="numeric_amount_skip_hint">इस दिन को छोड़ने के लिए %1$s का उपयोग करें।</string>
+</resources>

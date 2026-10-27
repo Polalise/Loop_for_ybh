@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Enter a number from 0 to %1$s.</string>
+    <string name="numeric_amount_unavailable_error">This amount cannot be recorded. Choose another amount.</string>
+    <string name="numeric_amount_skip_hint">To skip this day, use %1$s.</string>
+</resources>

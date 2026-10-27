@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Adjon meg egy számot 0 és %1$s között.</string>
+    <string name="numeric_amount_unavailable_error">Ez az érték nem rögzíthető. Válasszon másik értéket.</string>
+    <string name="numeric_amount_skip_hint">A nap kihagyásához használja ezt: %1$s.</string>
+</resources>
