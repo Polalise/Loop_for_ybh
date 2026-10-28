@@ -135,7 +135,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
 
     override fun onPause() {
         val numberDialog = currentDialogFragment.get()
-        if (!isChangingConfigurations || numberDialog !is NumberDialog || numberDialog.activity !== this) dismissCurrentDialog()
+        if (!isChangingConfigurations || (numberDialog !is NumberDialog && numberDialog !is org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
         commandRunner.removeListener(this)
         super.onPause()
     }
@@ -143,6 +143,8 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
     override fun onCommandFinished(command: Command) {
         screen.refresh()
     }
+
+    fun recordHistoryListener(): OnDateClickedListener = presenter.historyCardPresenter
 
     inner class Screen : ShowHabitMenuPresenter.Screen, ShowHabitPresenter.Screen {
         override fun updateWidgets() {
@@ -201,6 +203,8 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
                 putInt("color", theme.color(color).toInt())
                 putInt("value", selectedValue)
                 putString("notes", notes)
+            callback.target?.let { putString("habit_uuid", it.habitUuid); putString("record_date", "${it.date.year}-${it.date.month}-${it.date.day}") }
+
             }
             dialog.onToggle = { v, n -> callback.onNotesSaved(v, n) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "checkmarkDialog")
@@ -245,7 +249,9 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
         }
 
         override fun showSendFileScreen(filename: String) {
-            this@ShowHabitActivity.showSendFileScreen(filename)
+            org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this@ShowHabitActivity,
+                "기록 내보내기", "${habit.name} · CSV 파일을 만들었어요.\n상태·수치·메모가 포함되므로 공유 대상을 확인해 주세요.",
+                listOf("공유 앱 선택" to { this@ShowHabitActivity.showSendFileScreen(filename) }))
         }
 
         override fun showDeleteConfirmationScreen(callback: OnConfirmedCallback) {

@@ -1,0 +1,2 @@
+undefined
+Date record editor redesign as large native dialog over dimmed Loop list, 20dp corners. Title Daily review, subtitle 10월 28일 수요일. A clearly labelled status choice row 완료, 미완료, 건너뜀, 미기록 with actual check/dash/empty icons and selected blue fill only on 완료. Multiline 메모 field with text 오늘 계획을 정리했어요. Footer text 취소 and filled 저장, both visible above Android keyboard area (keyboard not shown for this comp). Content explains 날짜별 상태와 메모를 함께 남겨요. Do not tiny popup with bare symbols.

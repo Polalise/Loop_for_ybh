@@ -17,7 +17,7 @@
   ~ with this program. If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<RelativeLayout android:id="@+id/container"
+<RelativeLayout android:background="?attr/routineBackground" android:id="@+id/container"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -30,16 +30,19 @@
         app:popupTheme="?toolbarPopupTheme"
         android:layout_alignParentTop="true" />
 
+    <LinearLayout android:background="?attr/routineBackground" android:id="@+id/sectionTabs" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_below="@id/toolbar" android:paddingStart="20dp" android:paddingEnd="20dp" android:orientation="vertical"/>
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/toolbar"
+        android:layout_below="@id/sectionTabs"
         android:background="?windowBackgroundColor"
         android:clipToPadding="false">
 
         <LinearLayout
             style="@style/CardList"
+            android:padding="20dp"
             android:id="@+id/linearLayout"
             android:clipToPadding="false">
 
@@ -47,45 +50,46 @@
                 android:id="@+id/subtitleCard"
                 style="@style/ShowHabit.Subtitle" />
 
-            <org.isoron.uhabits.activities.habits.show.views.NotesCardView
-                android:id="@+id/notesCard"
-                style="@style/Card"
-                android:gravity="center" />
+
 
             <org.isoron.uhabits.activities.habits.show.views.OverviewCardView
                 android:id="@+id/overviewCard"
-                style="@style/Card"
+                style="@style/RecordStatsCard"
                 android:paddingTop="12dp" />
 
             <org.isoron.uhabits.activities.habits.show.views.TargetCardView
                 android:id="@+id/targetCard"
-                style="@style/Card"
+                style="@style/RecordStatsCard"
                 android:paddingTop="12dp" />
 
             <org.isoron.uhabits.activities.habits.show.views.ScoreCardView
                 android:id="@+id/scoreCard"
-                style="@style/Card"
+                style="@style/RecordStatsCard"
                 android:gravity="center" />
 
             <org.isoron.uhabits.activities.habits.show.views.BarCardView
                 android:id="@+id/barCard"
-                style="@style/Card"
+                style="@style/RecordStatsCard"
                 android:gravity="center" />
 
             <org.isoron.uhabits.activities.habits.show.views.HistoryCardView
                 android:id="@+id/historyCard"
-                style="@style/Card"
+                style="@style/RecordStatsCard"
                 android:gravity="center"
                 android:paddingBottom="0dp" />
 
             <org.isoron.uhabits.activities.habits.show.views.StreakCardView
                 android:id="@+id/streakCard"
-                style="@style/Card" />
+                style="@style/RecordStatsCard" />
 
             <org.isoron.uhabits.activities.habits.show.views.FrequencyCardView
                 android:id="@+id/frequencyCard"
-                style="@style/Card" />
+                style="@style/RecordStatsCard" />
 
+            <org.isoron.uhabits.activities.habits.show.views.NotesCardView
+                android:id="@+id/notesCard"
+                style="@style/RecordStatsCard"
+                android:gravity="center" />
         </LinearLayout>
     </ScrollView>
 

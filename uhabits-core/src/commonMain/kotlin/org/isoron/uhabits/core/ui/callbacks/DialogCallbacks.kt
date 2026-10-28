@@ -33,9 +33,20 @@ fun interface NumberPickerCallback {
 }
 
 fun interface CheckMarkDialogCallback {
+    val target: NumberPickerTarget? get() = null
     fun onNotesSaved(
         value: Int,
         notes: String
     )
     fun onNotesDismissed() {}
+}
+
+/** Carries display context without changing record command semantics. */
+fun CheckMarkDialogCallback.forRecord(habitUuid: String?, date: LocalDate): CheckMarkDialogCallback {
+    val callback = this
+    return object : CheckMarkDialogCallback {
+        override val target = habitUuid?.let { NumberPickerTarget(it, date) }
+        override fun onNotesSaved(value: Int, notes: String) = callback.onNotesSaved(value, notes)
+        override fun onNotesDismissed() = callback.onNotesDismissed()
+    }
 }
