@@ -141,6 +141,7 @@ internal class LifestyleDashboardView(context: Context, onMeals: () -> Unit) : L
                     }
                 }, FrameLayout.LayoutParams(dp(12), maxOf(dp(2), (dp(62) * value / max).toInt()), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
                 addView(rail, LayoutParams(-1, dp(64)))
+                addView(label(value?.let { number(it) } ?: "–", 12f).apply { gravity = Gravity.CENTER })
                 addView(label(dates[index].first, 12f, true).apply { gravity = Gravity.CENTER })
                 contentDescription = "${dates[index].second}, ${if (value == null) "미기록 또는 예정 없음" else "${number(value)} ${walking?.unit.orEmpty()}"}"
                 isFocusable = true

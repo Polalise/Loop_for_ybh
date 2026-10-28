@@ -61,7 +61,7 @@
                 android:minWidth="48dp"
                 android:minHeight="48dp" />
 
-        <EditText
+        <org.isoron.uhabits.activities.common.views.InlineErrorEditText
                 android:id="@+id/everyXDaysTextView"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -92,7 +92,7 @@
                 android:minWidth="48dp"
                 android:minHeight="48dp" />
 
-        <EditText
+        <org.isoron.uhabits.activities.common.views.InlineErrorEditText
                 android:id="@+id/xTimesPerWeekTextView"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -124,7 +124,7 @@
                 android:minWidth="48dp"
                 android:minHeight="48dp" />
 
-        <EditText
+        <org.isoron.uhabits.activities.common.views.InlineErrorEditText
                 android:id="@+id/xTimesPerMonthTextView"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -155,7 +155,7 @@
                 android:minWidth="48dp"
                 android:minHeight="48dp" />
 
-        <EditText
+        <org.isoron.uhabits.activities.common.views.InlineErrorEditText
             android:id="@+id/xTimesPerYDaysXTextView"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -171,7 +171,7 @@
             android:text="3" />
 
 
-        <EditText
+        <org.isoron.uhabits.activities.common.views.InlineErrorEditText
             android:id="@+id/xTimesPerYDaysYTextView"
             android:layout_width="48dp"
             android:layout_height="48dp"

@@ -131,7 +131,17 @@ class ReportActivity : AppCompatActivity() {
         val dates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         previous = button("") { shift(false) }.apply { contentDescription = "이전 기간"; icon = getDrawable(R.drawable.ic_report_previous); iconTint = ColorStateList.valueOf(color(R.attr.routinePrimary)); setPadding(dp(12), 0, dp(12), 0); iconPadding = 0 }
         next = button("") { shift(true) }.apply { contentDescription = "다음 기간"; icon = getDrawable(R.drawable.ic_report_next); iconTint = ColorStateList.valueOf(color(R.attr.routinePrimary)); setPadding(dp(12), 0, dp(12), 0); iconPadding = 0 }
-        rangeLabel = text("").apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        rangeLabel = text("").apply {
+            gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            minHeight = dp(48)
+            setOnClickListener {
+                android.app.DatePickerDialog(this@ReportActivity, { _, year, month, day ->
+                    anchor = LocalDate(year, month + 1, day).coerceAtMost(today)
+                    if (period == ReportPeriod.ALL) period = ReportPeriod.WEEK
+                    render()
+                }, anchor.year, anchor.month - 1, anchor.day).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+            }
+        }
         dates.addView(previous, LinearLayout.LayoutParams(dp(48), dp(48)))
         dates.addView(rangeLabel, LinearLayout.LayoutParams(0, -2, 1f))
         dates.addView(next, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -207,6 +217,7 @@ class ReportActivity : AppCompatActivity() {
         previous.alpha = if (previous.isEnabled) 1f else 0.38f
         next.alpha = if (next.isEnabled) 1f else 0.38f
         rangeLabel.text = "${date(range.start, "yyyy.M.d")} – ${date(range.end, "M.d") }"
+        rangeLabel.contentDescription = "${rangeLabel.text}, 날짜를 선택해 기간 이동"
         val gridEnd = if (period == ReportPeriod.WEEK) range.end else minOf(range.end, today)
         val days = (6 downTo 0).map { gridEnd.minus(it) }.filter { it >= range.start }
         dashboard.bind(routines, range, today, days, ::date, { uuid ->

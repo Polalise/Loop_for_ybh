@@ -50,6 +50,7 @@ class NumberDialog : AppCompatDialogFragment() {
     private lateinit var valueLocale: Locale
     private var inputError = 0
     private var pendingInputError = 0
+    private var explicitlyCancelled = false
 
     interface RestoredRecordOwner {
         fun onRestoredNumberPicked(target: NumberPickerTarget, value: Double, notes: String)
@@ -64,6 +65,14 @@ class NumberDialog : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val appComponent = (requireActivity().application as HabitsApplication).component
         val prefs = appComponent.preferences
+        val args = requireArguments()
+        if (args.getString("recordUuid") != null && args.containsKey("recordDay")) {
+            args.putBoolean("unifiedInputStyle", true)
+            appComponent.habitList.getByUUID(args.getString("recordUuid")!!)?.let { habit ->
+                args.putString("recordName", habit.name)
+                args.putString("recordUnit", habit.unit)
+            }
+        }
         valueLocale = savedInstanceState?.getString("valueLocale")?.let(Locale::forLanguageTag) ?: Locale.getDefault()
         valueFormat = DecimalFormat("0.###", DecimalFormatSymbols.getInstance(valueLocale)).apply {
             isGroupingUsed = false
@@ -95,8 +104,10 @@ class NumberDialog : AppCompatDialogFragment() {
             }
         )
         view.value.doAfterTextChanged {
+            val wasInvalid = inputError != 0
             inputError = 0
             view.numberError.isVisible = false
+            if (wasInvalid) view.value.post { view.value.requestRectangleOnScreen(android.graphics.Rect(0, 0, view.value.width, view.value.height), false) }
         }
         pendingInputError = savedInstanceState?.getInt("inputError") ?: 0
         if (savedInstanceState != null) {
@@ -149,7 +160,7 @@ class NumberDialog : AppCompatDialogFragment() {
             view.value.setSelection(it.getInt("valueSelection", view.value.length()).coerceIn(0, view.value.length()))
             view.notes.setSelection(it.getInt("notesSelection", view.notes.length()).coerceIn(0, view.notes.length()))
         }
-        if (requireArguments().getBoolean("interactionStyle")) return interactionDialog()
+        if (usesInputSheet()) return interactionDialog()
         val dialog = Dialog(requireContext())
         dialog.setContentView(view.root)
         dialog.window?.apply {
@@ -162,7 +173,7 @@ class NumberDialog : AppCompatDialogFragment() {
         val changingConfiguration = activity?.isChangingConfigurations == true
         super.onDismiss(dialog)
 
-        if (!requireArguments().getBoolean("interactionStyle") && !dismissedViaSaveAction && !changingConfiguration) {
+        if (!requireArguments().getBoolean("interactionStyle") && !explicitlyCancelled && !dismissedViaSaveAction && !changingConfiguration) {
             val currentNotes = view.notes.text.toString().trim()
             if (currentNotes != originalNotes) {
                 onToggle(originalValue, currentNotes)
@@ -208,64 +219,45 @@ class NumberDialog : AppCompatDialogFragment() {
         }
     }
 
-    /** Reuses the existing parser, restoration and record-target callbacks. */
+    private fun usesInputSheet() = requireArguments().getBoolean("interactionStyle") || requireArguments().getBoolean("unifiedInputStyle")
+
+    /** Every record entry point shares #015; parser, target and restoration stay unchanged. */
     private fun interactionDialog(): Dialog {
-        val ui = InteractionUi(requireContext())
-        val panel = ui.column().apply { setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(12)) }
-        val name = requireArguments().getString("recordName").orEmpty()
+        val name = requireArguments().getString("recordName").orEmpty().ifBlank { "수치" }
         val unit = requireArguments().getString("recordUnit").orEmpty()
         val date = LocalDate(requireArguments().getInt("recordDay"))
-        val dateText = java.text.SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).apply {
+        val dateText = java.text.SimpleDateFormat(if (date.year == getToday().year) "M월 d일 EEEE" else "yyyy년 M월 d일 EEEE", Locale.KOREAN).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(java.util.Date(date.unixTime))
-        val heading = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL }
-        heading.addView(ui.text(if (name.endsWith("기록")) name else "$name 기록", 22f, true), LinearLayout.LayoutParams(0, -2, 1f))
-        heading.addView(ui.close("수치 입력 닫기") { dialog?.cancel() })
-        panel.addView(heading)
-        panel.addView(ui.text("$dateText · $name", 13f, muted = true))
-        val fields = ui.column().apply { setPadding(0, ui.dp(10), 0, 0) }
-        fields.addView(ui.text(name, 14f, true))
-        val valueBox = LinearLayout(ui.context).apply {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(ui.dp(12), 0, ui.dp(16), 0)
-            minimumHeight = ui.dp(56); setBackgroundResource(R.drawable.bg_li_input)
+        val sheet = ValueInputDialog(requireActivity() as androidx.appcompat.app.AppCompatActivity,
+            if (name.endsWith("기록") || name.length > 8) name else "$name 기록",
+            if (name.length > 8) dateText else "$dateText · $name")
+        view.value.contentDescription = "$name, 값, $unit"
+        sheet.input(name, view.value, unit, large = true)
+        (view.numberError.parent as? ViewGroup)?.removeView(view.numberError)
+        view.numberError.apply { maxWidth = Int.MAX_VALUE; setTextColor(sheet.ui.color(R.attr.loopInteractionError)) }
+        sheet.body.addView(view.numberError, LinearLayout.LayoutParams(-1, -2))
+        view.notes.apply { maxLines = 3; contentDescription = "수치 기록 메모"; hint = "짧은 메모를 남겨 보세요" }
+        sheet.input("메모 · 선택", view.notes, optional = true)
+        sheet.onExplicitCancel = { explicitlyCancelled = true }
+        if (!requireArguments().getBoolean("interactionStyle")) {
+            // Calendar/list/widget users retain their existing skip/unknown commands.
+            val states = LinearLayout(sheet.ui.context)
+            if (view.skipBtnNumber.visibility == View.VISIBLE) states.addView(sheet.ui.button(getString(R.string.skip_day)) {
+                view.skipBtnNumber.performClick()
+            }.apply { id = R.id.skipBtnNumber }, LinearLayout.LayoutParams(0, -2, 1f))
+            if (view.unknownBtnNumber.visibility == View.VISIBLE) states.addView(sheet.ui.button("미기록") {
+                view.unknownBtnNumber.performClick()
+            }.apply { id = R.id.unknownBtnNumber }, LinearLayout.LayoutParams(0, -2, 1f))
+            if (states.childCount > 0) {
+                if (states.childCount == 2) (states.getChildAt(0).layoutParams as LinearLayout.LayoutParams).marginEnd = sheet.ui.dp(8)
+                sheet.alternateActions.visibility = View.VISIBLE
+                sheet.alternateActions.addView(states, LinearLayout.LayoutParams(-1, -2))
+            }
         }
-        listOf(view.value, view.notes, view.numberError, view.saveBtn).forEach { (it.parent as? ViewGroup)?.removeView(it) }
-        view.value.apply {
-            background = null; textSize = 30f; gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            textAlignment = View.TEXT_ALIGNMENT_GRAVITY
-            setTextColor(ui.color(R.attr.loopInteractionText)); setPadding(0, 0, 0, 0)
-            minimumHeight = ui.dp(56); contentDescription = "$name, 값, $unit"
-            setOnFocusChangeListener { _, focused -> valueBox.isActivated = focused }
-        }
-        valueBox.addView(view.value, LinearLayout.LayoutParams(0, -2, 1f))
-        valueBox.addView(ui.text(unit, 18f, muted = true))
-        fields.addView(valueBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
-        fields.addView(ui.text("메모 · 선택", 13f, muted = true).apply { setPadding(0, ui.dp(8), 0, ui.dp(4)) })
-        view.notes.apply {
-            background = ui.context.getDrawable(R.drawable.bg_li_input); textSize = 14f
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL; minimumHeight = ui.dp(48); maxLines = 3
-            setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8))
-            setTextColor(ui.color(R.attr.loopInteractionText)); setHintTextColor(ui.color(R.attr.loopInteractionMuted))
-            contentDescription = "수치 기록 메모"
-            hint = "짧은 메모를 남겨 보세요"
-        }
-        fields.addView(view.notes, LinearLayout.LayoutParams(-1, -2))
-        view.numberError.apply { maxWidth = Int.MAX_VALUE; setTextColor(ui.color(R.attr.loopInteractionError)) }
-        fields.addView(view.numberError, LinearLayout.LayoutParams(-1, -2))
-        // Record-state commands remain in Today's state menu; no invisible button hints.
-        view.skipBtnNumber.visibility = View.GONE; view.unknownBtnNumber.visibility = View.GONE
-        panel.addView(ScrollView(ui.context).apply { addView(fields) }, LinearLayout.LayoutParams(-1, -2, 1f))
-        val actions = LinearLayout(ui.context).apply { setPadding(0, ui.dp(12), 0, 0) }
-        actions.addView(ui.button("취소") { dialog?.cancel() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ui.dp(8) })
-        view.saveBtn.apply {
-            gravity = Gravity.CENTER; textSize = 16f; minimumHeight = ui.dp(52)
-            text = "저장"; isAllCaps = false
-            setTextColor(ui.context.getColorStateList(R.color.li_primary_text))
-            background = ui.context.getDrawable(R.drawable.bg_li_button_primary)
-            setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8)); isFocusable = true
-        }
-        actions.addView(view.saveBtn, LinearLayout.LayoutParams(0, -2, 1f)); panel.addView(actions)
-        return ui.sheet(requireActivity() as androidx.appcompat.app.AppCompatActivity, panel)
+        sheet.positive.id = R.id.saveBtn
+        sheet.positive.setOnClickListener { save() }
+        return sheet
     }
 
     fun save() {
@@ -300,6 +292,9 @@ class NumberDialog : AppCompatDialogFragment() {
         // TextView.error uses an external popup which can be clipped by this small window.
         view.numberError.text = message
         view.numberError.isVisible = true
+        if (usesInputSheet()) view.numberError.post {
+            view.numberError.requestRectangleOnScreen(android.graphics.Rect(0, 0, view.numberError.width, view.numberError.height), false)
+        }
     }
 
     private fun commitValue(value: Double) {

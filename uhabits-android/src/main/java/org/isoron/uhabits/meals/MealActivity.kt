@@ -56,6 +56,9 @@ class MealActivity : AppCompatActivity() {
     private var activeId: String? = null
     private var busy = false
     private var message = ""
+    private var taskFailed = false
+    private var failedAnalysisId: String? = null
+    private val expandedPhotos = mutableSetOf<String>()
     private lateinit var body: LinearLayout
     private lateinit var footer: LinearLayout
     private var contentScroll: ScrollView? = null
@@ -105,6 +108,10 @@ class MealActivity : AppCompatActivity() {
         appliedTheme = app.preferences.theme; appliedBlack = app.preferences.isPureBlackEnabled
         day = savedInstanceState?.getString("meal_day") ?: intent.getStringExtra("date") ?: day
         activeId = savedInstanceState?.getString("meal_id")
+        taskFailed = savedInstanceState?.getBoolean("task_failed") ?: false
+        message = savedInstanceState?.getString("task_message").orEmpty()
+        failedAnalysisId = savedInstanceState?.getString("failed_analysis")
+        savedInstanceState?.getStringArrayList("expanded_photos")?.let { expandedPhotos.addAll(it) }
         restoreScroll = savedInstanceState?.getInt("meal_scroll") ?: 0
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -120,6 +127,10 @@ class MealActivity : AppCompatActivity() {
         if (prefs.theme != appliedTheme || prefs.isPureBlackEnabled != appliedBlack) recreate()
     }
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("task_failed", taskFailed)
+        outState.putString("task_message", message)
+        outState.putString("failed_analysis", failedAnalysisId)
+        outState.putStringArrayList("expanded_photos", ArrayList(expandedPhotos))
         outState.putString("meal_day", day); outState.putString("meal_id", activeId)
         outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
         if (editorDialog?.isShowing == true) editorSnapshot?.invoke()?.let { outState.putBundle("meal_editor", it) }
@@ -165,7 +176,7 @@ class MealActivity : AppCompatActivity() {
         setBackgroundResource(selectable.resourceId)
         setOnClickListener { run() }; layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
     }
-    private fun goBack() { if (activeId != null) { activeId = null; message = ""; render() } else finish() }
+    private fun goBack() { if (activeId != null) { activeId = null; message = ""; taskFailed = false; render() } else finish() }
     private fun render(preservePosition: Boolean = false) {
         val oldY = if (preservePosition) contentScroll?.scrollY ?: 0 else restoreScroll
         restoreScroll = 0
@@ -189,9 +200,10 @@ class MealActivity : AppCompatActivity() {
         header.addView(text(title, 22f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(control("more", "식사 관리") { if (!busy) management() }.apply { isEnabled = !busy; alpha = if (busy) 0.4f else 1f })
         root.addView(header)
-        if (message.isNotEmpty()) root.addView(text(message, 13f, true).apply {
+        if (message.isNotEmpty()) root.addView(text("${if (busy) "처리 중 · " else if (taskFailed) "처리 실패 · " else ""}$message", 14f, true).apply {
             setPadding(dp(20), dp(8), dp(20), dp(8)); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            setTextColor(color(R.attr.routinePrimary)); setBackgroundColor(color(R.attr.routineCompleted))
+            setTextColor(color(if (taskFailed) com.google.android.material.R.attr.colorError else R.attr.routinePrimary))
+            setBackgroundColor(color(R.attr.routineCompleted))
         })
         if (busy) root.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = true; indeterminateTintList = ColorStateList.valueOf(color(R.attr.routinePrimary))
@@ -276,12 +288,18 @@ class MealActivity : AppCompatActivity() {
         val items = p.getJSONArray("items")
         val hasFoods = items.length() > 0
         val photo = p.getString("photo")
-        action(dateName(p.getString("date"))) { chooseDate(meal.id) }
-        body.addView(text("식사 이름", 12f, true))
+        action("${dateName(p.getString("date"))} · 날짜 변경") { chooseDate(meal.id) }
+        if (!hasFoods) body.addView(text("식사 이름", 12f, true))
         body.addView(makeAction(p.getString("title")) { editTitle(meal.id) }.apply { contentDescription = "식사 이름 변경, ${p.getString("title")}" }, LinearLayout.LayoutParams(-1, -2))
         if (photo.isNotEmpty()) {
-            body.addView(photoView(photo), LinearLayout.LayoutParams(-1, dp(if (hasFoods) 180 else 220)).apply { topMargin = dp(12) })
-            action("사진 바꾸기") { choosePhoto() }
+            if (!hasFoods || meal.id in expandedPhotos) {
+                body.addView(photoView(photo), LinearLayout.LayoutParams(-1, dp(if (hasFoods) 180 else 220)).apply { topMargin = dp(12) })
+                action("사진 바꾸기") { choosePhoto() }
+            }
+            if (hasFoods) action(if (meal.id in expandedPhotos) "사진 접기" else "식사 사진 보기") {
+                if (!expandedPhotos.add(meal.id)) expandedPhotos.remove(meal.id)
+                render(true)
+            }
         } else if (!hasFoods) {
             card().apply {
                 addView(ImageView(this@MealActivity).apply { setImageResource(R.drawable.ill_showcase_meal_photo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(-1, dp(128)))
@@ -310,6 +328,10 @@ class MealActivity : AppCompatActivity() {
             action("음식 직접 추가") { editFood(meal.id, null) }
             if (p.getString("note").isNotBlank()) body.addView(text(p.getString("note"), 13f, true))
             footer.addView(text("한 끼 합계 · 약 ${kcal(MealStore.total(p))} kcal", 20f).apply { setTypeface(typeface, Typeface.BOLD) })
+            if (failedAnalysisId == meal.id) footer.addView(text("새 분석에 실패해 이전 음식·합계를 유지하고 있어요. 검토·수정한 뒤 저장해 주세요.", 13f).apply {
+                setTextColor(color(com.google.android.material.R.attr.colorError))
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            })
             footer.addView(text("사진 속 중량·조리법은 추정하므로 확인해 주세요.", 12f, true))
             action("확인하고 식사 저장", true, footer) { confirmSave(meal.id) }
         } else if (photo.isNotEmpty()) {
@@ -324,12 +346,18 @@ class MealActivity : AppCompatActivity() {
             alternatives.addView(makeAction("직접 입력") { editFood(meal.id, null) }.apply { contentDescription = "사진 없이 직접 입력" }, LinearLayout.LayoutParams(0, -2, 1f))
             footer.addView(alternatives, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
+        // Photo-only drafts already have connection/direct-entry actions and a confirmed analysis button.
+        if (taskFailed && failedAnalysisId == meal.id && hasFoods) {
+            if (!sync.isConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
+            if (photo.isNotEmpty()) action("분석 다시 시도 · 전송 확인") { confirmAnalysis(meal.id, false) }
+            action("분석 대신 음식 직접 입력") { editFood(meal.id, null) }
+        }
     }
     private fun confirmSave(id: String) {
         val p = store.get(id)?.payload ?: return
         if (p.getJSONArray("items").length() == 0) { message = "음식을 추가하거나 사진을 분석해 주세요."; render(); return }
         store.save(id, p.put("confirmed", true)); day = p.getString("date"); activeId = null
-        message = "식사를 앱에 저장했어요."; render()
+        taskFailed = false; message = "식사를 앱에 저장했어요."; render()
         if (sync.isConfigured) synchronize()
     }
     private fun management() {
@@ -351,22 +379,6 @@ class MealActivity : AppCompatActivity() {
         })
         actions.add((if (sync.isConfigured) "PC 연결 확인" else "PC 연결 설정") to { startActivity(Intent(this, PcConnectionActivity::class.java)) })
         org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this, "식사 관리", actions = actions)
-    }
-    private fun editorField(form: LinearLayout, label: String, value: String, numeric: Boolean = false): EditText {
-        val group = column().apply { setBackgroundResource(R.drawable.bg_input_group) }
-        group.addView(text(label, 13f, true).apply { setPadding(dp(12), dp(10), dp(12), 0) })
-        return EditText(this).apply {
-            setText(value); contentDescription = label; textSize = 16f; minHeight = dp(48)
-            setTextColor(color(R.attr.routineText)); setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            setPadding(dp(12), dp(6), dp(12), dp(12))
-            inputType = if (numeric) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-                else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            maxLines = if (numeric) 1 else 4
-            minimumHeight = dp(48)
-            doAfterTextChanged { error = null }
-            group.addView(this, LinearLayout.LayoutParams(-1, -2))
-            form.addView(group, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(12) })
-        }
     }
     private fun showEditor(
         dialog: androidx.appcompat.app.AlertDialog, kind: String, id: String, index: Int?,
@@ -437,16 +449,11 @@ class MealActivity : AppCompatActivity() {
         left.optString("source") == right.optString("source")
     private fun foodMatches(items: JSONArray?, food: JSONObject): Int =
         (0 until (items?.length() ?: 0)).count { sameFood(items?.optJSONObject(it), food) }
-    private fun editorBuilder(title: String) = MaterialAlertDialogBuilder(this).setTitle(title).apply {
-        // Preserve room for a complete 48dp field when the form shares the display with the IME.
-        setBackgroundInsetTop(dp(16)); setBackgroundInsetBottom(dp(16))
-    }
     private fun editTitle(id: String, restored: Bundle? = null) {
         val p = store.get(id)?.payload ?: return
-        val form = column().apply { setPadding(dp(24), 0, dp(24), 0) }
-        val input = editorField(form, "식사 이름", restored?.getString("title") ?: p.getString("title"))
-        val dialog = editorBuilder("식사 이름")
-            .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("저장", null).create()
+        val dialog = org.isoron.uhabits.activities.common.dialogs.ValueInputDialog(this, "식사 이름",
+            "${dateName(p.getString("date"))} · ${p.getString("title")}")
+        val input = dialog.field("식사 이름", restored?.getString("title") ?: p.getString("title"))
         dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
             if (!dialog.isShowing) return@setOnClickListener
             val title = input.text.toString().trim()
@@ -462,14 +469,12 @@ class MealActivity : AppCompatActivity() {
         val items = p.getJSONArray("items")
         if (index == null && items.length() >= 30) { message = "음식은 한 끼에 최대 30개까지 기록할 수 있어요."; render(); return }
         val old = index?.let { items.optJSONObject(it) ?: return }
-        val form = column().apply { setPadding(dp(24), 0, dp(24), 0) }
-        val name = editorField(form, "음식 이름", restored?.getString("name") ?: old?.getString("name") ?: "")
-        val grams = editorField(form, "먹은 양 (g)", restored?.getString("grams") ?: old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true)
-        val density = editorField(form, "100g당 칼로리 (kcal)", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
-        val builder = editorBuilder(if (old == null) "음식 추가" else "음식 수정")
-            .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
-        if (index != null) builder.setNeutralButton("삭제", null)
-        val dialog = builder.create()
+        val dialog = org.isoron.uhabits.activities.common.dialogs.ValueInputDialog(this,
+            if (old == null) "음식 추가" else "음식 수정", "${dateName(p.getString("date"))} · ${p.getString("title")}",
+            "반영", if (index == null) null else "삭제")
+        val name = dialog.field("음식 이름", restored?.getString("name") ?: old?.getString("name") ?: "")
+        val grams = dialog.field("먹은 양", restored?.getString("grams") ?: old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true, "g", "먹은 양 (g)")
+        val density = dialog.field("100g당 칼로리", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true, "kcal", "100g당 칼로리 (kcal)")
         dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
             if (!dialog.isShowing) return@setOnClickListener
             val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
@@ -519,7 +524,7 @@ class MealActivity : AppCompatActivity() {
             .setNegativeButton("취소", null).setPositiveButton("전송하고 분석") { _, _ ->
                 if (busy) return@setPositiveButton
                 if (fresh) store.newAnalysis(id)
-                task("메뉴와 섭취량을 분석하고 있어요…") {
+                task("메뉴와 섭취량을 분석하고 있어요…", id) {
                     val meal = store.get(id) ?: error("기록을 찾을 수 없습니다.")
                     val result = sync.mealRequest("/v1/meals/analyze", JSONObject().put("request_id", meal.analysisId).put("photo", meal.payload!!.getString("photo")))
                     val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 결과를 반영하지 않았습니다."
@@ -531,24 +536,24 @@ class MealActivity : AppCompatActivity() {
     private fun synchronize() = task("식사 기록을 PC와 동기화하고 있어요…") {
         withContext(Dispatchers.IO) { store.synchronize(sync) }
     }
-    private fun task(progress: String, block: suspend () -> String) {
+    private fun task(progress: String, analysisId: String? = null, block: suspend () -> String) {
         if (busy) return
-        busy = true; message = progress; render()
+        busy = true; taskFailed = false; message = progress; render()
         scope.launch {
-            try { message = block() }
+            try { message = block(); if (analysisId != null) failedAnalysisId = null }
             catch (e: CancellationException) { throw e }
             catch (e: MealConflict) {
                 message = "식사 수정 충돌 · 선택 필요"
-                if (!isFinishing && !isDestroyed) org.isoron.uhabits.activities.common.dialogs.showShowcaseConflictDialog(
-                    this@MealActivity,
-                    "어떤 식사 기록을 사용할까요?",
-                    "${e.message}\n앱: ${store.get(e.mealId)?.payload?.optString("title") ?: "삭제됨"}\nPC: ${e.remote.optJSONObject("payload")?.optString("title") ?: "삭제됨"}",
-                    "앱 기록 사용", "PC 기록 사용",
-                    onApp = { store.resolve(e, true); synchronize() },
-                    onPc = { store.resolve(e, false); synchronize() }
-                )
+                if (!isFinishing && !isDestroyed) MealConflictSheet.show(this@MealActivity,
+                    store.get(e.mealId)?.payload, e.remote.optJSONObject("payload")) { keepLocal ->
+                    store.resolve(e, keepLocal); synchronize()
+                }
             }
-            catch (e: Exception) { message = e.message ?: "처리하지 못했습니다. 앱 기록은 보관됩니다." }
+            catch (e: Exception) {
+                taskFailed = true
+                if (analysisId != null) failedAnalysisId = analysisId
+                message = e.message ?: "처리하지 못했습니다. 앱 기록은 보관됩니다."
+            }
             finally { busy = false; if (!isFinishing && !isDestroyed) render() }
         }
     }

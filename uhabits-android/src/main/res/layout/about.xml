@@ -47,7 +47,8 @@
                     android:layout_width="100dp"
                     android:layout_height="100dp"
                     android:layout_margin="6dp"
-                    android:src="@drawable/intro_icon_1" />
+                    android:src="@drawable/ic_loop_symbol"
+                    android:contentDescription="@string/app_name" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -105,6 +106,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/developerCredits"
                 style="@style/Card"
                 android:gravity="center">
 
@@ -187,7 +189,7 @@
 
             </LinearLayout>
 
-            <include layout="@layout/about_translators" />
+            <include android:id="@+id/translatorCredits" layout="@layout/about_translators" />
 
             >
         </LinearLayout>

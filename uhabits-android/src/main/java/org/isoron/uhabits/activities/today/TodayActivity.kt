@@ -281,6 +281,9 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             setOnClickListener { startActivity(Intent(this@TodayActivity, PcConnectionActivity::class.java)) }
         }
         statusRow.addView(syncLabel); content.addView(statusRow)
+        content.addView(button("루틴 바로 체크", true) {
+            scroll.smoothScrollTo(0, (filters.parent as android.view.View).top)
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         content.addView(button("식사 사진·칼로리 기록") {
             startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(selectedDay, "yyyy-MM-dd")))
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
@@ -724,18 +727,15 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
     }
 
     private fun createProjectRoutine(focus: Boolean) {
-        val fields = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
-        val name = EditText(this).apply {
-            hint = if (focus) "하루 집중 목표(분)" else "작업 이름"
-            contentDescription = hint
-            inputType = if (focus) android.text.InputType.TYPE_CLASS_NUMBER else android.text.InputType.TYPE_CLASS_TEXT
-            minHeight = dp(48); setSingleLine()
+        val dialog = org.isoron.uhabits.activities.common.dialogs.ValueInputDialog(this,
+            if (focus) "집중 루틴 추가" else "매일 작업 추가",
+            if (focus) "하루 목표를 정하고 실제 집중한 시간을 분 단위로 기록해요." else "매일 반복하는 작업 · 완료와 메모는 날짜별로 저장돼요.", "추가")
+        val name = dialog.field(if (focus) "하루 집중 목표" else "작업 이름", "", focus,
+            if (focus) "분" else "", if (focus) "하루 집중 목표(분)" else "작업 이름").apply {
+            if (focus) inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setSingleLine()
         }
-        val notes = EditText(this).apply { hint = "설명 (선택)"; contentDescription = hint; minHeight = dp(48) }
-        fields.addView(text(if (focus) "실제로 집중한 시간을 분 단위로 직접 기록해요." else "매일 반복하는 작업이에요. 완료와 메모는 날짜별로 저장돼요.", 14f, true))
-        fields.addView(name); if (!focus) fields.addView(notes)
-        val dialog = MaterialAlertDialogBuilder(this).setTitle(if (focus) "집중 루틴 추가" else "매일 작업 추가")
-            .setView(fields).setNegativeButton("취소", null).setPositiveButton("추가", null).create()
+        val notes = if (!focus) dialog.field("설명 (선택)", "") else EditText(dialog.ui.context)
         dialog.setOnShowListener {
             dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val value = name.text.toString().trim()
@@ -929,6 +929,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
     }
     private fun rowMenu(row: Row) {
         val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (key(row) in failures) actions.add("저장 재시도" to { failures[key(row)]?.let { saveEntry(row.habit, it.value, it.notes) } })
         if (selectedDay <= currentDay) {
             if (row.habit.isNumerical) {
                 actions.add("수치·메모 입력" to { editNumber(row.habit) })
@@ -938,8 +939,12 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
         }
         actions.add("분류 변경" to { chooseCategory(row.habit) })
         actions.add("상세 기록·메모·반복 설정" to { openHabit(row.habit) })
-        if (key(row) in failures) actions.add("저장 재시도" to { failures[key(row)]?.let { saveEntry(row.habit, it.value, it.notes) } })
-        sheet(row.habit.name, dateLabel(selectedDay), actions)
+        org.isoron.uhabits.activities.common.dialogs.showShowcaseActionSheet(this, row.habit.name,
+            dateLabel(selectedDay), actions, actions.associate { (label, _) -> label to when (label) {
+                "저장 재시도" -> "저장 복구"
+                "분류 변경", "상세 기록·메모·반복 설정" -> "루틴 관리"
+                else -> "선택 날짜의 기록"
+            } })
     }
     private fun openHabit(habit: Habit) { startActivity(app.intentFactory.startShowHabitActivity(this, habit)) }
     private fun prepareDashboardWindow(dialog: androidx.appcompat.app.AppCompatDialog, panel: LinearLayout) {
@@ -1050,11 +1055,13 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
         val detailColors = org.isoron.uhabits.utils.StyledResources(detailContext)
         val dialog = BottomSheetDialog(this)
         val panel = column().apply { setBackgroundColor(color(R.attr.routineSurface)) }
-        val day = selectedDay
+        var day = selectedDay
         val header = column().apply { setPadding(dp(20), dp(4), dp(12), dp(4)) }
         val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        if (workout) titleRow.addView(icon("back", "상세 닫기") { dialog.dismiss() })
         titleRow.addView(text(if (workout) "운동" else row.habit.name, 20f).apply {
             setTypeface(typeface, Typeface.BOLD)
+            if (workout) gravity = Gravity.CENTER
             ViewCompat.setAccessibilityHeading(this, true)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         titleRow.addView(icon("more", "루틴 설정") {
@@ -1064,17 +1071,17 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
                 "상세 기록·메모·반복 설정" to { openHabit(row.habit) }
             ))
         })
-        titleRow.addView(icon("close", "상세 닫기") { dialog.dismiss() })
+        if (!workout) titleRow.addView(icon("close", "상세 닫기") { dialog.dismiss() })
         header.addView(titleRow)
         val status = when {
             selectedDay > currentDay -> "미래 · 기록 전"
             row.habit.isNumerical -> if (displayValue(row) == Entry.UNKNOWN || displayValue(row) == Entry.SKIP) stateLabel(displayValue(row)) else "${displayValue(row) / 1000.0} / ${row.habit.targetValue} ${row.habit.unit}"
             else -> stateLabel(displayValue(row))
         }
-        header.addView(text("${dateLabel(day, "M월 d일 E")} · $status", 12f, true))
+        if (!workout) header.addView(text("${dateLabel(day, "M월 d일 E")} · $status", 12f, true))
         panel.addView(header)
         var refreshMemo: () -> Unit = { }
-        val memoAction: (() -> Unit)? = if (day <= currentDay) ({
+        val memoAction: (() -> Unit)? = if (workout || day <= currentDay) ({
             editMemo(row.habit, day) {
                 if (dialog.isShowing) {
                     refreshMemo()
@@ -1083,8 +1090,8 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
                 } else Snackbar.make(root, "메모를 저장했어요", Snackbar.LENGTH_SHORT).show()
             }
         }) else null
-        val body = RoutineDetailView(detailContext)
-        if (workout) body.workoutBanner(row.habit.name, parsed.exercises.size, status)
+        val body = if (workout) WorkoutGuideView(detailContext, row.habit.name, parsed,
+            { dateLabel(day, "M월 d일") }, { day <= currentDay }, memoAction) else RoutineDetailView(detailContext)
         val plannedDay = RoutineRepository.workoutDay(row.habit.uuid)
         val summary = plannedDay?.let {
             val weekday = when (it) {
@@ -1101,8 +1108,25 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             listOf("$weekday 계획", if (RoutineRepository.isWorkoutDue(row.habit.uuid, day)) "선택한 날 예정" else "보충 기록 가능", durationOrIntroduction)
                 .filter { it.isNotBlank() }.joinToString(" · ")
         }
-        body.description(row.habit.description, summary, memoAction)
-        val records = RoutineDetailView(detailContext)
+        if (!workout) body.description(row.habit.description, summary, memoAction)
+        var refreshFooter: () -> Unit = { }
+        fun entryValue(date: LocalDate): Int {
+            if (date > currentDay) return FUTURE
+            pending[Key(row.habit.uuid!!, date)]?.let { return it.value }
+            val original = row.habit.originalEntries.get(date).value
+            return if (original == Entry.UNKNOWN && row.habit.computedEntries.get(date).value == Entry.YES_AUTO) Entry.YES_AUTO else original
+        }
+        val records = if (workout) WorkoutRecordsView(detailContext, row.habit.name, currentDay, day,
+            ::entryValue,
+            { date -> pending[Key(row.habit.uuid!!, date)]?.notes ?: row.habit.originalEntries.get(date).notes },
+            { date -> day = date; (body as WorkoutGuideView).refreshDate(); refreshFooter() },
+            { memoAction?.invoke() },
+            { dialog.dismiss(); openHabit(row.habit) },
+            if (RoutineRepository.workoutDay(row.habit.uuid) != null)
+                "월·화·목·토 운동, 수·금·일 회복. 요일은 계획 안내이며 다른 날에도 보충 운동을 기록할 수 있어요. 미기록은 실패가 아니에요."
+            else "주기 목표는 최근 N일 기준이에요. 미기록을 실패로 바꾸지 않아요.") else RoutineDetailView(detailContext)
+        if (workout) refreshMemo = { (records as WorkoutRecordsView).refresh() }
+        if (!workout) {
         records.heading("최근 기록")
         records.addView(text("${dateLabel(day.minus(6), "M/d")} – ${dateLabel(day, "M/d")} · 최근 7일", 14f))
         val datedHistory = LinearLayout(this)
@@ -1119,6 +1143,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         records.addView(datedHistory, LinearLayout.LayoutParams(-1, -2))
+        records.addView(text("체크: 완료 · 엑스: 미완료 · 대시: 건너뜀\n빈칸: 미기록 · 사선: 미래", 12f, true).apply { setPadding(0, dp(8), 0, dp(8)) })
         records.addView(text("완료 ${row.history.count { it == Entry.YES_MANUAL }}일", 14f, true))
         records.heading("${dateLabel(day, "M월 d일")} 메모")
         val memoContent = RoutineDetailView(detailContext).apply { setPadding(0, 0, 0, 0) }
@@ -1134,11 +1159,12 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             prose(if (RoutineRepository.workoutDay(row.habit.uuid) != null) "월·화·목·토 운동, 수·금·일 회복. 요일은 계획 안내이며 다른 날에도 보충 운동을 기록할 수 있어요. 주기 통계는 최근 7일 기준입니다." else "주기 목표는 지정 요일이 없는 최근 N일 기준입니다. 미기록을 실패로 바꾸지 않아요.")
         }
         records.addView(button("전체 기록·월간 히트맵") { dialog.dismiss(); openHabit(row.habit) }, LinearLayout.LayoutParams(-1, -2))
+        }
         val guideScroll = NestedScrollView(this).apply { isFillViewport = true; addView(body) }
         val recordScroll = NestedScrollView(this).apply { isFillViewport = true; addView(records); visibility = android.view.View.GONE }
         val tabs = LinearLayout(this).apply { setPadding(dp(20), 0, dp(20), 0) }
-        val guideTab = button(if (RoutineDescription.parse(row.habit.description).exercises.isEmpty()) "루틴 안내" else "운동 안내") { }
-        val recordTab = button("기록·메모") { }
+        val guideTab = button(if (RoutineDescription.parse(row.habit.description).exercises.isEmpty()) "루틴 안내" else "운동 안내") { }.apply { if (workout) letterSpacing = 0f }
+        val recordTab = button("기록·메모") { }.apply { if (workout) letterSpacing = 0f }
         fun selectTab(record: Boolean) {
             guideScroll.visibility = if (record) android.view.View.GONE else android.view.View.VISIBLE
             recordScroll.visibility = if (record) android.view.View.VISIBLE else android.view.View.GONE
@@ -1162,11 +1188,14 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), dp(8), dp(12), dp(8))
         }
-        if (selectedDay <= currentDay) {
-            val recordAction = if (row.habit.isNumerical) "수치·메모 입력" else if (displayValue(row) == Entry.YES_MANUAL) "완료 취소" else "완료로 기록"
+        refreshFooter = {
+        footer.removeAllViews()
+        if (day <= currentDay) {
+            val displayedValue = if (workout) entryValue(day) else displayValue(row)
+            val recordAction = if (row.habit.isNumerical) "수치·메모 입력" else if (displayedValue == Entry.YES_MANUAL) "완료 취소" else "완료로 기록"
             footer.addView(button(recordAction, true) {
                 dialog.dismiss()
-                if (row.habit.isNumerical) editNumber(row.habit, day) else saveEntry(row.habit, if (displayValue(row) == Entry.YES_MANUAL) Entry.UNKNOWN else Entry.YES_MANUAL, day = day)
+                if (row.habit.isNumerical) editNumber(row.habit, day) else saveEntry(row.habit, if (displayedValue == Entry.YES_MANUAL) Entry.UNKNOWN else Entry.YES_MANUAL, day = day)
             }.apply {
                 backgroundTintList = ColorStateList.valueOf(detailColors.getColor(R.attr.routinePrimary))
                 setTextColor(detailColors.getColor(R.attr.routineOnPrimary))
@@ -1174,7 +1203,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             }, LinearLayout.LayoutParams(0, -2, 1f))
             if (!row.habit.isNumerical) footer.addView(button("상태") {
                 dialog.dismiss()
-                sheet(row.habit.name, dateLabel(selectedDay), listOf(
+                sheet(row.habit.name, dateLabel(day), listOf(
                     "완료" to { saveEntry(row.habit, Entry.YES_MANUAL, day = day) },
                     "미완료" to { saveEntry(row.habit, Entry.NO, day = day) },
                     "건너뜀" to { saveEntry(row.habit, Entry.SKIP, day = day) },
@@ -1182,8 +1211,11 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
                 ))
             }.apply { contentDescription = "다른 상태로 기록" }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(4) })
         } else footer.addView(text("예정된 날짜예요. 기록은 당일부터 할 수 있어요.", 14f, true))
+        }
+        refreshFooter()
         panel.addView(footer)
         dialog.setContentView(panel)
+        if (workout) dialog.behavior.isDraggable = false
         dialog.setOnShowListener {
             val sheet = dialog.findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
             dialog.window?.let { window ->
@@ -1192,7 +1224,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             }
             // Use the activity's inset-safe height; header and actions never scroll away.
             val available = root.height - root.paddingTop - root.paddingBottom
-            sheet.layoutParams = sheet.layoutParams.apply { height = (available * 0.94f).toInt() }
+            sheet.layoutParams = sheet.layoutParams.apply { height = (available * if (workout) 1f else 0.94f).toInt() }
             dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             dialog.behavior.skipCollapsed = true
         }

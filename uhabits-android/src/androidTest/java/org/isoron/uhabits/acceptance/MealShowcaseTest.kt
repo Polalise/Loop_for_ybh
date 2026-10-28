@@ -137,6 +137,8 @@ class MealShowcaseTest {
                 onView(withText("한 끼 합계 · 약 470 kcal")).check(matches(isDisplayed()))
                 shot("review")
                 val beforeCancel = store.get(id)!!.payload!!.toString()
+                // Review now starts with foods; the unchanged full-photo path is explicitly expanded.
+                onView(withText("식사 사진 보기")).perform(scrollTo(), click())
                 pickerResult(Activity.RESULT_CANCELED) {
                     onView(withText("사진 바꾸기")).perform(scrollTo(), click())
                     onView(withText("앨범에서 선택")).perform(click())
