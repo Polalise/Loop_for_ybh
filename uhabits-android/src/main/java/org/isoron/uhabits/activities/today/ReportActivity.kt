@@ -135,7 +135,7 @@ class ReportActivity : AppCompatActivity() {
             gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             minHeight = dp(48)
             setOnClickListener {
-                android.app.DatePickerDialog(this@ReportActivity, { _, year, month, day ->
+                org.isoron.uhabits.activities.common.dialogs.ShowcaseDatePickerDialog(this@ReportActivity, { _, year, month, day ->
                     anchor = LocalDate(year, month + 1, day).coerceAtMost(today)
                     if (period == ReportPeriod.ALL) period = ReportPeriod.WEEK
                     render()

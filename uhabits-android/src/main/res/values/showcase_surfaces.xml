@@ -31,12 +31,16 @@
         <item name="highlightedBackgroundColor">?attr/routineCompleted</item>
         <item name="useHabitColorAsPrimary">false</item>
         <item name="materialAlertDialogTheme">@style/ShowcaseAlertDialog</item>
-        <item name="alertDialogTheme">@style/ShowcaseAlertDialog</item>
+        <item name="alertDialogTheme">@style/ShowcasePopupTheme</item>
+        <item name="popupMenuStyle">@style/ShowcasePopupMenu</item>
+        <item name="listPopupWindowStyle">@style/ShowcaseListPopup</item>
+        <item name="dropDownListViewStyle">@style/ShowcasePopupList</item>
+        <item name="android:spinnerDropDownItemStyle">@style/ShowcaseSpinnerItem</item>
         <item name="bottomSheetDialogTheme">@style/ShowcaseBottomSheet</item>
         <item name="buttonBarPositiveButtonStyle">@style/ShowcaseDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/ShowcaseDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/ShowcaseDialogButton</item>
-        <item name="toolbarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
+        <item name="toolbarPopupTheme">@style/ShowcasePopupOverlay</item>
     </style>
     <style name="ShowcaseLegacyDark" parent="ShowcaseLegacyLight">
         <item name="routineBackground">#121824</item>
@@ -51,7 +55,7 @@
         <item name="routineExercise">#FFB38D</item>
         <item name="routineFood">#78DCC8</item>
         <item name="routineLife">#78DCC8</item>
-        <item name="toolbarPopupTheme">@style/ThemeOverlay.AppCompat</item>
+        <item name="toolbarPopupTheme">@style/ShowcasePopupOverlay</item>
     </style>
     <style name="ShowcaseLegacyBlack" parent="ShowcaseLegacyDark">
         <item name="routineBackground">#000000</item>

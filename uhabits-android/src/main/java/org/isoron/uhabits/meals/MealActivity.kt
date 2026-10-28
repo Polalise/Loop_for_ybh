@@ -26,7 +26,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder as MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -221,7 +221,7 @@ class MealActivity : AppCompatActivity() {
     private fun chooseDate(id: String? = null) {
         if (busy) return
         val selected = LocalDate.parse(if (id == null) day else store.get(id)!!.payload!!.getString("date"))
-        DatePickerDialog(this, { _, y, m, d ->
+        org.isoron.uhabits.activities.common.dialogs.ShowcaseDatePickerDialog(this, { _, y, m, d ->
             day = LocalDate.of(y, m + 1, d).toString()
             if (id != null) store.get(id)?.payload?.let { store.save(id, it.put("date", day).put("confirmed", false)) }
             message = ""; render()

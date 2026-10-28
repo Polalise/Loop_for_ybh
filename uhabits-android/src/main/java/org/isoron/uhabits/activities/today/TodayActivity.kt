@@ -30,7 +30,7 @@ import androidx.lifecycle.Lifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder as MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -354,7 +354,7 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
         selectedDay = day; load()
     }
     private fun pickDate() {
-        android.app.DatePickerDialog(
+        org.isoron.uhabits.activities.common.dialogs.ShowcaseDatePickerDialog(
             this,
             { _, y, m, d -> selectDay(LocalDate(y, m + 1, d)) },
             selectedDay.year,

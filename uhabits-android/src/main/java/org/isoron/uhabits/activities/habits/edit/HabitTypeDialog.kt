@@ -19,42 +19,40 @@
 
 package org.isoron.uhabits.activities.habits.edit
 
+import android.app.Dialog
+import android.graphics.Typeface
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatDialogFragment
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder
 import org.isoron.uhabits.core.models.HabitType
-import org.isoron.uhabits.databinding.SelectHabitTypeBinding
 import org.isoron.uhabits.intents.IntentFactory
+import org.isoron.uhabits.utils.StyledResources
 
 class HabitTypeDialog : AppCompatDialogFragment() {
-    override fun getTheme() = R.style.Translucent
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val binding = SelectHabitTypeBinding.inflate(inflater, container, false)
-
-        binding.buttonYesNo.setOnClickListener {
-            val intent = IntentFactory().startEditActivity(requireActivity(), HabitType.YES_NO.value)
-            startActivity(intent)
-            dismiss()
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val context = requireContext()
+        val styled = StyledResources(context)
+        fun dp(n: Int) = (resources.displayMetrics.density * n).toInt()
+        val choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, dp(16), 0) }
+        listOf(Triple(R.string.yes_or_no, R.string.yes_or_no_example, HabitType.YES_NO),
+            Triple(R.string.measurable, R.string.measurable_example, HabitType.NUMERICAL)).forEachIndexed { index, (title, example, type) ->
+            choices.addView(LinearLayout(context).apply {
+                id = if (index == 0) R.id.buttonYesNo else R.id.buttonMeasurable
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(16)); minimumHeight = dp(80)
+                setBackgroundResource(R.drawable.bg_popup_choice); isFocusable = true
+                addView(TextView(context).apply { setText(title); textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(styled.getColor(R.attr.routineText)) })
+                addView(TextView(context).apply { setText(example); textSize = 14f; setTextColor(styled.getColor(R.attr.routineMuted)); setPadding(0, dp(6), 0, 0) })
+                setOnClickListener {
+                    startActivity(IntentFactory().startEditActivity(requireActivity(), type.value)); dismiss()
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
         }
-
-        binding.buttonMeasurable.setOnClickListener {
-            val intent = IntentFactory().startEditActivity(requireActivity(), HabitType.NUMERICAL.value)
-            startActivity(intent)
-            dismiss()
-        }
-
-        binding.background.setOnClickListener {
-            dismiss()
-        }
-
-        return binding.root
+        return ShowcaseDialogBuilder(context).setTitle("습관 종류 선택").setView(choices)
+            .setNegativeButton(android.R.string.cancel, null).create()
     }
 }

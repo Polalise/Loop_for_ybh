@@ -193,7 +193,7 @@ class EditHabitActivity : AppCompatActivity() {
 
         populateTargetType()
         binding.targetTypePicker.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
+            val builder = org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(this)
             val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
             arrayAdapter.add(getString(R.string.target_type_at_least))
             arrayAdapter.add(getString(R.string.target_type_at_most))
@@ -210,7 +210,7 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.numericalFrequencyPicker.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
+            val builder = org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(this)
             val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
             arrayAdapter.add(getString(R.string.every_day))
             arrayAdapter.add(getString(R.string.every_week))

@@ -1,0 +1,449 @@
+{
+  "date": "2026-10-28",
+  "native_unique_passed": 11,
+  "native_failed": 0,
+  "latest_results": {
+    "org.isoron.uhabits.acceptance.PopupDesignTest#darkLargeTextChoicesAndInputKeepActionsReachable": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#mealChoicesAndConfirmationsCancelWithoutWrites": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#snoozeAndDeleteKeepExplicitChoiceCallbacks": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#settingsSelectionsAndDeveloperDraftSaveCancelAndRecreate": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#homeDateAndLegacyTypeMenuKeepTheirCallbacks": 0,
+    "org.isoron.uhabits.acceptance.RoutineFormCompletionTest#colorPickerSurvivesRecreationAndFinishes": 0,
+    "org.isoron.uhabits.acceptance.RoutineFormCompletionTest#weekdayDraftSurvivesRecreationAndFinishes": 0,
+    "org.isoron.uhabits.acceptance.RoutineFormCompletionTest#timePickerSurvivesRecreationAndFinishes": 0,
+    "org.isoron.uhabits.acceptance.RoutineFormCompletionTest#booleanCreateSelectionsSaveAndReenter": 0,
+    "org.isoron.uhabits.acceptance.RoutineFormCompletionTest#numericEditRecreateCancelAndSaveKeepsUuidAndEntries": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#sharedMenusAndAutomationDropdownsPreserveRoutines": 0
+  },
+  "android_unit_passed": 9,
+  "core_unit_passed": 283,
+  "device": "isolated emulator-5558 · Android 9/API28 · 1080×1920 · density420 · light/dark · font100/130%",
+  "implementation_states": 41,
+  "already_shared_design_states": 6,
+  "mapping": [
+    {
+      "id": "002-home-date",
+      "title": "홈 날짜 선택 팝업",
+      "component": "ShowcaseDatePickerDialog.kt",
+      "capture": "002-home-date.png",
+      "xml": "002-home-date.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "003-management",
+      "title": "루틴 관리 메뉴",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": true,
+      "already_applied": true
+    },
+    {
+      "id": "004-starter-confirm",
+      "title": "기본 운동 추가 확인",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "018-project-link",
+      "title": "기존 루틴 연결 선택",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": false,
+      "already_applied": true
+    },
+    {
+      "id": "020-category-picker",
+      "title": "분류 변경 팝업",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "028-workout-selector",
+      "title": "운동 선택 팝업",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": false,
+      "already_applied": true
+    },
+    {
+      "id": "033-workout-settings",
+      "title": "운동 루틴 설정 메뉴",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": false,
+      "already_applied": true
+    },
+    {
+      "id": "048-pc-disconnect",
+      "title": "PC 연결 해제 확인 팝업",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "052-meal-date",
+      "title": "식사 날짜 선택",
+      "component": "ShowcaseDatePickerDialog.kt",
+      "capture": "002-home-date.png",
+      "xml": "002-home-date.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "053-meal-management",
+      "title": "식사 관리 메뉴 · 목록",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": false,
+      "already_applied": true
+    },
+    {
+      "id": "054-meal-restore-confirm",
+      "title": "식사 백업 복원 확인",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "054-restore-confirm.png",
+      "xml": "054-restore-confirm.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "062-meal-edit-date",
+      "title": "개별 식사 날짜 수정",
+      "component": "ShowcaseDatePickerDialog.kt",
+      "capture": "002-home-date.png",
+      "xml": "002-home-date.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "069-meal-photo-change",
+      "title": "사진 바꾸기 선택 팝업",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "069-photo-change.png",
+      "xml": "069-photo-change.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "070-meal-analysis-consent",
+      "title": "사진 분석 전송 확인",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "079-meal-edit-menu",
+      "title": "식사 편집 관리 메뉴",
+      "component": "ShowcaseActionSheet.kt",
+      "capture": "003-management.png",
+      "xml": "003-management.xml",
+      "same_screen_role": false,
+      "already_applied": true
+    },
+    {
+      "id": "080-meal-delete-confirm",
+      "title": "식사 삭제 확인 팝업",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "080-delete-confirm.png",
+      "xml": "080-delete-confirm.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "083-meal-new-analysis-confirm",
+      "title": "새 분석 요청 확인 팝업",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "083-reanalysis-consent.png",
+      "xml": "083-reanalysis-consent.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "091-habit-type",
+      "title": "습관 종류 선택",
+      "component": "HabitTypeDialog.kt",
+      "capture": "091-habit-type.png",
+      "xml": "091-habit-type.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "095-color-picker",
+      "title": "습관 색상 선택 팝업",
+      "component": "com/android/colorpicker/ColorPickerDialog.java",
+      "capture": "095-color-picker.png",
+      "xml": null,
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "098-reminder-time",
+      "title": "알림 시각 선택",
+      "component": "com/android/datetimepicker/time/TimePickerDialog.java",
+      "capture": "098-reminder-time.png",
+      "xml": null,
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "099-reminder-minutes",
+      "title": "알림 시각 · 분 선택",
+      "component": "com/android/datetimepicker/time/TimePickerDialog.java",
+      "capture": "159b-snooze-custom.png",
+      "xml": "159b-snooze-custom.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "100-reminder-weekdays",
+      "title": "알림 요일 선택",
+      "component": "WeekdayPickerDialog.kt",
+      "capture": "100-reminder-weekdays.png",
+      "xml": null,
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "104-target-type",
+      "title": "수치 목표 달성 조건 선택",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "105-numeric-frequency",
+      "title": "수치형 집계 주기 선택",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "113-habit-detail-menu",
+      "title": "습관 상세 더보기",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "114-habit-delete-confirm",
+      "title": "습관 삭제 확인 팝업",
+      "component": "ConfirmDeleteDialog.kt",
+      "capture": "114-delete-confirm.png",
+      "xml": "114-delete-confirm.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "115-score-period",
+      "title": "습관 점수 집계 주기 선택",
+      "component": "showcase_popups.xml / ShowcaseSpinnerItem",
+      "capture": "158-automation-actions.png",
+      "xml": "158-automation-actions.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "116-boolean-history-period",
+      "title": "완료 기록 집계 주기 선택",
+      "component": "showcase_popups.xml / ShowcaseSpinnerItem",
+      "capture": "158-automation-actions.png",
+      "xml": "158-automation-actions.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "118n-history-period",
+      "title": "수치형 기록 집계 주기 선택",
+      "component": "showcase_popups.xml / ShowcaseSpinnerItem",
+      "capture": "158-automation-actions.png",
+      "xml": "158-automation-actions.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "119c-selection-menu",
+      "title": "선택한 습관 관리 메뉴",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "119d-bulk-delete-confirm",
+      "title": "여러 습관 삭제 확인",
+      "component": "ConfirmDeleteDialog.kt",
+      "capture": "114-delete-confirm.png",
+      "xml": "114-delete-confirm.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "119e-selection-color",
+      "title": "선택한 습관 색상 변경",
+      "component": "com/android/colorpicker/ColorPickerDialog.java",
+      "capture": "095-color-picker.png",
+      "xml": null,
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "119f-unarchive-menu",
+      "title": "보관된 습관 메뉴",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "120-legacy-overflow",
+      "title": "전체 기록 더보기 메뉴",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "121-legacy-filter",
+      "title": "전체 기록 필터 메뉴",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "122-legacy-sort",
+      "title": "전체 기록 정렬 메뉴",
+      "component": "showcase_popups.xml / ShowcasePopupOverlay",
+      "capture": "120-legacy-overflow.png",
+      "xml": "120-legacy-overflow.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "126-widget-opacity",
+      "title": "위젯 투명도 선택",
+      "component": "ShowcasePreferenceDialog.kt",
+      "capture": "126-widget-opacity.png",
+      "xml": "126-widget-opacity.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "127-first-weekday",
+      "title": "한 주의 시작 요일 선택",
+      "component": "ShowcasePreferenceDialog.kt",
+      "capture": "127-first-weekday.png",
+      "xml": "127-first-weekday.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "141-developer-edit-1",
+      "title": "개발자 설정 편집 · Sync server",
+      "component": "ShowcasePreferenceDialog.kt",
+      "capture": "141-developer-1.png",
+      "xml": "141-developer-1.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "141-developer-edit-2",
+      "title": "개발자 설정 편집 · Sync key",
+      "component": "ShowcasePreferenceDialog.kt",
+      "capture": "141-developer-2.png",
+      "xml": "141-developer-2.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "141-developer-edit-3",
+      "title": "개발자 설정 편집 · Encryption key",
+      "component": "ShowcasePreferenceDialog.kt",
+      "capture": "141-developer-3.png",
+      "xml": "141-developer-3.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "158-automation-actions",
+      "title": "자동화 동작 선택",
+      "component": "showcase_popups.xml / ShowcaseSpinnerItem",
+      "capture": "158-automation-actions.png",
+      "xml": "158-automation-actions.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "158c-automation-numeric-actions",
+      "title": "수치형 습관 자동화 동작 선택",
+      "component": "showcase_popups.xml / ShowcaseSpinnerItem",
+      "capture": "158-automation-actions.png",
+      "xml": "158-automation-actions.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    },
+    {
+      "id": "159-snooze",
+      "title": "알림 다시 알림 간격",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "159-snooze.png",
+      "xml": "159-snooze.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "159b-snooze-custom",
+      "title": "다시 알림 시각 직접 지정",
+      "component": "com/android/datetimepicker/time/TimePickerDialog.java",
+      "capture": "159b-snooze-custom.png",
+      "xml": "159b-snooze-custom.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "167-meal-reanalysis-consent",
+      "title": "식사 새 분석 요청 확인",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "083-reanalysis-consent.png",
+      "xml": "083-reanalysis-consent.xml",
+      "same_screen_role": true,
+      "already_applied": false
+    },
+    {
+      "id": "173-pc-disconnect-configured",
+      "title": "연결된 PC 해제 확인",
+      "component": "ShowcaseDialogBuilder.kt",
+      "capture": "070-analysis-consent.png",
+      "xml": "070-analysis-consent.xml",
+      "same_screen_role": false,
+      "already_applied": false
+    }
+  ],
+  "limits": "대표 상태 검증. 전수 재촬영·실제 휴대폰·TalkBack·API31+ 검증 아님. 시스템 파일/권한/공유 화면과 별도 본 화면 12개는 제외."
+}

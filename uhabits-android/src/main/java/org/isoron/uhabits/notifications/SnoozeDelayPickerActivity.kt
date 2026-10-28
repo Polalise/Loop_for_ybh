@@ -18,7 +18,7 @@
  */
 package org.isoron.uhabits.notifications
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.content.ContentUris
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -63,7 +63,7 @@ class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
         if (habit == null) finish()
         androidColor = themeSwitcher.currentTheme.color(habit!!.color).toInt()
         reminderController = appComponent.reminderController
-        dialog = AlertDialog.Builder(this)
+        dialog = org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(this)
             .setTitle(R.string.select_snooze_delay)
             .setItems(R.array.snooze_picker_names, null)
             .create()
@@ -81,6 +81,7 @@ class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
             setTheme(R.style.BaseDialog)
             this.currentTheme = LightTheme()
         }
+        theme.applyStyle(if (isNightMode) R.style.ShowcaseLegacyDark else R.style.ShowcaseLegacyLight, true)
     }
 
     private fun showTimePicker() {
