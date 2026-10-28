@@ -31,12 +31,12 @@ class AboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as HabitsApplication
+        AndroidThemeSwitcher(this, app.component.preferences).apply()
         val screen = AboutScreen(
             this,
             app.component.intentFactory,
             app.component.preferences
         )
-        AndroidThemeSwitcher(this, app.component.preferences).apply()
         setContentView(AboutView(this, screen))
     }
 }

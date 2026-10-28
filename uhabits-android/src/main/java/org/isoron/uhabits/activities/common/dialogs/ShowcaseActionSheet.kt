@@ -20,7 +20,8 @@ fun showShowcaseActionSheet(
     context: Context,
     title: String,
     description: String? = null,
-    actions: List<Pair<String, () -> Unit>>
+    actions: List<Pair<String, () -> Unit>>,
+    sections: Map<String, String> = emptyMap()
 ) {
     val dialog = BottomSheetDialog(context)
     val styled = StyledResources(context)
@@ -56,9 +57,21 @@ fun showShowcaseActionSheet(
             }
         )
     }
+    var previousSection: String? = null
+    var recordRow: LinearLayout? = null
+    var recordCount = 0
     actions.forEach { (label, action) ->
-        body.addView(
-            MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+        sections[label]?.takeIf { it != previousSection }?.let { section ->
+            previousSection = section
+            body.addView(TextView(context).apply {
+                text = section; textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(styled.getColor(R.attr.routineMuted))
+                setPadding(dp(12), dp(16), dp(12), dp(6))
+                ViewCompat.setAccessibilityHeading(this, true)
+            })
+        }
+        val button = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 text = label
                 isAllCaps = false
                 textSize = 16f
@@ -70,9 +83,15 @@ fun showShowcaseActionSheet(
                 setPadding(dp(12), dp(12), dp(12), dp(12))
                 setTextColor(styled.getColor(R.attr.routineText))
                 setOnClickListener { dialog.dismiss(); action() }
-            },
-            LinearLayout.LayoutParams(-1, -2)
-        )
+            }
+        if (sections[label] == "선택 날짜의 기록" && label != "수치·메모 입력") {
+            if (recordCount % 2 == 0) {
+                recordRow = LinearLayout(context)
+                body.addView(recordRow, LinearLayout.LayoutParams(-1, -2))
+            }
+            recordRow!!.addView(button, LinearLayout.LayoutParams(0, -2, 1f))
+            recordCount++
+        } else body.addView(button, LinearLayout.LayoutParams(-1, -2))
     }
     body.addView(
         MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -93,6 +112,7 @@ fun showShowcaseActionSheet(
     }
     dialog.setContentView(ScrollView(context).apply { addView(body) })
     dialog.show()
+    if (sections.isNotEmpty()) dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
     dialog.window?.let { window ->
         val surface = styled.getColor(R.attr.routineSurface)
         window.navigationBarColor = surface

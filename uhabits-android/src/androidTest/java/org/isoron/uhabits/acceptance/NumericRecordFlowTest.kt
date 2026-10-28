@@ -611,6 +611,10 @@ class NumericRecordFlowTest {
                 val keyboardMetrics = JSONObject()
                 val keyboardFailures = mutableListOf<String>()
                 for (id in listOf(R.id.value, R.id.notes, R.id.saveBtn, R.id.numberError)) {
+                    // The #015 surface fixes actions above the IME and scrolls its body at large type.
+                    // Verify complete access to every field/error, rather than forcing all into one viewport.
+                    if (id != R.id.saveBtn) onView(withId(id)).perform(scrollTo())
+                    onView(withId(R.id.saveBtn)).check(matches(androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed()))
                     onView(withId(id)).check { view, error ->
                         if (error != null) throw error
                         val bounds = android.graphics.Rect()
@@ -626,8 +630,8 @@ class NumericRecordFlowTest {
                     }
                 }
                 File(context.getExternalFilesDir(null), "number-record-keyboard-metrics.json").writeText(keyboardMetrics.toString(2))
-                assertTrue("Value, notes, save and full error must fit above keyboard: ${keyboardFailures.joinToString()}", keyboardFailures.isEmpty())
-                onView(withId(R.id.value)).perform(replaceText("70.125"))
+                assertTrue("Each field/error must be fully reachable with save fixed above keyboard: ${keyboardFailures.joinToString()}", keyboardFailures.isEmpty())
+                onView(withId(R.id.value)).perform(scrollTo(), replaceText("70.125"))
                 awaitWrite(habit) { onView(withId(R.id.saveBtn)).perform(click()) }
                 assertStored(habit, 70125)
             }

@@ -56,6 +56,21 @@ class AboutView(
         binding.tvTranslate.setOnClickListener { screen.showTranslationWebsite() }
         binding.tvVersion.setOnClickListener { screen.onPressDeveloperCountdown() }
         binding.tvVersion.text = String.format(version, BuildConfig.VERSION_NAME)
+        listOf(R.id.developerCredits to R.string.developers, R.id.translatorCredits to R.string.translators).forEach { (id, label) ->
+            val credits = findViewById<android.view.View>(id)
+            credits.visibility = GONE
+            val toggle = com.google.android.material.button.MaterialButton(context).apply {
+                text = "${resources.getString(label)} · 펼치기"; isAllCaps = false
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                setOnClickListener {
+                    val expanded = credits.visibility != VISIBLE
+                    credits.visibility = if (expanded) VISIBLE else GONE
+                    text = "${resources.getString(label)} · ${if (expanded) "접기" else "펼치기"}"
+                    androidx.core.view.ViewCompat.setStateDescription(this, if (expanded) "펼쳐짐" else "접힘")
+                }
+            }
+            binding.outerLinearLayout.addView(toggle, binding.outerLinearLayout.indexOfChild(credits))
+        }
         binding.outerLinearLayout.applyBottomInset()
         applyRootViewInsets()
     }

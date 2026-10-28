@@ -49,7 +49,20 @@ class FrequencyPickerDialog(
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = FrequencyPickerDialogBinding.inflate(LayoutInflater.from(requireActivity()))
+        val dialog = ValueInputDialog(requireActivity() as androidx.appcompat.app.AppCompatActivity,
+            getString(R.string.frequency), "반복 횟수와 기간을 선택해 주세요.", getString(R.string.save))
+        _binding = FrequencyPickerDialogBinding.inflate(LayoutInflater.from(dialog.ui.context))
+        binding.root.setPadding(0, dialog.ui.dp(8), 0, 0)
+        dialog.body.addView(binding.root)
+        listOf(binding.everyXDaysTextView, binding.xTimesPerWeekTextView, binding.xTimesPerMonthTextView,
+            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { field ->
+            val row = field.parent as LinearLayout
+            val parent = row.parent as LinearLayout
+            field.background = dialog.ui.context.getDrawable(R.drawable.bg_li_input)
+            field.setTextColor(dialog.ui.color(R.attr.loopInteractionText))
+            field.errorLabel.setTextColor(dialog.ui.color(R.attr.loopInteractionError))
+            parent.addView(field.errorLabel, parent.indexOfChild(row) + 1)
+        }
         freqNumerator = savedInstanceState?.getInt("frequencyNumerator") ?: freqNumerator
         freqDenominator = savedInstanceState?.getInt("frequencyDenominator") ?: freqDenominator
 
@@ -120,14 +133,8 @@ class FrequencyPickerDialog(
 
         binding.everyDayRadioButton.contentDescription = getString(R.string.every_day)
         populateViews()
-        return com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
-            .setTitle(R.string.frequency)
-            .setView(ScrollView(requireContext()).apply { addView(binding.root) })
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.save, null)
-            .create().also { dialog ->
-                dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { onSaveClicked() } }
-            }
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { onSaveClicked() } }
+        return dialog
     }
 
     private fun addBeforeAfterText(
@@ -140,7 +147,7 @@ class FrequencyPickerDialog(
         val parts = str.split("%d")
         for (i in parts.indices) {
             container.addView(
-                TextView(activity).apply {
+                TextView(container.context).apply {
                     text = parts[i].trim()
                     if (text.isEmpty()) visibility = android.view.View.GONE
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, text.length.coerceAtLeast(1).toFloat())
@@ -151,6 +158,8 @@ class FrequencyPickerDialog(
     }
 
     private fun onSaveClicked() {
+        listOf(binding.everyXDaysTextView, binding.xTimesPerWeekTextView, binding.xTimesPerMonthTextView,
+            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { it.error = null }
         fun value(input: EditText, maximum: Int): Int? {
             val number = input.text.toString().trim().toIntOrNull()
             if (number == null || number !in 1..maximum) {

@@ -17,14 +17,14 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.utils.sres
 
 /** Readable, progressively disclosed content for long and short routine descriptions. */
-internal class RoutineDetailView(context: Context) : LinearLayout(context) {
+internal open class RoutineDetailView(context: Context) : LinearLayout(context) {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     init {
         orientation = VERTICAL
         setPadding(dp(20), dp(8), dp(20), dp(24))
     }
 
-    fun label(value: String, size: Float = 15f, muted: Boolean = false, bold: Boolean = false) = TextView(context).apply {
+    open fun label(value: String, size: Float = 15f, muted: Boolean = false, bold: Boolean = false) = TextView(context).apply {
         text = value
         textSize = size
         setTextColor(sres.getColor(if (muted) R.attr.routineMuted else R.attr.routineText))
@@ -113,7 +113,8 @@ internal class RoutineDetailView(context: Context) : LinearLayout(context) {
                     setPadding(dp(4), 0, dp(4), dp(12))
                     exercise.rest?.let { addView(label("세트 간 휴식 · $it", 14f, bold = true)) }
                     exercise.guidance?.let { guidance ->
-                        RoutineDescription.guidanceParagraphs(guidance).forEach { sentence -> prose("• $sentence") }
+                        addView(label("수행 방법", 15f, bold = true).apply { setPadding(0, dp(12), 0, dp(8)) })
+                        RoutineDescription.guidanceParagraphs(guidance).forEach { sentence -> prose(sentence) }
                     }
                     visibility = GONE
                 }
@@ -172,13 +173,14 @@ internal class RoutineDetailView(context: Context) : LinearLayout(context) {
             strokeWidth = 0
             backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
             text = "$title · 펼치기"
-            textSize = 14f
+            textSize = 16f
+            setTypeface(typeface, Typeface.BOLD)
             isAllCaps = false
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             insetTop = 0
             insetBottom = 0
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(16), 0, dp(12))
             setTextColor(sres.getColor(R.attr.routinePrimary))
             ViewCompat.setStateDescription(this, "접힘")
             setOnClickListener {
