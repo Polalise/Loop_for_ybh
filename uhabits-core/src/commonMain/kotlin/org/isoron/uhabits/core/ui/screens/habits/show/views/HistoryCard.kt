@@ -19,6 +19,8 @@
 
 package org.isoron.uhabits.core.ui.screens.habits.show.views
 
+import org.isoron.uhabits.core.ui.callbacks.forRecord
+import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
@@ -32,7 +34,6 @@ import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.preferences.Preferences
-import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerCallback
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
 import org.isoron.uhabits.core.ui.views.HistoryChart
@@ -52,7 +53,9 @@ data class HistoryCardState(
     val defaultSquare: HistoryChart.Square,
     val notesIndicators: List<Boolean>,
     val theme: Theme,
-    val today: LocalDate
+    val today: LocalDate,
+    val values: List<Int> = emptyList(),
+    val numerical: Boolean = false
 )
 
 class HistoryCardPresenter(
@@ -94,8 +97,8 @@ class HistoryCardPresenter(
         screen.showCheckmarkPopup(
             entry.value,
             entry.notes,
-            habit.color
-        ) { newValue, newNotes ->
+            habit.color,
+            CheckMarkDialogCallback { newValue, newNotes ->
             commandRunner.run(
                 CreateRepetitionCommand(
                     habitList,
@@ -105,7 +108,8 @@ class HistoryCardPresenter(
                     newNotes
                 )
             )
-        }
+            }.forRecord(habit.uuid, date)
+        )
     }
 
     private fun toggle(date: LocalDate) {
@@ -191,7 +195,9 @@ class HistoryCardPresenter(
                 theme = theme,
                 series = series,
                 defaultSquare = OFF,
-                notesIndicators = notesIndicators
+                notesIndicators = notesIndicators,
+                values = entries.map { it.value },
+                numerical = habit.isNumerical
             )
         }
     }

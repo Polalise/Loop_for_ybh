@@ -58,8 +58,8 @@ class HeaderView(
 
     init {
         setScrollerBucketSize(dim(R.dimen.checkmarkWidth).toInt())
-        setBackgroundColor(sres.getColor(R.attr.headerBackgroundColor))
-        elevation = dp(2.0f)
+        setBackgroundColor(sres.getColor(R.attr.routineBackground))
+        elevation = 0f
     }
 
     override fun atMidnight() {
@@ -107,10 +107,10 @@ class HeaderView(
         private val paint = TextPaint().apply {
             color = Color.BLACK
             isAntiAlias = true
-            textSize = dim(R.dimen.tinyTextSize)
+            textSize = 12f * resources.displayMetrics.scaledDensity
             textAlign = Paint.Align.CENTER
             typeface = Typeface.DEFAULT_BOLD
-            color = sres.getColor(R.attr.contrast60)
+            color = sres.getColor(R.attr.routineMuted)
         }
 
         fun draw(canvas: Canvas) {
@@ -123,7 +123,7 @@ class HeaderView(
 
             repeat(buttonCount) { index ->
                 rect.set(0f, 0f, width, height)
-                rect.offset(canvas.width.toFloat() - dp(3.0f), 0f)
+                rect.offset(canvas.width.toFloat() - dp(20.0f), 0f)
 
                 if (isReversed) {
                     rect.offset(-(index + 1) * width, 0f)

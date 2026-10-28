@@ -47,6 +47,7 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
     lateinit var dataView: AndroidDataView
 
     private var chart: HistoryChart? = null
+    private lateinit var calendar: org.isoron.uhabits.activities.common.views.RecordCalendarView
     private var onDateClickedListener: OnDateClickedListener? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -74,17 +75,30 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
         dataView = AndroidDataView(requireContext(), null)
         dataView.view = chart!!
 
-        val dialog = Dialog(requireContext()).apply {
-            val metrics = resources.displayMetrics
-            val maxHeight = resources.getDimensionPixelSize(R.dimen.history_editor_max_height)
-            setContentView(dataView)
-            window!!.setLayout(metrics.widthPixels, min(metrics.heightPixels, maxHeight))
+        calendar = org.isoron.uhabits.activities.common.views.RecordCalendarView(requireContext()).apply {
+            listener = onDateClickedListener
+            savedInstanceState?.getString("month")?.let { restoreMonth(it) }
         }
+        val content = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val inset = (20 * resources.displayMetrics.density).toInt()
+            setPadding(inset, 0, inset, inset)
+            addView(org.isoron.uhabits.activities.common.views.ShowcaseScreen.text(context,
+                "${habit.name} · 날짜를 눌러 기록, 길게 눌러 메모", 14f, true))
+            addView(calendar)
+        }
+        val dialog = ShowcaseDialogBuilder(requireContext()).setTitle("기록 편집")
+            .setView(android.widget.ScrollView(requireContext()).apply { addView(content) })
+            .setNegativeButton("닫기", null).create()
 
         currentDialog = dialog
         return dialog
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::calendar.isInitialized) outState.putString("month", calendar.monthValue())
+    }
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         currentDialog = null
@@ -93,6 +107,9 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
     override fun onResume() {
         super.onResume()
         commandRunner.addListener(this)
+        if (onDateClickedListener == null) (activity as? org.isoron.uhabits.activities.habits.show.ShowHabitActivity)?.let {
+            setOnDateClickedListener(it.recordHistoryListener())
+        }
         refreshData()
     }
 
@@ -104,6 +121,7 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
     fun setOnDateClickedListener(listener: OnDateClickedListener) {
         onDateClickedListener = listener
         chart?.onDateClickedListener = listener
+        if (::calendar.isInitialized) calendar.listener = listener
     }
 
     private fun refreshData() {
@@ -116,6 +134,7 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
         chart?.defaultSquare = model.defaultSquare
         chart?.notesIndicators = model.notesIndicators
         dataView.postInvalidate()
+        if (::calendar.isInitialized) calendar.bind(model)
     }
 
     override fun onCommandFinished(command: Command) {

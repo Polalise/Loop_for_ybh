@@ -89,6 +89,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
             activityContext = this
         )
         component.themeSwitcher.apply()
+        theme.applyStyle(org.isoron.uhabits.R.style.RecordLibraryTheme, true)
 
         prefs = appComponent.preferences
         prefs.addListener(this)
@@ -110,7 +111,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         screen.onDetached()
         adapter.cancelRefresh()
         val numberDialog = currentDialogFragment.get()
-        if (!isChangingConfigurations || numberDialog !is NumberDialog || numberDialog.activity !== this) dismissCurrentDialog()
+        if (!isChangingConfigurations || (numberDialog !is NumberDialog && numberDialog !is org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
         super.onPause()
     }
 

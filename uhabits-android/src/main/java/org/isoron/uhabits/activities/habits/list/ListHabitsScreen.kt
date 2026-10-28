@@ -298,6 +298,8 @@ class ListHabitsScreen(
             putInt("color", theme.color(color).toInt())
             putInt("value", selectedValue)
             putString("notes", notes)
+            callback.target?.let { putString("habit_uuid", it.habitUuid); putString("record_date", "${it.date.year}-${it.date.month}-${it.date.day}") }
+
         }
         dialog.onToggle = { v, n -> callback.onNotesSaved(v, n) }
         dialog.dismissCurrentAndShow(fm, "checkmarkDialog")

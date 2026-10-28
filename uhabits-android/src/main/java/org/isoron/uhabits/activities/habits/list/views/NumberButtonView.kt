@@ -40,8 +40,8 @@ import org.isoron.uhabits.utils.getFontAwesome
 import org.isoron.uhabits.utils.sres
 import java.text.DecimalFormat
 
-private val BOLD_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-private val NORMAL_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+private val BOLD_TYPEFACE = Typeface.create("sans-serif", Typeface.BOLD)
+private val NORMAL_TYPEFACE = Typeface.create("sans-serif", Typeface.NORMAL)
 
 fun Double.toShortString(): String = when {
     this >= 1e9 -> String.format("%.1fG", this / 1e9)
@@ -169,7 +169,7 @@ class NumberButtonView(
             val activeColor = when {
                 completed -> color
                 value < 0.0 -> lowContrast
-                else -> mediumContrast
+                else -> sres.getColor(R.attr.routineText)
             }
 
             var label: String
@@ -196,7 +196,7 @@ class NumberButtonView(
                 }
 
                 else -> {
-                    label = "0"
+                    label = "–"
                     typeface = BOLD_TYPEFACE
                     textSize = dim(R.dimen.smallTextSize)
                 }

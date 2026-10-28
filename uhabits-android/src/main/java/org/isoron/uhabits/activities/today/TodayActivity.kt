@@ -1108,7 +1108,11 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             listOf("$weekday 계획", if (RoutineRepository.isWorkoutDue(row.habit.uuid, day)) "선택한 날 예정" else "보충 기록 가능", durationOrIntroduction)
                 .filter { it.isNotBlank() }.joinToString(" · ")
         }
-        if (!workout) body.description(row.habit.description, summary, memoAction)
+        if (!workout) {
+            body.addView(org.isoron.uhabits.activities.common.views.ShowcaseScreen.intro(detailContext,
+                row.habit.name, "선택한 날짜의 상태와 메모를 함께 관리해요."))
+            body.description(row.habit.description, summary, memoAction)
+        }
         var refreshFooter: () -> Unit = { }
         fun entryValue(date: LocalDate): Int {
             if (date > currentDay) return FUTURE
@@ -1116,50 +1120,17 @@ class TodayActivity : AppCompatActivity(), NumberDialog.RestoredRecordOwner {
             val original = row.habit.originalEntries.get(date).value
             return if (original == Entry.UNKNOWN && row.habit.computedEntries.get(date).value == Entry.YES_AUTO) Entry.YES_AUTO else original
         }
-        val records = if (workout) WorkoutRecordsView(detailContext, row.habit.name, currentDay, day,
+        val records = WorkoutRecordsView(detailContext, row.habit.name, currentDay, day,
             ::entryValue,
             { date -> pending[Key(row.habit.uuid!!, date)]?.notes ?: row.habit.originalEntries.get(date).notes },
-            { date -> day = date; (body as WorkoutGuideView).refreshDate(); refreshFooter() },
+            { date -> day = date; (body as? WorkoutGuideView)?.refreshDate(); refreshFooter() },
             { memoAction?.invoke() },
             { dialog.dismiss(); openHabit(row.habit) },
             if (RoutineRepository.workoutDay(row.habit.uuid) != null)
                 "월·화·목·토 운동, 수·금·일 회복. 요일은 계획 안내이며 다른 날에도 보충 운동을 기록할 수 있어요. 미기록은 실패가 아니에요."
-            else "주기 목표는 최근 N일 기준이에요. 미기록을 실패로 바꾸지 않아요.") else RoutineDetailView(detailContext)
-        if (workout) refreshMemo = { (records as WorkoutRecordsView).refresh() }
-        if (!workout) {
-        records.heading("최근 기록")
-        records.addView(text("${dateLabel(day.minus(6), "M/d")} – ${dateLabel(day, "M/d")} · 최근 7일", 14f))
-        val datedHistory = LinearLayout(this)
-        row.history.forEachIndexed { index, value ->
-            val date = day.minus(6 - index)
-            datedHistory.addView(column().apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                addView(text(dateLabel(date, "M/d\nE"), 12f, true).apply { gravity = Gravity.CENTER })
-                addView(RoutineHistory(this@TodayActivity).apply {
-                    values = listOf(value)
-                    contentDescription = "${dateLabel(date)} · ${if (value == FUTURE) "미래" else stateLabel(value)}"
-                    isFocusable = true
-                }, LinearLayout.LayoutParams(dp(24), dp(30)))
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        records.addView(datedHistory, LinearLayout.LayoutParams(-1, -2))
-        records.addView(text("체크: 완료 · 엑스: 미완료 · 대시: 건너뜀\n빈칸: 미기록 · 사선: 미래", 12f, true).apply { setPadding(0, dp(8), 0, dp(8)) })
-        records.addView(text("완료 ${row.history.count { it == Entry.YES_MANUAL }}일", 14f, true))
-        records.heading("${dateLabel(day, "M월 d일")} 메모")
-        val memoContent = RoutineDetailView(detailContext).apply { setPadding(0, 0, 0, 0) }
-        refreshMemo = {
-            memoContent.removeAllViews()
-            memoContent.prose(row.habit.originalEntries.get(day).notes.ifBlank { "아직 남긴 메모가 없어요." })
-        }
-        refreshMemo()
-        records.addView(memoContent)
-        if (memoAction != null) records.addView(button("메모 작성·수정", action = memoAction), LinearLayout.LayoutParams(-1, -2))
-        records.disclosure("기록 범례·주기 안내") {
-            prose("체크: 완료 · ×: 미완료 · −: 건너뜀\n빈칸: 미기록 · 점: 예정 없음 · 사선: 미래")
-            prose(if (RoutineRepository.workoutDay(row.habit.uuid) != null) "월·화·목·토 운동, 수·금·일 회복. 요일은 계획 안내이며 다른 날에도 보충 운동을 기록할 수 있어요. 주기 통계는 최근 7일 기준입니다." else "주기 목표는 지정 요일이 없는 최근 N일 기준입니다. 미기록을 실패로 바꾸지 않아요.")
-        }
-        records.addView(button("전체 기록·월간 히트맵") { dialog.dismiss(); openHabit(row.habit) }, LinearLayout.LayoutParams(-1, -2))
-        }
+            else "주기 목표는 최근 N일 기준이에요. 미기록을 실패로 바꾸지 않아요.",
+            emptyMemoPrompt = if (workout) "운동 후 느낌을 남겨보세요." else "오늘의 작업과 기억할 내용을 남겨보세요.", workoutStyle = workout)
+        refreshMemo = { records.refresh() }
         val guideScroll = NestedScrollView(this).apply { isFillViewport = true; addView(body) }
         val recordScroll = NestedScrollView(this).apply { isFillViewport = true; addView(records); visibility = android.view.View.GONE }
         val tabs = LinearLayout(this).apply { setPadding(dp(20), 0, dp(20), 0) }

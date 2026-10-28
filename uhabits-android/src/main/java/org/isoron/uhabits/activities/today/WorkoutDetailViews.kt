@@ -265,7 +265,7 @@ internal class WorkoutRecordsView(
     context: Context, private val name: String, private val today: LocalDate, initialDay: LocalDate,
     private val value: (LocalDate) -> Int, private val notes: (LocalDate) -> String,
     private val onDay: (LocalDate) -> Unit, private val onMemo: () -> Unit, private val onHistory: () -> Unit,
-    private val periodHelp: String
+    private val periodHelp: String, private val emptyMemoPrompt: String = "운동 후 느낌을 남겨보세요.", private val workoutStyle: Boolean = true
 ) : WorkoutSurface(context) {
     var selectedDay = initialDay
         private set
@@ -275,7 +275,7 @@ internal class WorkoutRecordsView(
     fun refresh() = render()
     private fun state(v: Int) = when (v) { Entry.YES_MANUAL -> "완료"; Entry.NO -> "미완료"; Entry.SKIP -> "건너뜀"; Entry.YES_AUTO -> "예정 없음"; TodayActivity.FUTURE -> "미래"; else -> "미기록" }
     private fun render() {
-        removeAllViews(); setPadding(px(20), px(4), px(20), px(16)); compactBanner(name)
+        removeAllViews(); setPadding(px(20), px(4), px(20), px(16)); if (workoutStyle) compactBanner(name)
         val currentValue = value(selectedDay)
         val dateRow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         fun dateArrow(next: Boolean): View = RoutineIcon(context, "back").apply {
@@ -305,7 +305,7 @@ internal class WorkoutRecordsView(
                 gravity = Gravity.CENTER_VERTICAL; setPadding(px(16), px(8), px(8), px(8)); background = rounded(R.attr.routineCompleted)
                 val copy = WorkoutSurface(context).apply {
                     setPadding(0, 0, 0, 0)
-                    addView(label(if (selectedDay <= today) "운동 후 느낌을 남겨보세요." else "아직 기록할 수 없는 날짜예요.", 14f, true))
+                    addView(label(if (selectedDay <= today) emptyMemoPrompt else "아직 기록할 수 없는 날짜예요.", 14f, true))
                     if (selectedDay <= today) addView(action("메모 쓰기", true) { onMemo() }, LayoutParams(-2, -2).apply { topMargin = px(6) })
                 }
                 addView(copy, LayoutParams(0, -2, 1f))

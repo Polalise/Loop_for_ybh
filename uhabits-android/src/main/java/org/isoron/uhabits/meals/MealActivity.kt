@@ -54,6 +54,8 @@ class MealActivity : AppCompatActivity() {
     private val sync by lazy { PcSync.get(this) }
     private var day = LocalDate.now().toString()
     private var activeId: String? = null
+    private var pendingReviewId: String? = null
+    private val reviewPhotoFile get() = File(cacheDir, "meal-photo-review.txt")
     private var busy = false
     private var message = ""
     private var taskFailed = false
@@ -105,9 +107,11 @@ class MealActivity : AppCompatActivity() {
             else -> R.style.ShowcaseHomeLight
         }, true)
         theme.applyStyle(if (dark) R.style.ShowcaseLifestyleDark else R.style.ShowcaseLifestyleLight, true)
+        theme.applyStyle(if(dark && app.preferences.isPureBlackEnabled) R.style.MealReviewGroundBlack else if(dark) R.style.MealReviewGroundDark else R.style.MealReviewGroundLight,true)
         appliedTheme = app.preferences.theme; appliedBlack = app.preferences.isPureBlackEnabled
         day = savedInstanceState?.getString("meal_day") ?: intent.getStringExtra("date") ?: day
         activeId = savedInstanceState?.getString("meal_id")
+        pendingReviewId = savedInstanceState?.getString("photo_review_id")?.takeIf { reviewPhotoFile.isFile }
         taskFailed = savedInstanceState?.getBoolean("task_failed") ?: false
         message = savedInstanceState?.getString("task_message").orEmpty()
         failedAnalysisId = savedInstanceState?.getString("failed_analysis")
@@ -131,6 +135,7 @@ class MealActivity : AppCompatActivity() {
         outState.putString("task_message", message)
         outState.putString("failed_analysis", failedAnalysisId)
         outState.putStringArrayList("expanded_photos", ArrayList(expandedPhotos))
+        outState.putString("photo_review_id", pendingReviewId)
         outState.putString("meal_day", day); outState.putString("meal_id", activeId)
         outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
         if (editorDialog?.isShowing == true) editorSnapshot?.invoke()?.let { outState.putBundle("meal_editor", it) }
@@ -166,6 +171,26 @@ class MealActivity : AppCompatActivity() {
         isEnabled = !busy; alpha = if (busy) 0.5f else 1f
         setOnClickListener { if (!busy) run() }
     }
+    private fun quietAction(label:String,run:()->Unit) = MaterialButton(this,null,com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+        text=label;isAllCaps=false;textSize=15f;letterSpacing=0f;minHeight=dp(48);strokeWidth=0
+        insetTop=0;insetBottom=0;elevation=0f;stateListAnimator=null
+        backgroundTintList=ColorStateList.valueOf(android.graphics.Color.TRANSPARENT);setTextColor(color(R.attr.routinePrimary))
+        setOnClickListener { if(!busy)run() }
+    }
+    private fun mealMetadata(meal:Meal,editable:Boolean=true) {
+        val payload=meal.payload!!
+        card().apply {
+            listOf("날짜" to dateName(payload.getString("date")),"식사 이름" to payload.getString("title")).forEachIndexed { index,(label,value) ->
+                val row=LinearLayout(this@MealActivity).apply { gravity=Gravity.CENTER_VERTICAL }
+                row.addView(text(label,13f,true),LinearLayout.LayoutParams(dp(80),-2))
+                val valueView=if(editable)quietAction(value) { if(index==0)chooseDate(meal.id)else editTitle(meal.id) }.apply {
+                    gravity=Gravity.START or Gravity.CENTER_VERTICAL
+                    contentDescription=if(index==0)"식사 날짜 변경, $value" else "식사 이름 변경, $value"
+                } else text(value,16f)
+                row.addView(valueView,LinearLayout.LayoutParams(0,-2,1f));addView(row)
+            }
+        }
+    }
     private fun action(label: String, primary: Boolean = false, parent: LinearLayout = body, run: () -> Unit) {
         parent.addView(makeAction(label, primary, run), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
     }
@@ -176,7 +201,7 @@ class MealActivity : AppCompatActivity() {
         setBackgroundResource(selectable.resourceId)
         setOnClickListener { run() }; layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
     }
-    private fun goBack() { if (activeId != null) { activeId = null; message = ""; taskFailed = false; render() } else finish() }
+    private fun goBack() { if (pendingReviewId != null) { pendingReviewId = null; reviewPhotoFile.delete(); render(); return }; if (activeId != null) { activeId = null; message = ""; taskFailed = false; render() } else finish() }
     private fun render(preservePosition: Boolean = false) {
         val oldY = if (preservePosition) contentScroll?.scrollY ?: 0 else restoreScroll
         restoreScroll = 0
@@ -192,9 +217,10 @@ class MealActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = isAppearanceLightStatusBars
         }
         val meal = activeId?.let { store.get(it) }?.takeIf { it.payload != null }
-        if (meal == null) activeId = null
+        if (meal == null) { activeId = null; pendingReviewId = null; reviewPhotoFile.delete() }
+        if (pendingReviewId != null && !reviewPhotoFile.isFile) { pendingReviewId = null; message = "사진 임시 파일이 없어 다시 선택해 주세요." }
         val hasItems = (meal?.payload?.getJSONArray("items")?.length() ?: 0) > 0
-        val title = if (meal == null) "식사 기록" else if (hasItems) "음식과 양 확인" else "식사 추가"
+        val title = if (pendingReviewId != null) "사진 확인" else if (meal == null) "식사 기록" else if (hasItems) "음식과 양 확인" else if (meal.payload!!.optString("photo").isNotEmpty()) "식사 편집" else "식사 추가"
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(4)) }
         header.addView(control("back", if (meal == null) "식사 기록 닫기" else "목록으로 · 임시 저장 유지") { goBack() })
         header.addView(text(title, 22f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -202,8 +228,8 @@ class MealActivity : AppCompatActivity() {
         root.addView(header)
         if (message.isNotEmpty()) root.addView(text("${if (busy) "처리 중 · " else if (taskFailed) "처리 실패 · " else ""}$message", 14f, true).apply {
             setPadding(dp(20), dp(8), dp(20), dp(8)); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            setTextColor(color(if (taskFailed) com.google.android.material.R.attr.colorError else R.attr.routinePrimary))
-            setBackgroundColor(color(R.attr.routineCompleted))
+            setTextColor(color(if (taskFailed) com.google.android.material.R.attr.colorError else R.attr.routineMuted))
+            if(busy || taskFailed)setBackgroundColor(color(R.attr.routineCompleted))
         })
         if (busy) root.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = true; indeterminateTintList = ColorStateList.valueOf(color(R.attr.routinePrimary))
@@ -214,7 +240,7 @@ class MealActivity : AppCompatActivity() {
         root.addView(contentScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         footer = column().apply { setPadding(dp(20), dp(8), dp(20), dp(12)); setBackgroundColor(color(R.attr.routineSurface)) }
         root.addView(footer)
-        if (meal != null) editor(meal) else diary()
+        if (pendingReviewId != null && meal != null) photoReview(meal) else if (meal != null) editor(meal) else diary()
         setContentView(root)
         contentScroll?.post { contentScroll?.scrollTo(0, oldY) }
     }
@@ -255,11 +281,18 @@ class MealActivity : AppCompatActivity() {
             val state = if (saved) "약 ${kcal(MealStore.total(p))} kcal" else "확인 전 · 임시 저장"
             val syncState = if (sync.isConfigured && meal.dirty) "PC 동기화 대기" else "앱에 저장됨"
             card().apply {
-                if (p.getString("photo").isNotEmpty()) addView(photoView(p.getString("photo"), true).apply {
-                    setOnClickListener { if (!busy) { activeId = meal.id; message = ""; render() } }
-                }, LinearLayout.LayoutParams(-1, dp(160)))
-                addView(makeAction("${p.getString("title")} · $state") { activeId = meal.id; message = ""; render() }, LinearLayout.LayoutParams(-1, -2))
-                addView(text("음식 ${p.getJSONArray("items").length()}개 · ${if (saved) syncState else "임시 저장 · 합계 제외"}", 12f, true))
+                val row = LinearLayout(this@MealActivity).apply { gravity = Gravity.CENTER_VERTICAL }
+                if (p.getString("photo").isNotEmpty()) row.addView(photoView(p.getString("photo"), true),
+                    LinearLayout.LayoutParams(dp(80), dp(80)).apply { marginEnd = dp(12) })
+                val details = column().apply {
+                    addView(text(p.getString("title"), 18f).apply { setTypeface(typeface, Typeface.BOLD) })
+                    addView(text("음식 ${p.getJSONArray("items").length()}개 · $state", 14f))
+                    addView(text(if (saved) syncState else "임시 저장 · 합계 제외", 12f, true))
+                }
+                row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(control("next", "${p.getString("title")} 식사 수정") { activeId = meal.id; message = ""; render() })
+                addView(row)
+                addView(quietAction("식사 수정") { activeId = meal.id; message = ""; render() }.apply { gravity=Gravity.END or Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(-1, -2))
             }
         }
         action("식사 추가", true, footer) { activeId = store.create(day); message = ""; render() }
@@ -288,13 +321,11 @@ class MealActivity : AppCompatActivity() {
         val items = p.getJSONArray("items")
         val hasFoods = items.length() > 0
         val photo = p.getString("photo")
-        action("${dateName(p.getString("date"))} · 날짜 변경") { chooseDate(meal.id) }
-        if (!hasFoods) body.addView(text("식사 이름", 12f, true))
-        body.addView(makeAction(p.getString("title")) { editTitle(meal.id) }.apply { contentDescription = "식사 이름 변경, ${p.getString("title")}" }, LinearLayout.LayoutParams(-1, -2))
+        mealMetadata(meal)
         if (photo.isNotEmpty()) {
             if (!hasFoods || meal.id in expandedPhotos) {
                 body.addView(photoView(photo), LinearLayout.LayoutParams(-1, dp(if (hasFoods) 180 else 220)).apply { topMargin = dp(12) })
-                action("사진 바꾸기") { choosePhoto() }
+                body.addView(quietAction("사진 바꾸기") { choosePhoto() },LinearLayout.LayoutParams(-1,-2))
             }
             if (hasFoods) action(if (meal.id in expandedPhotos) "사진 접기" else "식사 사진 보기") {
                 if (!expandedPhotos.add(meal.id)) expandedPhotos.remove(meal.id)
@@ -335,10 +366,11 @@ class MealActivity : AppCompatActivity() {
             footer.addView(text("사진 속 중량·조리법은 추정하므로 확인해 주세요.", 12f, true))
             action("확인하고 식사 저장", true, footer) { confirmSave(meal.id) }
         } else if (photo.isNotEmpty()) {
-            body.addView(text("분석에는 PC 서버와 인터넷 연결이 필요해요. 결과의 메뉴와 양을 직접 확인해 주세요.", 13f, true))
-            if (!sync.isConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
-            action("음식 직접 입력") { editFood(meal.id, null) }
-            action("메뉴·칼로리 분석", true, footer) { confirmAnalysis(meal.id, false) }
+            heading("아직 음식이 없어요")
+            body.addView(text("음식을 직접 입력하거나 사진에서 분석해 보세요. 분석에는 PC 연결이 필요해요.", 14f, true))
+            action("음식 직접 입력", true, footer) { editFood(meal.id, null) }
+            body.addView(quietAction("메뉴·칼로리 분석") { confirmAnalysis(meal.id,false) },LinearLayout.LayoutParams(-1,-2))
+            if (!sync.isConfigured) body.addView(quietAction("PC 연결 설정") { startActivity(Intent(this,PcConnectionActivity::class.java)) },LinearLayout.LayoutParams(-1,-2))
         } else {
             action("사진 촬영", true, footer) { takePhoto() }
             val alternatives = LinearLayout(this)
@@ -348,7 +380,7 @@ class MealActivity : AppCompatActivity() {
         }
         // Photo-only drafts already have connection/direct-entry actions and a confirmed analysis button.
         if (taskFailed && failedAnalysisId == meal.id && hasFoods) {
-            if (!sync.isConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
+            if (!sync.isConfigured) body.addView(quietAction("PC 연결 설정") { startActivity(Intent(this,PcConnectionActivity::class.java)) },LinearLayout.LayoutParams(-1,-2))
             if (photo.isNotEmpty()) action("분석 다시 시도 · 전송 확인") { confirmAnalysis(meal.id, false) }
             action("분석 대신 음식 직접 입력") { editFood(meal.id, null) }
         }
@@ -513,10 +545,29 @@ class MealActivity : AppCompatActivity() {
                 MealPhotos.prepare(this@MealActivity, uri)
             }
             val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
-            store.save(id, payload.put("photo", encoded).put("confirmed", false).put("items", JSONArray()).put("note", ""), newPhoto = true)
+            if (activeId != id) return@task "사진 선택을 취소했어요."
+            withContext(Dispatchers.IO) { reviewPhotoFile.writeText(encoded) }
+            pendingReviewId = id
             cameraFile.delete()
-            "사진을 앱에 보관했습니다. 메뉴를 분석하거나 직접 입력해 주세요."
+            "사진을 확인한 뒤 사용해 주세요. 기존 음식은 아직 바뀌지 않았어요."
         }
+    }
+    private fun photoReview(meal: Meal) {
+        mealMetadata(meal,false)
+        body.addView(photoView(reviewPhotoFile.readText()), LinearLayout.LayoutParams(-1, dp(260)).apply { topMargin = dp(16) })
+        val choices = LinearLayout(this)
+        choices.addView(quietAction("다시 촬영") { takePhoto() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        choices.addView(quietAction("다른 사진") { gallery.launch(arrayOf("image/*")) }, LinearLayout.LayoutParams(0, -2, 1f))
+        body.addView(choices, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        body.addView(text("음식과 양이 잘 보이는지 확인해 주세요. 사진을 사용하면 기존 분석 내용은 초기화돼요.", 14f, true))
+        action("이 사진 사용", true, footer) {
+            val current = store.get(meal.id)?.payload
+            if (current == null) { pendingReviewId = null; render(); return@action }
+            store.save(meal.id, current.put("photo", reviewPhotoFile.readText()).put("confirmed", false)
+                .put("items", JSONArray()).put("note", ""), newPhoto = true)
+            pendingReviewId = null; reviewPhotoFile.delete(); message = "사진을 앱에 보관했어요. 음식을 직접 입력하거나 분석할 수 있어요."; render()
+        }
+        action("취소", false, footer) { pendingReviewId = null; reviewPhotoFile.delete(); message = ""; render() }
     }
     private fun confirmAnalysis(id: String, fresh: Boolean) {
         MaterialAlertDialogBuilder(this).setTitle(if (fresh) "새 분석 요청" else "식사 사진 분석")

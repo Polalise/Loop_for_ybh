@@ -21,32 +21,49 @@ package org.isoron.uhabits.activities.habits.show.views
 import android.content.Context
 import android.content.res.Resources
 import android.util.AttributeSet
-import android.view.LayoutInflater
+import android.graphics.Typeface
+import android.view.View
 import android.widget.LinearLayout
-import org.isoron.platform.gui.toInt
+import android.widget.ProgressBar
+import com.google.android.material.button.MaterialButton
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.ShowcaseScreen as Ui
 import org.isoron.uhabits.core.ui.screens.habits.show.views.TargetCardState
-import org.isoron.uhabits.databinding.ShowHabitTargetBinding
+import org.isoron.uhabits.utils.sres
+import java.text.NumberFormat
 
-class TargetCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
-    private val binding = ShowHabitTargetBinding.inflate(LayoutInflater.from(context), this)
-    fun setState(state: TargetCardState) {
-        val androidColor = state.theme.color(state.color).toInt()
-        binding.targetChart.setValues(state.values)
-        binding.targetChart.setTargets(state.targets)
-        binding.targetChart.setLabels(state.intervals.map { intervalToLabel(resources, it) })
-        binding.title.setTextColor(androidColor)
-        binding.targetChart.setColor(androidColor)
-        postInvalidate()
+class TargetCardView(context:Context,attrs:AttributeSet):LinearLayout(context,attrs) {
+    val periodDetails=LinearLayout(context).apply {
+        orientation=VERTICAL;setPadding(Ui.dp(context,16),Ui.dp(context,12),Ui.dp(context,16),Ui.dp(context,12));background=Ui.shape(context,R.attr.routineSurface)
     }
+    private var unit=""
+    private var hasToday=true
+    fun setRecordContext(unit:String,hasToday:Boolean) { this.unit=unit;this.hasToday=hasToday }
+    fun setState(state:TargetCardState) {
+        orientation=VERTICAL;removeAllViews();periodDetails.removeAllViews()
+        if(state.values.isEmpty()) { addView(Ui.text(context,"아직 수치 기록이 없어요",16f,true));return }
+        fun number(value:Double)=NumberFormat.getNumberInstance().apply { maximumFractionDigits=1 }.format(value)
+        val period=intervalToLabel(resources,state.intervals.first())
+        val recorded=state.intervals.first()!=1 || hasToday
+        addView(Ui.text(context,"$period 합계",18f).apply { setTypeface(typeface,Typeface.BOLD) })
+        addView(Ui.text(context,if(recorded) "${number(state.values.first())} $unit" else "아직 기록이 없어요",if(recorded)28f else 18f).apply {
+            setTypeface(typeface,Typeface.BOLD);setPadding(0,Ui.dp(context,10),0,Ui.dp(context,6))
+        })
+        addView(Ui.text(context,"목표 ${number(state.targets.first())} $unit",14f,true))
+        addView(ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal).apply {
+            max=1000;progress=if(state.targets.first()>0)(state.values.first()/state.targets.first()*1000).toInt().coerceIn(0,1000) else 0
+            progressTintList=android.content.res.ColorStateList.valueOf(sres.getColor(R.attr.routinePrimary))
+        },LayoutParams(-1,Ui.dp(context,6)).apply { topMargin=Ui.dp(context,12) })
+        val details=periodDetails
+        details.addView(Ui.text(context,"기간별 목표와 합계",18f).apply { setTypeface(typeface,Typeface.BOLD) })
+        state.values.indices.drop(1).forEach { i ->
+            details.addView(Ui.text(context,"${intervalToLabel(resources,state.intervals[i])} · ${number(state.values[i])} / ${number(state.targets[i])} $unit",14f).apply {setPadding(0,Ui.dp(context,8),0,Ui.dp(context,8))})
+        }
 
+    }
     companion object {
-        fun intervalToLabel(resources: Resources, interval: Int) = when (interval) {
-            1 -> resources.getString(R.string.today)
-            7 -> resources.getString(R.string.week)
-            30 -> resources.getString(R.string.month)
-            91 -> resources.getString(R.string.quarter)
-            else -> resources.getString(R.string.year)
+        fun intervalToLabel(resources:Resources,interval:Int)=when(interval) {
+            1->resources.getString(R.string.today);7->resources.getString(R.string.week);30->resources.getString(R.string.month);91->resources.getString(R.string.quarter);else->resources.getString(R.string.year)
         }
     }
 }

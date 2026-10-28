@@ -20,73 +20,37 @@ package org.isoron.uhabits.activities.habits.show.views
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.graphics.Typeface
 import android.widget.LinearLayout
-import org.isoron.platform.gui.toInt
+import android.widget.ProgressBar
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.ShowcaseScreen as Ui
 import org.isoron.uhabits.core.ui.screens.habits.show.views.OverviewCardState
-import org.isoron.uhabits.databinding.ShowHabitOverviewBinding
-import org.isoron.uhabits.utils.StyledResources
-import kotlin.math.abs
+import org.isoron.uhabits.utils.sres
 
-class OverviewCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
-
-    private val binding = ShowHabitOverviewBinding.inflate(LayoutInflater.from(context), this)
-    private val overviewColumns = (0 until binding.llOverview.childCount).map { binding.llOverview.getChildAt(it) }
-    private var compactOverview: Boolean? = null
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val density = resources.displayMetrics.density
-        val availableWidth = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-        val compact = resources.configuration.fontScale > 1.15f || availableWidth / density < 300f
-        if (compactOverview != compact) {
-            compactOverview = compact
-            overviewColumns.forEach { (it.parent as? ViewGroup)?.removeView(it) }
-            binding.llOverview.removeAllViews()
-            if (compact) {
-                binding.llOverview.addView(overviewColumns[0], LayoutParams((48 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_VERTICAL })
-                val statistics = LinearLayout(context).apply { orientation = VERTICAL }
-                overviewColumns.drop(1).chunked(2).forEach { pair ->
-                    val row = LinearLayout(context).apply { orientation = HORIZONTAL; isBaselineAligned = false }
-                    pair.forEach { column -> row.addView(column, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)) }
-                    statistics.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = (8 * density).toInt() })
-                }
-                binding.llOverview.addView(statistics, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            } else {
-                overviewColumns.forEachIndexed { index, column ->
-                    binding.llOverview.addView(column, LayoutParams(0, LayoutParams.WRAP_CONTENT, if (index == 0) 5f else 4f))
-                }
-            }
-        }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+class OverviewCardView(context: Context, attrs: AttributeSet) : LinearLayout(context,attrs) {
+    private val score=Ui.text(context,"",28f).apply { setTypeface(typeface,Typeface.BOLD) }
+    private val total=Ui.text(context,"",15f)
+    private val difference=Ui.text(context,"",13f,true)
+    private val rail=ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal).apply {
+        max=1000;progressTintList=android.content.res.ColorStateList.valueOf(sres.getColor(R.attr.routinePrimary))
+        progressBackgroundTintList=android.content.res.ColorStateList.valueOf(sres.getColor(R.attr.routineCompleted))
     }
-
-    private fun formatPercentageDiff(percentageDiff: Float): String {
-        return String.format(
-            "%s%.0f%%",
-            if (percentageDiff >= 0) "+" else "\u2212",
-            abs(percentageDiff) * 100
-        )
+    init {
+        orientation=VERTICAL
+        addView(Ui.text(context,"기록 요약",18f).apply { setTypeface(typeface,Typeface.BOLD) })
+        val row=LinearLayout(context).apply { gravity=android.view.Gravity.CENTER_VERTICAL }
+        row.addView(score,LayoutParams(0,-2,1f));row.addView(total)
+        addView(row,LayoutParams(-1,-2).apply { topMargin=Ui.dp(context,12);bottomMargin=Ui.dp(context,8) })
+        addView(rail,LayoutParams(-1,Ui.dp(context,6)))
+        addView(difference,LayoutParams(-1,-2).apply { topMargin=Ui.dp(context,10) })
     }
-
-    fun setState(state: OverviewCardState) {
-        val androidColor = state.theme.color(state.color).toInt()
-        val res = StyledResources(context)
-        val inactiveColor = res.getColor(R.attr.contrast60)
-        binding.monthDiffLabel.setTextColor(if (state.scoreMonthDiff >= 0) androidColor else inactiveColor)
-        binding.monthDiffLabel.text = formatPercentageDiff(state.scoreMonthDiff)
-        binding.scoreLabel.setTextColor(androidColor)
-        binding.scoreLabel.text = String.format("%.0f%%", state.scoreToday * 100)
-        binding.scoreRing.setColor(androidColor)
-        binding.scoreRing.setPercentage(state.scoreToday)
-
-        binding.title.setTextColor(androidColor)
-        binding.totalCountLabel.setTextColor(androidColor)
-        binding.totalCountLabel.text = state.totalCount.toString()
-        binding.yearDiffLabel.setTextColor(if (state.scoreYearDiff >= 0) androidColor else inactiveColor)
-        binding.yearDiffLabel.text = formatPercentageDiff(state.scoreYearDiff)
-        postInvalidate()
+    fun setState(state:OverviewCardState) {
+        score.text="습관 점수 ${"%.0f".format(state.scoreToday*100)}%"
+        score.setTextColor(sres.getColor(R.attr.routinePrimary))
+        total.text="완료 기록 ${state.totalCount}일"
+        rail.progress=(state.scoreToday*1000).toInt().coerceIn(0,1000)
+        fun delta(value:Float)="%+.0f%%p".format(value*100)
+        difference.text="30일 변화 ${delta(state.scoreMonthDiff)} · 365일 변화 ${delta(state.scoreYearDiff)}"
     }
 }

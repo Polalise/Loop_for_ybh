@@ -1,286 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
-  ~
-  ~ This file is part of Loop Habit Tracker.
-  ~
-  ~ Loop Habit Tracker is free software: you can redistribute it and/or modify
-  ~ it under the terms of the GNU General Public License as published by the
-  ~ Free Software Foundation, either version 3 of the License, or (at your
-  ~ option) any later version.
-  ~
-  ~ Loop Habit Tracker is distributed in the hope that it will be useful, but
-  ~ WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
-  ~ or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
-  ~ more details.
-  ~
-  ~ You should have received a copy of the GNU General Public License along
-  ~ with this program. If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/routineBackground"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical"
-    tools:context=".activities.habits.edit.EditHabitActivity">
-
-    <com.google.android.material.appbar.AppBarLayout
-        app:elevation="0dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/routineBackground"
-            android:elevation="0dp"
-            android:gravity="end"
-            android:minHeight="?attr/actionBarSize"
-            android:theme="@style/ShowcaseToolbarOverlay"
-            app:title="@string/create_habit"
-            app:titleTextColor="?attr/routineText">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonSave"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginEnd="16dp"
-                android:text="@string/save"
-                android:textColor="?attr/routinePrimary"
-                app:rippleColor="@color/white"
-                app:strokeColor="@color/white" />
-        </androidx.appcompat.widget.Toolbar>
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:background="?attr/routineBackground">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="16dp"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp">
-
-            <!-- Title and color -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false">
-
-                <!-- Habit Title -->
-                <FrameLayout
-                    style="@style/FormOuterBox"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1">
-                    <LinearLayout style="@style/FormInnerBox">
-                        <TextView
-                            style="@style/FormLabel"
-                            android:labelFor="@id/nameInput"
-                            android:text="@string/name" />
-                        <EditText
-                            android:id="@+id/nameInput"
-                            style="@style/FormInput"
-                            android:maxLines="2"
-                            android:maxLength="50"
-                            android:inputType="textCapSentences|textMultiLine"
-                            android:hint="@string/yes_or_no_short_example"
-                            />
-                    </LinearLayout>
-                </FrameLayout>
-
-                <!-- Habit Color -->
-                <FrameLayout
-                    style="@style/FormOuterBox"
-                    android:layout_width="80dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_height="match_parent">
-                    <LinearLayout style="@style/FormInnerBox">
-                        <TextView
-                            style="@style/FormLabel"
-                            android:text="@string/color" />
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/colorButton"
-                            android:minWidth="48dp"
-                            android:minHeight="48dp"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginTop="8dp"
-                            android:layout_marginEnd="12dp"
-                            android:layout_marginBottom="8dp"
-                            android:backgroundTint="#E23673" />
-
-                    </LinearLayout>
-                </FrameLayout>
+<!-- Copyright (C) 2016-2025 Alinson Santos Xavier. SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/routineBackground" android:fitsSystemWindows="true" android:orientation="vertical" tools:context=".activities.habits.edit.EditHabitActivity">
+  <com.google.android.material.appbar.AppBarLayout app:elevation="0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/routineBackground" android:elevation="0dp" android:gravity="end" android:minHeight="?attr/actionBarSize" android:theme="@style/ShowcaseToolbarOverlay" app:title="@string/create_habit" app:titleTextColor="?attr/routineText">
+      </androidx.appcompat.widget.Toolbar>
+  </com.google.android.material.appbar.AppBarLayout>
+  <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" app:layout_behavior="@string/appbar_scrolling_view_behavior" android:background="?attr/routineBackground">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+      <LinearLayout android:id="@+id/formIntro" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp" />
+      <LinearLayout style="@style/RecordFormGroup">
+        <TextView style="@style/RecordFormHeading" android:text="기본 정보" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+          <FrameLayout style="@style/RecordFormOuter" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <LinearLayout style="@style/RecordFormInner">
+              <TextView style="@style/RecordFormLabel" android:labelFor="@id/nameInput" android:text="@string/name" />
+              <org.isoron.uhabits.activities.common.views.InlineErrorEditText android:id="@+id/nameInput" style="@style/RecordFormInput" android:maxLines="3" android:maxLength="50" android:inputType="textCapSentences|textMultiLine" android:hint="@string/yes_or_no_short_example" />
             </LinearLayout>
-
-            <!-- Habit Question -->
-            <FrameLayout style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/questionInput"
-                        android:text="@string/question" />
-                    <EditText
-                        android:id="@+id/questionInput"
-                        style="@style/FormInput"
-                        android:inputType="textCapSentences|textMultiLine"
-                        android:hint="@string/example_question_boolean"
-                         />
-                </LinearLayout>
-            </FrameLayout>
-
-            <!-- Frequency -->
-            <FrameLayout
-                android:id="@+id/frequencyOuterBox"
-                style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/boolean_frequency_picker"
-                        android:text="@string/frequency" />
-                    <TextView
-                        style="@style/FormDropdown"
-                        android:id="@+id/boolean_frequency_picker"
-                        android:text="@string/every_day" />
-                </LinearLayout>
-            </FrameLayout>
-
-            <!-- Target value, unit and frequency -->
-            <FrameLayout
-                android:id="@+id/unitOuterBox"
-                style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/unitInput"
-                        android:text="@string/unit" />
-                    <EditText
-                        style="@style/FormInput"
-                        android:id="@+id/unitInput"
-                        android:maxLines="1"
-                        android:ems="10"
-                        android:hint="@string/measurable_units_example"/>
-                </LinearLayout>
-            </FrameLayout>
-
-            <LinearLayout
-                android:id="@+id/targetOuterBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false">
-                <FrameLayout
-                    style="@style/FormOuterBox"
-                    android:layout_width="0dp"
-                    android:layout_weight="1">
-                    <LinearLayout style="@style/FormInnerBox">
-                        <TextView
-                            style="@style/FormLabel"
-                            android:labelFor="@id/targetInput"
-                            android:text="@string/target" />
-                        <EditText
-                            style="@style/FormInput"
-                            android:id="@+id/targetInput"
-                            android:maxLines="1"
-                            android:inputType="numberDecimal"
-                            android:hint="@string/example_target"/>
-                    </LinearLayout>
-                </FrameLayout>
-                <FrameLayout
-                    style="@style/FormOuterBox"
-                    android:layout_width="0dp"
-                    android:layout_weight="1">
-                    <LinearLayout style="@style/FormInnerBox">
-                        <TextView
-                            style="@style/FormLabel"
-                            android:labelFor="@id/numericalFrequencyPicker"
-                            android:text="@string/frequency" />
-                        <TextView
-                            style="@style/FormDropdown"
-                            android:id="@+id/numericalFrequencyPicker"
-                            android:text="@string/every_week"
-                            android:textColor="?attr/contrast100"
-                            />
-                    </LinearLayout>
-                </FrameLayout>
+          </FrameLayout>
+          <FrameLayout style="@style/RecordFormOuter" android:layout_width="80dp" android:layout_marginStart="8dp" android:layout_height="wrap_content">
+            <LinearLayout style="@style/RecordFormInner">
+              <TextView style="@style/RecordFormLabel" android:text="@string/color" />
+              <androidx.appcompat.widget.AppCompatButton android:id="@+id/colorButton" android:minWidth="48dp" android:minHeight="48dp" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginStart="12dp" android:layout_marginTop="8dp" android:layout_marginEnd="12dp" android:layout_marginBottom="8dp" android:backgroundTint="#E23673" />
             </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/targetTypeOuterBox"
-                style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/targetTypePicker"
-                        android:text="@string/target_type" />
-                    <TextView
-                        style="@style/FormDropdown"
-                        android:id="@+id/targetTypePicker"
-                        android:textColor="?attr/contrast100"
-                        />
-                </LinearLayout>
-            </FrameLayout>
-
-
-            <!-- Reminder -->
-            <FrameLayout style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/reminderTimePicker"
-                        android:text="@string/reminder" />
-
-                    <TextView
-                        style="@style/FormDropdown"
-                        android:id="@+id/reminderTimePicker"
-                        android:text="@string/reminder_off" />
-
-                    <View
-                        style="@style/FormDivider"
-                        android:id="@+id/reminderDivider"/>
-
-                    <TextView
-                        style="@style/FormDropdown"
-                        android:id="@+id/reminderDatePicker"
-                        android:text="" />
-                </LinearLayout>
-            </FrameLayout>
-
-
-            <!-- Notes -->
-            <FrameLayout style="@style/FormOuterBox">
-                <LinearLayout style="@style/FormInnerBox">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:labelFor="@id/notesInput"
-                        android:text="@string/notes" />
-
-                    <EditText
-                        android:id="@+id/notesInput"
-                        style="@style/FormInput"
-                        android:inputType="textCapSentences|textMultiLine"
-                        android:hint="@string/example_notes" />
-                </LinearLayout>
-            </FrameLayout>
+          </FrameLayout>
         </LinearLayout>
-    </ScrollView>
-
+        <FrameLayout style="@style/RecordFormOuter">
+          <LinearLayout style="@style/RecordFormInner">
+            <TextView style="@style/RecordFormLabel" android:labelFor="@id/questionInput" android:text="@string/question" />
+            <EditText android:id="@+id/questionInput" style="@style/RecordFormInput" android:inputType="textCapSentences|textMultiLine" android:hint="@string/example_question_boolean" />
+          </LinearLayout>
+        </FrameLayout>
+      </LinearLayout>
+      <LinearLayout style="@style/RecordFormGroup">
+        <TextView style="@style/RecordFormHeading" android:text="반복과 목표" android:layout_marginTop="12dp" />
+        <FrameLayout android:id="@+id/frequencyOuterBox" style="@style/RecordFormOuter">
+          <LinearLayout style="@style/RecordFormInner">
+            <TextView style="@style/RecordFormLabel" android:labelFor="@id/boolean_frequency_picker" android:text="@string/frequency" />
+            <TextView style="@style/RecordFormDropdown" android:id="@+id/boolean_frequency_picker" android:text="@string/every_day" />
+          </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/targetOuterBox" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+          <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
+            <FrameLayout style="@style/RecordFormOuter" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp">
+              <LinearLayout style="@style/RecordFormInner">
+                <TextView style="@style/RecordFormLabel" android:labelFor="@id/targetInput" android:text="@string/target" />
+                <org.isoron.uhabits.activities.common.views.InlineErrorEditText style="@style/RecordFormInput" android:id="@+id/targetInput" android:maxLines="1" android:inputType="numberDecimal" android:hint="@string/example_target" />
+              </LinearLayout>
+            </FrameLayout>
+            <FrameLayout android:id="@+id/unitOuterBox" style="@style/RecordFormOuter" android:layout_width="0dp" android:layout_weight="1">
+              <LinearLayout style="@style/RecordFormInner">
+                <TextView style="@style/RecordFormLabel" android:labelFor="@id/unitInput" android:text="@string/unit" />
+                <EditText style="@style/RecordFormInput" android:id="@+id/unitInput" android:maxLines="1" android:ems="10" android:hint="@string/measurable_units_example" />
+              </LinearLayout>
+            </FrameLayout>
+          </LinearLayout>
+          <FrameLayout style="@style/RecordFormOuter" android:layout_width="match_parent">
+            <LinearLayout style="@style/RecordFormInner">
+              <TextView style="@style/RecordFormLabel" android:labelFor="@id/numericalFrequencyPicker" android:text="@string/frequency" />
+              <TextView style="@style/RecordFormDropdown" android:id="@+id/numericalFrequencyPicker" android:text="@string/every_week" android:textColor="?attr/contrast100" />
+            </LinearLayout>
+          </FrameLayout>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/targetTypeOuterBox" style="@style/RecordFormOuter">
+          <LinearLayout style="@style/RecordFormInner">
+            <TextView style="@style/RecordFormLabel" android:labelFor="@id/targetTypePicker" android:text="@string/target_type" />
+            <TextView style="@style/RecordFormDropdown" android:id="@+id/targetTypePicker" android:textColor="?attr/contrast100" />
+          </LinearLayout>
+        </FrameLayout>
+      </LinearLayout>
+      <LinearLayout style="@style/RecordFormGroup">
+        <TextView style="@style/RecordFormHeading" android:text="알림과 메모" android:layout_marginTop="12dp" />
+        <FrameLayout style="@style/RecordFormOuter">
+          <LinearLayout style="@style/RecordFormInner">
+            <TextView style="@style/RecordFormLabel" android:labelFor="@id/reminderTimePicker" android:text="@string/reminder" />
+            <TextView style="@style/RecordFormDropdown" android:id="@+id/reminderTimePicker" android:text="@string/reminder_off" />
+            <View style="@style/FormDivider" android:id="@+id/reminderDivider" />
+            <TextView style="@style/RecordFormDropdown" android:id="@+id/reminderDatePicker" android:text="" />
+          </LinearLayout>
+        </FrameLayout>
+        <FrameLayout style="@style/RecordFormOuter">
+          <LinearLayout style="@style/RecordFormInner">
+            <TextView style="@style/RecordFormLabel" android:labelFor="@id/notesInput" android:text="@string/notes" />
+            <EditText android:id="@+id/notesInput" android:minLines="3" android:gravity="top|start" style="@style/RecordFormInput" android:inputType="textCapSentences|textMultiLine" android:hint="@string/example_notes" />
+          </LinearLayout>
+        </FrameLayout>
+      </LinearLayout>
+    </LinearLayout>
+  </ScrollView>
+  <com.google.android.material.button.MaterialButton android:id="@+id/buttonSave" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:layout_marginHorizontal="20dp" android:layout_marginBottom="8dp" android:text="저장" android:textAllCaps="false" android:textColor="?attr/routineOnPrimary" app:backgroundTint="?attr/routinePrimary" app:cornerRadius="12dp" />
 </LinearLayout>

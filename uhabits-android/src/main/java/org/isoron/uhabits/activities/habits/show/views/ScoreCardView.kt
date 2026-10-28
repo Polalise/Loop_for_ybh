@@ -32,14 +32,17 @@ import org.isoron.uhabits.databinding.ShowHabitScoreBinding
 class ScoreCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
     private var binding = ShowHabitScoreBinding.inflate(LayoutInflater.from(context), this)
 
+    fun setCurrentScore(score: Float) {
+        binding.currentScore.text = "오늘 점수 ${"%.0f".format(score * 100)}%"
+    }
+
     fun setState(state: ScoreCardState) {
-        val androidColor = state.theme.color(state.color).toInt()
-        binding.title.setTextColor(androidColor)
+        orientation = VERTICAL
+        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
         binding.spinner.setSelection(state.spinnerPosition)
-        binding.scoreView.setScores(state.scores)
-        binding.scoreView.reset()
-        binding.scoreView.setBucketSize(state.bucketSize)
-        binding.scoreView.setColor(androidColor)
+        binding.scoreView.bind(state.scores.map { CompactRecordChart.Point(it.date,it.value) }, true)
+        binding.chartScroll.post { binding.chartScroll.fullScroll(android.view.View.FOCUS_RIGHT) }
+
     }
 
     fun setListener(presenter: ScoreCardPresenter) {

@@ -1,0 +1,40 @@
+<resources>
+    <style name="RecordFormGroup">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item><item name="android:padding">12dp</item>
+        <item name="android:layout_marginBottom">12dp</item><item name="android:background">@drawable/bg_screen_surface</item>
+    </style>
+    <style name="RecordFormHeading">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?attr/routineText</item><item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item><item name="android:paddingBottom">8dp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="RecordFormLabel" parent="FormLabel">
+        <item name="android:textColor">?attr/routineMuted</item><item name="android:textSize">13sp</item>
+        <item name="android:background">@null</item><item name="android:paddingTop">4dp</item><item name="android:paddingBottom">4dp</item><item name="android:layout_marginTop">0dp</item><item name="android:layout_marginStart">0dp</item>
+    </style>
+    <style name="RecordFormInput" parent="FormInput">
+        <item name="android:background">@drawable/bg_screen_input</item><item name="android:padding">12dp</item>
+        <item name="android:textSize">16sp</item><item name="android:minHeight">48dp</item>
+        <item name="android:textColor">?attr/routineText</item><item name="android:textColorHint">?attr/routineMuted</item>
+    </style>
+    <style name="RecordFormDropdown" parent="RecordFormInput">
+        <item name="android:drawableEnd">@drawable/ic_showcase_chevron_down</item>
+        <item name="android:clickable">true</item><item name="android:focusable">true</item>
+    </style>
+    <style name="RecordStatsHeading" parent="RecordFormHeading"><item name="android:paddingBottom">0dp</item><item name="android:layout_height">48dp</item><item name="android:gravity">center_vertical</item></style>
+    <style name="RecordStatsCard" parent="Card">
+        <item name="android:layout_marginLeft">0dp</item><item name="android:layout_marginRight">0dp</item><item name="android:layout_marginStart">0dp</item><item name="android:layout_marginEnd">0dp</item>
+        <item name="android:layout_marginBottom">12dp</item><item name="android:background">@drawable/bg_screen_surface</item>
+        <item name="android:elevation">0dp</item><item name="android:padding">16dp</item>
+    </style>
+    <style name="RecordFormOuter" parent="FormOuterBox"><item name="android:layout_marginBottom">8dp</item><item name="android:paddingBottom">0dp</item><item name="android:background">@null</item></style>
+    <style name="RecordFormInner" parent="FormInnerBox"><item name="android:background">@null</item><item name="android:layout_height">wrap_content</item></style>
+    <style name="RecordLibraryTheme"><item name="colorControlNormal">?attr/routineText</item><item name="android:textColorPrimary">?attr/routineText</item><item name="actionModeBackground">?attr/routineCompleted</item><item name="actionModeStyle">@style/RecordSelectionBar</item></style>
+    <style name="RecordSelectionBar" parent="Widget.AppCompat.ActionMode"><item name="background">?attr/routineCompleted</item><item name="titleTextStyle">@style/RecordSelectionTitle</item></style>
+    <style name="RecordSelectionTitle" parent="TextAppearance.AppCompat.Widget.ActionMode.Title"><item name="android:textColor">?attr/routineText</item><item name="android:textSize">20sp</item></style>
+    <style name="MealReviewGroundLight"><item name="routineBackground">#F2FBF9</item></style>
+    <style name="MealReviewGroundDark"><item name="routineBackground">#122624</item><item name="routineSurface">#18312D</item></style>
+    <style name="MealReviewGroundBlack" parent="MealReviewGroundDark"><item name="routineBackground">#000000</item></style>
+</resources>

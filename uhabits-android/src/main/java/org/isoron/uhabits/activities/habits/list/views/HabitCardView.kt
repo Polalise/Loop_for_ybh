@@ -128,13 +128,15 @@ class HabitCardView(
     private var innerFrame: LinearLayout
     private var label: TextView
     private var scoreRing: RingView
+    private lateinit var categoryIcon: android.widget.ImageView
+    private lateinit var selectionMarker: org.isoron.uhabits.activities.today.RoutineIcon
 
     private var currentToggleTaskId = 0
 
     init {
         scoreRing = RingView(context).apply {
             val thickness = dp(3f)
-            val margin = dp(8f).toInt()
+            val margin = dp(20f).toInt()
             val ringSize = dp(15f).toInt()
             layoutParams = LinearLayout.LayoutParams(ringSize, ringSize).apply {
                 setMargins(margin, 0, margin, 0)
@@ -144,7 +146,10 @@ class HabitCardView(
         }
 
         label = TextView(context).apply {
-            maxLines = 2
+            maxLines = 3
+            textSize = 16f
+            setTypeface(typeface,android.graphics.Typeface.BOLD)
+            setPadding(0, dp(10f).toInt(), dp(8f).toInt(), dp(10f).toInt())
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
             if (SDK_INT >= Build.VERSION_CODES.Q) {
@@ -183,13 +188,20 @@ class HabitCardView(
             }
         }
 
+        selectionMarker = org.isoron.uhabits.activities.today.RoutineIcon(context, "check").apply {
+            value = org.isoron.uhabits.core.models.Entry.YES_MANUAL; visibility = GONE
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        categoryIcon=android.widget.ImageView(context).apply { scaleType=android.widget.ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO }
         innerFrame = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-            elevation = dp(1f)
+            elevation = 0f
+            minimumHeight = dp(80f).toInt()
 
-            addView(scoreRing)
+            addView(selectionMarker,LinearLayout.LayoutParams(dp(28f).toInt(),dp(48f).toInt()))
+            addView(categoryIcon,LinearLayout.LayoutParams(dp(48f).toInt(),dp(48f).toInt()).apply { leftMargin=dp(8f).toInt();rightMargin=dp(8f).toInt() })
             addView(label)
             addView(checkmarkPanel)
             addView(numberPanel)
@@ -202,9 +214,10 @@ class HabitCardView(
 
         clipToPadding = false
         layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        val margin = dp(3f).toInt()
+        val margin = dp(20f).toInt()
         setPadding(margin, 0, margin, margin)
         addView(innerFrame)
+        updateBackground(false)
     }
 
     override fun onModelChange() {
@@ -272,9 +285,19 @@ class HabitCardView(
         }
 
         val c = getActiveColor(h)
+        val application=context.applicationContext as? org.isoron.uhabits.HabitsApplication
+        val database=(application?.component?.modelFactory as? org.isoron.uhabits.core.models.sqlite.SQLModelFactory)?.database
+        val category=database?.let { org.isoron.uhabits.core.database.RoutineRepository(it).categoryFor(h.uuid!!) }
+        val categoryName=when(category){"exercise"->"운동";"food"->"식단";"life"->"생활";"project"->"프로젝트";else->"미분류"}
+        categoryIcon.setImageResource(when(category){"exercise"->R.drawable.ic_showcase_exercise;"food","life"->R.drawable.ic_showcase_lifestyle;"project"->R.drawable.ic_showcase_project;else->R.drawable.ill_showcase_records})
         label.apply {
-            text = h.name
-            setTextColor(c)
+            val detail = categoryName + " · " + if (h.isNumerical) "목표 ${h.targetValue.toFloat()} ${h.unit}" else when (h.frequency.denominator) { 1 -> "매일 기록"; else -> "${h.frequency.denominator}일 중 ${h.frequency.numerator}회" }
+            text = android.text.SpannableString("${h.name}\n$detail").apply {
+                setSpan(android.text.style.RelativeSizeSpan(.8f), h.name.length + 1, length, 0)
+                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.NORMAL),h.name.length+1,length,0)
+                setSpan(android.text.style.ForegroundColorSpan(sres.getColor(R.attr.routineMuted)), h.name.length + 1, length, 0)
+            }
+            setTextColor(sres.getColor(R.attr.routineText))
         }
         scoreRing.apply {
             setColor(c)
@@ -307,11 +330,14 @@ class HabitCardView(
     }
 
     private fun updateBackground(isSelected: Boolean) {
-        val background = when (isSelected) {
-            true -> R.drawable.selected_box
-            false -> R.drawable.ripple
-        }
-        innerFrame.setBackgroundResource(background)
+        val fill = org.isoron.uhabits.activities.common.views.ShowcaseScreen.shape(context,
+            if (isSelected) R.attr.routineCompleted else R.attr.routineSurface, 20)
+        innerFrame.background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(sres.getColor(R.attr.routineOutline)), fill, null)
+        scoreRing.visibility = if (isSelected) INVISIBLE else VISIBLE
+        selectionMarker.visibility = if (isSelected) VISIBLE else GONE
+        contentDescription = "${habit?.name.orEmpty()}${if (isSelected) ", 선택됨" else ""}"
+
     }
 
     companion object {

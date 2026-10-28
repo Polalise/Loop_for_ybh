@@ -46,7 +46,7 @@ internal class ProjectDashboardView(context: Context, addTask: () -> Unit, link:
     private val focusValue = label("", 28f).apply { setTypeface(typeface, Typeface.BOLD) }
     private val focusNote = label("", 13f, true)
     private val focusButton = action("집중 루틴 추가") { }
-    private val recent = label("", 13f, true)
+    private val recent = LinearLayout(context)
     init {
         orientation = VERTICAL; setPadding(dp(20), dp(12), dp(20), dp(24))
         addView(object : FrameLayout(context) {
@@ -82,14 +82,22 @@ internal class ProjectDashboardView(context: Context, addTask: () -> Unit, link:
             addView(heading); addView(focusValue); addView(focusNote)
             addView(focusButton, LayoutParams(-1, -2).apply { topMargin = dp(12) })
             addView(label("최근 7일 · 직접 입력한 기록", 13f, true).apply { setPadding(0, dp(18), 0, dp(4)) })
-            addView(recent)
+            addView(android.widget.HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled=true;isScrollbarFadingEnabled=false;addView(recent) })
         }
     }
     fun bind(done: Int, count: Int, minutes: String?, note: String, history: String, hasFocus: Boolean, editable: Boolean, focus: () -> Unit) {
         summary.text = if (count == 0) "첫 매일 작업을 시작해 보세요" else "매일 작업 $done / $count 완료"
         focusValue.textSize = if (minutes == null) 18f else 28f
         focusValue.text = minutes ?: "아직 기록이 없어요"
-        focusNote.text = note; recent.text = history
+        focusNote.text = note
+        recent.removeAllViews()
+        history.split("   ").forEach { item ->
+            val parts = item.split(" ", limit = 2)
+            recent.addView(LinearLayout(context).apply {
+                orientation = VERTICAL; gravity = Gravity.CENTER
+                addView(label(parts.first(), 12f, true)); addView(label(parts.getOrElse(1) { "–" }, 15f))
+            }, LayoutParams(dp(48), -2))
+        }
         focusButton.text = if (hasFocus) "집중 시간 입력" else "집중 루틴 추가"
         focusButton.isEnabled = editable || !hasFocus
         focusButton.setOnClickListener { focus() }

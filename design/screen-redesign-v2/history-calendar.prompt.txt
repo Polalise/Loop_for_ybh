@@ -1,0 +1,2 @@
+undefined
+Calendar history editor redesign as roomy native modal sheet over habit stats. Header 기록 편집, routine 걸음 수, close icon. Subtitle 날짜를 눌러 수치와 메모를 수정하세요. Month strip prev chevron 2026년 10월 next chevron. Seven columns 월 화 수 목 금 토 일, standard month grid 1..31, selected28bluecircle with small note dot, dayswithrecords lightbluefill, unknown whiteoutlined. Under calendar horizontal legend 기록 있음, 미기록. Footer full tonal 닫기. Keep 48dp day targets via horizontal/vertical scroll at large font, never squeeze seven columns to tiny dots. No rotated old week chart.

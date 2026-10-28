@@ -106,6 +106,12 @@ class EditHabitActivity : AppCompatActivity() {
         binding.root.applyBottomInset()
         binding.toolbar.applyToolbarInsets()
         setContentView(binding.root)
+        binding.formIntro.addView(org.isoron.uhabits.activities.common.views.ShowcaseScreen.intro(this,
+            "매일 쌓는 작은 실천", "나에게 맞는 이름과 기록 기준을 정해 보세요."))
+        listOf(binding.nameInput, binding.targetInput).forEach { input ->
+            val parent = input.parent as android.widget.LinearLayout
+            parent.addView(input.errorLabel, parent.indexOfChild(input) + 1, android.widget.LinearLayout.LayoutParams(-1, -2))
+        }
 
         if (intent.hasExtra("habitId")) {
             binding.toolbar.title = getString(R.string.edit_habit)
@@ -346,7 +352,7 @@ class EditHabitActivity : AppCompatActivity() {
             habit.copyFrom(original)
         }
 
-        habit.name = binding.nameInput.text.trim().toString()
+        habit.name = binding.nameInput.text.toString().trim()
         habit.question = binding.questionInput.text.trim().toString()
         habit.description = binding.notesInput.text.trim().toString()
         habit.color = color
@@ -383,7 +389,7 @@ class EditHabitActivity : AppCompatActivity() {
 
     private fun validate(): Boolean {
         var firstInvalid: EditText? = null
-        if (binding.nameInput.text.isBlank()) {
+        if (binding.nameInput.text.toString().isBlank()) {
             binding.nameInput.error = getString(R.string.validation_cannot_be_blank)
             firstInvalid = binding.nameInput
         }
@@ -433,6 +439,11 @@ class EditHabitActivity : AppCompatActivity() {
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
         binding.colorButton.backgroundTintList = ColorStateList.valueOf(androidColor)
+        binding.colorButton.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(androidColor); cornerRadius = 24 * resources.displayMetrics.density
+        }
+        binding.colorButton.elevation = 0f; binding.colorButton.stateListAnimator = null
+        binding.buttonSave.elevation = 0f; binding.buttonSave.stateListAnimator = null
         val resources = org.isoron.uhabits.utils.StyledResources(this)
         val background = resources.getColor(R.attr.routineBackground)
         val ink = resources.getColor(R.attr.routineText)
@@ -441,8 +452,8 @@ class EditHabitActivity : AppCompatActivity() {
         binding.toolbar.setTitleTextColor(ink)
         binding.toolbar.navigationIcon?.mutate()?.setTint(ink)
         binding.colorButton.contentDescription = getString(R.string.color)
-        binding.buttonSave.setTextColor(resources.getColor(R.attr.routinePrimary))
-        binding.buttonSave.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.attr.routineCompleted))
+        binding.buttonSave.setTextColor(resources.getColor(R.attr.routineOnPrimary))
+        binding.buttonSave.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.attr.routinePrimary))
         binding.buttonSave.strokeWidth = 0
         binding.buttonSave.minimumHeight = (48 * this.resources.displayMetrics.density).toInt()
     }

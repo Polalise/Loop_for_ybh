@@ -1,0 +1,2 @@
+undefined
+Native Android multiselect version of Loop 전체 기록. Appbar close, 2개 선택, selectall text 전체 선택, overflow. Pale blue context strip 선택한 습관을 함께 관리해요. Four routine rows in aligned 4-date matrix, firsttwo selected with pale blue background and distinct leading checked selectioncircle; no hard border. Names 월 · 상체 A, 화 · 하체 A, Daily review, 걸음 수. Data cells and original memo dots remain visible. Sticky bottom horizontal action toolbar 색상 변경 and 보관, overflow deletion kept in menu; bottom hint 선택을 해제하려면 뒤로가기를 누르세요. Native full viewport.

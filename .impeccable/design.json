@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-21T13:10:46.829694+00:00",
+  "generatedAt": "2026-10-28T17:39:32.5127690Z",
   "title": "Design System: Loop YBH",
   "extensions": {
     "motion": [
@@ -24,71 +24,121 @@
         "value": "700ms delayed visibility",
         "purpose": "첫 데이터 로딩이 계속될 때만 준비 문구를 표시하고 시작 화면 해제 시 예약을 취소한다."
       }
-    ]
+    ],
+    "colorMeta": {
+      "showcase-text": {
+        "displayName": "읽기 위계의 네이비",
+        "role": "neutral"
+      },
+      "meal-background": {
+        "displayName": "식사 검토의 연한 민트",
+        "role": "neutral"
+      },
+      "showcase-primary": {
+        "displayName": "Showcase 공통 파랑",
+        "role": "primary"
+      }
+    },
+    "nativeBoundary": {
+      "legacy": "Settings and PC connection retain the separate existing native system.",
+      "preview": "Self-contained HTML/CSS is a visual approximation only. Android resources, dp/sp, ripple, IME and native accessibility remain authoritative.",
+      "platform": "Kotlin Android Views / Material Components",
+      "external": "OS camera confirmation and Android share/Bluetooth UI are outside app-owned completion.",
+      "sources": [
+        "res/values/showcase.xml",
+        "res/values/styles_record_screens.xml",
+        "activities/common/views/ShowcaseScreen.kt",
+        "activities/habits/show/ShowHabitView.kt"
+      ]
+    },
+    "evidence": {
+      "scope": "54 native PNG/XML states; Android 9/API28 1080x1920 density420 and representative dark/font130. Final ship resolves the sole score-axis finding; it is not a second full review, pixel match, motion or TalkBack certification.",
+      "boundedVerdict": "docs/quality/screen-redesign-review-20261029.md",
+      "fullReview": "docs/quality/screen-redesign-full-review-20261029.md",
+      "packet": ".impeccable/review/screen-redesign-v2/packet.json"
+    }
   },
   "components": [
     {
-      "name": "주요 버튼",
+      "css": ".ds-save{font:16px sans-serif;min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:#4266E8;color:white}.ds-save:hover{filter:brightness(.96)}.ds-save:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-save:active{filter:brightness(.9)}",
       "kind": "button",
-      "description": "홈 MaterialButton의 시각적 웹 미리보기. dp/sp와 Android 동작은 DESIGN.md 및 Kotlin 코드가 기준이다.",
-      "html": "<button class=\"ds-button\">기본 루틴 추가</button>",
-      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}",
-      "refersTo": "button-primary-light"
+      "description": "네이티브 MaterialButton의 정적 웹 미리보기. Android ripple·IME 동작은 Kotlin/XML이 기준이다.",
+      "html": "<button class=\"ds-save\">저장</button>",
+      "refersTo": "button-showcase",
+      "name": "주요 저장"
     },
     {
-      "name": "일반 버튼",
+      "name": "보조 동작",
+      "html": "<button class=\"ds-secondary\">취소</button>",
       "kind": "button",
-      "description": "배경 면 위의 일반 동작.",
-      "html": "<button class=\"ds-button\">전체 보기</button>",
-      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-button{background:#F7F9F4;color:#263C2F}"
+      "css": ".ds-secondary{font:16px sans-serif;min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:#EDF2FF;color:#4266E8}.ds-secondary:hover{filter:brightness(.96)}.ds-secondary:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-secondary:active{filter:brightness(.9)}",
+      "description": "닫기·취소 등 보조 동작의 미리보기."
+    },
+    {
+      "css": ".ds-field{display:grid;gap:8px;font:13px sans-serif;color:#60708A}.ds-field input{min-height:48px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:#F7F9FD;color:#17264A;font:16px sans-serif}.ds-field input:hover{border-color:#75839B}.ds-field input:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-field small{color:#B3261E;font-size:13px}",
+      "kind": "input",
+      "description": "의미별 입력 묶음 안의 레이블과 입력. 오류는 지속 문구로 표시한다.",
+      "html": "<label class=\"ds-field\">이름<input value=\"\" aria-invalid=\"true\" aria-describedby=\"ds-error\"><small id=\"ds-error\">비워 둘 수 없습니다.</small></label>",
+      "refersTo": "record-input",
+      "name": "기록 입력"
     },
     {
       "name": "분류 필터",
+      "html": "<div class=\"ds-filter\"><button aria-pressed=\"true\">전체</button><button aria-pressed=\"false\">운동</button></div>",
       "kind": "chip",
-      "description": "선택된 분류와 가로 스크롤.",
-      "html": "<div class=\"ds-filters\"><button class=\"ds-button\" aria-pressed=\"true\">전체</button><button class=\"ds-button ds-other\">운동</button></div>",
-      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-filters{display:flex;gap:4px;overflow:auto}.ds-other{background:#F7F9F4;color:#263C2F}"
+      "css": ".ds-filter{display:flex;gap:8px;overflow:auto}.ds-filter button{min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#F7F9FD;color:#17264A;font:14px sans-serif}.ds-filter [aria-pressed=true]{background:#4266E8;color:#fff}.ds-filter button:hover{filter:brightness(.96)}.ds-filter button:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-filter button:active{filter:brightness(.9)}",
+      "description": "선택 문구와 면으로 구별하며 작은 화면은 가로 탐색한다."
     },
     {
-      "name": "루틴 행",
+      "css": ".ds-stat{padding:16px;border-radius:20px;background:#fff;color:#17264A;font:14px sans-serif}.ds-stat strong{font-size:18px}.ds-stat p{color:#60708A}.ds-plot{display:flex;gap:8px;align-items:center}.ds-plot span{color:#60708A;line-height:24px;font-size:12px;flex-shrink:0}.ds-plot svg{width:100%;height:72px}",
       "kind": "card",
-      "description": "이름과 상태를 우선하는 완료 행.",
-      "html": "<button class=\"ds-row\"><span class=\"ds-check\">✓</span><span><strong>식후 걷기</strong><small>운동 · 완료</small></span><span class=\"ds-more\">⋮</span></button>",
-      "css": ".ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:10px 4px;background:#EAF1E9;color:#263C2F;text-align:left;font:16px sans-serif}.ds-check{display:grid;place-items:center;min-width:48px;min-height:56px;color:#4F7A60}.ds-row small{display:block;font-size:12px;color:#596E8A;margin-top:4px}.ds-more{margin-left:auto;min-width:48px;text-align:center}.ds-row:hover{filter:brightness(.98)}.ds-row:active{filter:brightness(.95)}",
-      "refersTo": "routine-completed-light"
+      "description": "실제 요약·점수·이력·달력의 평평한 표면. 아래 수치는 미리보기 예시다.",
+      "html": "<section class=\"ds-stat\"><strong>점수</strong><p>오늘 점수 46%</p><div class=\"ds-plot\"><span>100%<br>50%<br>0%</span><svg viewBox=\"0 0 240 72\" aria-label=\"점수선 미리보기\"><path d=\"M0 56 L40 50 L80 54 L120 28 L160 35 L200 26 L240 38\" fill=\"none\" stroke=\"#4266E8\" stroke-width=\"3\"/></svg></div></section>",
+      "refersTo": "record-card",
+      "name": "통계 카드"
+    },
+    {
+      "name": "선택 관리",
+      "html": "<section class=\"ds-selection\"><strong>선택한 습관 함께 관리</strong><p>색상을 바꾸거나 보관할 수 있어요. 뒤로가기로 선택 해제.</p><button aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12l4 4L19 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>식후 걷기 · 운동</button></section>",
+      "kind": "custom",
+      "css": ".ds-selection{font:14px sans-serif;padding:16px;border-radius:20px;background:#EDF2FF;color:#17264A}.ds-selection strong{font-size:20px}.ds-selection p{color:#60708A;line-height:1.5}.ds-selection button{display:flex;align-items:center;gap:12px;background:#fff;color:#17264A;border:0;border-radius:12px;padding:12px;min-height:48px;font:16px sans-serif}.ds-selection button:hover{filter:brightness(.96)}.ds-selection button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-selection button:active{filter:brightness(.9)}",
+      "description": "선택 중에는 별도 선택 체크와 관리 안내를 제공한다. SVG는 웹 미리보기용이며 실제 분류 에셋의 대체품이 아니다."
     },
     {
       "name": "하단 탐색",
+      "html": "<nav class=\"ds-nav\" aria-label=\"주 탐색\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M4 10l8-7 8 7v10H4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>오늘</button><button>기록</button><button>설정</button></nav>",
       "kind": "nav",
-      "description": "오늘 선택과 기존 기록·설정 진입.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"주 탐색\"><button class=\"ds-button\" aria-current=\"page\">오늘</button><button class=\"ds-button ds-other\">기록</button><button class=\"ds-button ds-other\">설정</button></nav>",
-      "css": ".ds-button{font:14px sans-serif;min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#4F7A60;color:#fff}.ds-button:hover{filter:brightness(.96)}.ds-button:focus-visible,.ds-row:focus-visible{outline:2px solid #4F7A60;outline-offset:2px}.ds-button:active{filter:brightness(.90)}.ds-nav{display:flex;gap:8px;padding:4px 16px;background:#fff}.ds-nav button{flex:1}.ds-other{background:#F7F9F4;color:#263C2F}"
+      "css": ".ds-nav{display:flex;padding:4px 16px;background:#fff;gap:8px}.ds-nav button{display:grid;place-items:center;gap:4px;flex:1;min-height:48px;border:0;border-radius:12px;background:#fff;color:#60708A;font:12px sans-serif}.ds-nav [aria-current]{color:#4266E8;background:#EDF2FF}.ds-nav button:hover{filter:brightness(.96)}.ds-nav button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-nav button:active{filter:brightness(.9)}",
+      "description": "아이콘과 라벨이 있는 오늘·기록·설정. 아래 SVG는 웹 미리보기의 단순 기호다."
     }
   ],
   "narrative": {
-    "northStar": "작은 실천의 체크리스트",
-    "overview": "Things의 간결한 체크리스트 위계, HabitKit의 작은 누적 기록, 친근한 한국어를 네이티브 Android Views로 구현한다. 밝은 Sage Calm과 어두운 Dark Mint를 사용하며 브랜드 자산을 복제하지 않는다. 승인된 이미지 시안 대신 사용자가 지정한 네이티브 레이아웃 계약과 실제 코드가 이번 구현의 기준이다. 래스터 이미지 자산은 사용하지 않는다.",
+    "donts": [
+      "Don't 날짜 터치 영역을 줄여 한 화면에 맞추지 않는다.",
+      "Don't 일일 요약에 N일 주기 목표를 일일 실패처럼 합산하지 않는다.",
+      "Don't 시안의 예시 수치·사진·제한이나 iOS 시스템 크롬을 제품 사실로 도입하지 않는다.",
+      "Don't 기능 통과를 시각 승인이나 측정하지 않은 픽셀 일치율로 바꾸어 보고하지 않는다.",
+      "Don't 검증 범위를 실제 기기·TalkBack·모션 인증까지 확대해 설명하지 않는다."
+    ],
+    "rules": [
+      {
+        "section": "colors",
+        "name": "The History Contrast Rule",
+        "body": "작은 기록에 일반 outline을 재사용하지 않는다. 기록 외곽선은 전용 history-outline을 사용한다."
+      }
+    ],
     "keyCharacteristics": [
       "빠른 체크와 상세 기록 진입을 분리한 한 열 목록.",
       "색과 함께 체크·기호·문구로 전달하는 기록 상태.",
       "장식보다 읽기 쉬운 이름, 상태, 짧은 누적 기록."
     ],
-    "rules": [
-      {
-        "name": "The History Contrast Rule",
-        "body": "작은 기록에 일반 outline을 재사용하지 않는다. 전용 history-outline은 두 테마에서 기록 외곽선과 행 배경 사이 최소 3:1 대비를 확보하도록 분리했다.",
-        "section": "colors"
-      }
-    ],
     "dos": [
       "Do 한국어 이름과 상태를 읽을 공간을 우선하고 sp 확대를 유지한다.",
       "Do 색 외에 기호·문구·접근성 상태를 함께 제공한다.",
-      "Do 기존 전체 기록과 월간 차트의 진입 경로를 유지한다."
+      "Do 기존 전체 기록과 월간 차트의 진입 경로를 유지한다.",
+      "Do 원본 계산·기록·메모·사진을 유지하며 보조 통계와 설명을 펼쳐 제공한다."
     ],
-    "donts": [
-      "Don’t 날짜 터치 영역을 줄여 한 화면에 맞추지 않는다.",
-      "Don’t 일일 요약에 N일 주기 목표를 일일 실패처럼 합산하지 않는다.",
-      "Don’t 검증 범위를 실제 기기·TalkBack·장애 주입 시험까지 확대해 설명하지 않는다."
-    ]
+    "overview": "친근한 한국어와 작은 누적 기록을 네이티브 Android Views로 구현한다. 사용자 지정 Showcase 세계의 차가운 밝은 배경·네이비 위계·파란 공통 강조와 실제 입체 에셋을 사용한다. 운동은 주황, 생활·식사는 민트, 프로젝트는 보라로 구별한다.\n\n기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결은 기존 별도 네이티브 구성을 유지한다. Sage/Mint 이름의 frontmatter 토큰은 이 기존 경계의 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.",
+    "northStar": "작은 실천의 체크리스트"
   }
 }

@@ -37,22 +37,12 @@ class BarCardView(context: Context, attrs: AttributeSet) : LinearLayout(context,
     private var binding = ShowHabitBarBinding.inflate(LayoutInflater.from(context), this)
 
     fun setState(state: BarCardState) {
-        val androidColor = state.theme.color(state.color).toInt()
-        binding.chart.view = BarChart(state.theme, JavaLocalDateFormatter(Locale.getDefault())).apply {
-            series = mutableListOf(state.entries.map { it.value / 1000.0 })
-            colors = mutableListOf(theme.color(state.color.paletteIndex))
-            axis = state.entries.map { it.date }
-        }
-        binding.chart.resetDataOffset()
-        binding.chart.postInvalidate()
-
-        binding.title.setTextColor(androidColor)
-        if (state.isNumerical) {
-            binding.boolSpinner.visibility = GONE
-        } else {
-            binding.numericalSpinner.visibility = GONE
-        }
-
+        orientation = VERTICAL
+        binding.chart.bind(state.entries.map { CompactRecordChart.Point(it.date,it.value / 1000.0) }, false)
+        binding.chartScroll.post { binding.chartScroll.fullScroll(android.view.View.FOCUS_RIGHT) }
+        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
+        binding.boolSpinner.visibility = if(state.isNumerical) GONE else VISIBLE
+        binding.numericalSpinner.visibility = if(state.isNumerical) VISIBLE else GONE
         binding.numericalSpinner.setSelection(state.numericalSpinnerPosition)
         binding.boolSpinner.setSelection(state.boolSpinnerPosition)
     }

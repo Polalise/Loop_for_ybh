@@ -131,75 +131,24 @@ class CheckmarkButtonView(
     }
 
     private inner class Drawer {
-        private val rect = RectF()
-        private val bgColor = sres.getColor(R.attr.cardBgColor)
-        private val lowContrastColor = sres.getColor(R.attr.contrast40)
-        private val mediumContrastColor = sres.getColor(R.attr.contrast60)
-        private val pNotesIndicator = Paint()
-
-        private val paint = TextPaint().apply {
-            typeface = getFontAwesome()
-            isAntiAlias = true
-            textAlign = Paint.Align.CENTER
-        }
-
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         fun draw(canvas: Canvas) {
-            paint.color = when (value) {
-                YES_MANUAL, YES_AUTO, SKIP -> color
-                NO -> {
-                    if (preferences.areQuestionMarksEnabled) {
-                        mediumContrastColor
-                    } else {
-                        lowContrastColor
-                    }
-                }
-                else -> lowContrastColor
+            val d = resources.displayMetrics.density
+            val x = width / 2f; val y = height / 2f
+            val active = value == YES_MANUAL
+            paint.color = sres.getColor(if (active) R.attr.routinePrimary else R.attr.routineHistoryOutline)
+            paint.strokeWidth = 1.5f * d; paint.style = if (active) Paint.Style.FILL else Paint.Style.STROKE
+            canvas.drawCircle(x, y, 10*d, paint)
+            paint.style = Paint.Style.STROKE
+            if (active) {
+                paint.color = sres.getColor(R.attr.routineOnPrimary)
+                canvas.drawPath(android.graphics.Path().apply { moveTo(x-5*d,y);lineTo(x-1*d,y+4*d);lineTo(x+6*d,y-4*d) },paint)
+            } else when(value) {
+                NO -> {canvas.drawLine(x-4*d,y-4*d,x+4*d,y+4*d,paint);canvas.drawLine(x+4*d,y-4*d,x-4*d,y+4*d,paint)}
+                SKIP -> canvas.drawLine(x-4*d,y,x+4*d,y,paint)
+                YES_AUTO -> {paint.style=Paint.Style.FILL;canvas.drawCircle(x,y,2*d,paint)}
             }
-            val id = when (value) {
-                SKIP -> R.string.fa_skipped
-                NO -> R.string.fa_times
-                UNKNOWN -> {
-                    if (preferences.areQuestionMarksEnabled) {
-                        R.string.fa_question
-                    } else {
-                        R.string.fa_times
-                    }
-                }
-                else -> R.string.fa_check
-            }
-            paint.textSize = when {
-                id == R.string.fa_question -> sp(12.0f)
-                value == YES_AUTO -> sp(13.0f)
-                else -> sp(14.0f)
-            }
-            if (value == YES_AUTO) {
-                paint.strokeWidth = 5f
-                paint.style = Paint.Style.STROKE
-            } else {
-                paint.strokeWidth = 0f
-                paint.style = Paint.Style.FILL
-            }
-
-            val label = resources.getString(id)
-            val em = paint.measureText("m")
-
-            rect.set(0f, 0f, width.toFloat(), height.toFloat())
-            rect.offset(0f, 0.4f * em)
-            canvas.drawText(label, rect.centerX(), rect.centerY(), paint)
-
-            if (value == YES_AUTO) {
-                paint.color = bgColor
-                paint.style = Paint.Style.FILL
-                canvas.drawText(label, rect.centerX(), rect.centerY(), paint)
-            }
-
-            drawNotesIndicator(
-                pNotesIndicator = pNotesIndicator,
-                canvas = canvas,
-                color = color,
-                size = em,
-                notes = notes
-            )
+            if(notes.isNotBlank()) {paint.style=Paint.Style.FILL;paint.color=sres.getColor(R.attr.routinePrimary);canvas.drawCircle(x,y+17*d,2*d,paint)}
         }
     }
 }
