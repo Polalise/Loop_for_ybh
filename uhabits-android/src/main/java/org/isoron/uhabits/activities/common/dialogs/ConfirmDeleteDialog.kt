@@ -33,13 +33,14 @@ class ConfirmDeleteDialog(
     callback: OnConfirmedCallback,
     quantity: Int
 ) : AlertDialog(context) {
+    override fun onStart() { super.onStart(); ShowcasePopups.styleDialog(this) }
     init {
         val res = context.resources
         setTitle(res.getQuantityString(R.plurals.delete_habits_title, quantity))
         setMessage(res.getQuantityString(R.plurals.delete_habits_message, quantity))
         setButton(
             BUTTON_POSITIVE,
-            res.getString(R.string.yes)
+            res.getString(R.string.delete)
         ) { dialog: DialogInterface?, which: Int -> callback.onConfirmed() }
         setButton(
             BUTTON_NEGATIVE,

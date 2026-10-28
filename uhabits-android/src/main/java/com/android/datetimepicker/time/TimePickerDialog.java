@@ -207,7 +207,9 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState)
     {
-        return new AppCompatDialog(getActivity(), R.style.TimePickerDialog);
+        final AppCompatDialog dialog = new AppCompatDialog(getActivity(), R.style.TimePickerDialog);
+        dialog.setOnShowListener(ignored -> org.isoron.uhabits.activities.common.dialogs.ShowcasePopups.styleWindow(dialog));
+        return dialog;
     }
 
     @Override
@@ -376,6 +378,8 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
         mUnselectedColor = contrast80;
         mMinuteView.setTextColor(mUnselectedColor);
         mHourView.setTextColor(mSelectedColor);
+
+        org.isoron.uhabits.activities.common.dialogs.ShowcasePopups.styleTimePicker(view, getActivity());
 
         return view;
     }

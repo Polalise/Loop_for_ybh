@@ -36,7 +36,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder as MaterialAlertDialogBuilder
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.HabitsApplication
@@ -114,6 +114,16 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     override fun onCreatePreferences(bundle: Bundle?, s: String?) {
         // NOP
+    }
+
+    override fun onDisplayPreferenceDialog(preference: Preference) {
+        if (preference is androidx.preference.EditTextPreference || preference is ListPreference) {
+            if (parentFragmentManager.findFragmentByTag("showcasePreference") != null) return
+            ShowcasePreferenceDialog().apply {
+                arguments = Bundle().apply { putString("key", preference.key) }
+                setTargetFragment(this@SettingsFragment, 0)
+            }.show(parentFragmentManager, "showcasePreference")
+        } else super.onDisplayPreferenceDialog(preference)
     }
 
     override fun onPause() {

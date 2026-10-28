@@ -1,0 +1,53 @@
+<resources>
+    <style name="ShowcasePopupTheme" parent="ShowcaseAlertDialog">
+        <item name="isMaterialTheme">true</item>
+        <item name="colorSecondary">?attr/routinePrimary</item>
+        <item name="android:textColorAlertDialogListItem">?attr/routineText</item>
+        <item name="android:listPreferredItemHeightSmall">56dp</item>
+        <item name="android:listPreferredItemHeight">56dp</item>
+        <item name="android:colorAccent">?attr/routinePrimary</item>
+    </style>
+    <style name="ShowcasePopupOverlay" parent="ThemeOverlay.AppCompat">
+        <item name="dropdownListPreferredItemHeight">56dp</item>
+        <item name="android:colorBackground">?attr/routineSurface</item>
+        <item name="android:textColorPrimary">?attr/routineText</item>
+        <item name="android:textColorSecondary">?attr/routineMuted</item>
+        <item name="colorControlNormal">?attr/routineMuted</item>
+        <item name="colorControlActivated">?attr/routinePrimary</item>
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:popupBackground">@drawable/bg_popup_surface</item>
+        <item name="popupMenuStyle">@style/ShowcasePopupMenu</item>
+        <item name="listPopupWindowStyle">@style/ShowcaseListPopup</item>
+        <item name="dropDownListViewStyle">@style/ShowcasePopupList</item>
+    </style>
+    <style name="ShowcasePopupMenu" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_surface</item>
+    </style>
+    <style name="ShowcaseListPopup" parent="Widget.AppCompat.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/bg_popup_surface</item>
+    </style>
+    <style name="ShowcasePopupList" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/bg_popup_choice</item>
+        <item name="android:divider">?attr/routineOutline</item>
+        <item name="android:dividerHeight">1dp</item>
+    </style>
+    <style name="ShowcaseSpinnerItem" parent="android:style/Widget.Material.DropDownItem.Spinner">
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+    </style>
+    <style name="ShowcaseNativePicker" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">?attr/routinePrimary</item>
+        <item name="android:colorBackground">?attr/routineSurface</item>
+        <item name="android:windowBackground">@drawable/bg_popup_surface</item>
+        <item name="android:textColorPrimary">?attr/routineText</item>
+        <item name="android:textColorSecondary">?attr/routineMuted</item>
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textColorPrimaryInverse">?attr/routineOnPrimary</item>
+        <item name="android:colorControlActivated">?attr/routinePrimary</item>
+    </style>
+</resources>

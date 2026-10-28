@@ -27,7 +27,7 @@ def annotate(ids, title, description, image, steps, issue_ids=(), status="comple
     relative = pathlib.Path(__import__("os").path.relpath(screenshot, review)).as_posix()
     for id_ in ids:
         assert id_ in by_id, id_
-        if by_id[id_].get("fix", {}).get("design_revision") in ("unified-input-015", "workout-concepts-v1"):
+        if by_id[id_].get("fix", {}).get("design_revision") in ("unified-input-015", "workout-concepts-v1", "popup-unification-v1"):
             continue
         by_id[id_]["fix"] = {
             "date": "2026-10-28", "status": status, "title": title,
