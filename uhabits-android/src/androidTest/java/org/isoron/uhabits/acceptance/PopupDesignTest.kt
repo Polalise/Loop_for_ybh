@@ -190,7 +190,7 @@ class PopupDesignTest {
         ActivityScenario.launch<org.isoron.uhabits.automation.EditSettingActivity>(
             Intent(context, org.isoron.uhabits.automation.EditSettingActivity::class.java)
         ).use {
-            onView(withId(R.id.actionSpinner)).perform(click())
+            onView(withText(R.string.toggle)).perform(scrollTo())
             shot("158-automation-actions"); device.pressBack()
         }
         assertEquals(count, app.habitList.count())

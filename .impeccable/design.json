@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-28T17:39:32.5127690Z",
+  "generatedAt": "2026-10-29T08:55:00.378253+00:00",
   "title": "Design System: Loop YBH",
   "extensions": {
     "motion": [
@@ -23,6 +23,11 @@
         "name": "loop-startup-loading-label",
         "value": "700ms delayed visibility",
         "purpose": "첫 데이터 로딩이 계속될 때만 준비 문구를 표시하고 시작 화면 해제 시 예약을 취소한다."
+      },
+      {
+        "name": "meal-analysis-indeterminate",
+        "value": "1400ms linear infinite Android ValueAnimator, 105deg round-cap Canvas arc, 6dp stroke",
+        "purpose": "Unknown-duration analysis only; separate mint bowl center. Does not start when system animators are disabled; cancels on detach. Code-derived behavior, not motion certification from static captures."
       }
     ],
     "colorMeta": {
@@ -40,7 +45,7 @@
       }
     },
     "nativeBoundary": {
-      "legacy": "Settings and PC connection retain the separate existing native system.",
+      "legacy": "Sage/Mint tokens preserve historical implementation context; settings, PC connection, automation and routine selection now extend the approved Showcase world. Do not reapply the legacy palette to these screens.",
       "preview": "Self-contained HTML/CSS is a visual approximation only. Android resources, dp/sp, ripple, IME and native accessibility remain authoritative.",
       "platform": "Kotlin Android Views / Material Components",
       "external": "OS camera confirmation and Android share/Bluetooth UI are outside app-owned completion.",
@@ -48,7 +53,17 @@
         "res/values/showcase.xml",
         "res/values/styles_record_screens.xml",
         "activities/common/views/ShowcaseScreen.kt",
-        "activities/habits/show/ShowHabitView.kt"
+        "activities/habits/show/ShowHabitView.kt",
+        "activities/common/views/BacklogUi.kt",
+        "activities/settings/SettingsFragment.kt",
+        "activities/settings/BacklogHeaderPreference.kt",
+        "activities/settings/SettingsGroupDecoration.kt",
+        "activities/today/PcConnectionActivity.kt",
+        "automation/EditSettingRootView.kt",
+        "activities/common/dialogs/RoutineSelectionView.kt",
+        "widgets/activities/HabitPickerDialog.kt",
+        "meals/MealActivity.kt",
+        "activities/common/views/MealAnalysisRing.kt"
       ]
     },
     "evidence": {
@@ -56,6 +71,27 @@
       "boundedVerdict": "docs/quality/screen-redesign-review-20261029.md",
       "fullReview": "docs/quality/screen-redesign-full-review-20261029.md",
       "packet": ".impeccable/review/screen-redesign-v2/packet.json"
+    },
+    "backlogEvidence": {
+      "brief": "design/backlog-ui-v1/BRIEF.md",
+      "packet": ".impeccable/review/backlog-ui-v1/packet.json",
+      "initialReview": "docs/quality/backlog-ui-initial-review-20261029.md",
+      "fullRebuildReview": "docs/quality/backlog-ui-rebuild-review-20261029.md",
+      "boundedVerdict": "docs/quality/backlog-ui-review-20261029.md",
+      "documentation": "docs/quality/backlog-ui-documentation-20261029.md",
+      "scope": "Ten approved comps; 25 canonical native PNG/XML captures. Final ship scores only four material fixes resolved after the full rebuild review; no new whole-surface approval or measured pixel match.",
+      "device": "Isolated emulator-5558 Android9/API28 phone 1080x1920 density420; representative dark/font130/IME. No tablet, hardware, TalkBack, live paid analysis or remote PC success certification.",
+      "tests": "Reported latest 11 unique native passes: fix1b-native 10 plus superseding fix1-meal-native 1. Android 9/core 283 unit passes. Not rerun for documentation.",
+      "provenance": "29 design rasters scanned, 0 missing; 9 runtime ill_backlog WebPs counted in source. Synthetic food photograph only in AndroidTest.",
+      "stateBoundary": "24 planned review states: 22 complete, 2 partial (134/135 report/repair entry and RESULT contract only; actual operation results not revalidated). Preserve all previous 332 records and OS/external/pre-existing completion metadata."
+    },
+    "backlogContracts": {
+      "hero": "Painted subject bounds via ImageView matrix; full-width subtitle below title/art; Korean word ReplacementSpans preserve original string, font metrics and sp.",
+      "settings": "Rounded real Preference groups, semantic vectors and dividers/chevrons; fresh tree on routing, existing keys/dialogs/results.",
+      "automation": "Actual target ID, eligible active inventory, original five operations; execution summary fixed above single Save, outside content scroll; draft survives rotation.",
+      "picker": "Caller-restricted active inventory, query/type filter, staged ID and confirm/cancel; search empty differs from inventory empty.",
+      "pc": "Configured settings do not prove connection success; actual status, failure, diagnostics and preservation assurance remain distinct.",
+      "meal": "Actual stored photo; analysis vs other busy state; direct entry disabled while busy; no-food only completed empty analysis (or explicitly injected test presentation), manual edit clears marker; transmission consent preserved."
     }
   },
   "components": [
@@ -110,6 +146,21 @@
       "kind": "nav",
       "css": ".ds-nav{display:flex;padding:4px 16px;background:#fff;gap:8px}.ds-nav button{display:grid;place-items:center;gap:4px;flex:1;min-height:48px;border:0;border-radius:12px;background:#fff;color:#60708A;font:12px sans-serif}.ds-nav [aria-current]{color:#4266E8;background:#EDF2FF}.ds-nav button:hover{filter:brightness(.96)}.ds-nav button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-nav button:active{filter:brightness(.9)}",
       "description": "아이콘과 라벨이 있는 오늘·기록·설정. 아래 SVG는 웹 미리보기의 단순 기호다."
+    },
+    {
+      "name": "설정 그룹",
+      "kind": "card",
+      "description": "실제 Preference 제목/행/구분선/방향 표시의 정적 웹 근사. 키·값·Material 스위치는 네이티브 원본이 기준이다.",
+      "html": "<section class=\"ds-settings\"><strong>백업 및 내보내기</strong><button>CSV 내보내기 <span aria-hidden=\"true\">›</span></button><button>백업 폴더 <span aria-hidden=\"true\">›</span></button></section>",
+      "css": ".ds-settings{padding:12px;border-radius:20px;background:#fff;color:#17264A;font:16px sans-serif}.ds-settings strong{display:block;padding:8px;font-size:18px}.ds-settings button{display:flex;justify-content:space-between;align-items:center;min-height:56px;width:100%;padding:12px 8px;border:0;background:#fff;color:#17264A;font:16px sans-serif}.ds-settings button+button{border-top:1px solid #D9E1EF}.ds-settings button:hover{background:#F7F9FD}.ds-settings button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-settings button:active{background:#EDF2FF}"
+    },
+    {
+      "name": "자동화 실행 요약과 저장",
+      "kind": "custom",
+      "refersTo": "button-backlog",
+      "description": "내용 스크롤 밖에서 실행 요약을 저장 바로 위에 유지한다. 이 HTML은 고정 영역 내용의 미리보기이며 Android 배치·IME를 대신하지 않는다.",
+      "html": "<section class=\"ds-execution\"><div><small>실행 내용</small><p>선택한 루틴 · 전환</p></div><button>자동화 저장</button></section>",
+      "css": ".ds-execution{padding:12px 20px;background:#F7F9FD;color:#17264A;font:16px sans-serif}.ds-execution div{padding:12px;border-radius:20px;background:#fff}.ds-execution small{color:#60708A;font-size:13px}.ds-execution p{margin:8px 0 0;font-weight:700}.ds-execution button{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:12px;background:#4266E8;color:#fff;font:bold 16px sans-serif}.ds-execution button:hover{filter:brightness(.96)}.ds-execution button:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-execution button:active{filter:brightness(.9)}"
     }
   ],
   "narrative": {
@@ -138,7 +189,7 @@
       "Do 기존 전체 기록과 월간 차트의 진입 경로를 유지한다.",
       "Do 원본 계산·기록·메모·사진을 유지하며 보조 통계와 설명을 펼쳐 제공한다."
     ],
-    "overview": "친근한 한국어와 작은 누적 기록을 네이티브 Android Views로 구현한다. 사용자 지정 Showcase 세계의 차가운 밝은 배경·네이비 위계·파란 공통 강조와 실제 입체 에셋을 사용한다. 운동은 주황, 생활·식사는 민트, 프로젝트는 보라로 구별한다.\n\n기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결은 기존 별도 네이티브 구성을 유지한다. Sage/Mint 이름의 frontmatter 토큰은 이 기존 경계의 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.",
+    "overview": "친근한 한국어와 작은 누적 기록을 네이티브 Android Views로 구현한다. 사용자 지정 Showcase 세계의 차가운 밝은 배경·네이비 위계·파란 공통 강조와 실제 입체 에셋을 사용한다. 운동은 주황, 생활·식사는 민트, 프로젝트는 보라로 구별한다.\n\n기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결·자동화·위젯 선택도 승인 후속 시안으로 이전했다. Sage/Mint 이름의 frontmatter 토큰은 과거 구현 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.",
     "northStar": "작은 실천의 체크리스트"
   }
 }
