@@ -27,6 +27,7 @@ import org.isoron.uhabits.core.models.HabitMatcher
 import org.isoron.uhabits.utils.applyRootViewInsets
 
 class EditSettingActivity : AppCompatActivity() {
+    private lateinit var form: EditSettingRootView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = applicationContext as HabitsApplication
@@ -42,11 +43,14 @@ class EditSettingActivity : AppCompatActivity() {
         val controller = EditSettingController(this)
         val view = EditSettingRootView(
             context = this,
-            habitList = app.component.habitList,
+            habitList = habits,
             onSave = controller::onSave,
-            args = args
+            args = args,
+            state = savedInstanceState
         )
+        form=view
         view.applyRootViewInsets()
         setContentView(view)
     }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState);form.saveDraft(outState) }
 }

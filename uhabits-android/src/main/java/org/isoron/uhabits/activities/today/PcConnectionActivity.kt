@@ -44,6 +44,10 @@ class PcConnectionActivity : AppCompatActivity() {
     private lateinit var syncButton: MaterialButton
     private lateinit var disconnectButton: MaterialButton
     private var busy = false
+    private var failed = false
+    private lateinit var content: LinearLayout
+    private var lastMessage=""
+    private var showDiagnostics=false
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun color(attr: Int) = StyledResources(this).getColor(attr)
 
@@ -95,60 +99,15 @@ class PcConnectionActivity : AppCompatActivity() {
             setPadding(dp(20), dp(8), dp(20), dp(24))
         }
         root.addView(ScrollView(this).apply { isFillViewport = true; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f))
-        body.addView(
-            ImageView(this).apply {
-                setImageResource(R.drawable.ill_showcase_pc_pair)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            },
-            LinearLayout.LayoutParams(-1, dp(180))
-        )
-        body.addView(label("내 기록을 PC와 함께", 24f, bold = true).apply { gravity = Gravity.CENTER })
-        body.addView(
-            label("PC가 꺼져 있어도 앱에서 기록하고, 다음 연결 때 변경 내용을 합칩니다.", 15f, muted = true).apply {
-                gravity = Gravity.CENTER
-                setPadding(dp(4), dp(8), dp(4), dp(20))
-            }
-        )
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-            setBackgroundResource(R.drawable.bg_showcase_card)
-        }
-        statusTitle = label("", 19f, bold = true)
-        details = label("", 15f, muted = true).apply {
-            setPadding(0, dp(8), 0, dp(12))
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        progress = ProgressBar(this).apply {
-            isIndeterminate = true
-            contentDescription = "PC 연결 처리 중"
-            visibility = View.GONE
-            indeterminateTintList = ColorStateList.valueOf(color(R.attr.routinePrimary))
-        }
-        card.addView(statusTitle)
-        card.addView(details)
-        card.addView(progress, LinearLayout.LayoutParams(dp(32), dp(32)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(12) })
-        importButton = actionButton("연결 파일 열기", true) { openFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
-        syncButton = actionButton("지금 동기화", true) { runTask { sync.synchronize() } }
-        disconnectButton = actionButton("연결 해제", false) {
-            MaterialAlertDialogBuilder(this).setTitle("PC 연결 해제")
-                .setMessage("앱과 PC의 기록은 삭제하지 않습니다. 다음 연결에서 양쪽 기록을 다시 비교합니다.")
-                .setPositiveButton("해제") { _, _ -> runTask { sync.disconnect() } }.setNegativeButton("취소", null).show()
-        }
-        card.addView(syncButton)
-        card.addView(importButton)
-        card.addView(disconnectButton)
-        body.addView(card)
-        body.addView(label("연결은 어떻게 하나요?", 18f, bold = true).apply { setPadding(0, dp(24), 0, dp(8)) })
-        body.addView(label("1   PC에서 Loop 서버 실행\n2   PC의 연결 파일을 휴대폰으로 복사\n3   연결 파일을 열어 동기화", 15f).apply { setLineSpacing(dp(8).toFloat(), 1f) })
-        body.addView(label("연결 전에도 앱의 기록은 그대로 유지됩니다.", 14f, muted = true).apply { setPadding(0, dp(16), 0, 0) })
+        content=body
+        failed=savedInstanceState?.getBoolean("pcFailed") ?: false
+        showDiagnostics=savedInstanceState?.getBoolean("pcDetails") ?: false
         setContentView(root)
-        update()
+        update(savedInstanceState?.getString("pcMessage") ?: sync.status)
     }
 
     private fun label(value: String, size: Float, muted: Boolean = false, bold: Boolean = false) = TextView(this).apply {
-        text = value
+        text = org.isoron.uhabits.activities.common.views.BacklogUi(this@PcConnectionActivity).phrases(value)
         textSize = size
         setTextColor(color(if (muted) R.attr.routineMuted else R.attr.routineText))
         if (bold) setTypeface(typeface, Typeface.BOLD)
@@ -157,6 +116,7 @@ class PcConnectionActivity : AppCompatActivity() {
     private fun actionButton(title: String, primary: Boolean, action: () -> Unit) = MaterialButton(this).apply {
         text = title
         isAllCaps = false
+        letterSpacing=0f;setTypeface(typeface,Typeface.BOLD)
         textSize = 16f
         minHeight = dp(56)
         cornerRadius = dp(12)
@@ -169,20 +129,69 @@ class PcConnectionActivity : AppCompatActivity() {
     }
 
     private fun update(message: String = sync.status) {
-        statusTitle.text = if (busy) "동기화 중…" else if (sync.isConfigured) "PC 연결이 설정되어 있어요" else "아직 연결하지 않았어요"
-        details.text = if (sync.isConfigured) "${sync.endpoint}\n$message" else if (message == "PC 연결 안 됨") "PC에서 만든 연결 파일을 가져와 주세요." else message
-        progress.visibility = if (busy) View.VISIBLE else View.GONE
-        syncButton.visibility = if (sync.isConfigured) View.VISIBLE else View.GONE
-        disconnectButton.visibility = syncButton.visibility
-        importButton.text = if (sync.isConfigured) "연결 파일 다시 열기" else "연결 파일 열기"
-        importButton.setTextColor(color(if (sync.isConfigured) R.attr.routineText else R.attr.routineOnPrimary))
-        importButton.backgroundTintList = ColorStateList.valueOf(color(if (sync.isConfigured) R.attr.routineCompleted else R.attr.routinePrimary))
-        listOf(importButton, syncButton, disconnectButton).forEach { it.isEnabled = !busy }
+        lastMessage=message
+        val ui=org.isoron.uhabits.activities.common.views.BacklogUi(this)
+        content.removeAllViews()
+        content.addView(ui.hero(if(failed)"PC에 연결하지\n못했어요" else "내 기록을\nPC와 함께",
+            if(failed)"PC와 서버 실행 상태를 확인해 주세요." else "PC가 꺼져 있어도 앱에서 기록할 수 있어요.",
+            if(failed)R.drawable.ill_backlog_pc_error else R.drawable.ill_showcase_pc_pair,136))
+        val card=ui.section().apply {setPadding(dp(16),dp(16),dp(16),dp(16))}
+        if(!sync.isConfigured && !failed)card.addView(ui.image(R.drawable.ill_backlog_upload,72).apply {layoutParams=(layoutParams as LinearLayout.LayoutParams).apply {gravity=Gravity.CENTER_HORIZONTAL;bottomMargin=dp(10)}})
+        statusTitle=label(if(busy)"동기화 중…" else if(sync.isConfigured)"연결 상태" else "아직 연결하지 않았어요",20f,bold=true)
+        card.addView(statusTitle)
+        if(sync.isConfigured) {
+            val row=LinearLayout(this).apply {gravity=Gravity.CENTER_VERTICAL;setPadding(dp(8),dp(10),dp(8),dp(10));background=org.isoron.uhabits.activities.common.views.ShowcaseScreen.shape(this@PcConnectionActivity,R.attr.routineCompleted,12)}
+            row.addView(ui.image(R.drawable.ic_showcase_pc,32))
+            row.addView(ui.column().apply {setPadding(dp(12),0,0,0);addView(label("내 PC",16f,bold=true));addView(label(sync.endpoint,13f,muted=true))},LinearLayout.LayoutParams(0,-2,1f))
+            row.addView(label(if(failed)"연결 실패" else "설정됨",13f).apply {if(failed)setTextColor(color(R.attr.routineError))})
+            card.addView(row,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
+        } else card.addView(label("PC에서 만든 연결 파일을 가져와 주세요.",15f,muted=true).apply {setPadding(0,dp(8),0,dp(8))})
+        if(failed) {
+            card.addView(label("확인해 주세요",18f,bold=true).apply {setPadding(0,dp(14),0,dp(6))})
+            listOf("PC에서 Loop 서버가 실행 중인지 확인해 주세요.","휴대폰의 네트워크 연결을 확인해 주세요.","계속 연결되지 않으면 진단 상세를 확인해 주세요.").forEachIndexed { index,text ->
+                card.addView(label("${index+1}   $text",14f,muted=true).apply {setPadding(0,dp(6),0,dp(6))})
+            }
+        }
+        if(sync.isConfigured)card.addView(ui.hint("앱에 남긴 기록은 유지돼요.").apply {layoutParams=LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)}})
+        progress=ProgressBar(this).apply {isIndeterminate=true;visibility=if(busy)View.VISIBLE else View.GONE;contentDescription="PC 연결 처리 중"}
+        card.addView(progress,LinearLayout.LayoutParams(dp(32),dp(32)).apply {gravity=Gravity.CENTER_HORIZONTAL})
+        syncButton=actionButton(if(failed)"다시 시도" else "지금 동기화",true) {runTask {sync.synchronize()}}
+        importButton=actionButton(if(sync.isConfigured)"연결 파일 다시 열기" else "연결 파일 열기",!sync.isConfigured) {openFile.launch(arrayOf("application/json","text/plain","application/octet-stream"))}
+        disconnectButton=actionButton("연결 해제",false) {
+            MaterialAlertDialogBuilder(this).setTitle("PC 연결 해제").setMessage("앱과 PC의 기록은 삭제하지 않습니다. 다음 연결에서 양쪽 기록을 다시 비교합니다.")
+                .setPositiveButton("해제") {_,_->runTask {sync.disconnect()}}.setNegativeButton("취소",null).show()
+        }
+        if(sync.isConfigured)card.addView(syncButton)
+        card.addView(importButton)
+        if(sync.isConfigured || failed) {
+            card.addView(ui.button("진단 상세") {showDiagnostics=!showDiagnostics;update(lastMessage)}.apply {backgroundTintList=ColorStateList.valueOf(android.graphics.Color.TRANSPARENT);strokeWidth=dp(1);strokeColor=ColorStateList.valueOf(color(R.attr.routineOutline))})
+            if(showDiagnostics)card.addView(label("${if(sync.isConfigured)"PC 주소 · ${sync.endpoint}\n" else ""}$lastMessage",14f,muted=true).apply {setPadding(0,dp(8),0,dp(8))})
+        }
+        if(sync.isConfigured)card.addView(disconnectButton.apply {backgroundTintList=ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)})
+        content.addView(card)
+        if(!sync.isConfigured && !failed) {
+            val guide=ui.section("연결 방법")
+            val steps=listOf(Triple(R.drawable.ic_showcase_pc,"PC에서 Loop 서버 실행","PC 앱에서 연결 파일을 준비해요."),Triple(R.drawable.ic_showcase_backup,"연결 파일을 휴대폰으로 복사","준비한 파일을 이 휴대폰으로 가져와요."),Triple(R.drawable.ic_showcase_restore,"파일을 열어 동기화","위의 연결 파일 열기에서 선택해 주세요."))
+            steps.forEachIndexed { i,(icon,title,subtitle) ->
+                guide.addView(LinearLayout(this).apply {
+                    gravity=Gravity.CENTER_VERTICAL;minimumHeight=dp(56);setPadding(0,dp(6),0,dp(6))
+                    addView(ui.text("${i+1}",16f,true).apply {gravity=Gravity.CENTER;background=org.isoron.uhabits.activities.common.views.ShowcaseScreen.shape(this@PcConnectionActivity,R.attr.routineCompleted,16)},LinearLayout.LayoutParams(dp(32),dp(32)))
+                    addView(ui.image(icon,32).apply {layoutParams=(layoutParams as LinearLayout.LayoutParams).apply {marginStart=dp(8);marginEnd=dp(8)}})
+                    addView(ui.column().apply {addView(label(title,15f,bold=true));addView(label(subtitle,13f,muted=true))},LinearLayout.LayoutParams(0,-2,1f))
+                })
+            }
+            content.addView(guide);content.addView(ui.hint("연결 전에도 앱 기록은 유지돼요."))
+        }
+        listOf(importButton,syncButton,disconnectButton).forEach {it.isEnabled=!busy}
+    }
+    override fun onSaveInstanceState(outState:Bundle) {
+        super.onSaveInstanceState(outState);outState.putBoolean("pcFailed",failed);outState.putBoolean("pcDetails",showDiagnostics);outState.putString("pcMessage",if(busy)"다시 동기화해 상태를 확인해 주세요." else lastMessage)
     }
 
     private fun runTask(operation: suspend () -> Unit) {
         if (busy) return
         busy = true
+        failed = false
         update("처리 중…")
         scope.launch {
             var message: String? = null
@@ -195,6 +204,7 @@ class PcConnectionActivity : AppCompatActivity() {
                     SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
                 }
             } catch (e: Exception) {
+                failed = true
                 message = if (e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
                     "PC에 연결하지 못했습니다. PC와 서버 실행 상태를 확인하고 다시 시도해 주세요. 앱 기록은 유지됩니다."
                 } else {

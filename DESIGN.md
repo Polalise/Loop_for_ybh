@@ -80,6 +80,11 @@ spacing:
   header-horizontal: 20dp
   sheet: 24dp
 components:
+  button-backlog:
+    backgroundColor: "{colors.showcase-primary}"
+    textColor: "{colors.showcase-surface}"
+    rounded: "{rounded.input}"
+    height: 52dp
   button-showcase:
     backgroundColor: "{colors.showcase-primary}"
     textColor: "{colors.showcase-surface}"
@@ -125,7 +130,7 @@ components:
 
 친근한 한국어와 작은 누적 기록을 네이티브 Android Views로 구현한다. 사용자 지정 Showcase 세계의 차가운 밝은 배경·네이비 위계·파란 공통 강조와 실제 입체 에셋을 사용한다. 운동은 주황, 생활·식사는 민트, 프로젝트는 보라로 구별한다.
 
-기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결은 기존 별도 네이티브 구성을 유지한다. Sage/Mint 이름의 frontmatter 토큰은 이 기존 경계의 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.
+기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결·자동화·위젯 선택도 승인 후속 시안으로 이전했다. Sage/Mint 이름의 frontmatter 토큰은 과거 구현 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.
 
 **Key Characteristics:**
 - 빠른 체크와 상세 기록 진입을 분리한 한 열 목록.
@@ -144,7 +149,7 @@ Showcase의 공통 파랑은 기록·편집·통계의 주요 행동과 선택�
 
 ### Neutral
 
-Showcase 배경·표면·완료 면으로 위계를 만들고 보조 글자는 muted, 차트와 기록의 외곽은 전용 history-outline을 사용한다. 설정·PC 연결의 Sage/Mint는 기존 `routine*` 테마의 경계로 남는다.
+Showcase 배경·표면·완료 면으로 위계를 만들고 보조 글자는 muted, 차트와 기록의 외곽은 전용 history-outline을 사용한다. 설정·PC 연결도 Showcase 공통 파랑을 사용하고 식사 기록만 민트 역할을 유지한다.
 
 **The History Contrast Rule.** 작은 기록에 일반 outline을 재사용하지 않는다. 기록 외곽선은 전용 history-outline을 사용한다.
 
@@ -152,7 +157,7 @@ Showcase 배경·표면·완료 면으로 위계를 만들고 보조 글자는 m
 
 기록 폼/통계는 굵은 그룹 제목 18sp, 입력 16sp, 폼 레이블 13sp를 사용한다. 공통 소개 제목은 20sp, 보조 설명은 13sp다. 제목과 표의 날짜를 억지로 축소하지 않고 높이·스크롤로 대응한다.
 
-Android 시스템 산세리프와 시스템 한국어 폴백을 따른다. 크기는 sp이며 화면 너비에 맞추려고 글자를 줄이지 않는다. 홈 제목은 headline, 루틴 이름은 title, 요약·버튼은 body, 날짜·분류·기록 안내는 label 역할이다. 이름은 여러 줄로 늘어날 수 있다. 상세 시트 제목은 굵은 20sp, 설명은 15sp를 사용한다. PC 연결 제목은 26sp 기본 굵기이며 안내는 16sp다.
+Android 시스템 산세리프와 시스템 한국어 폴백을 따른다. 크기는 sp이며 화면 너비에 맞추려고 글자를 줄이지 않는다. 홈 제목은 headline, 루틴 이름은 title, 요약·버튼은 body, 날짜·분류·기록 안내는 label 역할이다. 이름은 여러 줄로 늘어날 수 있다. 상세 시트 제목은 굵은 20sp, 설명은 15sp를 사용한다. PC 연결 소개 제목은 `BacklogUi`의 굵은 24sp, 설명은 15sp를 사용한다.
 
 ## Layout
 
@@ -188,7 +193,7 @@ Android 시스템 산세리프와 시스템 한국어 폴백을 따른다. 크�
 - 식사는 민트 바탕의 조용한 날짜/이름 정보, 작은 저장 사진 썸네일, 음식별 행과 하단 주요 행동을 사용한다. 사진 검토는 실제 선택 이미지를 크게 보여준다. 임시 사진을 명시적으로 사용할 때만 기존 분석 항목을 초기화하고 취소는 원본 식사에 쓰지 않는다.
 - 체크리스트는 투명 생성 PNG에서 런타임 256px WebP로 내보냈다. provenance sidecar는 Android res 밖에 둔다. 예시 수치·합성 사진·날짜는 검증 데이터이며 기본 제품 데이터가 아니다.
 
-설정·PC 연결은 기존 별도 구성이다. 시스템 카메라 확인과 Android 공유/블루투스 화면은 OS 소유이며 앱 복귀 후 사진 확인·공유 전 안내만 이 범위다. [이번 결과와 검증 경계](docs/SCREEN_REDESIGN_RESULT.md)를 따른다.
+설정·PC 연결의 현재 구성은 뒤의 승인 후속 시안 구현 절을 따른다. 시스템 카메라 확인과 Android 공유/블루투스 화면은 OS 소유이며 앱 복귀 후 사진 확인·공유 전 안내만 이 범위다. [이번 결과와 검증 경계](docs/SCREEN_REDESIGN_RESULT.md)를 따른다.
 
 
 ### Loop launcher and startup · 2026-10-26
@@ -314,6 +319,23 @@ Showcase 표면·강조색을 공유한다. 모서리 20dp, 선택 행 56dp, 행
 
 `design/screen-redesign-v2/BRIEF.md`와 `QUALITY_BAR.md`가 이번 화면의 계약이다. 기록 목록은 실제 분류의 입체 아이콘을 사용하고 미분류는 중립 체크리스트로 구분한다. 선택 중에는 관리 안내와 명시적 하단 동작을 제공한다. 편집은 의미별 입력 묶음과 하나의 고정 저장 동작을 사용한다. 통계는 기존 모델에서 집계된 값을 컴팩트한 요약·점수선·이력 막대/날짜별 상태·월 달력으로 나타내며, 기존 기간 선택·연속 기록·요일 빈도는 보조 통계에서 펼칠 수 있다. 긴 설명 원문은 유지한다. 식사 화면은 민트 배경에 조용한 날짜/이름 정보와 사진·음식을 두고 주요 행동 하나를 강조한다. 시스템 카메라·공유 UI는 이 디자인의 소유 범위가 아니다.
 
+### 승인 시안 후속 구현 · 2026-10-29
+
+`design/backlog-ui-v1`의 10개 PNG가 설정·PC·자동화·선택·식사 상태의 권위다. 기본 설정과 데이터/백업·고급은 기존 Preference를 유지한 새 경로로 구성하며, 표시 항목 변경 시 새 Preference 트리를 연결해 구형 어댑터의 인덱스 충돌을 피한다. 모든 기존 키와 RESULT_* 부모 반환 계약은 그대로다. 위젯 선택과 자동화 대상 선택은 검색/허용 종류/보관 제외와 확인 전 임시 선택을 사용한다. 선택 창은 공통 파랑과 네이비로 표시하며, 테마 오버레이의 구형 Sage 색이 유입되지 않게 분리한다. 자동화는 기존5개 동작과 대상 ID, 회전 후 초안을 보존한다. PC 연결 설정됨은 실제 연결 성공을 뜻하지 않으며, 실패 상태와 실제 진단을 분리한다. 식사 진행은 명시적인 분석 작업만 표시하고 불확정 진행을 사용한다. 직접 입력은 busy 중 비활성이며, 빈 결과를 새 초안과 혼동하지 않는다. 시안의 가짜 진행률·새 알림 기능·미지원 내보내기 범위를 제품 기능으로 추가하지 않는다.
+
+#### 최종 구현 계약
+
+- `BacklogUi`의 소개는 굵은 24sp 제목과 별도 전체 폭 15sp 설명을 사용한다. 그림은 투명 여백을 포함한 파일 크기 대신 실제 그려진 영역을 `ImageView` matrix로 맞춘다. 한국어 단어는 원문 문자열을 바꾸지 않는 `ReplacementSpan`과 원래 font metrics로 묶으며 sp 확대를 유지한다. 큰 글꼴에서는 그림 크기를 조정하고 문구를 축소하지 않는다.
+- `SettingsFragment` / `BacklogHeaderPreference` / `SettingsGroupDecoration`은 표시·알림, 데이터·백업/문제 해결, 고급의 경로를 만든다. 제목과 실제 Preference 행을 하나의 둥근 면으로 묶고 구분선·방향 표시·Material 스위치를 쓴다. 공유, CSV 문서, 가져오기, 폴더, 문제 보고, DB 복구를 서로 다른 의미의 네이티브 벡터로 구별한다. 경로 전환마다 새 Preference 트리를 연결하며 기존 키·권한·다이얼로그·RESULT_* 반환을 보존한다.
+- `PcConnectionActivity`는 연결 파일 열기와 번호/아이콘이 있는 연결 안내, 실제 설정 주소/상태, 실패 경고 그림·확인 목록·다시 시도·접힌 진단·해제를 상태에 맞게 보여준다. `설정됨`은 원격 연결 성공을 뜻하지 않는다. 앱 기록 보존과 PC 전송/연결 상태를 구별한다.
+- `EditSettingRootView`는 실제 대상 ID와 유형에 맞는 기존 5개 동작(완료·미완료·전환·증가·감소)을 사용한다. 대상/동작만 스크롤하고 실행 내용 요약과 단일 저장은 그 아래 별도 고정 영역에 둔다. 보관 루틴은 제외하며 회전 시 대상/동작 초안을 보존한다.
+- `RoutineSelectionView` / `HabitPickerDialog`는 호출자가 허용한 활성 루틴만 검색하고 유형 필터·라디오·선택 면을 제공한다. ID 선택은 확인 전 임시 상태이며 취소는 기존 위젯 설정을 보존한다. 대상 자체 없음과 검색 결과 없음을 구별하고 실제 분류가 없으면 중립 체크리스트를 사용한다. 키보드 위 확인/취소와 긴 이름의 줄바꿈을 유지한다.
+- `MealActivity`는 실제 저장 사진을 유지한다. 분석 중 상태는 다른 busy 작업과 구별하며 직접 입력을 포함한 동시 변경을 막는다. no-food 표시는 완료된 분석의 빈 결과에만 생기고 직접 편집·새 사진 사용 시 해제한다. 새 빈 초안을 분석 실패로 표시하지 않는다. 재분석도 기존 사진 전송 확인을 거친다.
+- `MealAnalysisRing`은 6dp 둥근 끝의 105도 부분 호와 옅은 레일을 Canvas로 그린다. 가운데는 별도 생성 민트 그릇이고 실제 음식 사진을 복제하지 않는다. 코드의 회전 주기는 1400ms이며 시스템 animator가 꺼져 있으면 회전을 시작하지 않는다. 불확정 작업 표시이므로 백분율을 만들지 않는다. 정적 캡처는 움직임 인증이 아니다.
+- 출하용 `drawable-nodpi/ill_backlog_*.webp`는 실제 파일 기준 9개다. 음식 사진 합성 fixture는 AndroidTest 전용이며 기본 제품 데이터가 아니다. 디자인 래스터 29개 provenance 점검에서 누락 0개가 보고됐다.
+
+전체 재구성 검토의 `fix` 후 마지막 한정 검토가 그림 크기/한국어 줄바꿈, 분석 링/그릇, 데이터 아이콘, 자동화 실행 요약의 4개 수정만 `resolved`로 판정했다. 이 `ship`은 새 전체 화면 승인이 아니다. [최초 검토](docs/quality/backlog-ui-initial-review-20261029.md), [재구성 전체 검토](docs/quality/backlog-ui-rebuild-review-20261029.md), [마지막 4개 수정 판정](docs/quality/backlog-ui-review-20261029.md)과 [최종 문서화 범위](docs/quality/backlog-ui-documentation-20261029.md)를 함께 읽는다.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -329,4 +351,4 @@ Showcase 표면·강조색을 공유한다. 모서리 20dp, 선택 행 56dp, 행
 - **Don't** 기능 통과를 시각 승인이나 측정하지 않은 픽셀 일치율로 바꾸어 보고하지 않는다.
 - **Don't** 검증 범위를 실제 기기·TalkBack·모션 인증까지 확대해 설명하지 않는다.
 
-현재 검증 범위는 Android 9/API 28 에뮬레이터 1080×1920, density 420, 기본 밝음과 대표 어두움/font130 상태다. 검토의 전체 범위와 제한은 [전체 검토](docs/quality/screen-redesign-full-review-20261029.md)에, 마지막 점수 가독성 한 항목의 해결 판정은 [최종 제한 검토](docs/quality/screen-redesign-review-20261029.md)에 기록한다. 마지막 ship은 두 번째 전체 검토나 픽셀 일치율 판정이 아니다.
+기록 화면의 기존 검증 범위는 Android 9/API 28 에뮬레이터 1080×1920, density 420, 기본 밝음과 대표 어두움/font130 상태다. 검토의 전체 범위와 제한은 [전체 검토](docs/quality/screen-redesign-full-review-20261029.md)에, 마지막 점수 가독성 한 항목의 해결 판정은 [최종 제한 검토](docs/quality/screen-redesign-review-20261029.md)에 기록한다. 마지막 ship은 두 번째 전체 검토나 픽셀 일치율 판정이 아니다.

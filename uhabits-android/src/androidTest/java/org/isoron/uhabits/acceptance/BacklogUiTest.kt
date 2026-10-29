@@ -1,0 +1,206 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.isoron.uhabits.acceptance
+
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.*
+import androidx.test.espresso.Espresso.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.*
+import kotlinx.coroutines.runBlocking
+import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.settings.SettingsActivity
+import org.isoron.uhabits.activities.settings.SettingsFragment
+import org.isoron.uhabits.activities.today.PcConnectionActivity
+import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
+import org.isoron.uhabits.automation.*
+import org.isoron.uhabits.core.models.*
+import org.isoron.uhabits.core.ui.ThemeSwitcher
+import org.isoron.uhabits.meals.*
+import org.isoron.uhabits.sync.PcSync
+import org.isoron.uhabits.widgets.activities.*
+import org.junit.*
+import org.junit.Assert.*
+import org.json.JSONObject
+import java.io.File
+
+/** Isolated synthetic native fixtures. No production package or paid analysis call. */
+class BacklogUiTest {
+    private val context=ApplicationProvider.getApplicationContext<HabitsApplication>()
+    private val app get()=context.component
+    private val instrument=InstrumentationRegistry.getInstrumentation()
+    private val device=UiDevice.getInstance(instrument)
+    private val dir get()=File(context.getExternalFilesDir(null),"backlog-ui").apply {mkdirs()}
+    private val store get()=MealStore.get(context)
+    @Before fun setup() {
+        require(context.packageName=="org.isoron.uhabits.quality")
+        runBlocking {PcSync.get(context).disconnect()}
+        app.habitList.removeAll();store.writableDatabase.delete("meals",null,null)
+        app.preferences.theme=ThemeSwitcher.THEME_LIGHT;app.preferences.isFirstRun=false
+        device.executeShellCommand("settings put system font_scale 1.0")
+        device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
+        instrument.runOnMainSync {AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ko"))}
+    }
+    @After fun cleanup() {
+        runBlocking {PcSync.get(context).disconnect()}
+        device.executeShellCommand("settings put system font_scale 1.0")
+        app.preferences.theme=ThemeSwitcher.THEME_LIGHT;app.preferences.isDeveloper=false
+        app.widgetPreferences.removeWidget(700001)
+    }
+    private fun shot(id:String) {
+        instrument.waitForIdleSync();device.waitForIdle();SystemClock.sleep(400)
+        device.dumpWindowHierarchy(File(dir,"$id.xml"));assertTrue(device.takeScreenshot(File(dir,"$id.png")))
+    }
+    private fun tap(text:String) {
+        var target=device.wait(Until.findObject(By.text(text)),1000)
+        var tries=0
+        while(target==null && tries++<5) {device.swipe(540,1450,540,650,25);target=device.wait(Until.findObject(By.text(text)),600)}
+        if(target!=null)target.click() else onView(withText(text)).perform(scrollTo(),click())
+        device.waitForIdle()
+    }
+    private fun habit(name:String,numeric:Boolean=false,archived:Boolean=false)=app.modelFactory.buildHabit().apply {
+        this.name=name;type=if(numeric)HabitType.NUMERICAL else HabitType.YES_NO
+        unit=if(numeric)"걸음" else "";frequency=Frequency.DAILY;targetValue=if(numeric)9000.0 else 1.0
+        isArchived=archived;app.habitList.add(this)
+    }
+    @Test fun settingsNavigationPreservesPreferenceAndCallerResult() {
+        app.preferences.isShortToggleEnabled=false
+        ActivityScenario.launchActivityForResult<SettingsActivity>(Intent(context,SettingsActivity::class.java)).use { scenario ->
+            shot("03-settings-main")
+            onView(withText(R.string.pref_toggle_title)).perform(click());assertTrue(app.preferences.isShortToggleEnabled)
+            tap("데이터·백업");shot("04-settings-data");device.swipe(540,1450,540,650,25);shot("settings-data-bottom")
+            scenario.recreate();assertTrue(device.wait(Until.hasObject(By.text("데이터·백업")),3000))
+            onView(withText(R.string.export_to_csv)).perform(scrollTo(),click())
+            assertEquals(RESULT_EXPORT_CSV,scenario.result.resultCode)
+        }
+        app.preferences.isDeveloper=true
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            tap("고급 설정");shot("settings-advanced")
+            repeat(3) {device.swipe(540,1450,540,650,25)};shot("settings-developer")
+            device.pressBack();assertTrue(device.wait(Until.hasObject(By.text(java.util.regex.Pattern.compile("나에게 맞는\\s+Loop"))),3000))
+        }
+    }
+    @Test fun automationKeepsStableTargetActionAndRotation() {
+        habit("보관된 루틴",archived=true)
+        val boolean=habit("Daily review");val numeric=habit("걸음 수",true)
+        val args=Bundle().apply {putLong("habit",numeric.id!!);putInt("action",ACTION_DECREMENT)}
+        ActivityScenario.launchActivityForResult<EditSettingActivity>(Intent(context,EditSettingActivity::class.java).putExtra(EXTRA_BUNDLE,args)).use { scenario ->
+            shot("05-automation")
+            val target=device.wait(Until.findObject(By.text(java.util.regex.Pattern.compile("걸음 수.*",java.util.regex.Pattern.DOTALL))),2000)
+            assertNotNull(target);target.click();shot("automation-target-picker")
+            tap("Daily review");onView(withId(android.R.id.button1)).perform(click())
+            onView(withText(R.string.toggle)).perform(scrollTo(),click());scenario.recreate();shot("automation-boolean")
+            onView(withId(R.id.buttonSave)).perform(click())
+            assertEquals(Activity.RESULT_OK,scenario.result.resultCode)
+            val saved=scenario.result.resultData!!.getBundleExtra(EXTRA_BUNDLE)!!
+            assertEquals(boolean.id!!,saved.getLong("habit"));assertEquals(ACTION_TOGGLE,saved.getInt("action"))
+        }
+        assertEquals(3,app.habitList.count())
+    }
+    @Test fun widgetSearchStagesAndConfirmsEligibleIdOnly() {
+        val boolean=habit("월 · 상체 A");val numeric=habit("걸음 수",true);habit("보관된 수치",true,true)
+        ActivityScenario.launchActivityForResult<HabitPickerDialog>(Intent(context,HabitPickerDialog::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,700001)).use { scenario ->
+            shot("06-routine-picker")
+            tap("걸음 수")
+            assertTrue(app.widgetPreferences.getHabitIdsFromWidgetId(700001).isEmpty())
+            scenario.recreate();shot("picker-selected-rotation")
+            onView(withId(android.R.id.button1)).perform(click())
+            assertEquals(Activity.RESULT_OK,scenario.result.resultCode)
+            assertArrayEquals(longArrayOf(numeric.id!!),app.widgetPreferences.getHabitIdsFromWidgetId(700001))
+        }
+        ActivityScenario.launch(BooleanHabitPickerDialog::class.java).use {
+            assertTrue(device.hasObject(By.text(boolean.name)));assertFalse(device.hasObject(By.text(numeric.name)));shot("155-boolean-picker")
+            onView(withHint("루틴 검색")).perform(click(),replaceText("없는 검색어"))
+            assertTrue(device.wait(Until.hasObject(By.text("검색 결과가 없어요")),3000));shot("picker-empty-search")
+            closeSoftKeyboard();onView(withId(android.R.id.button2)).perform(click())
+        }
+        assertArrayEquals(longArrayOf(numeric.id!!),app.widgetPreferences.getHabitIdsFromWidgetId(700001))
+        ActivityScenario.launch(NumericalHabitPickerDialog::class.java).use {
+            assertFalse(device.hasObject(By.text(boolean.name)));assertTrue(device.hasObject(By.text(numeric.name)));shot("155-numeric-picker")
+        }
+        app.habitList.removeAll()
+        ActivityScenario.launch(NumericalHabitPickerDialog::class.java).use {
+            assertTrue(device.wait(Until.hasObject(By.text("선택할 루틴이 없어요")),3000));shot("07-routine-picker-empty")
+            assertTrue(device.hasObject(By.text("Loop 열기")))
+        }
+    }
+    @Test fun pcUnconfiguredAndRealLocalConnectionFailurePreserveRecords() {
+        habit("보존할 루틴")
+        val sync=PcSync.get(context)
+        val before=sync.exportRecords().mapValues {it.value.toString()}
+        ActivityScenario.launch(PcConnectionActivity::class.java).use {
+            shot("01-pc-unconfigured")
+            assertFalse(device.hasObject(By.text("지금 동기화")))
+        }
+        runBlocking { sync.configure(JSONObject().put("url","https://127.0.0.1:1").put("token","a".repeat(32)).put("fingerprint","a".repeat(64)).put("server_id","00000000-0000-4000-8000-000000000001").toString()) }
+        ActivityScenario.launch(PcConnectionActivity::class.java).use {
+            tap("지금 동기화")
+            assertTrue(device.wait(Until.hasObject(By.text(java.util.regex.Pattern.compile("PC에 연결하지\\s+못했어요"))),15000))
+            shot("02-pc-error");tap("진단 상세")
+            repeat(2) {device.swipe(540,1450,540,550,25)}
+            shot("pc-error-diagnostics")
+            assertTrue(device.hasObject(By.textContains("127.0.0.1")))
+            tap("연결 해제");onView(withId(android.R.id.button1)).perform(click())
+            assertTrue(device.wait(Until.hasObject(By.text("아직 연결하지 않았어요")),5000))
+            repeat(3) {device.swipe(540,550,540,1450,25)}
+            shot("174-pc-disconnected")
+            assertFalse(sync.isConfigured)
+        }
+        assertEquals(before,sync.exportRecords().mapValues {it.value.toString()})
+    }
+    private fun set(activity:MealActivity,name:String,value:Any?) { MealActivity::class.java.getDeclaredField(name).apply {isAccessible=true}.set(activity,value) }
+    private fun render(activity:MealActivity) {MealActivity::class.java.getDeclaredMethod("render",Boolean::class.javaPrimitiveType).apply {isAccessible=true}.invoke(activity,false)}
+    @Test fun mealAnalysisPresentationAndManualRecoveryPreserveDraft() {
+        ActivityScenario.launch(MealActivity::class.java).use { shot("10-meal-pc-unconfigured") }
+        val id=store.create(java.time.LocalDate.now().toString())
+        // Exercise the stored-photo UI with a realistic bounded JPEG, not the full generation PNG.
+        val bitmap=instrument.context.assets.open("backlog-meal-photo.png").use { android.graphics.BitmapFactory.decodeStream(it) }
+        val preview=android.graphics.Bitmap.createScaledBitmap(bitmap,640,640,false)
+        val bytes=java.io.ByteArrayOutputStream().use { out -> preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,85,out);out.toByteArray() }
+        preview.recycle();bitmap.recycle()
+        val p=store.get(id)!!.payload!!.put("photo",android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP));store.save(id,p)
+        val before=store.get(id)!!.payload!!.toString()
+        ActivityScenario.launch(MealActivity::class.java).use { scenario ->
+            scenario.onActivity {set(it,"activeId",id);set(it,"busy",true);set(it,"analysisInProgressId",id);render(it)}
+            shot("08-meal-analysis-progress")
+            onView(withText("음식 직접 입력")).check {v,e->if(e!=null)throw e;assertFalse(v.isEnabled)}
+            scenario.onActivity {set(it,"busy",false);set(it,"analysisInProgressId",null);set(it,"noFoodAnalysisId",id);render(it)}
+            shot("09-meal-no-food");scenario.recreate()
+            assertTrue(device.wait(Until.hasObject(By.text("음식을 찾지 못했어요")),3000))
+            tap("음식 직접 입력");onView(withId(android.R.id.button2)).perform(click())
+            assertEquals(before,store.get(id)!!.payload!!.toString())
+            tap("다시 분석 · 전송 확인")
+            assertTrue(device.wait(Until.hasObject(By.text("전송하고 분석")),3000));onView(withId(android.R.id.button2)).perform(click())
+            assertEquals(before,store.get(id)!!.payload!!.toString())
+            tap("음식 직접 입력")
+            onView(withContentDescription("음식 이름")).perform(replaceText("밥"))
+            onView(withContentDescription("먹은 양 (g)")).perform(replaceText("100"))
+            onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("130"))
+            closeSoftKeyboard();onView(withId(android.R.id.button1)).perform(click())
+            assertEquals(1,store.get(id)!!.payload!!.getJSONArray("items").length())
+            assertFalse(device.hasObject(By.text("음식을 찾지 못했어요")))
+        }
+    }
+    @Test fun darkLargeTextSettingsAndPickerKeepActionsReachable() {
+        habit("아주 긴 이름의 수치형 매일 걷기와 스트레칭 기록",true)
+        app.preferences.theme=ThemeSwitcher.THEME_DARK
+        device.executeShellCommand("settings put system font_scale 1.3")
+        ActivityScenario.launch(SettingsActivity::class.java).use {shot("dark-large-settings");tap("데이터·백업");shot("dark-large-settings-data")}
+        ActivityScenario.launch(NumericalHabitPickerDialog::class.java).use {
+            shot("dark-large-picker")
+            onView(withHint("루틴 검색")).perform(click(),replaceText("걷기"))
+            device.findObject(By.text("걷기")).click();assertTrue(device.wait(Until.hasObject(By.pkg("com.android.inputmethod.latin")),4000));shot("dark-large-picker-ime")
+            closeSoftKeyboard();onView(withId(android.R.id.button2)).perform(click())
+        }
+    }
+}

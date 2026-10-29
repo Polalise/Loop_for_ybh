@@ -7,7 +7,7 @@ android
 ## Capabilities and constraints
 Kotlin Android Views / Material Components를 유지한다. 기존 기록 상태, 반복 빈도, 수치형 습관, 점수, 메모, 알림, DB 백업·복원, PC 양방향 동기화를 보존한다. DB 스키마를 디자인 목적으로 변경하지 않는다.
 ## Brand commitments
-사용자 지정: 메인 화면·운동 상세·생활 관리·프로젝트·리포트·식사 등록은 `outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png`와 `design/assets/showcase-v1` 에셋을 기준으로 한다. 밝은 배경·파란 공통 강조·주황 운동·민트 생활·보라 프로젝트를 사용한다. 바로 체크와 작은 누적 격자, 친근한 한국어를 유지한다. 전체 기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase의 공통 파랑/네이비와 밝음·어두움 체계로 통일한다. 설정·PC 연결은 별도 기존 네이티브 구성을 유지한다. 브랜드 자산 복제 없음.
+사용자 지정: 메인 화면·운동 상세·생활 관리·프로젝트·리포트·식사 등록은 `outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png`와 `design/assets/showcase-v1` 에셋을 기준으로 한다. 밝은 배경·파란 공통 강조·주황 운동·민트 생활·보라 프로젝트를 사용한다. 바로 체크와 작은 누적 격자, 친근한 한국어를 유지한다. 전체 기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase의 공통 파랑/네이비와 밝음·어두움 체계로 통일한다. 설정·PC 연결·자동화·위젯 루틴 선택도 승인된 `design/backlog-ui-v1` 시안의 Showcase 구성으로 통일한다. 기존 Preference 키와 결과 반환, 자동화 동작·대상 제한, 위젯 선택 취소 의미를 유지한다. 브랜드 자산 복제 없음.
 ## Accessibility
 48dp 터치 영역, sp 글자 확대, 모양과 문구로 상태 전달, 모션 감소 준수. 에뮬레이터 우선 검증.
 

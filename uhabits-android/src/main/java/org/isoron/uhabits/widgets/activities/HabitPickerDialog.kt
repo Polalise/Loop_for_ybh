@@ -44,66 +44,50 @@ class NumericalHabitPickerDialog : HabitPickerDialog() {
     override fun getEmptyMessage() = R.string.no_numerical_habits
 }
 
-open class HabitPickerDialog : Activity() {
-
-    private var widgetId = 0
+open class HabitPickerDialog : androidx.appcompat.app.AppCompatActivity() {
+    private var widgetId = INVALID_APPWIDGET_ID
     private lateinit var widgetPreferences: WidgetPreferences
     private lateinit var widgetUpdater: WidgetUpdater
-
+    private var selection: org.isoron.uhabits.activities.common.dialogs.RoutineSelectionView? = null
+    private var dialog: org.isoron.uhabits.activities.common.dialogs.ValueInputDialog? = null
     protected open fun shouldHideNumerical() = false
     protected open fun shouldHideBoolean() = false
     protected open fun getEmptyMessage() = R.string.no_habits
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val component = (applicationContext as HabitsApplication).component
-        AndroidThemeSwitcher(this, component.preferences).applyDialog()
-        val habitList = component.habitList
-        widgetPreferences = component.widgetPreferences
-        widgetUpdater = component.widgetUpdater
-        widgetId = intent.extras?.getInt(EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: 0
-
-        val habitIds = ArrayList<Long>()
-        val habitNames = ArrayList<String>()
-        for (h in habitList) {
-            if (h.isArchived) continue
-            if (h.isNumerical and shouldHideNumerical()) continue
-            if (!h.isNumerical and shouldHideBoolean()) continue
-            habitIds.add(h.id!!)
-            habitNames.add(h.name)
+        val component=(applicationContext as HabitsApplication).component
+        AndroidThemeSwitcher(this,component.preferences).apply()
+        widgetPreferences=component.widgetPreferences;widgetUpdater=component.widgetUpdater
+        widgetId=intent.getIntExtra(EXTRA_APPWIDGET_ID,INVALID_APPWIDGET_ID)
+        setResult(RESULT_CANCELED)
+        setContentView(org.isoron.uhabits.activities.common.views.BacklogUi(this).column().apply {
+            setBackgroundColor(org.isoron.uhabits.activities.common.views.BacklogUi(this@HabitPickerDialog).color(R.attr.routineBackground))
+            addView(org.isoron.uhabits.activities.common.views.BacklogUi(this@HabitPickerDialog).toolbar("Loop") { finish() })
+        })
+        val eligible=component.habitList.filter { !it.isArchived && !(it.isNumerical && shouldHideNumerical()) && !(!it.isNumerical && shouldHideBoolean()) }
+        val sheet=org.isoron.uhabits.activities.common.dialogs.ValueInputDialog(this,"루틴 선택","위젯에 표시할 루틴을 골라 주세요.","선택")
+        selection=org.isoron.uhabits.activities.common.dialogs.RoutineSelectionView(sheet.context,eligible,savedInstanceState?.getLong("selectedId")?.takeIf { it>=0 },!shouldHideNumerical() && !shouldHideBoolean()) {
+            startActivity(Intent(this,org.isoron.uhabits.activities.today.TodayActivity::class.java));finish()
         }
-
-        if (habitNames.isEmpty()) {
-            setContentView(R.layout.widget_empty_activity)
-            findViewById<TextView>(R.id.message).setText(getEmptyMessage())
-            return
+        selection!!.search.setText(savedInstanceState?.getString("query").orEmpty())
+        sheet.body.addView(selection)
+        sheet.positive.isEnabled=selection!!.selectedHabit()!=null
+        selection!!.onSelectionChanged={ sheet.positive.isEnabled=selection!!.selectedHabit()!=null }
+        sheet.positive.setOnClickListener {
+            val id=selection!!.selectedHabit()?.id
+            if(id!=null && eligible.any { it.id==id && !it.isArchived }) confirm(listOf(id))
         }
-
-        setContentView(R.layout.widget_configure_activity)
-        val listView = findViewById<ListView>(R.id.listView)
-        val saveButton = findViewById<Button>(R.id.buttonSave)
-
-        with(listView) {
-            adapter = ArrayAdapter(
-                context,
-                android.R.layout.simple_list_item_1,
-                habitNames
-            )
-            setOnItemClickListener { parent, view, position, id ->
-                confirm(mutableListOf(habitIds[position]))
-            }
-        }
+        if(eligible.isEmpty())sheet.positive.visibility=android.view.View.GONE
+        sheet.setOnDismissListener { if(!isChangingConfigurations && !isFinishing)finish() }
+        dialog=sheet;sheet.show()
     }
-
-    fun confirm(selectedIds: List<Long>) {
-        widgetPreferences.addWidget(widgetId, selectedIds.toLongArray())
-        widgetUpdater.updateWidgets()
-        setResult(
-            RESULT_OK,
-            Intent().apply {
-                putExtra(EXTRA_APPWIDGET_ID, widgetId)
-            }
-        )
-        finish()
+    override fun onSaveInstanceState(outState:Bundle) {
+        super.onSaveInstanceState(outState);outState.putLong("selectedId",selection?.selectedId ?: -1);outState.putString("query",selection?.search?.text?.toString())
+    }
+    override fun onDestroy() { dialog?.setOnDismissListener(null);dialog?.dismiss();super.onDestroy() }
+    fun confirm(selectedIds:List<Long>) {
+        if(widgetId==INVALID_APPWIDGET_ID)return
+        widgetPreferences.addWidget(widgetId,selectedIds.toLongArray());widgetUpdater.updateWidgets()
+        setResult(RESULT_OK,Intent().putExtra(EXTRA_APPWIDGET_ID,widgetId));finish()
     }
 }

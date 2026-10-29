@@ -43,6 +43,9 @@ class SettingsActivity : AppCompatActivity() {
             color = PaletteColor(11),
             theme = themeSwitcher.currentTheme
         )
+        org.isoron.uhabits.activities.common.views.ShowcaseScreen.toolbar(binding.toolbar)
+        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.root.setBackgroundColor(org.isoron.uhabits.utils.StyledResources(this).getColor(R.attr.routineBackground))
         binding.root.applyRootViewInsets()
         setContentView(binding.root)
     }

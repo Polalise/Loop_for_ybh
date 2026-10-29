@@ -1,0 +1,229 @@
+{
+  "date": "2026-10-29",
+  "changed": [
+    {
+      "id": "047-pc-connection",
+      "title": "PC 연결 화면 · 미연결",
+      "capture": "backlog-ui/01-pc-unconfigured.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "홈 → 더보기 → PC 연결"
+    },
+    {
+      "id": "050-pc-unconfigured-sync",
+      "title": "미연결 상태 동기화 결과",
+      "capture": "backlog-ui/01-pc-unconfigured.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "PC 연결 → 지금 동기화"
+    },
+    {
+      "id": "057-meal-sync-unconfigured",
+      "title": "식사 PC 미연결 오류 안내",
+      "capture": "backlog-ui/10-meal-pc-unconfigured.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "식사 관리 → 식사 기록 PC 동기화 (PC 미연결)"
+    },
+    {
+      "id": "125-settings-top",
+      "title": "앱 설정 · 상단",
+      "capture": "backlog-ui/03-settings-main.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "전체 기록 → 더보기 → 설정"
+    },
+    {
+      "id": "129-settings-middle",
+      "title": "앱 설정 · 알림·백업",
+      "capture": "backlog-ui/04-settings-data.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "앱 설정 → 아래로 스크롤"
+    },
+    {
+      "id": "134-database-repair-result",
+      "title": "데이터베이스 복구 결과",
+      "capture": "backlog-ui/settings-data-bottom.png",
+      "status": "partial",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 진입 행 디자인과 부모 결과 반환 계약을 유지했습니다. 복구 실행/오류보고서 최종 결과 자체는 재검증하지 않아 부분 개선입니다.",
+      "steps": "전체 기록 → 설정 → 데이터베이스 복구"
+    },
+    {
+      "id": "135-bug-report-chooser",
+      "title": "오류보고서 실행 결과",
+      "capture": "backlog-ui/settings-data-bottom.png",
+      "status": "partial",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 진입 행 디자인과 부모 결과 반환 계약을 유지했습니다. 복구 실행/오류보고서 최종 결과 자체는 재검증하지 않아 부분 개선입니다.",
+      "steps": "전체 기록 → 설정 → 오류보고서 작성하기"
+    },
+    {
+      "id": "136-settings-bottom",
+      "title": "앱 설정 · 하단 링크",
+      "capture": "backlog-ui/settings-advanced.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "앱 설정 → 맨 아래로 스크롤"
+    },
+    {
+      "id": "140-developer-settings",
+      "title": "개발자 설정 항목",
+      "capture": "backlog-ui/settings-developer.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "정보 → 버전 5회 터치 → 설정 → Development"
+    },
+    {
+      "id": "155-widget-picker-1",
+      "title": "위젯 루틴 선택 · 전체 습관",
+      "capture": "backlog-ui/06-routine-picker.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "Android 홈 → Loop 위젯 추가 → 루틴 선택"
+    },
+    {
+      "id": "155-widget-picker-2",
+      "title": "위젯 루틴 선택 · 예/아니요 습관",
+      "capture": "backlog-ui/155-boolean-picker.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "Android 홈 → Loop 위젯 추가 → 루틴 선택"
+    },
+    {
+      "id": "155-widget-picker-3",
+      "title": "위젯 루틴 선택 · 수치형 습관",
+      "capture": "backlog-ui/155-numeric-picker.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "Android 홈 → Loop 위젯 추가 → 루틴 선택"
+    },
+    {
+      "id": "156-automation",
+      "title": "Tasker 자동화 설정",
+      "capture": "backlog-ui/automation-boolean.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "Tasker/Locale → Loop 설정 액션"
+    },
+    {
+      "id": "157-automation-habits",
+      "title": "자동화 대상 루틴 선택",
+      "capture": "backlog-ui/automation-target-picker.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "자동화 설정 → 습관 선택"
+    },
+    {
+      "id": "158b-automation-numeric",
+      "title": "수치형 습관 자동화 설정",
+      "capture": "backlog-ui/05-automation.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다.",
+      "steps": "자동화 설정 → 걸음 수 선택"
+    },
+    {
+      "id": "160-widget-empty-1",
+      "title": "위젯 선택 · 활성 습관 없음",
+      "capture": "backlog-ui/07-routine-picker-empty.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "활성 습관이 없는 상태 → Loop 위젯 추가"
+    },
+    {
+      "id": "160-widget-empty-2",
+      "title": "위젯 선택 · 활성 습관 없음",
+      "capture": "backlog-ui/07-routine-picker-empty.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "활성 습관이 없는 상태 → Loop 위젯 추가"
+    },
+    {
+      "id": "160-widget-empty-3",
+      "title": "위젯 선택 · 활성 습관 없음",
+      "capture": "backlog-ui/07-routine-picker-empty.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 허용 종류/보관 제외, 선택 확인 전 미저장, 취소, 빈 상태를 검사했습니다. 같은 선택 컴포넌트의 대표 캡처를 연결했습니다.",
+      "steps": "활성 습관이 없는 상태 → Loop 위젯 추가"
+    },
+    {
+      "id": "165-pc-server-error",
+      "title": "PC 서버 오류 안내",
+      "capture": "backlog-ui/02-pc-error.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "PC 연결 → 지금 동기화 (로컬 테스트 서버 503 응답)"
+    },
+    {
+      "id": "165b-pc-unreachable",
+      "title": "PC 연결 실패 안내",
+      "capture": "backlog-ui/02-pc-error.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "PC 연결 → 지금 동기화 (테스트 연결 경로 일시 해제)"
+    },
+    {
+      "id": "165c-pc-malformed-response",
+      "title": "서버 응답 형식 오류 안내",
+      "capture": "backlog-ui/02-pc-error.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "PC 연결 → 동기화 → 필수 응답 필드가 누락된 조건"
+    },
+    {
+      "id": "168-meal-analysis-progress",
+      "title": "식사 분석 처리 중",
+      "capture": "backlog-ui/08-meal-analysis-progress.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 분석 진행/빈 응답은 합성 UI 상태입니다. 실제 사진/입력 보존과 수동 복구·전송 확인을 검사했으며 유료 API/실서버 응답 성공 검증은 아닙니다.",
+      "steps": "새 분석 요청 확인 → 전송하고 분석"
+    },
+    {
+      "id": "171-analysis-no-food",
+      "title": "음식을 식별하지 못한 상태",
+      "capture": "backlog-ui/09-meal-no-food.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. 분석 진행/빈 응답은 합성 UI 상태입니다. 실제 사진/입력 보존과 수동 복구·전송 확인을 검사했으며 유료 API/실서버 응답 성공 검증은 아닙니다.",
+      "steps": "사진 분석 응답의 음식 목록이 빈 경우"
+    },
+    {
+      "id": "174-pc-disconnected",
+      "title": "PC 연결 해제 후",
+      "capture": "backlog-ui/174-pc-disconnected.png",
+      "status": "complete",
+      "scope": "시안의 구성·색·에셋·조작 위계를 네이티브로 반영한 대표 상태입니다. 기존 캡처/점수는 수정 전 평가입니다. PC 실패의 대표 실행은 로컬 연결 거부이며, 다른 오류 종류별 장애 주입을 모두 수행한 것은 아닙니다. 실제 예외는 진단 상세에 유지합니다.",
+      "steps": "PC 연결 해제 확인 → 해제"
+    }
+  ],
+  "preserved_prior_fix_records": 332,
+  "new_complete": 22,
+  "new_partial": 2,
+  "native_unique_passed": 11,
+  "latest_native_results": {
+    "org.isoron.uhabits.acceptance.BacklogUiTest#automationKeepsStableTargetActionAndRotation": 0,
+    "org.isoron.uhabits.acceptance.BacklogUiTest#mealAnalysisPresentationAndManualRecoveryPreserveDraft": 0,
+    "org.isoron.uhabits.acceptance.BacklogUiTest#settingsNavigationPreservesPreferenceAndCallerResult": 0,
+    "org.isoron.uhabits.acceptance.BacklogUiTest#widgetSearchStagesAndConfirmsEligibleIdOnly": 0,
+    "org.isoron.uhabits.acceptance.BacklogUiTest#pcUnconfiguredAndRealLocalConnectionFailurePreserveRecords": 0,
+    "org.isoron.uhabits.acceptance.BacklogUiTest#darkLargeTextSettingsAndPickerKeepActionsReachable": 0,
+    "org.isoron.uhabits.acceptance.ScreenRedesignTest#photoReviewCancelAndUseAndFoodEditsKeepTotals": 0,
+    "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#unpairedConnectionFileCancelKeepsRecordsAndState": 0,
+    "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#themeChoicePersistsAsIntegerAndCancelKeepsSelection": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#sharedMenusAndAutomationDropdownsPreserveRoutines": 0,
+    "org.isoron.uhabits.acceptance.PopupDesignTest#settingsSelectionsAndDeveloperDraftSaveCancelAndRecreate": 0
+  },
+  "unit_results": {
+    "android": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    "core": {
+      "tests": 283,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "device": "isolated API28 Android9 emulator-5558 1080x1920 density420; representative dark/font130/IME",
+  "visual_review": "backlog-ui-review-20261029.md",
+  "fidelity": "expert visual review; not measured pixel percentage"
+}
