@@ -86,3 +86,7 @@
 - `uhabits-android/src/main/res/values/li_dimens.xml`
 - `uhabits-android/src/main/res/values/li_themes.xml`
 - `uhabits-android/src/main/res/values/showcase.xml`
+
+## 리뷰 후 수정
+
+P1/P2 네 건은 [PR20_REVIEW_FIXES.md](PR20_REVIEW_FIXES.md)에 기록한 대로 수정·검증했습니다. 아래 충돌 목록은 최초 통합 시도 시점의 이력이며, 전체 dev 통합 완료를 의미하지 않습니다.
