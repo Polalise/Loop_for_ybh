@@ -1,0 +1,113 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumericRecordFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.NumericRecordFlowTest:
+INSTRUMENTATION_STATUS: test=compactDarkLargeTypeKeepsValueAndActionsReadable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumericRecordFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Value, notes, save and full error must fit above keyboard
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable(NumericRecordFlowTest.kt:611)
+	... 10 trimmed
+Caused by: java.lang.AssertionError: Value, notes, save and full error must fit above keyboard
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable$lambda$0$2(NumericRecordFlowTest.kt:616)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$amQc9Sev8BFPxwiywcAm941k4Xs(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda22.check(D8$$SyntheticClass:0)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: stream=
+Error in compactDarkLargeTypeKeepsValueAndActionsReadable(org.isoron.uhabits.acceptance.NumericRecordFlowTest):
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Value, notes, save and full error must fit above keyboard
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable(NumericRecordFlowTest.kt:611)
+	... 10 trimmed
+Caused by: java.lang.AssertionError: Value, notes, save and full error must fit above keyboard
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable$lambda$0$2(NumericRecordFlowTest.kt:616)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$amQc9Sev8BFPxwiywcAm941k4Xs(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda22.check(D8$$SyntheticClass:0)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+INSTRUMENTATION_STATUS: test=compactDarkLargeTypeKeepsValueAndActionsReadable
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.259
+There was 1 failure:
+1) compactDarkLargeTypeKeepsValueAndActionsReadable(org.isoron.uhabits.acceptance.NumericRecordFlowTest)
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Value, notes, save and full error must fit above keyboard
+	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+	at java.lang.Thread.getStackTrace(Thread.java:1538)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable(NumericRecordFlowTest.kt:611)
+	... 10 trimmed
+Caused by: java.lang.AssertionError: Value, notes, save and full error must fit above keyboard
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.compactDarkLargeTypeKeepsValueAndActionsReadable$lambda$0$2(NumericRecordFlowTest.kt:616)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest.$r8$lambda$amQc9Sev8BFPxwiywcAm941k4Xs(Unknown Source:0)
+	at org.isoron.uhabits.acceptance.NumericRecordFlowTest$$ExternalSyntheticLambda22.check(D8$$SyntheticClass:0)
+	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at android.os.Handler.handleCallback(Handler.java:873)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loop(Looper.java:193)
+	at android.app.ActivityThread.main(ActivityThread.java:6669)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

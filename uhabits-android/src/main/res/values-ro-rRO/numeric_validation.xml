@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Introduceți un număr de la 0 la %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Această valoare nu poate fi înregistrată. Alegeți altă valoare.</string>
+    <string name="numeric_amount_skip_hint">Pentru a omite această zi, folosiți %1$s.</string>
+</resources>

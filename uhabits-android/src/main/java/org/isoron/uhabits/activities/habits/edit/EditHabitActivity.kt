@@ -22,16 +22,16 @@ package org.isoron.uhabits.activities.habits.edit
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.content.res.Resources
+import org.isoron.uhabits.activities.common.views.LoopA
 import android.os.Bundle
-import android.text.Html
-import android.text.Spanned
 import android.text.format.DateFormat
 import android.view.View
-import androidx.annotation.StringRes
+import android.widget.ArrayAdapter
+import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
-import org.isoron.uhabits.activities.common.views.LoopAScreen
-import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.ConfigurationCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import com.android.datetimepicker.time.RadialPickerLayout
 import com.android.datetimepicker.time.TimePickerDialog
@@ -39,6 +39,7 @@ import org.isoron.platform.gui.toInt
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
+import org.isoron.uhabits.activities.common.dialogs.ColorPickerDialog
 import org.isoron.uhabits.activities.common.dialogs.ColorPickerDialogFactory
 import org.isoron.uhabits.activities.common.dialogs.FrequencyPickerDialog
 import org.isoron.uhabits.activities.common.dialogs.WeekdayPickerDialog
@@ -56,9 +57,15 @@ import org.isoron.uhabits.databinding.ActivityEditHabitBinding
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.applyToolbarInsets
+import org.isoron.uhabits.utils.currentDialogFragment
 import org.isoron.uhabits.utils.dismissCurrentAndShow
 import org.isoron.uhabits.utils.formatTime
 import org.isoron.uhabits.utils.toFormattedString
+import java.lang.ref.WeakReference
+import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
+import java.text.ParsePosition
+import java.util.Locale
 
 fun formatFrequency(freqNum: Int, freqDen: Int, resources: Resources) = when {
     freqNum == 1 && (freqDen == 30 || freqDen == 31) -> resources.getString(R.string.every_month)
@@ -70,7 +77,7 @@ fun formatFrequency(freqNum: Int, freqDen: Int, resources: Resources) = when {
     else -> resources.getString(R.string.x_times_per_y_days, freqNum, freqDen)
 }
 
-class EditHabitActivity : AppCompatActivity(), LoopAScreen {
+class EditHabitActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.views.LoopAScreen {
 
     private lateinit var themeSwitcher: AndroidThemeSwitcher
     private lateinit var binding: ActivityEditHabitBinding
@@ -96,19 +103,21 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         themeSwitcher.apply()
 
         binding = ActivityEditHabitBinding.inflate(layoutInflater)
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
-            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
-            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom)); insets
-        }
+        binding.root.applyRootViewInsets()
+        binding.root.applyBottomInset()
+        binding.toolbar.applyToolbarInsets()
         setContentView(binding.root)
+        LoopA.surface(binding.root)
+        LoopA.toolbar(binding.toolbar)
 
         if (intent.hasExtra("habitId")) {
             binding.toolbar.title = getString(R.string.edit_habit)
             habitId = intent.getLongExtra("habitId", -1)
-            val habit = component.habitList.getById(habitId)!!
+            val habit = component.habitList.getById(habitId)
+            if (habit == null) {
+                finishCanceled()
+                return
+            }
             habitType = habit.type
             color = habit.color
             freqNum = habit.frequency.numerator
@@ -123,9 +132,16 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
             binding.questionInput.setText(habit.question)
             binding.notesInput.setText(habit.description)
             binding.unitInput.setText(habit.unit)
-            binding.targetInput.setText(habit.targetValue.toString())
+            binding.targetInput.setText(habit.targetValue.toString().replace('.', DecimalFormatSymbols.getInstance(targetLocale()).decimalSeparator))
         } else {
-            habitType = HabitType.fromInt(intent.getIntExtra("habitType", HabitType.YES_NO.value))
+            habitType = when (intent.getIntExtra("habitType", HabitType.YES_NO.value)) {
+                HabitType.YES_NO.value -> HabitType.YES_NO
+                HabitType.NUMERICAL.value -> HabitType.NUMERICAL
+                else -> {
+                    finishCanceled()
+                    return
+                }
+            }
         }
 
         if (state != null) {
@@ -134,12 +150,16 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
             color = PaletteColor(state.getInt("paletteColor"))
             freqNum = state.getInt("freqNum")
             freqDen = state.getInt("freqDen")
+            targetType = NumericalHabitType.fromInt(state.getInt("targetType", targetType.value))
             reminderHour = state.getInt("reminderHour")
             reminderMin = state.getInt("reminderMin")
             reminderDays = WeekdayList(state.getInt("reminderDays"))
         }
 
         updateColors()
+
+        binding.nameInput.doAfterTextChanged { binding.nameInput.error = null }
+        binding.targetInput.doAfterTextChanged { binding.targetInput.error = null }
 
         when (habitType) {
             HabitType.YES_NO -> {
@@ -157,38 +177,20 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.elevation = 0f
-        LoopA.toolbar(binding.toolbar)
-        LoopA.surface(binding.root)
-        listOf(binding.colorButton, binding.buttonCancel, binding.buttonSave).forEach {
-            it.stateListAnimator = null; it.elevation = 0f
-        }
-        binding.buttonCancel.strokeWidth = 0
-        binding.buttonCancel.cornerRadius = LoopA.dp(this, 12)
-        binding.buttonCancel.insetTop = 0; binding.buttonCancel.insetBottom = 0
-        LoopA.text(binding.buttonCancel, 600)
-        LoopA.text(binding.buttonSave, 600)
-        binding.buttonCancel.textSize = 15f; binding.buttonSave.textSize = 15f
-        binding.buttonCancel.setOnClickListener { finish() }
+        supportActionBar?.elevation = 0.0f
+        updateColors()
 
         val colorPickerDialogFactory = ColorPickerDialogFactory(this)
         binding.colorButton.setOnClickListener {
             val picker = colorPickerDialogFactory.create(color, themeSwitcher.currentTheme)
-            picker.setListener { paletteColor ->
-                this.color = paletteColor
-                updateColors()
-            }
+            picker.setListener { onColorPicked(it) }
             picker.dismissCurrentAndShow(supportFragmentManager, "colorPicker")
         }
 
         populateFrequency()
         binding.booleanFrequencyPicker.setOnClickListener {
             val picker = FrequencyPickerDialog(freqNum, freqDen)
-            picker.onFrequencyPicked = { num, den ->
-                freqNum = num
-                freqDen = den
-                populateFrequency()
-            }
+            picker.onFrequencyPicked = ::onFrequencyPicked
             picker.dismissCurrentAndShow(supportFragmentManager, "frequencyPicker")
         }
 
@@ -229,24 +231,11 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
             val currentMin = if (reminderMin >= 0) reminderMin else 0
             val is24HourMode = DateFormat.is24HourFormat(this)
             val dialog = TimePickerDialog.newInstance(
-                object : TimePickerDialog.OnTimeSetListener {
-                    override fun onTimeSet(view: RadialPickerLayout?, hourOfDay: Int, minute: Int) {
-                        reminderHour = hourOfDay
-                        reminderMin = minute
-                        populateReminder()
-                    }
-
-                    override fun onTimeCleared(view: RadialPickerLayout?) {
-                        reminderHour = -1
-                        reminderMin = -1
-                        reminderDays = WeekdayList.EVERY_DAY
-                        populateReminder()
-                    }
-                },
+                timeListener(),
                 currentHour,
                 currentMin,
                 is24HourMode,
-                LoopA.color(this, R.attr.routinePrimary)
+                androidColor
             )
             dialog.dismissCurrentAndShow(supportFragmentManager, "timePicker")
         }
@@ -254,11 +243,7 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         binding.reminderDatePicker.setOnClickListener {
             val dialog = WeekdayPickerDialog()
 
-            dialog.setListener { days: WeekdayList ->
-                reminderDays = days
-                if (reminderDays.isEmpty) reminderDays = WeekdayList.EVERY_DAY
-                populateReminder()
-            }
+            dialog.setListener { onReminderDaysPicked(it) }
             dialog.setSelectedDays(reminderDays)
             dialog.dismissCurrentAndShow(supportFragmentManager, "dayPicker")
         }
@@ -268,21 +253,98 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         }
 
         for (fragment in supportFragmentManager.fragments) {
-            (fragment as DialogFragment).dismiss()
+            val restored = when {
+                fragment is ColorPickerDialog && fragment.tag == "colorPicker" -> {
+                    fragment.setListener { onColorPicked(it) }; true
+                }
+                fragment is FrequencyPickerDialog && fragment.tag == "frequencyPicker" -> {
+                    fragment.onFrequencyPicked = ::onFrequencyPicked; true
+                }
+                fragment is WeekdayPickerDialog && fragment.tag == "dayPicker" -> {
+                    fragment.setListener { onReminderDaysPicked(it) }; true
+                }
+                fragment is TimePickerDialog && fragment.tag == "timePicker" -> {
+                    fragment.setOnTimeSetListener(timeListener()); true
+                }
+                else -> false
+            }
+            if (restored) {
+                currentDialogFragment = WeakReference(fragment as DialogFragment)
+            } else {
+                (fragment as? DialogFragment)?.dismiss()
+            }
         }
     }
 
+    override fun onDestroy() {
+        // A configuration change destroys the old picker instance without dismiss().
+        // Do not leave a detached fragment for the next dialog action to dismiss.
+        if (currentDialogFragment.get()?.activity === this) currentDialogFragment = WeakReference(null)
+        super.onDestroy()
+    }
+
+    private fun onColorPicked(picked: PaletteColor) {
+        color = picked
+        updateColors()
+    }
+
+    private fun onFrequencyPicked(num: Int, den: Int) {
+        freqNum = num
+        freqDen = den
+        populateFrequency()
+    }
+
+    private fun onReminderDaysPicked(days: WeekdayList) {
+        reminderDays = if (days.isEmpty) WeekdayList.EVERY_DAY else days
+        populateReminder()
+    }
+
+    private fun timeListener() = object : TimePickerDialog.OnTimeSetListener {
+        override fun onTimeSet(view: RadialPickerLayout?, hourOfDay: Int, minute: Int) {
+            reminderHour = hourOfDay
+            reminderMin = minute
+            populateReminder()
+        }
+
+        override fun onTimeCleared(view: RadialPickerLayout?) {
+            reminderHour = -1
+            reminderMin = -1
+            reminderDays = WeekdayList.EVERY_DAY
+            populateReminder()
+        }
+    }
+
+    private fun finishCanceled() {
+        setResult(RESULT_CANCELED)
+        finish()
+    }
+
+    private fun targetLocale(): Locale = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+
+    private fun readTarget(): Double? {
+        val text = binding.targetInput.text.toString().trim()
+        val parser = NumberFormat.getNumberInstance(targetLocale()).apply { isGroupingUsed = false }
+        val position = ParsePosition(0)
+        val value = parser.parse(text, position)?.toDouble() ?: return null
+        return value.takeIf { position.index == text.length && it.isFinite() && it >= 0 }
+    }
+
     private fun save() {
+        val target = if (habitType == HabitType.NUMERICAL) readTarget() ?: return else 0.0
         val component = (application as HabitsApplication).component
         val habit = component.modelFactory.buildHabit()
 
         var original: Habit? = null
         if (habitId >= 0) {
-            original = component.habitList.getById(habitId)!!
+            original = component.habitList.getById(habitId)
+            if (original == null) {
+                finishCanceled()
+                return
+            }
             habit.copyFrom(original)
         }
 
-        habit.name = binding.nameInput.text.trim().toString()
+        habit.name = binding.nameInput.text.toString().trim()
         habit.question = binding.questionInput.text.trim().toString()
         habit.description = binding.notesInput.text.trim().toString()
         habit.color = color
@@ -294,7 +356,7 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
 
         habit.frequency = Frequency(freqNum, freqDen)
         if (habitType == HabitType.NUMERICAL) {
-            habit.targetValue = binding.targetInput.text.toString().toDouble()
+            habit.targetValue = target
             habit.targetType = targetType
             habit.unit = binding.unitInput.text.trim().toString()
         }
@@ -318,18 +380,19 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
     }
 
     private fun validate(): Boolean {
-        var isValid = true
-        if (binding.nameInput.text.isEmpty()) {
-            LoopA.fieldError(binding.nameInput, getFormattedValidationError(R.string.validation_cannot_be_blank))
-            isValid = false
+        var firstInvalid: EditText? = null
+        if (binding.nameInput.text.toString().isBlank()) {
+            LoopA.fieldError(binding.nameInput, getString(R.string.validation_cannot_be_blank))
+            firstInvalid = binding.nameInput
         }
         if (habitType == HabitType.NUMERICAL) {
-            if (binding.targetInput.text.isEmpty()) {
-                LoopA.fieldError(binding.targetInput, getString(R.string.validation_cannot_be_blank))
-                isValid = false
+            if (readTarget() == null) {
+                LoopA.fieldError(binding.targetInput, getString(R.string.showcase_valid_target))
+                if (firstInvalid == null) firstInvalid = binding.targetInput
             }
         }
-        return isValid
+        firstInvalid?.requestFocus()
+        return firstInvalid == null
     }
 
     private fun populateReminder() {
@@ -343,6 +406,7 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
             binding.reminderDatePicker.visibility = View.VISIBLE
             binding.reminderDivider.visibility = View.VISIBLE
             binding.reminderDatePicker.text = reminderDays.toFormattedString(this)
+            binding.reminderDatePicker.contentDescription = getString(R.string.select_weekdays) + ": " + binding.reminderDatePicker.text
         }
     }
 
@@ -357,6 +421,13 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         }
     }
 
+    private fun populateTargetType() {
+        binding.targetTypePicker.text = when (targetType) {
+            NumericalHabitType.AT_MOST -> getString(R.string.target_type_at_most)
+            else -> getString(R.string.target_type_at_least)
+        }
+    }
+
     private fun singleChoiceEntries(labels: Array<String>): android.widget.ListAdapter =
         object : android.widget.ArrayAdapter<String>(this, R.layout.loop_a_popup_radio_item, labels) {
             override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View =
@@ -364,13 +435,6 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
                     (row as android.widget.TextView).apply { textSize = 14f; LoopA.text(this) }
                 }
         }
-
-    private fun populateTargetType() {
-        binding.targetTypePicker.text = when (targetType) {
-            NumericalHabitType.AT_MOST -> getString(R.string.target_type_at_most)
-            else -> getString(R.string.target_type_at_least)
-        }
-    }
 
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
@@ -386,13 +450,9 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
         LoopA.toolbar(binding.toolbar)
     }
 
-    private fun getFormattedValidationError(@StringRes resId: Int): Spanned {
-        val html = "<font color=#FFFFFF>${getString(resId)}</font>"
-        return Html.fromHtml(html)
-    }
-
     override fun onSaveInstanceState(state: Bundle) {
         super.onSaveInstanceState(state)
+        if (!::habitType.isInitialized) return
         with(state) {
             putLong("habitId", habitId)
             putInt("habitType", habitType.value)
@@ -400,6 +460,7 @@ class EditHabitActivity : AppCompatActivity(), LoopAScreen {
             putInt("androidColor", androidColor)
             putInt("freqNum", freqNum)
             putInt("freqDen", freqDen)
+            putInt("targetType", targetType.value)
             putInt("reminderHour", reminderHour)
             putInt("reminderMin", reminderMin)
             putInt("reminderDays", reminderDays.toInteger())

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Sláðu inn tölu frá 0 til %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Ekki er hægt að skrá þetta gildi. Veldu annað gildi.</string>
+    <string name="numeric_amount_skip_hint">Notaðu %1$s til að sleppa þessum degi.</string>
+</resources>

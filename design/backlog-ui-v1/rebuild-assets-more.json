@@ -1,0 +1,17 @@
+[
+  {
+    "id": "empty-checklist",
+    "prompt": "Standalone runtime UI illustration matching the reference app concept's relevant artwork: a blank empty white checklist with outlined unfilled checkboxes and a small blue circular exclamation badge, soft matte blue/periwinkle dimensional illustration. No completed checkmarks. Isolated centered object on true alpha transparent background. No text, no phone, no UI or backgroundplane. Crisp edge, soft light top-left, readable at96dp, no huge drop shadow. Preserve reference form/material.",
+    "path": "C:\\Users\\user\\.codex\\generated_images\\01a17df1-666c-7c10-8883-5cb8ab7d60c4\\exec-1fb45dd8-ce8d-4b8f-ac86-6b61c2f3777a.png"
+  },
+  {
+    "id": "upload",
+    "prompt": "Standalone runtime UI illustration matching the reference app concept's relevant artwork: one white/periwinkle file document with folded corner and a small blue circular upload-arrow badge, soft dimensional matte3D. Isolated centered object on true alpha transparent background. No text, no phone, no UI or backgroundplane. Crisp edge, soft light top-left, readable at96dp, no huge drop shadow. Preserve reference form/material.",
+    "path": "C:\\Users\\user\\.codex\\generated_images\\01a17df1-666c-7c10-8883-5cb8ab7d60c4\\exec-59138031-3043-4178-9d2e-c94a739f3535.png"
+  },
+  {
+    "id": "empty-meal",
+    "prompt": "Standalone runtime UI illustration matching the reference app concept's relevant artwork: one empty white ceramic plate with fork and spoon, quiet pale blue-gray dimensional matte illustration. No camera, no food, no words. Isolated centered object on true alpha transparent background. No text, no phone, no UI or backgroundplane. Crisp edge, soft light top-left, readable at96dp, no huge drop shadow. Preserve reference form/material.",
+    "path": "C:\\Users\\user\\.codex\\generated_images\\01a17df1-666c-7c10-8883-5cb8ab7d60c4\\exec-be830892-37f8-4b2a-8f0d-658e38cf1143.png"
+  }
+]

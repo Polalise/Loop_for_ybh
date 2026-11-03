@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">రూపం</string>
+    <string name="showcase_pc_connection">PC కనెక్షన్</string>
+    <string name="showcase_pc_summary">మీ PCకి కనెక్ట్ చేసి రికార్డులను సమకాలీకరించండి</string>
+    <string name="frequency_range_error">1 నుండి %1$d వరకు పూర్ణసంఖ్యను నమోదు చేయండి.</string>
+    <string name="showcase_close">మూసివేయి</string>
+    <string name="showcase_valid_target">సున్నాకు సమానమైన లేదా ఎక్కువ సంఖ్యను నమోదు చేయండి.</string>
+    <string-array name="showcase_theme_names">
+        <item>సిస్టమ్ సెట్టింగ్‌ను ఉపయోగించు</item>
+        <item>లేత</item>
+        <item>ముదురు</item>
+    </string-array>
+</resources>

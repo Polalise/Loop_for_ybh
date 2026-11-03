@@ -1,0 +1,54 @@
+{
+  "baseline": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\meal-accepted-lint.xml",
+  "baselineCounts": {
+    "Error": 84,
+    "Warning": 843
+  },
+  "finalCounts": {
+    "Error": 84,
+    "Warning": 847
+  },
+  "comparison": "severity/id/message/module-relative file paths, ignores line offsets",
+  "newDiagnostics": [
+    {
+      "key": [
+        "Warning",
+        "LabelFor",
+        "Missing accessibility label: provide either a view with an `android:labelFor` that references this view or provide an `android:hint`, but not both",
+        [
+          "uhabits-android/src/main/res/layout/activity_edit_habit.xml"
+        ]
+      ],
+      "count": 5
+    }
+  ],
+  "removedDiagnostics": [
+    {
+      "key": [
+        "Warning",
+        "SetTextI18n",
+        "Number formatting does not take into account locale settings. Consider using `String.format` instead.",
+        [
+          "uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/edit/EditHabitActivity.kt"
+        ]
+      ],
+      "count": 1
+    }
+  ],
+  "unitResults": {
+    "uhabits-core": {
+      "files": 56,
+      "tests": 283,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "uhabits-android": {
+      "files": 3,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

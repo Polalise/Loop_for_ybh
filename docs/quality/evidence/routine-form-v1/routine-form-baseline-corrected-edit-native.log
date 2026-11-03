@@ -1,0 +1,37 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineFormCompletionTest:
+INSTRUMENTATION_STATUS: test=booleanEditSaveReentryAndBackKeepUuidRecordsAndCategory
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=booleanEditSaveReentryAndBackKeepUuidRecordsAndCategory
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=numericEditRecreateCancelAndSaveKeepsUuidAndEntries
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineFormCompletionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=numericEditRecreateCancelAndSaveKeepsUuidAndEntries
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 50.101
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1

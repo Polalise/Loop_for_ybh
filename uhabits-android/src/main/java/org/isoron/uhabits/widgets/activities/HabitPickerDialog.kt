@@ -46,7 +46,8 @@ class NumericalHabitPickerDialog : HabitPickerDialog() {
 
 open class HabitPickerDialog : Activity(), org.isoron.uhabits.activities.common.views.LoopAScreen {
 
-    private var widgetId = 0
+    private var query: android.widget.EditText? = null
+    private var widgetId = INVALID_APPWIDGET_ID
     private lateinit var widgetPreferences: WidgetPreferences
     private lateinit var widgetUpdater: WidgetUpdater
 
@@ -61,7 +62,9 @@ open class HabitPickerDialog : Activity(), org.isoron.uhabits.activities.common.
         val habitList = component.habitList
         widgetPreferences = component.widgetPreferences
         widgetUpdater = component.widgetUpdater
-        widgetId = intent.extras?.getInt(EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: 0
+        widgetId = intent.getIntExtra(EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID)
+        setResult(RESULT_CANCELED)
+        if (widgetId == INVALID_APPWIDGET_ID) { finish(); return }
 
         val habitIds = ArrayList<Long>()
         val habitNames = ArrayList<String>()
@@ -87,6 +90,7 @@ open class HabitPickerDialog : Activity(), org.isoron.uhabits.activities.common.
             body.addView(androidx.appcompat.widget.AppCompatButton(this).apply { setText(android.R.string.cancel); isAllCaps = false; textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); minimumHeight = dp(50); stateListAnimator = null; backgroundTintList = null; background = org.isoron.uhabits.activities.common.views.LoopA.shape(context, color(R.attr.routineCompleted), 12); setTextColor(color(R.attr.routinePrimary)); setOnClickListener { finish() } }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         } else {
             val search = android.widget.EditText(this).apply { hint = getString(R.string.search); contentDescription = getString(R.string.search); textSize = 15f; minimumHeight = dp(48); setSingleLine(); setPadding(dp(14), dp(12), dp(14), dp(12)); setBackgroundResource(R.drawable.bg_loop_a_field); setTextColor(color(R.attr.routineText)); setHintTextColor(color(R.attr.routineMuted)); org.isoron.uhabits.activities.common.views.LoopA.text(this) }
+            query = search
             body.addView(search, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(12) })
             val filtered = habitNames.indices.toMutableList()
             val adapter = ArrayAdapter(this, R.layout.loop_a_popup_choice_row, habitNames.toMutableList())
@@ -103,13 +107,18 @@ open class HabitPickerDialog : Activity(), org.isoron.uhabits.activities.common.
                     empty.visibility = if (filtered.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
                 }
             })
+            search.setText(savedInstanceState?.getString("query").orEmpty())
         }
         org.isoron.uhabits.activities.common.views.LoopAPopup.activitySheet(this, body)
     }
     private fun dp(value: Int) = org.isoron.uhabits.activities.common.views.LoopA.dp(this, value)
     private fun color(attr: Int) = org.isoron.uhabits.activities.common.views.LoopA.color(this, attr)
 
+    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putString("query", query?.text?.toString()) }
     fun confirm(selectedIds: List<Long>) {
+        if (widgetId == INVALID_APPWIDGET_ID) return
+        val habits = (applicationContext as HabitsApplication).component.habitList
+        if (selectedIds.any { id -> habits.getById(id)?.let { !it.isArchived && !(it.isNumerical && shouldHideNumerical()) && !(!it.isNumerical && shouldHideBoolean()) } != true }) return
         widgetPreferences.addWidget(widgetId, selectedIds.toLongArray())
         widgetUpdater.updateWidgets()
         setResult(

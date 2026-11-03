@@ -1,0 +1,22 @@
+
+org.isoron.uhabits.acceptance.TodayFlowTest:
+Error in templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest):
+java.lang.AssertionError: Visible category target must be at least48dp
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:155)
+
+org.isoron.uhabits.acceptance.ShowcaseHomeTest:.
+
+Time: 38.189
+There was 1 failure:
+1) templateCheckStatesCategoryAndRecreation(org.isoron.uhabits.acceptance.TodayFlowTest)
+java.lang.AssertionError: Visible category target must be at least48dp
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.isoron.uhabits.acceptance.TodayFlowTest.templateCheckStatesCategoryAndRecreation(TodayFlowTest.kt:155)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+

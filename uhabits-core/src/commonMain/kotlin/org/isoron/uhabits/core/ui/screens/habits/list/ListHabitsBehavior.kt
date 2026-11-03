@@ -18,6 +18,8 @@
  */
 package org.isoron.uhabits.core.ui.screens.habits.list
 
+import org.isoron.uhabits.core.ui.callbacks.forRecord
+import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.LocalDate
@@ -34,8 +36,8 @@ import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.ExportCSVTask
 import org.isoron.uhabits.core.tasks.Task
 import org.isoron.uhabits.core.tasks.TaskRunner
-import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerCallback
+import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
 import kotlin.math.roundToInt
 
 @Inject
@@ -56,22 +58,31 @@ open class ListHabitsBehavior(
         val entry = habit.computedEntries.get(date)
         if (habit.type == HabitType.NUMERICAL) {
             val oldValue = entry.value.toDouble() / 1000
-            screen.showNumberPopup(oldValue, entry.notes) { newValue: Double, newNotes: String ->
-                val value = (newValue * 1000).roundToInt()
-                if (newValue != oldValue && habit.targetType == AT_LEAST) {
-                    screen.showConfetti(habit.color, x, y)
+            screen.showNumberPopup(
+                oldValue,
+                entry.notes,
+                object : NumberPickerCallback {
+                    override val target = habit.uuid?.let { NumberPickerTarget(it, date) }
+
+                    override fun onNumberPicked(newValue: Double, notes: String) {
+                        val value = (newValue * 1000).roundToInt()
+                        if (newValue != oldValue && habit.targetType == AT_LEAST) {
+                            screen.showConfetti(habit.color, x, y)
+                        }
+                        commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, notes))
+                    }
                 }
-                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, newNotes))
-            }
+            )
         } else {
             screen.showCheckmarkPopup(
                 entry.value,
                 entry.notes,
-                habit.color
-            ) { newValue: Int, newNotes: String ->
+                habit.color,
+                CheckMarkDialogCallback { newValue: Int, newNotes: String ->
                 if (newValue != entry.value && newValue == YES_MANUAL) screen.showConfetti(habit.color, x, y)
                 commandRunner.run(CreateRepetitionCommand(habitList, habit, date, newValue, newNotes))
-            }
+                }.forRecord(habit.uuid, date)
+            )
         }
     }
 

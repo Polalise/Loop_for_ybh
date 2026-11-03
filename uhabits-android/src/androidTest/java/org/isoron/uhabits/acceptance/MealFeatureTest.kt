@@ -56,6 +56,26 @@ class MealFeatureTest {
     private fun labels(a: MealActivity) = views(a.findViewById(android.R.id.content)).filterIsInstance<TextView>()
     private fun tap(a: MealActivity, label: String) = labels(a).first { it.text.toString().startsWith(label) }.performClick()
     private fun launch() = ActivityScenario.launch<MealActivity>(Intent(context, MealActivity::class.java).putExtra("date", day))
+    @Test fun todayEntrySurvivesLoadingAndRecreation() {
+        ActivityScenario.launch(org.isoron.uhabits.activities.today.TodayActivity::class.java).use { scenario ->
+            fun openMealRoute() {
+                val deadline = android.os.SystemClock.uptimeMillis() + 10000
+                var ready = false
+                while (!ready && android.os.SystemClock.uptimeMillis() < deadline) {
+                    scenario.onActivity { activity ->
+                        val card = views(activity.findViewById(android.R.id.content)).filterIsInstance<org.isoron.uhabits.activities.today.ShowcaseAreaCard>().firstOrNull { it.area == "life" }
+                        ready = activity.findViewById<View>(org.isoron.uhabits.R.id.loop_startup) == null && card != null
+                        if (ready) card!!.performClick()
+                    }
+                    if (!ready) android.os.SystemClock.sleep(50)
+                }
+                assertTrue("Lifestyle meal route disappeared after reconciliation", ready)
+                assertTrue(androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(
+                    androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text("식사 사진·칼로리 기록")), 5000))
+            }
+            openMealRoute(); scenario.recreate(); openMealRoute()
+        }
+    }
     private fun shot(name: String) {
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()

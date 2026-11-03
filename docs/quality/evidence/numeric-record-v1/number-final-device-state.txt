@@ -1,0 +1,5 @@
+Physical density: 420
+Override density: 480
+1.0
+3416
+After owned process cleanup:

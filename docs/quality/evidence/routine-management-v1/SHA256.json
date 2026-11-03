@@ -1,0 +1,1049 @@
+{
+  "schema": 1,
+  "scope": "Test-only home003 synthetic quality app. Final6/6 same testAPK; failed baselines/gesture/monitor fixtures retained. Real management actions static5, empty helper fixture separate. External send blocked on final exactMIME monitor.",
+  "files": [
+    {
+      "path": "management-accepted-build.log",
+      "sha256": "5e9d7a0cfebe0928020ef62f5d8c0ab0a77697b990567f6a1cd4f92508b6fc91",
+      "originalBytes": 15301,
+      "originalSHA256": "5e9d7a0cfebe0928020ef62f5d8c0ab0a77697b990567f6a1cd4f92508b6fc91",
+      "gzip": false
+    },
+    {
+      "path": "management-accepted-checks.log",
+      "sha256": "a70244535890da467e7207c7e7bd9bf03a25429b1aa357ba80aac41233ffe522",
+      "originalBytes": 8637,
+      "originalSHA256": "a70244535890da467e7207c7e7bd9bf03a25429b1aa357ba80aac41233ffe522",
+      "gzip": false
+    },
+    {
+      "path": "management-accepted-native.log",
+      "sha256": "759a7060b7ec50d8cb95381ed4f2eba982d99d438b4ce9712a417822d6003d58",
+      "originalBytes": 4487,
+      "originalSHA256": "759a7060b7ec50d8cb95381ed4f2eba982d99d438b4ce9712a417822d6003d58",
+      "gzip": false
+    },
+    {
+      "path": "management-accepted-source-proof.json",
+      "sha256": "36f7062054d8d51bcd5735ba714b5b44e869f0c7247bb097e22c7367845a56b2",
+      "originalBytes": 919,
+      "originalSHA256": "36f7062054d8d51bcd5735ba714b5b44e869f0c7247bb097e22c7367845a56b2",
+      "gzip": false
+    },
+    {
+      "path": "management-baseline-build.log.gz",
+      "sha256": "1fb835b89cc20ed33ae4ffca539c16a152abed6cc205fae508cc9c4b710710f0",
+      "originalBytes": 903067,
+      "originalSHA256": "d8e918f6e4ca82f2da593d3f7dd7d0be66a343227c1723e641198c52dd4d244f",
+      "gzip": true
+    },
+    {
+      "path": "management-baseline-checked-build.log",
+      "sha256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "originalBytes": 15300,
+      "originalSHA256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "gzip": false
+    },
+    {
+      "path": "management-baseline-native.log",
+      "sha256": "2e1dc6a1f1dedf6117ce31bcfa6ac9471f5d9c00f4bdcefac3e7e777bb4fd3e8",
+      "originalBytes": 28731,
+      "originalSHA256": "2e1dc6a1f1dedf6117ce31bcfa6ac9471f5d9c00f4bdcefac3e7e777bb4fd3e8",
+      "gzip": false
+    },
+    {
+      "path": "management-baseline-test.kt",
+      "sha256": "1876af3a6144351e71a1cc3d9b09b30e91a50ae15419fbe5c3a107ce464d53d5",
+      "originalBytes": 15772,
+      "originalSHA256": "1876af3a6144351e71a1cc3d9b09b30e91a50ae15419fbe5c3a107ce464d53d5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-backup-return-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-backup-return.png",
+      "sha256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "originalBytes": 145196,
+      "originalSHA256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-backup-return.xml",
+      "sha256": "e5acf459be3b2a2f56de8e911202b7fc65f1b977ecb4c7ca0b36147f94e4da5b",
+      "originalBytes": 40915,
+      "originalSHA256": "e5acf459be3b2a2f56de8e911202b7fc65f1b977ecb4c7ca0b36147f94e4da5b",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-compact-dark-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-compact-dark.png",
+      "sha256": "e34f8bfb0f38fe8c54e60062f3263eb3a2cb57e5b9b1837637ac28f1f3c30a67",
+      "originalBytes": 88078,
+      "originalSHA256": "e34f8bfb0f38fe8c54e60062f3263eb3a2cb57e5b9b1837637ac28f1f3c30a67",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-compact-dark.xml",
+      "sha256": "dccd4cd9515e9aa4c14dc5586f383ed864fce998a5c38c08acd048884b7b3abd",
+      "originalBytes": 25501,
+      "originalSHA256": "dccd4cd9515e9aa4c14dc5586f383ed864fce998a5c38c08acd048884b7b3abd",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-empty-helper-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-empty-helper.png",
+      "sha256": "c9e59b30eb8b6160dbf36b06d01830b534f87ed217af8456bedb35dc75b015fa",
+      "originalBytes": 111318,
+      "originalSHA256": "c9e59b30eb8b6160dbf36b06d01830b534f87ed217af8456bedb35dc75b015fa",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-empty-helper.xml",
+      "sha256": "64cc643f88d8ecd6a113688ca4df97ffb568e11965a3edefb34cdbc291caccad",
+      "originalBytes": 24294,
+      "originalSHA256": "64cc643f88d8ecd6a113688ca4df97ffb568e11965a3edefb34cdbc291caccad",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-before-actions-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-before-actions.png",
+      "sha256": "e9f4deaebc0e53973a1ecd9c3d549795d179dba42e87eb039787ca070f1028ef",
+      "originalBytes": 100609,
+      "originalSHA256": "e9f4deaebc0e53973a1ecd9c3d549795d179dba42e87eb039787ca070f1028ef",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-before-actions.xml",
+      "sha256": "a7ea71454c1a69273e9a1c509ffa2bea8b873814fc07347e77380ccb2b9e4a42",
+      "originalBytes": 23444,
+      "originalSHA256": "a7ea71454c1a69273e9a1c509ffa2bea8b873814fc07347e77380ccb2b9e4a42",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-last-action-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-last-action.png",
+      "sha256": "fb4ca2e3e2b76bc8ee5385e010ecbd298fff8a3d6a3a3c60cbe450077e450313",
+      "originalBytes": 66311,
+      "originalSHA256": "fb4ca2e3e2b76bc8ee5385e010ecbd298fff8a3d6a3a3c60cbe450077e450313",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-landscape-last-action.xml",
+      "sha256": "0f46bb0addc9210cbd1e135e61356eaee2df17ace71bc79f70dbe2f2a2feb1f4",
+      "originalBytes": 25097,
+      "originalSHA256": "0f46bb0addc9210cbd1e135e61356eaee2df17ace71bc79f70dbe2f2a2feb1f4",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-normal-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-normal.png",
+      "sha256": "f8e269ef80a7f245b8d0718d166c9865a8447949def3830ebd5ac7ea72cabee7",
+      "originalBytes": 86392,
+      "originalSHA256": "f8e269ef80a7f245b8d0718d166c9865a8447949def3830ebd5ac7ea72cabee7",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-normal.xml",
+      "sha256": "6dfc50f89ea6f65e9c6e1c6d9b9f6e917579303b772c8a90fa4ee02efacec77a",
+      "originalBytes": 25908,
+      "originalSHA256": "6dfc50f89ea6f65e9c6e1c6d9b9f6e917579303b772c8a90fa4ee02efacec77a",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-portrait-after-rotation-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-portrait-after-rotation.png",
+      "sha256": "e34f8bfb0f38fe8c54e60062f3263eb3a2cb57e5b9b1837637ac28f1f3c30a67",
+      "originalBytes": 88078,
+      "originalSHA256": "e34f8bfb0f38fe8c54e60062f3263eb3a2cb57e5b9b1837637ac28f1f3c30a67",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-portrait-after-rotation.xml",
+      "sha256": "dccd4cd9515e9aa4c14dc5586f383ed864fce998a5c38c08acd048884b7b3abd",
+      "originalBytes": 25501,
+      "originalSHA256": "dccd4cd9515e9aa4c14dc5586f383ed864fce998a5c38c08acd048884b7b3abd",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-0-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-0.png",
+      "sha256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "originalBytes": 145196,
+      "originalSHA256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-0.xml",
+      "sha256": "e5acf459be3b2a2f56de8e911202b7fc65f1b977ecb4c7ca0b36147f94e4da5b",
+      "originalBytes": 40915,
+      "originalSHA256": "e5acf459be3b2a2f56de8e911202b7fc65f1b977ecb4c7ca0b36147f94e4da5b",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-1-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-1.png",
+      "sha256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "originalBytes": 145196,
+      "originalSHA256": "bb25e18a5febfd2ba7dd2518fc44e136ddd7c766990ddfea366224c39abf4fad",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-repeated-template-1.xml",
+      "sha256": "adb1bdafc56ecc11ff1175fdc41f25b5a97501656cb6a0a4e847f6d7f32f6c65",
+      "originalBytes": 40915,
+      "originalSHA256": "adb1bdafc56ecc11ff1175fdc41f25b5a97501656cb6a0a4e847f6d7f32f6c65",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-ListHabitsActivity-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-ListHabitsActivity.png",
+      "sha256": "c4bed6123a67cd4210c278585b5619128cf5ef42a5f9d912ac7ce34fa486a510",
+      "originalBytes": 51728,
+      "originalSHA256": "c4bed6123a67cd4210c278585b5619128cf5ef42a5f9d912ac7ce34fa486a510",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-ListHabitsActivity.xml",
+      "sha256": "57cc2d4f7efce47366f03450b925b7238aca74122ce56b5bc41cede3b88222be",
+      "originalBytes": 39161,
+      "originalSHA256": "57cc2d4f7efce47366f03450b925b7238aca74122ce56b5bc41cede3b88222be",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-PcConnectionActivity-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-PcConnectionActivity.png",
+      "sha256": "5ab6a316df3335d9c32259318f6c54398427869a47b65d44203541558ade69cb",
+      "originalBytes": 316523,
+      "originalSHA256": "5ab6a316df3335d9c32259318f6c54398427869a47b65d44203541558ade69cb",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-PcConnectionActivity.xml",
+      "sha256": "c01ee0fa49e90700abbe6579afb2fc8d18b8a875d9a36746e4c00acba959d77e",
+      "originalBytes": 26041,
+      "originalSHA256": "c01ee0fa49e90700abbe6579afb2fc8d18b8a875d9a36746e4c00acba959d77e",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-SettingsActivity-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-SettingsActivity.png",
+      "sha256": "e476569a6893e4fe2f0fb443d5dff68825d142f13546149608e2144699ff4d5b",
+      "originalBytes": 133051,
+      "originalSHA256": "e476569a6893e4fe2f0fb443d5dff68825d142f13546149608e2144699ff4d5b",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-route-SettingsActivity.xml",
+      "sha256": "65462adb2f1e7db44473efec9ebdfa279e45ce9ba586bb32a3731eed86aba00b",
+      "originalBytes": 34506,
+      "originalSHA256": "65462adb2f1e7db44473efec9ebdfa279e45ce9ba586bb32a3731eed86aba00b",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-0-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-0.png",
+      "sha256": "ce4d9f01f9f1b0acb1d9846bdb79e6fa8a8ba5289cd2c64e88ba0baaf8b66d77",
+      "originalBytes": 173898,
+      "originalSHA256": "ce4d9f01f9f1b0acb1d9846bdb79e6fa8a8ba5289cd2c64e88ba0baaf8b66d77",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-0.xml",
+      "sha256": "b34dafd30a2708da06d5e61f7fcabf7f504cc0ee17726a0b1f01dae91568e298",
+      "originalBytes": 25599,
+      "originalSHA256": "b34dafd30a2708da06d5e61f7fcabf7f504cc0ee17726a0b1f01dae91568e298",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-1-db.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-1.png",
+      "sha256": "ce4d9f01f9f1b0acb1d9846bdb79e6fa8a8ba5289cd2c64e88ba0baaf8b66d77",
+      "originalBytes": 173898,
+      "originalSHA256": "ce4d9f01f9f1b0acb1d9846bdb79e6fa8a8ba5289cd2c64e88ba0baaf8b66d77",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-accepted-template-cancel-1.xml",
+      "sha256": "b34dafd30a2708da06d5e61f7fcabf7f504cc0ee17726a0b1f01dae91568e298",
+      "originalBytes": 25599,
+      "originalSHA256": "b34dafd30a2708da06d5e61f7fcabf7f504cc0ee17726a0b1f01dae91568e298",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-compact-dark-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-compact-dark.png",
+      "sha256": "bc41d94a39cb3e59d3cbdcd5dba3f9ab84474227686fbe0e052e4f660c65dd47",
+      "originalBytes": 87674,
+      "originalSHA256": "bc41d94a39cb3e59d3cbdcd5dba3f9ab84474227686fbe0e052e4f660c65dd47",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-compact-dark.xml",
+      "sha256": "2477773e1b2f9e53527b033f333d5c97684b4b84e5ccfe5a7fe30db77cdaf2d4",
+      "originalBytes": 25501,
+      "originalSHA256": "2477773e1b2f9e53527b033f333d5c97684b4b84e5ccfe5a7fe30db77cdaf2d4",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-empty-helper-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-empty-helper.png",
+      "sha256": "739b2065294364dd5d5cad029764a361dbc6d55d92c3854f245ff6f1ce5092b2",
+      "originalBytes": 111058,
+      "originalSHA256": "739b2065294364dd5d5cad029764a361dbc6d55d92c3854f245ff6f1ce5092b2",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-empty-helper.xml",
+      "sha256": "85b69e3ef7ca6266a50d291a3c866cd9173f598506d42cdfcf0f6d08178bbf88",
+      "originalBytes": 24294,
+      "originalSHA256": "85b69e3ef7ca6266a50d291a3c866cd9173f598506d42cdfcf0f6d08178bbf88",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-normal-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-normal.png",
+      "sha256": "000245b1b1bdbb7c4beed62f849abbb060cb305b81e4925ad5837b56f5c31c5c",
+      "originalBytes": 86122,
+      "originalSHA256": "000245b1b1bdbb7c4beed62f849abbb060cb305b81e4925ad5837b56f5c31c5c",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-normal.xml",
+      "sha256": "7603e1095e397cdd478884097d03da056946d0151c23f555637eb8012c8a4f2a",
+      "originalBytes": 25908,
+      "originalSHA256": "7603e1095e397cdd478884097d03da056946d0151c23f555637eb8012c8a4f2a",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-ListHabitsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-ListHabitsActivity.png",
+      "sha256": "b2926cc24d41ceec25ab704833077f2da20b724714e5fd9b45bbd08668af9d14",
+      "originalBytes": 51314,
+      "originalSHA256": "b2926cc24d41ceec25ab704833077f2da20b724714e5fd9b45bbd08668af9d14",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-ListHabitsActivity.xml",
+      "sha256": "c9e305acab578319400e900410d3b29a9dba5c2c653c4ad4742da40bf5c3b3a8",
+      "originalBytes": 39161,
+      "originalSHA256": "c9e305acab578319400e900410d3b29a9dba5c2c653c4ad4742da40bf5c3b3a8",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-PcConnectionActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-PcConnectionActivity.png",
+      "sha256": "9a13af8d0b4edf93ee2443c5dbb8a91e09915131f44f75adaddb3ca0a89a5453",
+      "originalBytes": 316311,
+      "originalSHA256": "9a13af8d0b4edf93ee2443c5dbb8a91e09915131f44f75adaddb3ca0a89a5453",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-PcConnectionActivity.xml",
+      "sha256": "b0f8cb6f2c63a7f2078316139d7cf5f610a6d5c849cc6b9cb181852a3ecd4a45",
+      "originalBytes": 26041,
+      "originalSHA256": "b0f8cb6f2c63a7f2078316139d7cf5f610a6d5c849cc6b9cb181852a3ecd4a45",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-SettingsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-SettingsActivity.png",
+      "sha256": "0b35136c4c17eabed2934cb5d34002ea4795a089dea8f19fb4d74f90120605d5",
+      "originalBytes": 132663,
+      "originalSHA256": "0b35136c4c17eabed2934cb5d34002ea4795a089dea8f19fb4d74f90120605d5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-route-SettingsActivity.xml",
+      "sha256": "555b4bfea0c76f3d888276c32d6838823c75fc769d4b17317aacb33b62fe7519",
+      "originalBytes": 34505,
+      "originalSHA256": "555b4bfea0c76f3d888276c32d6838823c75fc769d4b17317aacb33b62fe7519",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-0-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-0.png",
+      "sha256": "799574815d44640e00b9e55001afdff784b6a1e70bca8ba57f2287afd4b04764",
+      "originalBytes": 173608,
+      "originalSHA256": "799574815d44640e00b9e55001afdff784b6a1e70bca8ba57f2287afd4b04764",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-0.xml",
+      "sha256": "4c3e54fcf6eee995b8f3a8e01ce0754a9517df0fd5171495d39c0f8117f8ec65",
+      "originalBytes": 25599,
+      "originalSHA256": "4c3e54fcf6eee995b8f3a8e01ce0754a9517df0fd5171495d39c0f8117f8ec65",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-1-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-1.png",
+      "sha256": "799574815d44640e00b9e55001afdff784b6a1e70bca8ba57f2287afd4b04764",
+      "originalBytes": 173608,
+      "originalSHA256": "799574815d44640e00b9e55001afdff784b6a1e70bca8ba57f2287afd4b04764",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-baseline-template-cancel-1.xml",
+      "sha256": "51217d4309be09e71752e60dbcc496cb196df49631ef3dae1fc42332f942e6c9",
+      "originalBytes": 25599,
+      "originalSHA256": "51217d4309be09e71752e60dbcc496cb196df49631ef3dae1fc42332f942e6c9",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-exported-fields.json",
+      "sha256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "originalBytes": 45090,
+      "originalSHA256": "2957cadf186d3a19f9d2b5140b3b0aa36b64bdd05ce107f47b9cb2c6832f46ce",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-backup-return-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-backup-return.png",
+      "sha256": "b9df8f57c388307665356927325609295b797a7eee74562613d511aa94fe449a",
+      "originalBytes": 145257,
+      "originalSHA256": "b9df8f57c388307665356927325609295b797a7eee74562613d511aa94fe449a",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-backup-return.xml",
+      "sha256": "a11fbf879b602021bcdb103686340468df3967c285645af523be575f1be7df3d",
+      "originalBytes": 40915,
+      "originalSHA256": "a11fbf879b602021bcdb103686340468df3967c285645af523be575f1be7df3d",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-compact-dark-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-compact-dark.png",
+      "sha256": "7ba9d5e7344f487eb371dc7950fb27c8274734f409c0b9453c0e04cc5f591f9b",
+      "originalBytes": 87693,
+      "originalSHA256": "7ba9d5e7344f487eb371dc7950fb27c8274734f409c0b9453c0e04cc5f591f9b",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-compact-dark.xml",
+      "sha256": "03f5156dd43c5c34e9bf38eb0cdd13bf0a2d80f1be0c5ee07f76f60a07312414",
+      "originalBytes": 25501,
+      "originalSHA256": "03f5156dd43c5c34e9bf38eb0cdd13bf0a2d80f1be0c5ee07f76f60a07312414",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-empty-helper-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-empty-helper.png",
+      "sha256": "5ebcf201fb8571c95c98d82f2e1f869f09616bf928b9cbba3e1daff87dec40b0",
+      "originalBytes": 111234,
+      "originalSHA256": "5ebcf201fb8571c95c98d82f2e1f869f09616bf928b9cbba3e1daff87dec40b0",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-empty-helper.xml",
+      "sha256": "74b21d13cabb425093208fc2810d445c196abe4e40ab1fc997492d6c5d403280",
+      "originalBytes": 24294,
+      "originalSHA256": "74b21d13cabb425093208fc2810d445c196abe4e40ab1fc997492d6c5d403280",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-normal-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-normal.png",
+      "sha256": "8ad21c21d037ed98fa1bb2f2dba0c11023f667f67309caa128e7c77831659ad2",
+      "originalBytes": 86285,
+      "originalSHA256": "8ad21c21d037ed98fa1bb2f2dba0c11023f667f67309caa128e7c77831659ad2",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-normal.xml",
+      "sha256": "eaa47fad1c93a257f5ddb57ede9635b2953541f2d6b7fe2c8fcef3b4f39979a6",
+      "originalBytes": 25908,
+      "originalSHA256": "eaa47fad1c93a257f5ddb57ede9635b2953541f2d6b7fe2c8fcef3b4f39979a6",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-ListHabitsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-ListHabitsActivity.png",
+      "sha256": "38238c602213cdf5759093fb257765f1490611ee18d8563602d61d61d4ac5fca",
+      "originalBytes": 51783,
+      "originalSHA256": "38238c602213cdf5759093fb257765f1490611ee18d8563602d61d61d4ac5fca",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-ListHabitsActivity.xml",
+      "sha256": "673d43ba7a09468af2f189a1ffb456a31ee4cbf79b6bb8c973253acc04893501",
+      "originalBytes": 39161,
+      "originalSHA256": "673d43ba7a09468af2f189a1ffb456a31ee4cbf79b6bb8c973253acc04893501",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-PcConnectionActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-PcConnectionActivity.png",
+      "sha256": "fc3a57e171fcf7f21ca55a736c00f74ff8d008f6f000fe35f7d4da6031aded9d",
+      "originalBytes": 316595,
+      "originalSHA256": "fc3a57e171fcf7f21ca55a736c00f74ff8d008f6f000fe35f7d4da6031aded9d",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-PcConnectionActivity.xml",
+      "sha256": "9ca2bbdcb9ddd3d3081b73f5b95e48dc3ad8b375120a4692b74c21455c3fc8b5",
+      "originalBytes": 26041,
+      "originalSHA256": "9ca2bbdcb9ddd3d3081b73f5b95e48dc3ad8b375120a4692b74c21455c3fc8b5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-SettingsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-SettingsActivity.png",
+      "sha256": "b1e045c70b2069b801c728378df31c3d13c12e73d69850a41cf38d91410c438d",
+      "originalBytes": 133111,
+      "originalSHA256": "b1e045c70b2069b801c728378df31c3d13c12e73d69850a41cf38d91410c438d",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-route-SettingsActivity.xml",
+      "sha256": "c0baa240df5eca4ca917f42565a34e6fa8f826dbcb2b8820877752ad2c852be5",
+      "originalBytes": 34506,
+      "originalSHA256": "c0baa240df5eca4ca917f42565a34e6fa8f826dbcb2b8820877752ad2c852be5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-0-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-0.png",
+      "sha256": "da1ff097da82a0a89ee40ef41ebfc582e877e130f8830c00012f4ad3f3263f93",
+      "originalBytes": 173415,
+      "originalSHA256": "da1ff097da82a0a89ee40ef41ebfc582e877e130f8830c00012f4ad3f3263f93",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-0.xml",
+      "sha256": "5dc9bc5e1290a4cd88de20027409714e7909dfb52d74b5964d607bca07ad6fa0",
+      "originalBytes": 25599,
+      "originalSHA256": "5dc9bc5e1290a4cd88de20027409714e7909dfb52d74b5964d607bca07ad6fa0",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-1-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-1.png",
+      "sha256": "da1ff097da82a0a89ee40ef41ebfc582e877e130f8830c00012f4ad3f3263f93",
+      "originalBytes": 173415,
+      "originalSHA256": "da1ff097da82a0a89ee40ef41ebfc582e877e130f8830c00012f4ad3f3263f93",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-final-template-cancel-1.xml",
+      "sha256": "5dc9bc5e1290a4cd88de20027409714e7909dfb52d74b5964d607bca07ad6fa0",
+      "originalBytes": 25599,
+      "originalSHA256": "5dc9bc5e1290a4cd88de20027409714e7909dfb52d74b5964d607bca07ad6fa0",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-normal-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-normal.png",
+      "sha256": "2ae0c0109d601b1844c8cb697086a0f616c64eb955592486c2b72ab4367129ac",
+      "originalBytes": 86313,
+      "originalSHA256": "2ae0c0109d601b1844c8cb697086a0f616c64eb955592486c2b72ab4367129ac",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-normal.xml",
+      "sha256": "1b79ea91ee09b1abb46e5e5940ab079b35f13f1c9fb47a8cd91e2a05388fa8ec",
+      "originalBytes": 25908,
+      "originalSHA256": "1b79ea91ee09b1abb46e5e5940ab079b35f13f1c9fb47a8cd91e2a05388fa8ec",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-ListHabitsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-ListHabitsActivity.png",
+      "sha256": "2f344d3d75b182ee24ff3801e98493eef0b61dc2b0ddf07f9bbe1f34391d2909",
+      "originalBytes": 51540,
+      "originalSHA256": "2f344d3d75b182ee24ff3801e98493eef0b61dc2b0ddf07f9bbe1f34391d2909",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-ListHabitsActivity.xml",
+      "sha256": "f37eade828e48d87fe4a0fab3b287cbc5734c294e26f7a38d956e85dd534185c",
+      "originalBytes": 39161,
+      "originalSHA256": "f37eade828e48d87fe4a0fab3b287cbc5734c294e26f7a38d956e85dd534185c",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-PcConnectionActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-PcConnectionActivity.png",
+      "sha256": "01d6688f7a47721199e28c345d6aef9539f163f6c2041b603576842dc6857809",
+      "originalBytes": 316335,
+      "originalSHA256": "01d6688f7a47721199e28c345d6aef9539f163f6c2041b603576842dc6857809",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-PcConnectionActivity.xml",
+      "sha256": "64ee6dd8944d8f8f59d8b37e22876ce49524e11b27ebe1a4d99cc0868b3a0f9a",
+      "originalBytes": 26041,
+      "originalSHA256": "64ee6dd8944d8f8f59d8b37e22876ce49524e11b27ebe1a4d99cc0868b3a0f9a",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-SettingsActivity-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-SettingsActivity.png",
+      "sha256": "c40374b5f45586a7af47eadb85c4cd55531aa8bb8e1b00a4be5283db8b4210ea",
+      "originalBytes": 132876,
+      "originalSHA256": "c40374b5f45586a7af47eadb85c4cd55531aa8bb8e1b00a4be5283db8b4210ea",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-harness-route-SettingsActivity.xml",
+      "sha256": "1d65fb868bb03352eea245e0ff310aeb7f50826e175faab99ba07ef85cfa7d37",
+      "originalBytes": 34506,
+      "originalSHA256": "1d65fb868bb03352eea245e0ff310aeb7f50826e175faab99ba07ef85cfa7d37",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-compact-dark-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-compact-dark.png",
+      "sha256": "f7a7bde6cb65b3339dfae4407e5823b6f831dd691911446023a40e7be5fc12a9",
+      "originalBytes": 87858,
+      "originalSHA256": "f7a7bde6cb65b3339dfae4407e5823b6f831dd691911446023a40e7be5fc12a9",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-compact-dark.xml",
+      "sha256": "5f137d0097bc163b81906f1a0e8ee5ee214eef49c50f29481a131478c89e4263",
+      "originalBytes": 25501,
+      "originalSHA256": "5f137d0097bc163b81906f1a0e8ee5ee214eef49c50f29481a131478c89e4263",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-landscape-before-actions-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-landscape-before-actions.png",
+      "sha256": "0b2fe354305fead1d4369759cd0a0fd1a450a9b515b5964d73cab25418d641f0",
+      "originalBytes": 100446,
+      "originalSHA256": "0b2fe354305fead1d4369759cd0a0fd1a450a9b515b5964d73cab25418d641f0",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-landscape-before-actions.xml",
+      "sha256": "d258975b91279cd87b2bdbab53aca55695225728c19eaa51814238bc1046b6e3",
+      "originalBytes": 23444,
+      "originalSHA256": "d258975b91279cd87b2bdbab53aca55695225728c19eaa51814238bc1046b6e3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-unreachable-action-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-unreachable-action.png",
+      "sha256": "d3d2a2311cd73c2543e7fec176aeacd5cb683bbaabaabf25152e670c11553de4",
+      "originalBytes": 100507,
+      "originalSHA256": "d3d2a2311cd73c2543e7fec176aeacd5cb683bbaabaabf25152e670c11553de4",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-landscape-probe-unreachable-action.xml",
+      "sha256": "d258975b91279cd87b2bdbab53aca55695225728c19eaa51814238bc1046b6e3",
+      "originalBytes": 23444,
+      "originalSHA256": "d258975b91279cd87b2bdbab53aca55695225728c19eaa51814238bc1046b6e3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-compact-dark-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-compact-dark.png",
+      "sha256": "f8b09e04fc16afcd9d972ca26c18bc2c8e59a9d178bc6d193f309db575d9fbd5",
+      "originalBytes": 87826,
+      "originalSHA256": "f8b09e04fc16afcd9d972ca26c18bc2c8e59a9d178bc6d193f309db575d9fbd5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-compact-dark.xml",
+      "sha256": "2fb1d7dd5aac08cf13ff67b01d55a677590020f5dbd2cb39508ac45321b1f09c",
+      "originalBytes": 25501,
+      "originalSHA256": "2fb1d7dd5aac08cf13ff67b01d55a677590020f5dbd2cb39508ac45321b1f09c",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-before-actions-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-before-actions.png",
+      "sha256": "af07db8998c993f85bf3e2a7066323accf585237ed84a7b2a31fc3f59fd1c248",
+      "originalBytes": 100424,
+      "originalSHA256": "af07db8998c993f85bf3e2a7066323accf585237ed84a7b2a31fc3f59fd1c248",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-before-actions.xml",
+      "sha256": "028c49d90a3cfa0b9ab1e8cb00b0f61cf84603e228e8c4a6a1c47885ebf3d31e",
+      "originalBytes": 23444,
+      "originalSHA256": "028c49d90a3cfa0b9ab1e8cb00b0f61cf84603e228e8c4a6a1c47885ebf3d31e",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-last-action-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-last-action.png",
+      "sha256": "18fe946b34aeca2a9a151287ced3d4c3d5d7fbd54aa1f46ebe521b0b74380583",
+      "originalBytes": 66202,
+      "originalSHA256": "18fe946b34aeca2a9a151287ced3d4c3d5d7fbd54aa1f46ebe521b0b74380583",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-landscape-last-action.xml",
+      "sha256": "604a392a24489c972920132cbaf75ab172b82cedad7afc3b0d39a35ca42559fb",
+      "originalBytes": 25097,
+      "originalSHA256": "604a392a24489c972920132cbaf75ab172b82cedad7afc3b0d39a35ca42559fb",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-portrait-after-rotation-db.json",
+      "sha256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "originalBytes": 44608,
+      "originalSHA256": "c073a00c1520dc64f8c9bda64429ca48cd9247cada7d21d1d92e8e2e6be883d3",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-portrait-after-rotation.png",
+      "sha256": "f8b09e04fc16afcd9d972ca26c18bc2c8e59a9d178bc6d193f309db575d9fbd5",
+      "originalBytes": 87826,
+      "originalSHA256": "f8b09e04fc16afcd9d972ca26c18bc2c8e59a9d178bc6d193f309db575d9fbd5",
+      "gzip": false
+    },
+    {
+      "path": "management-captures/management-native-gesture-portrait-after-rotation.xml",
+      "sha256": "2fb1d7dd5aac08cf13ff67b01d55a677590020f5dbd2cb39508ac45321b1f09c",
+      "originalBytes": 25501,
+      "originalSHA256": "2fb1d7dd5aac08cf13ff67b01d55a677590020f5dbd2cb39508ac45321b1f09c",
+      "gzip": false
+    },
+    {
+      "path": "management-final-build.log",
+      "sha256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "originalBytes": 15300,
+      "originalSHA256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "gzip": false
+    },
+    {
+      "path": "management-final-cleanup-fixture.json",
+      "sha256": "24394e7693ddcb1fd24c39fb4ee577b93e702abc1432268c5ec0733bbd3b2dd8",
+      "originalBytes": 912,
+      "originalSHA256": "24394e7693ddcb1fd24c39fb4ee577b93e702abc1432268c5ec0733bbd3b2dd8",
+      "gzip": false
+    },
+    {
+      "path": "management-final-cleanup-test.db.gz",
+      "sha256": "5eaf4e7aff419b41ecfa0f73d7c3c8b381aa9a66c332edeea827c983e2a83e6a",
+      "originalBytes": 110592,
+      "originalSHA256": "170fccce3c04eb3a66a99f381d6d2320ef9511c7137981e302382c1e5cddcfd6",
+      "gzip": true
+    },
+    {
+      "path": "management-final-native.log",
+      "sha256": "d0f54ea439e72925184ca9e06beb6a367b6604ec42b057cc4e373e64f4ba85f6",
+      "originalBytes": 5448,
+      "originalSHA256": "d0f54ea439e72925184ca9e06beb6a367b6604ec42b057cc4e373e64f4ba85f6",
+      "gzip": false
+    },
+    {
+      "path": "management-final-preservation.json",
+      "sha256": "90820f87dd3b3abd5440384a81e796d4fda16c27fde604376741dc7acf601476",
+      "originalBytes": 966,
+      "originalSHA256": "90820f87dd3b3abd5440384a81e796d4fda16c27fde604376741dc7acf601476",
+      "gzip": false
+    },
+    {
+      "path": "management-harness-build.log",
+      "sha256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "originalBytes": 15300,
+      "originalSHA256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "gzip": false
+    },
+    {
+      "path": "management-harness-focused-native.log",
+      "sha256": "24591413d9a835af857653c1c719c3615bd9424c758e27be2185693006f7ce16",
+      "originalBytes": 3179,
+      "originalSHA256": "24591413d9a835af857653c1c719c3615bd9424c758e27be2185693006f7ce16",
+      "gzip": false
+    },
+    {
+      "path": "management-landscape-probe-build.log",
+      "sha256": "f84b1000a37561f514b9b5539463f755266f913d9346fb633cf2df5e5972e3a5",
+      "originalBytes": 15254,
+      "originalSHA256": "f84b1000a37561f514b9b5539463f755266f913d9346fb633cf2df5e5972e3a5",
+      "gzip": false
+    },
+    {
+      "path": "management-landscape-probe-native.log",
+      "sha256": "dde87076dc73d573c97c09c9ffce491a868b3925abe63cb666e59fac606c6430",
+      "originalBytes": 2577,
+      "originalSHA256": "dde87076dc73d573c97c09c9ffce491a868b3925abe63cb666e59fac606c6430",
+      "gzip": false
+    },
+    {
+      "path": "management-lint-comparison.json",
+      "sha256": "6c686941ee6604ea153049a792ed4693ab1fbd98c04be988b407fe6cd3fbd76b",
+      "originalBytes": 627,
+      "originalSHA256": "6c686941ee6604ea153049a792ed4693ab1fbd98c04be988b407fe6cd3fbd76b",
+      "gzip": false
+    },
+    {
+      "path": "management-native-gesture-build.log",
+      "sha256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "originalBytes": 15300,
+      "originalSHA256": "a9df924ed4a3171ed2c11d76274aaa19239f453589beb4abcfd47ef432d98ec3",
+      "gzip": false
+    },
+    {
+      "path": "management-native-gesture-native.log",
+      "sha256": "5a312630d8117a0da09be417414232330f86d434f0fd7a8316f92a6038554c23",
+      "originalBytes": 872,
+      "originalSHA256": "5a312630d8117a0da09be417414232330f86d434f0fd7a8316f92a6038554c23",
+      "gzip": false
+    },
+    {
+      "path": "management-swipe-test.kt",
+      "sha256": "1dc20e5e2b70f1373de10a91db74a3b239c3fe672f33bddaf07b815b5c5bfacd",
+      "originalBytes": 17785,
+      "originalSHA256": "1dc20e5e2b70f1373de10a91db74a3b239c3fe672f33bddaf07b815b5c5bfacd",
+      "gzip": false
+    },
+    {
+      "path": "management-final-lint.xml.gz",
+      "sha256": "d00d64b988d50daca48d666a2775c1fd8275bb1eabe53663894820ebf5c31199",
+      "originalBytes": 1152577,
+      "originalSHA256": "7d91f99e518b7bbf21d55f61e688efa3638b45b44eb79ebabe2fd47341c04451",
+      "gzip": true
+    }
+  ]
+}

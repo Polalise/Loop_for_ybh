@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 دىن %1$s گىچە سان كىرگۈزۈڭ.</string>
+    <string name="numeric_amount_unavailable_error">بۇ قىممەتنى خاتىرىلىگىلى بولمايدۇ. باشقا قىممەت تاللاڭ.</string>
+    <string name="numeric_amount_skip_hint">بۇ كۈننى ئاتلاش ئۈچۈن %1$s نى ئىشلىتىڭ.</string>
+</resources>

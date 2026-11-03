@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Anna luku väliltä 0–%1$s.</string>
+    <string name="numeric_amount_unavailable_error">Tätä arvoa ei voi tallentaa. Valitse toinen arvo.</string>
+    <string name="numeric_amount_skip_hint">Ohita tämä päivä valitsemalla %1$s.</string>
+</resources>

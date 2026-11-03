@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Aspekto</string>
+    <string name="showcase_pc_connection">Konekto al komputilo</string>
+    <string name="showcase_pc_summary">Konekti kaj sinkronigi registraĵojn kun via komputilo</string>
+    <string name="frequency_range_error">Enigu entjeron de 1 ĝis %1$d.</string>
+    <string name="showcase_close">Fermi</string>
+    <string name="showcase_valid_target">Enigu nombron pli grandan ol aŭ egalan al nulo.</string>
+    <string-array name="showcase_theme_names">
+        <item>Uzi sisteman agordon</item>
+        <item>Hela</item>
+        <item>Malhela</item>
+    </string-array>
+</resources>

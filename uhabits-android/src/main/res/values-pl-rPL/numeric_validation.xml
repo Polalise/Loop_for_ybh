@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Wpisz liczbę od 0 do %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Nie można zapisać tej wartości. Wybierz inną wartość.</string>
+    <string name="numeric_amount_skip_hint">Aby pominąć ten dzień, użyj %1$s.</string>
+</resources>

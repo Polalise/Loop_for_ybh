@@ -1,0 +1,11 @@
+{
+  "changedFiles": [
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/RoutineFormCompletionTest.kt"
+  ],
+  "productSourceUnchanged": true,
+  "preWaitNormalRun": "13pass/1frameworkwaitfailure,149.184s; not green",
+  "reconstructedPreWaitTestNormalizedSHAExact": true,
+  "finalRetarget": "deleted/recreated and deleted/save2/2 pass14.521s; compact1/1 pass18.554s",
+  "retainedOtherProof": "13 prior normal passes plus native-node1 pass23.812s on identical product; 16distinctcases covered, source relationship explicit",
+  "scope": "test waiting callback and two callers only; timeout60/assertions preserved"
+}

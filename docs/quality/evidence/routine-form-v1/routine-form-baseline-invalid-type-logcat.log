@@ -1,0 +1,1014 @@
+--------- beginning of system
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: Session failed to close due to remote exception
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: android.os.DeadObjectException
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.os.BinderProxy.transactNative(Native Method)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.os.BinderProxy.transact(Binder.java:1127)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.internal.view.IInputMethodSession$Stub$Proxy.finishSession(IInputMethodSession.java:309)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.InputMethodManagerService.finishSessionLocked(InputMethodManagerService.java:2130)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.InputMethodManagerService.clearClientSessionLocked(InputMethodManagerService.java:2121)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.InputMethodManagerService.clearCurMethodLocked(InputMethodManagerService.java:2147)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.InputMethodManagerService.onServiceDisconnected(InputMethodManagerService.java:2174)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.app.LoadedApk$ServiceDispatcher.doDeath(LoadedApk.java:1749)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:1764)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.os.Handler.handleCallback(Handler.java:873)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.SystemServer.run(SystemServer.java:454)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.server.SystemServer.main(SystemServer.java:294)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:08.402  1947  1947 W InputMethodManagerService: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:838)
+10-27 16:41:08.427  1947  1962 I ActivityManager: Config changes=60000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h568dp 480dpi nrml port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1758) mAppBounds=Rect(0, 0 - 1080, 1776) mWindowingMode=fullscreen mActivityType=undefined} s.289}
+10-27 16:41:08.451  1947  1994 W LocalDisplayAdapter: Unable to find color mode 0, ignoring request.
+--------- beginning of main
+10-27 16:41:08.454  5125  5143 D EGL_emulation: eglMakeCurrent: 0x748eb753bc60: ver 2 0 (tinfo 0x748eb747da20)
+10-27 16:41:08.484  1947  1947 W Looper  : Slow dispatch took 131ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ServiceDispatcher$RunConnection@fa8dd8c m=0
+10-27 16:41:08.500  5303  5320 E TestRunner: failed: compactDarkKoreanImeValidationIsReachable(org.isoron.uhabits.acceptance.RoutineFormCompletionTest)
+10-27 16:41:08.502  1947  1962 I ActivityManager: Override config changes=60000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h568dp 480dpi nrml port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1758) mAppBounds=Rect(0, 0 - 1080, 1776) mWindowingMode=fullscreen mActivityType=undefined} s.289} for displayId=0
+10-27 16:41:08.501  5303  5320 E TestRunner: ----- begin exception -----
+10-27 16:41:08.501  5303  5320 E TestRunner: androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: '(view has effective visibility <VISIBLE> and view.getGlobalVisibleRect() to return non-empty rectangle)' doesn't match the selected view.
+10-27 16:41:08.501  5303  5320 E TestRunner: Expected: (view has effective visibility <VISIBLE> and view.getGlobalVisibleRect() to return non-empty rectangle)
+10-27 16:41:08.501  5303  5320 E TestRunner:      Got: view.getGlobalVisibleRect() returned empty rectangle
+10-27 16:41:08.501  5303  5320 E TestRunner: View Details: AppCompatEditText{id=2131296659, res-name=nameInput, visibility=VISIBLE, width=647, height=162, has-focus=false, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=false, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=android.widget.LinearLayout$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x24001 imeOptions=0x48000005 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=예) 운동 label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=0, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=0, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=}] hintLocales=null contentMimeTypes=null ], x=0.0, y=111.0, text=, error-text=비워 둘 수 없습니다, hint=예) 운동, input-type=147457, ime-target=false, has-links=false}
+10-27 16:41:08.501  5303  5320 E TestRunner: 
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at java.lang.Thread.getStackTrace(Thread.java:1538)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.isoron.uhabits.acceptance.RoutineFormCompletionTest.compactDarkKoreanImeValidationIsReachable(RoutineFormCompletionTest.kt:383)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:299)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:293)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+10-27 16:41:08.501  5303  5320 E TestRunner: 	at java.lang.Thread.run(Thread.java:764)
+10-27 16:41:08.501  5303  5320 E TestRunner: Caused by: junit.framework.AssertionFailedError: '(view has effective visibility <VISIBLE> and view.getGlobalVisibleRect() to return non-empty rectangle)' doesn't match the selected view.
+10-27 16:41:08.501  5303  5320 E TestRunner: Expected: (view has effective visibility <VISIBLE> and view.getGlobalVisibleRect() to return non-empty rectangle)
+10-27 16:41:08.501  5303  5320 E TestRunner:      Got: view.getGlobalVisibleRect() returned empty rectangle
+10-27 16:41:08.503  5303  5320 E TestRunner: View Details: AppCompatEditText{id=2131296659, res-name=nameInput, visibility=VISIBLE, width=647, height=162, has-focus=false, has-focusable=true, has-window-focus=true, is-clickable=true, is-enabled=true, is-focused=false, is-focusable=true, is-layout-requested=false, is-selected=false, layout-params=android.widget.LinearLayout$LayoutParams@YYYYYY, tag=null, root-is-layout-requested=false, has-input-connection=true, editor-info=[inputType=0x24001 imeOptions=0x48000005 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=예) 운동 label=null packageName=null fieldId=0 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_HEAD=0, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SELECTION_END=0, androidx.core.view.inputmethod.EditorInfoCompat.CONTENT_SURROUNDING_TEXT=}] hintLocales=null contentMimeTypes=null ], x=0.0, y=111.0, text=, error-text=비워 둘 수 없습니다, hint=예) 운동, input-type=147457, ime-target=false, has-links=false}
+10-27 16:41:08.503  5303  5320 E TestRunner: 
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at androidx.test.espresso.matcher.ViewMatchers.assertThat(ViewMatchers.java:620)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at androidx.test.espresso.assertion.ViewAssertions$MatchesViewAssertion.check(ViewAssertions.java:97)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at android.os.Handler.handleCallback(Handler.java:873)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:08.503  5303  5320 E TestRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:08.503  5303  5320 E TestRunner: ----- end exception -----
+10-27 16:41:08.506  1947  1962 W LocalDisplayAdapter: Unable to find color mode 0, ignoring request.
+10-27 16:41:08.506  5303  5320 I TestRunner: finished: compactDarkKoreanImeValidationIsReachable(org.isoron.uhabits.acceptance.RoutineFormCompletionTest)
+10-27 16:41:08.515  1947  1947 V SettingsProvider: Notifying for 0: content://settings/system/font_scale
+10-27 16:41:08.515  1947  1970 W ActivityManager: setHasOverlayUi called on unknown pid: 5385
+10-27 16:41:08.517  1947  2018 I InputReader: Reconfiguring input devices.  changes=0x00000004
+10-27 16:41:08.519  1947  2018 I InputReader: Reconfiguring input devices.  changes=0x00000004
+10-27 16:41:08.521  5363  5363 I Process : Sending signal. PID: 5363 SIG: 9
+10-27 16:41:08.551  1900  1900 W SurfaceFlinger: couldn't log to binary event log: overflow.
+10-27 16:41:08.566  5303  5320 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored
+10-27 16:41:08.589  1947  3066 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@569c55a
+10-27 16:41:08.612  1947  1947 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+10-27 16:41:08.622  1879  1883 W audio_hw_generic: Not supplying enough data to HAL, expected position 225707048 , only wrote 225553680
+10-27 16:41:08.644  1947  3066 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: finished inst
+10-27 16:41:08.647  1947  3066 I ActivityManager: Killing 5303:org.isoron.uhabits.quality/u0a71 (adj 0): stop org.isoron.uhabits.quality
+10-27 16:41:08.648  1947  1965 W libprocessgroup: kill(-5303, 9) failed: No such process
+10-27 16:41:08.657  1947  5437 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+10-27 16:41:08.657  1947  5437 W Binder  : java.lang.Throwable
+10-27 16:41:08.657  1947  5437 W Binder  : 	at android.os.BinderProxy.transact(Binder.java:1114)
+10-27 16:41:08.657  1947  5437 W Binder  : 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:164)
+10-27 16:41:08.657  1947  5437 W Binder  : 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+10-27 16:41:08.658  5294  5294 D AndroidRuntime: Shutting down VM
+10-27 16:41:08.693  1947  1965 W libprocessgroup: kill(-5303, 9) failed: No such process
+10-27 16:41:08.722  1901  1901 I Zygote  : Process 5363 exited due to signal (9)
+10-27 16:41:08.725  1947  1958 D NotificationListeners: Removing active service ComponentInfo{com.android.launcher3/com.android.launcher3.notification.NotificationListener}
+10-27 16:41:08.726  1947  1947 V NotificationListeners: notification listener connection lost: ComponentInfo{com.android.launcher3/com.android.launcher3.notification.NotificationListener}
+10-27 16:41:08.754  1947  4237 I ActivityManager: Process com.android.launcher3 (pid 5363) has died: vis  BFGS
+10-27 16:41:08.759  1947  4237 W ActivityManager: Scheduling restart of crashed service com.android.launcher3/com.android.quickstep.TouchInteractionService in 10491ms
+10-27 16:41:08.759  1947  4237 W ActivityManager: Scheduling restart of crashed service com.android.launcher3/.notification.NotificationListener in 82776ms
+10-27 16:41:08.761  1947  1963 W Looper  : Slow dispatch took 115ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+10-27 16:41:08.769  1947  1965 W libprocessgroup: kill(-5303, 9) failed: No such process
+10-27 16:41:08.774  1901  1901 I Zygote  : Process 5303 exited due to signal (9)
+10-27 16:41:08.779  1947  1970 W ActivityManager: setHasOverlayUi called on unknown pid: 5303
+10-27 16:41:08.791  1900  1904 W SurfaceFlinger: Attempting to destroy on removed layer: e296ba0 AssistPreviewPanel#0
+10-27 16:41:08.800  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 2570(401KB) AllocSpace objects, 1(20KB) LOS objects, 23% free, 19MB/25MB, paused 1.458ms total 513.733ms
+10-27 16:41:08.821  1947  1965 W libprocessgroup: kill(-5303, 9) failed: No such process
+10-27 16:41:08.822  1947  1965 I libprocessgroup: Successfully killed process cgroup uid 10071 pid 5303 in 173ms
+10-27 16:41:08.822  1947  1965 W libprocessgroup: kill(-5363, 9) failed: No such process
+10-27 16:41:08.822  1947  1965 I libprocessgroup: Successfully killed process cgroup uid 10031 pid 5363 in 0ms
+10-27 16:41:08.894  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:08.909  4698  4723 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:08.909  4698  4723 I AutoBackup: Starting automatic backups...
+10-27 16:41:08.923  4698  4723 I AutoBackup: Fresh backup found (timestamp=1793086600000)
+10-27 16:41:08.942  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:08.942  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:08.942  1947  3383 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:08.942  1947  3383 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:08.965  1947  3383 D EGL_emulation: eglCreateContext: 0x748eafcfafc0: maj 2 min 0 rcv 2
+10-27 16:41:08.971  1947  3383 D EGL_emulation: eglMakeCurrent: 0x748eafcfafc0: ver 2 0 (tinfo 0x748eafd22e80)
+10-27 16:41:09.003  1565  1565 I chatty  : uid=1000(system) allocator@2.0-s expire 32 lines
+10-27 16:41:09.029  4698  4721 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:09.029  4698  4721 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:09.029  4698  4721 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:09.029  4698  4721 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:09.039  4698  4721 D EGL_emulation: eglCreateContext: 0x748eaf83d680: maj 2 min 0 rcv 2
+10-27 16:41:09.045  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:09.079  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:09.139  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:09.204  2083  2340 I OpenGLRenderer: Davey! duration=859ms; Flags=1, IntendedVsync=138572575203485, Vsync=138573025203467, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138573026688700, AnimationStart=138573026723800, PerformTraversalsStart=138573026739800, DrawStart=138573332674700, SyncQueued=138573371849100, SyncStart=138573374423000, IssueDrawCommandsStart=138573407413200, SwapBuffers=138573431883100, FrameCompleted=138573437268100, DequeueBufferDuration=1919000, QueueBufferDuration=1305000, 
+10-27 16:41:09.232  5441  5441 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-27 16:41:09.269  1947  1964 I ActivityManager: Start proc 5442:com.android.inputmethod.latin/u0a66 for service com.android.inputmethod.latin/.LatinIME
+10-27 16:41:09.273  5442  5442 W putmethod.lati: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:09.299  5442  5442 I putmethod.lati: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.299  5442  5442 I putmethod.lati: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.312  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a1a3da8)
+10-27 16:41:09.312  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a1a3da8)
+10-27 16:41:09.324  5442  5442 I LatinIME: Hardware accelerated drawing: true
+10-27 16:41:09.335  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 7805(758KB) AllocSpace objects, 5(100KB) LOS objects, 24% free, 18MB/24MB, paused 11.089ms total 433.761ms
+10-27 16:41:09.356  5441  5441 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:09.358  5441  5441 I app_process: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.415  5442  5442 W InputAttributes: No editor info for this field. Bug?
+10-27 16:41:09.425  5441  5441 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+10-27 16:41:09.445  5442  5467 I LatinIME:LogUtils: Dictionary info: dictionary = UserHistoryDictionary.en_US ; version = 1793086869 ; date = ?
+10-27 16:41:09.446  5442  5467 I LatinIME:LogUtils: Dictionary info: dictionary = userunigram.en_US ; version = 1793086869 ; date = ?
+10-27 16:41:09.453  1947  4237 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: start instr
+10-27 16:41:09.478  1947  1964 I ActivityManager: Start proc 5469:org.isoron.uhabits.quality/u0a71 for added application org.isoron.uhabits.quality
+10-27 16:41:09.522  5469  5469 I uhabits.qualit: Late-enabling -Xcheck:jni
+10-27 16:41:09.554  5469  5469 W uhabits.qualit: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:09.577  5442  5467 I LatinIME:LogUtils: Dictionary info: dictionary = main:en ; version = 54 ; date = 1414726273
+10-27 16:41:09.629  5469  5469 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.630  5469  5469 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.834  5485  5485 W droid.launcher: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:09.840  1947  1964 I ActivityManager: Start proc 5485:com.android.launcher3/u0a31 for service com.android.launcher3/com.android.quickstep.TouchInteractionService
+10-27 16:41:09.848  2083  2083 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:09.889  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:09.906  5485  5485 I droid.launcher: The ClassLoaderContext is a special shared library.
+10-27 16:41:09.922  2083  2340 I OpenGLRenderer: Davey! duration=1033ms; Flags=0, IntendedVsync=138573121096761, Vsync=138574071096723, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138574083123100, AnimationStart=138574083183600, PerformTraversalsStart=138574085867100, DrawStart=138574120722000, SyncQueued=138574121795300, SyncStart=138574123027100, IssueDrawCommandsStart=138574125083800, SwapBuffers=138574152524200, FrameCompleted=138574155908100, DequeueBufferDuration=1589000, QueueBufferDuration=488000, 
+10-27 16:41:09.988  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:10.017  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 47403(2MB) AllocSpace objects, 30(600KB) LOS objects, 16% free, 30MB/36MB, paused 731us total 300.476ms
+10-27 16:41:10.021  2083  2340 I OpenGLRenderer: Davey! duration=1131ms; Flags=0, IntendedVsync=138573121096761, Vsync=138574071096723, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138574083123100, AnimationStart=138574083183600, PerformTraversalsStart=138574085867100, DrawStart=138574159760000, SyncQueued=138574221346400, SyncStart=138574223523900, IssueDrawCommandsStart=138574236072100, SwapBuffers=138574247045700, FrameCompleted=138574254700400, DequeueBufferDuration=4599000, QueueBufferDuration=285000, 
+10-27 16:41:10.024  5485  5485 D TouchInteractionService: Touch service connected
+10-27 16:41:10.092  1900  2063 W SurfaceFlinger: Attempting to destroy on removed layer: 56d6c90 DockedStackDivider#0
+10-27 16:41:10.145  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:10.246  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:10.275  1947  1970 W WindowManager: Window freeze timeout expired.
+10-27 16:41:10.276  1947  1970 W WindowManager: Force clearing orientation change: Window{6e4c1bc u0 org.isoron.uhabits.ybh/org.isoron.uhabits.MainActivity}
+10-27 16:41:10.302  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:10.313  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@53bcd71)
+10-27 16:41:10.314  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@53bcd71)
+10-27 16:41:10.325  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 17211(1590KB) AllocSpace objects, 6(180KB) LOS objects, 24% free, 18MB/24MB, paused 6.130ms total 217.605ms
+10-27 16:41:10.406  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:10.519  4698  4721 I OpenGLRenderer: Davey! duration=1589ms; Flags=0, IntendedVsync=138573158756288, Vsync=138573275422950, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138573289643900, AnimationStart=138573289690200, PerformTraversalsStart=138573289729500, DrawStart=138573306702300, SyncQueued=138573310957700, SyncStart=138573314829400, IssueDrawCommandsStart=138573344315700, SwapBuffers=138574683557400, FrameCompleted=138574752591700, DequeueBufferDuration=245000, QueueBufferDuration=589000, 
+10-27 16:41:10.566  1947  1994 I WindowManager: Screen frozen for +2s503ms due to AppWindowToken{dfa4fcc token=Token{9e565ff ActivityRecord{fe0f91e u0 org.isoron.uhabits.ybh/org.isoron.uhabits.MainActivity t2231}}}
+10-27 16:41:10.588  5469  5469 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:10.589  5469  5469 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:10.608  4698  4698 I Choreographer: Skipped 90 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:11.053  4698  4721 I OpenGLRenderer: Davey! duration=1958ms; Flags=0, IntendedVsync=138573328212874, Vsync=138574828212814, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138574841424200, AnimationStart=138574841496300, PerformTraversalsStart=138574841517900, DrawStart=138574850345700, SyncQueued=138574887497500, SyncStart=138574887637100, IssueDrawCommandsStart=138574887971700, SwapBuffers=138575279352200, FrameCompleted=138575286539300, DequeueBufferDuration=52000, QueueBufferDuration=644000, 
+10-27 16:41:11.232  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (light greylist, linking)
+10-27 16:41:11.232  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (light greylist, linking)
+10-27 16:41:11.255  5469  5469 I AndroidJUnitRunner: newApplication org.isoron.uhabits.HabitsApplication
+10-27 16:41:11.293  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/os/Trace;->TRACE_TAG_APP:J (light greylist, reflection)
+10-27 16:41:11.293  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (light greylist, reflection)
+10-27 16:41:11.314  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@dc352e2)
+10-27 16:41:11.314  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@dc352e2)
+10-27 16:41:11.361  5469  5469 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=312]
+10-27 16:41:11.365  5469  5469 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+10-27 16:41:11.416  5469  5469 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+10-27 16:41:11.419  5469  5511 D AndroidJUnitRunner: onStart is called.
+10-27 16:41:11.692  1900  2063 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{25738df token=Token{53ccb7e ActivityRecord{e4e9939 u0 org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t2257}}}#0
+10-27 16:41:11.966  5469  5469 D IntentScheduler: timestamp=1793113200000 now=1793086871966
+10-27 16:41:11.975  5469  5469 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:11.986  5469  5515 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:12.037  5469  5511 I TestRunner: run started: 1 tests
+10-27 16:41:12.040  5469  5511 I TestRunner: started: deletedTargetRecreationClosesWithoutWritingAnotherRoutine(org.isoron.uhabits.acceptance.RoutineFormCompletionTest)
+10-27 16:41:12.060  5469  5511 I UiDevice: Creating a new instance, old instance exists: false
+10-27 16:41:12.071  1947  1947 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+10-27 16:41:12.075  5469  5511 D UiDevice: Setting accessibility service flags: 65618
+10-27 16:41:12.140  5469  5521 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 16:41:12.148  1947  1958 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity} from uid 10071
+10-27 16:41:12.204  5469  5469 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@8866bbe
+10-27 16:41:12.316  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@97f77c1)
+10-27 16:41:12.317  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@97f77c1)
+10-27 16:41:12.428  5485  5498 D OpenGLRenderer: HWUI GL Pipeline
+10-27 16:41:12.456  5485  5485 V Launcher: LauncherAppState initiated
+10-27 16:41:12.501  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:12.508  2083  2239 I ndroid.systemu: IncrementDisableThreadFlip blocked for 9.050ms
+10-27 16:41:12.652  5469  5469 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+10-27 16:41:12.669  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: PRE_ON_CREATE
+10-27 16:41:12.670  5469  5469 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 16:41:12.754  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->left:I (light greylist, linking)
+10-27 16:41:12.755  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->top:I (light greylist, linking)
+10-27 16:41:12.755  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->right:I (light greylist, linking)
+10-27 16:41:12.755  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->bottom:I (light greylist, linking)
+10-27 16:41:12.793  5485  5498 D         : HostConnection::get() New Host Connection established 0x748eaf860720, tid 5498
+10-27 16:41:12.806  1947  1970 I system_server: Explicit concurrent copying GC freed 8878(676KB) AllocSpace objects, 8(352KB) LOS objects, 24% free, 18MB/24MB, paused 1.683ms total 222.480ms
+10-27 16:41:12.871  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 23932(1443KB) AllocSpace objects, 0(0B) LOS objects, 16% free, 30MB/36MB, paused 329us total 390.587ms
+10-27 16:41:12.878  5469  5469 I uhabits.qualit: IncrementDisableThreadFlip blocked for 6.716ms
+10-27 16:41:12.930  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:12.986  5485  5496 I droid.launcher: NativeAlloc concurrent copying GC freed 4960(1203KB) AllocSpace objects, 4(80KB) LOS objects, 55% free, 1230KB/2MB, paused 13.363ms total 138.947ms
+10-27 16:41:12.995  5485  5494 D         : HostConnection::get() New Host Connection established 0x748eb75a0c00, tid 5494
+10-27 16:41:13.074  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 778(206KB) AllocSpace objects, 3(124KB) LOS objects, 24% free, 18MB/24MB, paused 340us total 121.210ms
+10-27 16:41:13.082  5469  5481 I uhabits.qualit: Background concurrent copying GC freed 5235(1356KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2MB/5MB, paused 8.623ms total 226.105ms
+10-27 16:41:13.153  5469  5469 W uhabits.qualit: Accessing hidden field Landroid/view/View;->mAccessibilityDelegate:Landroid/view/View$AccessibilityDelegate; (light greylist, reflection)
+10-27 16:41:13.161  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (light greylist, reflection)
+10-27 16:41:13.173  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: CREATED
+10-27 16:41:13.173  5469  5469 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:13.177  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: STARTED
+10-27 16:41:13.177  5469  5469 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:13.180  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: RESUMED
+10-27 16:41:13.180  5469  5469 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:13.182  5469  5469 D OpenGLRenderer: HWUI GL Pipeline
+10-27 16:41:13.187  1900  2299 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:13.270  5469  5524 D         : HostConnection::get() New Host Connection established 0x748eaf84e900, tid 5524
+10-27 16:41:13.275  1565  1614 I chatty  : uid=1000(system) HwBinder:1565_1 expire 2 lines
+10-27 16:41:13.288  5469  5524 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:13.288  5469  5524 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:13.288  5469  5524 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:13.288  5469  5524 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:13.294  5469  5524 D EGL_emulation: eglCreateContext: 0x748eaf83f480: maj 2 min 0 rcv 2
+10-27 16:41:13.299  5469  5524 D EGL_emulation: eglMakeCurrent: 0x748eaf83f480: ver 2 0 (tinfo 0x748eaf882320)
+10-27 16:41:13.304  1900  1909 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:13.316  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@352716d)
+10-27 16:41:13.316  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@352716d)
+10-27 16:41:13.365  5469  5524 D EGL_emulation: eglMakeCurrent: 0x748eaf83f480: ver 2 0 (tinfo 0x748eaf882320)
+10-27 16:41:13.563  5469  5517 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:13.565  5469  5517 I AutoBackup: Starting automatic backups...
+10-27 16:41:13.568  5469  5517 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 16:41:14.317  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@ff7b1a2)
+10-27 16:41:14.318  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@ff7b1a2)
+10-27 16:41:14.333  1947  2061 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+10-27 16:41:14.343  5442  5457 I putmethod.lati: Waiting for a blocking GC ProfileSaver
+10-27 16:41:14.626  5469  5524 I OpenGLRenderer: Davey! duration=1403ms; Flags=0, IntendedVsync=138577450589811, Vsync=138577517256475, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138577532720700, AnimationStart=138577532759200, PerformTraversalsStart=138577533030400, DrawStart=138577576937900, SyncQueued=138577597809900, SyncStart=138577603580300, IssueDrawCommandsStart=138577629216100, SwapBuffers=138578782112800, FrameCompleted=138578859403300, DequeueBufferDuration=1272000, QueueBufferDuration=1605000, 
+10-27 16:41:14.660  5469  5469 I Choreographer: Skipped 80 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:14.660  1947  1970 I ActivityManager: Displayed org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity: +2s461ms (total +7s178ms)
+10-27 16:41:14.910  1900  2063 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:14.910  1900  2063 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:14.943  5469  5524 I OpenGLRenderer: Davey! duration=1631ms; Flags=0, IntendedVsync=138577544684573, Vsync=138578878017853, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138578893508000, AnimationStart=138578893641000, PerformTraversalsStart=138578894162500, DrawStart=138578894515700, SyncQueued=138578896360900, SyncStart=138578896630800, IssueDrawCommandsStart=138578896890500, SwapBuffers=138579104042800, FrameCompleted=138579176516100, DequeueBufferDuration=1783000, QueueBufferDuration=41295000, 
+10-27 16:41:14.992  5469  5474 I uhabits.qualit: Compiler allocated 4MB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+10-27 16:41:15.058  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:15.059  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:15.059  5469  5469 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->traceCounter(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:15.319  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@b5a0308)
+10-27 16:41:15.321  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@b5a0308)
+10-27 16:41:15.798  5469  5524 I OpenGLRenderer: Davey! duration=1112ms; Flags=0, IntendedVsync=138578918836026, Vsync=138579285502678, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138579295896400, AnimationStart=138579296002800, PerformTraversalsStart=138579296351500, DrawStart=138579333592000, SyncQueued=138579500295300, SyncStart=138579500388600, IssueDrawCommandsStart=138579500742600, SwapBuffers=138580020351500, FrameCompleted=138580031790500, DequeueBufferDuration=1128000, QueueBufferDuration=2200000, 
+10-27 16:41:16.200  5469  5524 I OpenGLRenderer: Davey! duration=1119ms; Flags=1, IntendedVsync=138579314136831, Vsync=138579514136823, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138579536432100, AnimationStart=138579539754400, PerformTraversalsStart=138579546429000, DrawStart=138580040179500, SyncQueued=138580055717500, SyncStart=138580055894500, IssueDrawCommandsStart=138580058614100, SwapBuffers=138580424645400, FrameCompleted=138580433539200, DequeueBufferDuration=262000, QueueBufferDuration=448000, 
+10-27 16:41:16.226  1947  1958 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10071
+10-27 16:41:16.320  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@2442b20)
+10-27 16:41:16.331  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@2442b20)
+10-27 16:41:16.363  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: PAUSED
+10-27 16:41:16.370  5469  5469 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:16.424  1565  1565 I chatty  : uid=1000(system) allocator@2.0-s expire 4 lines
+10-27 16:41:16.439  1947  3325 W system_server: Long monitor contention with owner Binder:1947_1 (1958) at int com.android.server.am.ActivityStarter.startActivityMayWait(android.app.IApplicationThread, int, java.lang.String, android.content.Intent, java.lang.String, android.service.voice.IVoiceInteractionSession, com.android.internal.app.IVoiceInteractor, android.os.IBinder, java.lang.String, int, int, android.app.ProfilerInfo, android.app.WaitResult, android.content.res.Configuration, com.android.server.am.SafeActivityOptions, boolean, int, com.android.server.am.TaskRecord, java.lang.String, boolean)(ActivityStarter.java:1023) waiters=0 in void com.android.server.am.ActivityManagerService.activityStopped(android.os.IBinder, android.os.Bundle, android.os.PersistableBundle, java.lang.CharSequence) for 162ms
+10-27 16:41:16.491  5125  5125 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@349a65a
+10-27 16:41:16.584  5485  5523 D         : HostConnection::get() New Host Connection established 0x748eb75a0de0, tid 5523
+10-27 16:41:16.610  1947  1963 W system_server: Long monitor contention with owner Binder:1947_C (3066) at void com.android.server.am.ActivityManagerService.activityPaused(android.os.IBinder)(ActivityManagerService.java:8158) waiters=2 in void com.android.server.am.ActivityManagerService.dispatchProcessesChanged() for 104ms
+10-27 16:41:16.623  1947  1963 W Looper  : Slow dispatch took 117ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+10-27 16:41:16.634  5469  5524 D EGL_emulation: eglMakeCurrent: 0x748eaf83f480: ver 2 0 (tinfo 0x748eaf882320)
+10-27 16:41:16.703  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:16.744  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:16.752  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: STOPPED
+10-27 16:41:16.752  5469  5469 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:16.761  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: DESTROYED
+10-27 16:41:16.761  5469  5469 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 16:41:16.805  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:16.806  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:16.806  1947  3383 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:16.806  1947  3383 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:16.813  1947  3383 D EGL_emulation: eglCreateContext: 0x748eafcfafc0: maj 2 min 0 rcv 2
+10-27 16:41:16.813  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:16.843  1947  3383 D EGL_emulation: eglMakeCurrent: 0x748eafcfafc0: ver 2 0 (tinfo 0x748eafd22e80)
+10-27 16:41:16.853  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:16.952  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:16.956  1565  1614 I chatty  : uid=1000(system) HwBinder:1565_1 expire 4 lines
+10-27 16:41:16.957  5125  5143 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:16.957  5125  5143 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:16.957  5125  5143 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:16.957  5125  5143 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:16.958  1900  2299 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{c8ffe1d token=Token{88086f4 ActivityRecord{162e0c7 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity t2258}}}#0
+10-27 16:41:16.979  5125  5143 D EGL_emulation: eglCreateContext: 0x748eb753bc60: maj 2 min 0 rcv 2
+10-27 16:41:16.984  5125  5143 D EGL_emulation: eglMakeCurrent: 0x748eb753bc60: ver 2 0 (tinfo 0x748eb747da20)
+10-27 16:41:17.102  5125  5143 D EGL_emulation: eglMakeCurrent: 0x748eb753bc60: ver 2 0 (tinfo 0x748eb747da20)
+10-27 16:41:17.190  4698  4721 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:17.190  4698  4721 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:17.190  4698  4721 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:17.190  4698  4721 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:17.201  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 15658(1161KB) AllocSpace objects, 0(0B) LOS objects, 16% free, 29MB/35MB, paused 30.727ms total 611.700ms
+10-27 16:41:17.251  5485  5493 D         : HostConnection::get() New Host Connection established 0x748eb75928a0, tid 5493
+10-27 16:41:17.251  5485  5496 I droid.launcher: NativeAlloc concurrent copying GC freed 729(63KB) AllocSpace objects, 0(0B) LOS objects, 54% free, 1293KB/2MB, paused 24.855ms total 51.786ms
+10-27 16:41:17.255  5469  5521 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 16:41:17.264  4698  4721 D EGL_emulation: eglCreateContext: 0x748eaf83d680: maj 2 min 0 rcv 2
+10-27 16:41:17.266  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:17.268  1947  3325 I ActivityManager: START u0 {flg=0x10008000 cmp=org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity (has extras)} from uid 10071
+10-27 16:41:17.296  4698  4723 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:17.297  4698  4723 I AutoBackup: Starting automatic backups...
+10-27 16:41:17.298  4698  4723 I AutoBackup: Fresh backup found (timestamp=1793086600000)
+10-27 16:41:17.301  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 3263(403KB) AllocSpace objects, 4(208KB) LOS objects, 24% free, 18MB/24MB, paused 3.280ms total 564.972ms
+10-27 16:41:17.321  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@e5b7e26)
+10-27 16:41:17.323  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@e5b7e26)
+10-27 16:41:17.403  5469  5529 D ProfileInstaller: Installing profile for org.isoron.uhabits.quality
+10-27 16:41:17.432  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:17.462  1947  1962 W system_server: Long monitor contention with owner Binder:1947_F (3325) at int com.android.server.am.ActivityStarter.startActivityMayWait(android.app.IApplicationThread, int, java.lang.String, android.content.Intent, java.lang.String, android.service.voice.IVoiceInteractionSession, com.android.internal.app.IVoiceInteractor, android.os.IBinder, java.lang.String, int, int, android.app.ProfilerInfo, android.app.WaitResult, android.content.res.Configuration, com.android.server.am.SafeActivityOptions, boolean, int, com.android.server.am.TaskRecord, java.lang.String, boolean)(ActivityStarter.java:1023) waiters=0 in void com.android.server.am.TaskChangeNotificationController.forAllRemoteListeners(com.android.server.am.TaskChangeNotificationController$TaskStackConsumer, android.os.Message) for 165ms
+10-27 16:41:17.469  1947  3066 W ActivityManager: Finishing task with all activities already finished
+10-27 16:41:17.469  1947  3066 W ActivityManager: Duplicate finish request for ActivityRecord{2ff8fdd u0 org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t2259 f}
+10-27 16:41:17.568  1565  1565 I chatty  : uid=1000(system) allocator@2.0-s expire 8 lines
+10-27 16:41:17.934  1947  1962 W ActivityManager: Activity pause timeout for ActivityRecord{fe0f91e u0 org.isoron.uhabits.ybh/org.isoron.uhabits.MainActivity t2231}
+10-27 16:41:17.938  5469  5469 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@8e4e910
+10-27 16:41:17.975  5125  5143 D EGL_emulation: eglMakeCurrent: 0x748eb753bc60: ver 2 0 (tinfo 0x748eb747da20)
+10-27 16:41:18.031  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: PRE_ON_CREATE
+10-27 16:41:18.031  5469  5469 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 16:41:18.123  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 9551(408KB) AllocSpace objects, 0(0B) LOS objects, 17% free, 29MB/35MB, paused 313us total 130.722ms
+10-27 16:41:18.204  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:18.204  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:18.204  1947  3383 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:18.204  1947  3383 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:18.280  1947  3383 D EGL_emulation: eglCreateContext: 0x748eafcfafc0: maj 2 min 0 rcv 2
+10-27 16:41:18.289  1947  3383 D EGL_emulation: eglMakeCurrent: 0x748eafcfafc0: ver 2 0 (tinfo 0x748eafd22e80)
+10-27 16:41:18.320  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a0ac5f3)
+10-27 16:41:18.324  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a0ac5f3)
+10-27 16:41:18.334  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: CREATED
+10-27 16:41:18.335  5469  5469 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6
+10-27 16:41:18.339  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: STARTED
+10-27 16:41:18.339  5469  5469 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6
+10-27 16:41:18.341  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: RESUMED
+10-27 16:41:18.342  5469  5469 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6
+10-27 16:41:18.551  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 1983(250KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 18MB/24MB, paused 559us total 198.098ms
+10-27 16:41:18.588  5469  5524 D EGL_emulation: eglMakeCurrent: 0x748eaf83f480: ver 2 0 (tinfo 0x748eaf882320)
+10-27 16:41:19.076  1947  1970 I ActivityManager: Displayed org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity: +1s133ms (total +2s594ms)
+10-27 16:41:19.080  5469  5469 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:19.196  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: PAUSED
+10-27 16:41:19.204  5469  5469 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6
+10-27 16:41:19.212  5469  5524 D EGL_emulation: eglMakeCurrent: 0x748eaf83f480: ver 2 0 (tinfo 0x748eaf882320)
+10-27 16:41:19.220  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: STOPPED
+10-27 16:41:19.221  5469  5469 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6
+10-27 16:41:19.253  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@eaf10e6 in: DESTROYED
+10-27 16:41:19.254  5469  5469 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 16:41:19.331  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@b6009ba)
+10-27 16:41:19.332  1900  1900 W SurfaceFlinger: couldn't log to binary event log: overflow.
+10-27 16:41:19.341  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@b6009ba)
+10-27 16:41:19.362  5469  5469 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@7aa299b in: PRE_ON_CREATE
+10-27 16:41:19.362  5469  5469 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+10-27 16:41:19.370  1900  1909 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:19.370  1900  1909 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:19.465  4698  4721 I OpenGLRenderer: Davey! duration=2341ms; Flags=0, IntendedVsync=138581354853995, Vsync=138581504853989, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138581518053300, AnimationStart=138581518531100, PerformTraversalsStart=138581518676700, DrawStart=138581609020500, SyncQueued=138581665633000, SyncStart=138581667809800, IssueDrawCommandsStart=138581699539100, SwapBuffers=138583641076100, FrameCompleted=138583698181700, DequeueBufferDuration=49000, QueueBufferDuration=488000, 
+10-27 16:41:19.466  4698  4721 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dce0)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: An unhandled exception was thrown by the app.
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: java.lang.NullPointerException
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:106)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:4784)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:4693)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.servertransaction.ActivityRelaunchItem.execute(ActivityRelaunchItem.java:69)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ClientTransactionHandler.executeTransaction(ClientTransactionHandler.java:55)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleRelaunchActivityLocally(ActivityThread.java:4743)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.access$3200(ActivityThread.java:199)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1818)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:19.541  5469  5469 W AndroidJUnitRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:19.544  5469  5469 D AndroidJUnitRunner: Reporting the crash to an event service.
+10-27 16:41:19.546  5469  5469 W TestEventClient: Process crashed before connection to orchestrator
+10-27 16:41:19.546  5469  5469 I AndroidJUnitRunner: Bringing down the entire Instrumentation process.
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: Exception encountered by: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@7aa299b. Dumping thread state to outputs and pining for the fjords.
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: java.lang.NullPointerException
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:106)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:4784)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:4693)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.servertransaction.ActivityRelaunchItem.execute(ActivityRelaunchItem.java:69)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ClientTransactionHandler.executeTransaction(ClientTransactionHandler.java:55)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivityLocally(ActivityThread.java:4743)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.access$3200(ActivityThread.java:199)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1818)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:19.547  5469  5469 E MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[AsyncTask #1,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.parkFor$(Thread.java:2137)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     sun.misc.Unsafe.park(Unsafe.java:358)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:230)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2101)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1091)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1152)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[magnifier pixel copy result handler,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:326)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.Looper.loop(Looper.java:160)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:65)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[Binder:5469_1,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[Time-limited test,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.app.Instrumentation$Idler.waitForIdle(Instrumentation.java:2231)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.app.Instrumentation.waitForIdleSync(Instrumentation.java:396)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf(ActivityScenario.java:435)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.recreate(ActivityScenario.java:725)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.isoron.uhabits.acceptance.RoutineFormCompletionTest.deletedTargetRecreationClosesWithoutWritingAnotherRoutine(RoutineFormCompletionTest.kt:407)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:299)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:293)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.FutureTask.run(FutureTask.java:266)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[queued-work-looper,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:326)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.Looper.loop(Looper.java:160)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:65)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[Binder:5469_6,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[AsyncTask #2,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.parkFor$(Thread.java:2137)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     sun.misc.Unsafe.park(Unsafe.java:358)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:230)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2101)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1091)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1152)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE: 
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:   Thread[DefaultDispatcher-worker-3,5,main]
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.lang.Thread.parkFor$(Thread.java:2137)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     sun.misc.Unsafe.park(Unsafe.java:358)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:353)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+10-27 16:41:19.552  5469  5469 E THREAD_STATE:     kotlinx.coroutines
+10-27 16:41:19.553  5469  5469 E MonitoringInstr: Dying now...
+10-27 16:41:19.553  5469  5469 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: FATAL EXCEPTION: main
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: Process: org.isoron.uhabits.quality, PID: 5469
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity}: java.lang.NullPointerException
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2913)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:4784)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:4693)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.servertransaction.ActivityRelaunchItem.execute(ActivityRelaunchItem.java:69)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ClientTransactionHandler.executeTransaction(ClientTransactionHandler.java:55)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.handleRelaunchActivityLocally(ActivityThread.java:4743)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.access$3200(ActivityThread.java:199)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1818)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: Caused by: java.lang.NullPointerException
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:106)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:19.554  5469  5469 E AndroidRuntime: 	... 16 more
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: Handling an uncaught exception thrown on the thread main.
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: java.lang.RuntimeException: Unable to start activity ComponentInfo{org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity}: java.lang.NullPointerException
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2913)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:4784)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:4693)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.servertransaction.ActivityRelaunchItem.execute(ActivityRelaunchItem.java:69)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ClientTransactionHandler.executeTransaction(ClientTransactionHandler.java:55)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.handleRelaunchActivityLocally(ActivityThread.java:4743)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.access$3200(ActivityThread.java:199)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1818)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: Caused by: java.lang.NullPointerException
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:106)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:19.555  5469  5469 D MonitoringInstr: 	... 16 more
+10-27 16:41:19.555  5469  5469 D AndroidJUnitRunner: We've already handled this exception java.lang.NullPointerException. Ignoring.
+10-27 16:41:19.555  5469  5469 W MonitoringInstr: Invoking default uncaught exception handler com.android.internal.os.RuntimeInit$KillApplicationHandler@a2f596c (a class com.android.internal.os.RuntimeInit$KillApplicationHandler)
+10-27 16:41:19.565  5469  5469 I Process : Sending signal. PID: 5469 SIG: 9
+10-27 16:41:19.630  1947  3066 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3c7bb2e
+10-27 16:41:19.631  1901  1901 I Zygote  : Process 5469 exited due to signal (9)
+10-27 16:41:19.632  1947  1965 W libprocessgroup: kill(-5469, 9) failed: No such process
+10-27 16:41:19.632  1947  1965 I libprocessgroup: Successfully killed process cgroup uid 10071 pid 5469 in 0ms
+10-27 16:41:19.632  1947  4237 I ActivityManager: Process org.isoron.uhabits.quality (pid 5469) has died: fore TOP 
+10-27 16:41:19.632  1947  4237 W ActivityManager: Force removing ActivityRecord{4c87a67 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity t2260}: app died, no saved state
+10-27 16:41:19.634  1900  2430 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{6e640bd token=Token{151b014 ActivityRecord{4c87a67 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity t2260}}}#0
+10-27 16:41:19.634  1947  3066 W BinderNative: Uncaught exception from death notification
+10-27 16:41:19.634  1947  3066 W BinderNative: java.lang.NullPointerException: Attempt to read from field 'android.accessibilityservice.IAccessibilityServiceClient com.android.server.accessibility.AbstractAccessibilityServiceConnection.mServiceInterface' on a null object reference
+10-27 16:41:19.634  1947  3066 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager.destroyUiAutomationService(UiAutomationManager.java:179)
+10-27 16:41:19.634  1947  3066 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager.access$200(UiAutomationManager.java:41)
+10-27 16:41:19.634  1947  3066 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager$UiAutomationService.binderDied(UiAutomationManager.java:230)
+10-27 16:41:19.634  1947  3066 W BinderNative: 	at android.os.BinderProxy.sendDeathNotice(Binder.java:1193)
+10-27 16:41:19.635  1947  4237 W ActivityManager: Crash of app org.isoron.uhabits.quality running instrumentation ComponentInfo{org.isoron.uhabits.quality.test/androidx.test.runner.AndroidJUnitRunner}
+10-27 16:41:19.635  1947  4237 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: finished inst
+10-27 16:41:19.636  1947  5538 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+10-27 16:41:19.636  1947  5538 W Binder  : java.lang.Throwable
+10-27 16:41:19.636  1947  5538 W Binder  : 	at android.os.BinderProxy.transact(Binder.java:1114)
+10-27 16:41:19.636  1947  5538 W Binder  : 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:164)
+10-27 16:41:19.636  1947  5538 W Binder  : 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+10-27 16:41:19.636  5441  5441 D AndroidRuntime: Shutting down VM
+10-27 16:41:19.640  5485  5485 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@fa9dcd1
+10-27 16:41:19.646  1947  1970 W ActivityManager: setHasOverlayUi called on unknown pid: 5469
+10-27 16:41:19.656  1947  1947 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+10-27 16:41:19.681  1947  3066 W WallpaperManagerService: Cannot extract colors because wallpaper could not be read.
+10-27 16:41:19.681  1947  3066 W WallpaperManagerService: Cannot get theme colors because WallpaperColors is null.
+10-27 16:41:19.834  5485  5508 D LoaderTask: loadWorkspace: loading default favorites
+10-27 16:41:19.874  1900  2430 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:19.939  5485  5546 D         : HostConnection::get() New Host Connection established 0x748eaf861080, tid 5546
+10-27 16:41:19.962  5485  5546 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:19.964  5485  5546 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:19.964  5485  5546 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:19.964  5485  5546 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:19.972  5485  5546 D EGL_emulation: eglCreateContext: 0x748eaf83fb60: maj 2 min 0 rcv 2
+10-27 16:41:20.001  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:20.015  1900  2430 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:20.050  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:20.169  1947  3066 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: from pid 5549
+10-27 16:41:20.181  2185  2185 D CarrierSvcBindHelper: No carrier app for: 0
+10-27 16:41:20.288  1947  1970 I ActivityManager: Displayed com.android.launcher3/.Launcher: +645ms
+10-27 16:41:20.323  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a2cfe0e)
+10-27 16:41:20.325  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@a2cfe0e)
+10-27 16:41:20.395  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:20.425  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:20.478  1947  4237 I ActivityManager: Force stopping org.isoron.uhabits.quality.test appid=10072 user=0: from pid 5553
+10-27 16:41:20.482  1947  4237 I ActivityManager: Killing 5125:org.isoron.uhabits.quality.test/u0a72 (adj 900): stop org.isoron.uhabits.quality.test
+10-27 16:41:20.491  1947  1965 W libprocessgroup: kill(-5125, 9) failed: No such process
+10-27 16:41:20.492  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:20.538  1947  1965 W libprocessgroup: kill(-5125, 9) failed: No such process
+10-27 16:41:20.583  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:20.578  1947  1965 W libprocessgroup: kill(-5125, 9) failed: No such process
+10-27 16:41:20.591  2185  2185 D CarrierSvcBindHelper: No carrier app for: 0
+10-27 16:41:20.602  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:20.622  1901  1901 I Zygote  : Process 5125 exited due to signal (9)
+10-27 16:41:20.632  1947  1970 W ActivityManager: setHasOverlayUi called on unknown pid: 5125
+10-27 16:41:20.637  1947  1965 W libprocessgroup: kill(-5125, 9) failed: No such process
+10-27 16:41:20.638  1947  1965 I libprocessgroup: Successfully killed process cgroup uid 10072 pid 5125 in 151ms
+10-27 16:41:20.640  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:20.676  5485  5485 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+10-27 16:41:20.833  5557  5557 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-27 16:41:20.881  5557  5557 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:20.883  5557  5557 I app_process: The ClassLoaderContext is a special shared library.
+10-27 16:41:20.902  5557  5557 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+10-27 16:41:20.907  1947  5348 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: start instr
+10-27 16:41:20.915  5566  5566 I uhabits.qualit: Late-enabling -Xcheck:jni
+10-27 16:41:20.923  1947  1964 I ActivityManager: Start proc 5566:org.isoron.uhabits.quality/u0a71 for added application org.isoron.uhabits.quality
+10-27 16:41:20.930  5566  5566 W uhabits.qualit: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:20.969  5566  5566 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:20.969  5566  5566 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:21.325  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4997435)
+10-27 16:41:21.328  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4997435)
+10-27 16:41:21.331  5485  5485 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:21.335  5485  5485 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+10-27 16:41:21.342  1751  1763 D hwcomposer: hw_composer sent 60 syncs in 61s
+10-27 16:41:21.421  5566  5566 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:21.422  5566  5566 I uhabits.qualit: The ClassLoaderContext is a special shared library.
+10-27 16:41:21.452  5485  5546 I OpenGLRenderer: Davey! duration=714ms; Flags=0, IntendedVsync=138584970325630, Vsync=138585553658940, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138585564406000, AnimationStart=138585564953500, PerformTraversalsStart=138585566196200, DrawStart=138585566796800, SyncQueued=138585567441700, SyncStart=138585567714200, IssueDrawCommandsStart=138585567890000, SwapBuffers=138585681054200, FrameCompleted=138585685573600, DequeueBufferDuration=126000, QueueBufferDuration=408000, 
+10-27 16:41:22.054  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:22.100  1565  1565 I chatty  : uid=1000(system) allocator@2.0-s identical 5 lines
+10-27 16:41:22.107  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:22.113  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (light greylist, linking)
+10-27 16:41:22.114  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (light greylist, linking)
+10-27 16:41:22.118  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:22.129  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:22.134  5566  5566 I AndroidJUnitRunner: newApplication org.isoron.uhabits.HabitsApplication
+10-27 16:41:22.136  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 106496
+10-27 16:41:22.163  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/os/Trace;->TRACE_TAG_APP:J (light greylist, reflection)
+10-27 16:41:22.163  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (light greylist, reflection)
+10-27 16:41:22.191  5566  5566 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=288]
+10-27 16:41:22.192  5566  5566 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+10-27 16:41:22.143  5485  5485 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+10-27 16:41:22.204  1947  2061 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+10-27 16:41:22.209  5566  5566 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+10-27 16:41:22.210  5566  5585 D AndroidJUnitRunner: onStart is called.
+10-27 16:41:22.323  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@cbcd0ca)
+10-27 16:41:22.323  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@cbcd0ca)
+10-27 16:41:22.533  5566  5566 D IntentScheduler: timestamp=1793113200000 now=1793086882533
+10-27 16:41:22.576  5566  5589 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:22.609  5566  5585 I TestRunner: run started: 1 tests
+10-27 16:41:22.611  5566  5585 I TestRunner: started: invalidTypeEntryExitsWithoutChangingRoutines(org.isoron.uhabits.acceptance.RoutineFormCompletionTest)
+10-27 16:41:22.623  5566  5585 I UiDevice: Creating a new instance, old instance exists: false
+10-27 16:41:22.636  1947  1947 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+10-27 16:41:22.642  5566  5585 D UiDevice: Setting accessibility service flags: 65618
+10-27 16:41:22.745  5566  5596 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 16:41:22.749  1947  3993 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity} from uid 10071
+10-27 16:41:22.794  5566  5566 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@8866bbe
+10-27 16:41:22.811  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:22.904  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:22.962  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:22.995  5566  5566 W uhabits.qualit: Verification of boolean androidx.fragment.app.FragmentActivity.markState(androidx.fragment.app.FragmentManager, androidx.lifecycle.Lifecycle$State) took 106.048ms
+10-27 16:41:23.051  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:23.098  5566  5577 I uhabits.qualit: Background concurrent copying GC freed 6903(943KB) AllocSpace objects, 12(256KB) LOS objects, 49% free, 2MB/4MB, paused 1.821ms total 263.076ms
+10-27 16:41:23.171  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:23.253  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:23.263  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:23.310  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:23.326  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@16e2764)
+10-27 16:41:23.329  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@16e2764)
+10-27 16:41:23.345  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:23.389  5566  5566 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+10-27 16:41:23.411  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: PRE_ON_CREATE
+10-27 16:41:23.417  5566  5566 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 16:41:23.442  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->left:I (light greylist, linking)
+10-27 16:41:23.442  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->top:I (light greylist, linking)
+10-27 16:41:23.442  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->right:I (light greylist, linking)
+10-27 16:41:23.442  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/graphics/Insets;->bottom:I (light greylist, linking)
+10-27 16:41:23.631  5566  5566 W uhabits.qualit: Accessing hidden field Landroid/view/View;->mAccessibilityDelegate:Landroid/view/View$AccessibilityDelegate; (light greylist, reflection)
+10-27 16:41:23.646  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (light greylist, reflection)
+10-27 16:41:23.660  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: CREATED
+10-27 16:41:23.660  5566  5566 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:23.663  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: STARTED
+10-27 16:41:23.664  5566  5566 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:23.666  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: RESUMED
+10-27 16:41:23.667  5566  5566 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:23.669  5566  5566 D OpenGLRenderer: HWUI GL Pipeline
+10-27 16:41:23.672  1900  2063 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:23.781  5566  5598 D         : HostConnection::get() New Host Connection established 0x748eb75a17a0, tid 5598
+10-27 16:41:23.782  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:23.789  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:23.790  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:23.798  5566  5598 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:23.798  5566  5598 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:23.798  5566  5598 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:23.798  5566  5598 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:23.808  5566  5598 D EGL_emulation: eglCreateContext: 0x748ea2dda520: maj 2 min 0 rcv 2
+10-27 16:41:23.814  5566  5598 D EGL_emulation: eglMakeCurrent: 0x748ea2dda520: ver 2 0 (tinfo 0x748ea2dfffa0)
+10-27 16:41:23.819  1900  1909 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:23.882  5566  5598 D EGL_emulation: eglMakeCurrent: 0x748ea2dda520: ver 2 0 (tinfo 0x748ea2dfffa0)
+10-27 16:41:24.053  5566  5589 D ReminderScheduler: Scheduling all alarms
+10-27 16:41:24.054  5566  5589 I AutoBackup: Starting automatic backups...
+10-27 16:41:24.059  5566  5589 I AutoBackup: Fresh backup found (timestamp=1793024016000)
+10-27 16:41:24.326  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@df4fefc)
+10-27 16:41:24.326  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@df4fefc)
+10-27 16:41:24.939  5566  5598 I OpenGLRenderer: Davey! duration=1205ms; Flags=0, IntendedVsync=138587963660677, Vsync=138588046994007, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138588054900000, AnimationStart=138588055280700, PerformTraversalsStart=138588055796600, DrawStart=138588091486200, SyncQueued=138588113631200, SyncStart=138588116742200, IssueDrawCommandsStart=138588137340400, SwapBuffers=138589109574500, FrameCompleted=138589172243500, DequeueBufferDuration=989000, QueueBufferDuration=870000, 
+10-27 16:41:24.944  1947  1970 I ActivityManager: Displayed org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity: +2s152ms
+10-27 16:41:24.950  5566  5566 I Choreographer: Skipped 67 frames!  The application may be doing too much work on its main thread.
+10-27 16:41:25.161  1900  1909 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:25.162  1900  1909 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen org.isoron.uhabits.quality#0
+10-27 16:41:25.166  5566  5598 I OpenGLRenderer: Davey! duration=1343ms; Flags=0, IntendedVsync=138588056999011, Vsync=138589173665633, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138589183727500, AnimationStart=138589183828800, PerformTraversalsStart=138589184212300, DrawStart=138589184428300, SyncQueued=138589186267000, SyncStart=138589186315300, IssueDrawCommandsStart=138589186421500, SwapBuffers=138589350096400, FrameCompleted=138589400113000, DequeueBufferDuration=425000, QueueBufferDuration=33167000, 
+10-27 16:41:25.218  5566  5571 I uhabits.qualit: Compiler allocated 4MB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+10-27 16:41:25.317  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:25.317  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:25.317  5566  5566 W uhabits.qualit: Accessing hidden method Landroid/os/Trace;->traceCounter(JLjava/lang/String;I)V (light greylist, reflection)
+10-27 16:41:25.325  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4dfe583)
+10-27 16:41:25.326  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4dfe583)
+10-27 16:41:25.745  5566  5598 I OpenGLRenderer: Davey! duration=764ms; Flags=0, IntendedVsync=138589214383916, Vsync=138589547717236, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138589553053100, AnimationStart=138589553089600, PerformTraversalsStart=138589553382300, DrawStart=138589574582400, SyncQueued=138589636719800, SyncStart=138589636754500, IssueDrawCommandsStart=138589636873300, SwapBuffers=138589970341800, FrameCompleted=138589978686200, DequeueBufferDuration=252000, QueueBufferDuration=1694000, 
+10-27 16:41:26.330  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@6d4a17e)
+10-27 16:41:26.330  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@6d4a17e)
+10-27 16:41:26.451  5566  5598 I OpenGLRenderer: Davey! duration=1020ms; Flags=1, IntendedVsync=138589662405773, Vsync=138589979072427, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=138589983313300, AnimationStart=138589983352700, PerformTraversalsStart=138590002165400, DrawStart=138590294763300, SyncQueued=138590296067600, SyncStart=138590297234800, IssueDrawCommandsStart=138590297451500, SwapBuffers=138590672844400, FrameCompleted=138590684270900, DequeueBufferDuration=76000, QueueBufferDuration=652000, 
+10-27 16:41:26.481  1947  5348 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10071
+10-27 16:41:26.545  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: PAUSED
+10-27 16:41:26.549  5566  5566 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:26.612  1947  1962 W system_server: Long monitor contention with owner Binder:1947_20 (5348) at int com.android.server.am.ActivityStarter.startActivityMayWait(android.app.IApplicationThread, int, java.lang.String, android.content.Intent, java.lang.String, android.service.voice.IVoiceInteractionSession, com.android.internal.app.IVoiceInteractor, android.os.IBinder, java.lang.String, int, int, android.app.ProfilerInfo, android.app.WaitResult, android.content.res.Configuration, com.android.server.am.SafeActivityOptions, boolean, int, com.android.server.am.TaskRecord, java.lang.String, boolean)(ActivityStarter.java:1023) waiters=0 in void com.android.server.am.TaskChangeNotificationController.forAllRemoteListeners(com.android.server.am.TaskChangeNotificationController$TaskStackConsumer, android.os.Message) for 125ms
+10-27 16:41:26.641  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:26.725  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:26.736  5604  5604 I ts.quality.tes: Late-enabling -Xcheck:jni
+10-27 16:41:26.750  1947  1964 W ActivityManager: Slow operation: 96ms so far, now at startProcess: returned from zygote!
+10-27 16:41:26.751  1947  1964 W ActivityManager: Slow operation: 97ms so far, now at startProcess: done updating battery stats
+10-27 16:41:26.766  1947  1964 W ActivityManager: Slow operation: 112ms so far, now at startProcess: building log message
+10-27 16:41:26.766  1947  1964 I ActivityManager: Start proc 5604:org.isoron.uhabits.quality.test/u0a72 for activity org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity
+10-27 16:41:26.766  1947  1964 W ActivityManager: Slow operation: 113ms so far, now at startProcess: starting to update pids map
+10-27 16:41:26.767  1947  1964 W ActivityManager: Slow operation: 113ms so far, now at startProcess: done updating pids map
+10-27 16:41:26.825  5604  5604 W ts.quality.tes: Unexpected CPU variant for X86 using defaults: x86_64
+10-27 16:41:26.879  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:26.954  5566  5598 D EGL_emulation: eglMakeCurrent: 0x748ea2dda520: ver 2 0 (tinfo 0x748ea2dfffa0)
+10-27 16:41:26.983  5604  5604 I ts.quality.tes: The ClassLoaderContext is a special shared library.
+10-27 16:41:26.983  5604  5604 I ts.quality.tes: The ClassLoaderContext is a special shared library.
+10-27 16:41:27.000  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.022  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.115  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 2771(344KB) AllocSpace objects, 0(0B) LOS objects, 17% free, 29MB/35MB, paused 1.421ms total 104.794ms
+10-27 16:41:27.121  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:27.121  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:27.123  1947  3383 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:27.124  1947  3383 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:27.136  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.144  1947  3383 D EGL_emulation: eglCreateContext: 0x748eafcfafc0: maj 2 min 0 rcv 2
+10-27 16:41:27.167  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.206  1947  3383 D EGL_emulation: eglMakeCurrent: 0x748eafcfafc0: ver 2 0 (tinfo 0x748eafd22e80)
+10-27 16:41:27.212  5604  5604 D OpenGLRenderer: HWUI GL Pipeline
+10-27 16:41:27.225  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: STOPPED
+10-27 16:41:27.225  5566  5566 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=org.isoron.uhabits.activities.today.TodayActivity@bff7ded
+10-27 16:41:27.226  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.243  1900  1909 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:27.253  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 17243(1505KB) AllocSpace objects, 23(972KB) LOS objects, 24% free, 18MB/24MB, paused 318us total 134.837ms
+10-27 16:41:27.274  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.today.TodayActivity@bff7ded in: DESTROYED
+10-27 16:41:27.274  5566  5566 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+10-27 16:41:27.288  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.292  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.294  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.298  5604  5622 D         : HostConnection::get() New Host Connection established 0x748eaf84e480, tid 5622
+10-27 16:41:27.317  5604  5622 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:27.318  5604  5622 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:27.318  5604  5622 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:27.318  5604  5622 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:27.319  1900  1904 W SurfaceFlinger: Attempting to destroy on removed layer: AppWindowToken{711db3 token=Token{fb6af22 ActivityRecord{de0f4ed u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.today.TodayActivity t2261}}}#0
+10-27 16:41:27.328  5604  5622 D EGL_emulation: eglCreateContext: 0x748eaf83d680: maj 2 min 0 rcv 2
+10-27 16:41:27.329  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@686a38c)
+10-27 16:41:27.330  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@686a38c)
+10-27 16:41:27.331  5604  5622 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dd20)
+10-27 16:41:27.345  1900  2063 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+10-27 16:41:27.400  5566  5596 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+10-27 16:41:27.423  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.429  5604  5622 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dd20)
+10-27 16:41:27.430  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.470  1947  5348 I ActivityManager: START u0 {flg=0x10008000 cmp=org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity (has extras)} from uid 10071
+10-27 16:41:27.431  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.512  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:27.751  1947  4237 W ActivityManager: Finishing task with all activities already finished
+10-27 16:41:27.751  1947  4237 W ActivityManager: Duplicate finish request for ActivityRecord{5fe81fb u0 org.isoron.uhabits.quality.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t2262 f}
+10-27 16:41:27.751  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:27.769  5566  5566 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@4a177c2
+10-27 16:41:27.840  2083  2340 D EGL_emulation: eglMakeCurrent: 0x748eaf83c780: ver 2 0 (tinfo 0x748eaf80d860)
+10-27 16:41:27.873  5604  5622 D EGL_emulation: eglMakeCurrent: 0x748eaf83d680: ver 2 0 (tinfo 0x748eaf80dd20)
+10-27 16:41:27.903  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.011  1947  1970 W system_server: Long monitor contention with owner android.anim (1994) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0(com.android.server.wm.WindowSurfacePlacer)(WindowSurfacePlacer.java:117) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 166ms
+10-27 16:41:28.013  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.014  5566  5566 D LifecycleMonitor: Lifecycle status change: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@c74ca28 in: PRE_ON_CREATE
+10-27 16:41:28.014  5566  5566 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+10-27 16:41:28.015  1947  5348 W system_server: Long monitor contention with owner Binder:1947_9 (2507) at void com.android.server.am.ActivityManagerService.setTaskDescription(android.os.IBinder, android.app.ActivityManager$TaskDescription)(ActivityManagerService.java:10826) waiters=1 in com.android.server.am.ProcessRecord com.android.server.am.ActivityManagerService.findAppProcess(android.os.IBinder, java.lang.String) for 135ms
+10-27 16:41:28.122  1947  1957 I system_server: NativeAlloc concurrent copying GC freed 3266(354KB) AllocSpace objects, 3(124KB) LOS objects, 23% free, 19MB/25MB, paused 2.519ms total 205.484ms
+10-27 16:41:28.239  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:28.262  2083  2098 I ndroid.systemu: NativeAlloc concurrent copying GC freed 1626(294KB) AllocSpace objects, 0(0B) LOS objects, 17% free, 29MB/35MB, paused 345us total 145.985ms
+10-27 16:41:28.284  5566  5577 I uhabits.qualit: Background concurrent copying GC freed 29086(1507KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 3MB/7MB, paused 18.037ms total 149.056ms
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: An unhandled exception was thrown by the app.
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: java.lang.IllegalStateException
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:28.323  5566  5566 W AndroidJUnitRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:28.329  1947  2052 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4491e97)
+10-27 16:41:28.330  1947  1961 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@4491e97)
+10-27 16:41:28.337  5566  5566 D AndroidJUnitRunner: Reporting the crash to an event service.
+10-27 16:41:28.337  5566  5566 W TestEventClient: Process crashed before connection to orchestrator
+10-27 16:41:28.338  5566  5566 I AndroidJUnitRunner: Bringing down the entire Instrumentation process.
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: Exception encountered by: org.isoron.uhabits.activities.habits.edit.EditHabitActivity@c74ca28. Dumping thread state to outputs and pining for the fjords.
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: java.lang.IllegalStateException
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:28.339  5566  5566 E MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Signal Catcher,5,system]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Binder:5566_5,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[FinalizerDaemon,5,system]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Object.java:422)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:188)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:209)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:232)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:103)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[RenderThread,7,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[DefaultDispatcher-worker-4,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Thread.parkFor$(Thread.java:2137)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     sun.misc.Unsafe.park(Unsafe.java:358)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:353)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:326)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     android.os.Looper.loop(Looper.java:160)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:65)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Binder:5566_4,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[ReferenceQueueDaemon,5,system]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:178)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:103)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Binder:5566_1,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[hwuiTask1,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[DefaultDispatcher-worker-1,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Thread.parkFor$(Thread.java:2137)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     sun.misc.Unsafe.park(Unsafe.java:358)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:353)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Time-limited test,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:496)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:422)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:428)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:237)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.isoron.uhabits.acceptance.RoutineFormCompletionTest.invalidTypeEntryExitsWithoutChangingRoutines(RoutineFormCompletionTest.kt:414)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:299)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:293)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.util.concurrent.FutureTask.run(FutureTask.java:266)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Thread.run(Thread.java:764)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE: 
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+10-27 16:41:28.348  5566  5566 E THREAD_STATE:     java.la
+10-27 16:41:28.348  5566  5566 E MonitoringInstr: Dying now...
+10-27 16:41:28.348  5566  5566 D AndroidRuntime: Shutting down VM
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: FATAL EXCEPTION: main
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: Process: org.isoron.uhabits.quality, PID: 5566
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity}: java.lang.IllegalStateException
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2913)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: Caused by: java.lang.IllegalStateException
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:28.349  5566  5566 E AndroidRuntime: 	... 11 more
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: Handling an uncaught exception thrown on the thread main.
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: java.lang.RuntimeException: Unable to start activity ComponentInfo{org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity}: java.lang.IllegalStateException
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2913)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3048)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:78)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:108)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:68)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1808)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.os.Looper.loop(Looper.java:193)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: Caused by: java.lang.IllegalStateException
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at org.isoron.uhabits.core.models.HabitType$Companion.fromInt(HabitType.kt:11)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at org.isoron.uhabits.activities.habits.edit.EditHabitActivity.onCreate(EditHabitActivity.kt:123)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7136)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7127)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1271)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2893)
+10-27 16:41:28.350  5566  5566 D MonitoringInstr: 	... 11 more
+10-27 16:41:28.351  5566  5566 D AndroidJUnitRunner: We've already handled this exception java.lang.IllegalStateException. Ignoring.
+10-27 16:41:28.351  5566  5566 W MonitoringInstr: Invoking default uncaught exception handler com.android.internal.os.RuntimeInit$KillApplicationHandler@3b0d9f4 (a class com.android.internal.os.RuntimeInit$KillApplicationHandler)
+10-27 16:41:28.353  5566  5566 I Process : Sending signal. PID: 5566 SIG: 9
+10-27 16:41:28.380  1947  4237 I ActivityManager: Process org.isoron.uhabits.quality (pid 5566) has died: fore TOP 
+10-27 16:41:28.381  1947  1965 W libprocessgroup: kill(-5566, 9) failed: No such process
+10-27 16:41:28.381  1947  4395 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@b3f2f96
+10-27 16:41:28.383  1947  4237 W ActivityManager: Crash of app org.isoron.uhabits.quality running instrumentation ComponentInfo{org.isoron.uhabits.quality.test/androidx.test.runner.AndroidJUnitRunner}
+10-27 16:41:28.383  1947  4237 I ActivityManager: Force stopping org.isoron.uhabits.quality appid=10071 user=0: finished inst
+10-27 16:41:28.383  1947  4237 I ActivityManager:   Force finishing activity ActivityRecord{dc06c78 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity t2263}
+10-27 16:41:28.383  1947  5538 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+10-27 16:41:28.383  1947  5538 W Binder  : java.lang.Throwable
+10-27 16:41:28.383  1947  5538 W Binder  : 	at android.os.BinderProxy.transact(Binder.java:1114)
+10-27 16:41:28.383  1947  5538 W Binder  : 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:164)
+10-27 16:41:28.383  1947  5538 W Binder  : 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+10-27 16:41:28.384  5557  5565 W Binder  : Binder call failed.
+10-27 16:41:28.384  5557  5565 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
+10-27 16:41:28.384  5557  5565 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:468)
+10-27 16:41:28.384  5557  5565 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:372)
+10-27 16:41:28.384  5557  5565 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:222)
+10-27 16:41:28.384  5557  5565 W Binder  : 	at android.os.Binder.execTransact(Binder.java:731)
+10-27 16:41:28.384  1901  1901 I Zygote  : Process 5566 exited due to signal (9)
+10-27 16:41:28.384  5557  5557 D AndroidRuntime: Shutting down VM
+10-27 16:41:28.385  1947  4395 W BinderNative: Uncaught exception from death notification
+10-27 16:41:28.385  1947  4395 W BinderNative: java.lang.NullPointerException: Attempt to read from field 'android.accessibilityservice.IAccessibilityServiceClient com.android.server.accessibility.AbstractAccessibilityServiceConnection.mServiceInterface' on a null object reference
+10-27 16:41:28.385  1947  4395 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager.destroyUiAutomationService(UiAutomationManager.java:179)
+10-27 16:41:28.385  1947  4395 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager.access$200(UiAutomationManager.java:41)
+10-27 16:41:28.385  1947  4395 W BinderNative: 	at com.android.server.accessibility.UiAutomationManager$UiAutomationService.binderDied(UiAutomationManager.java:230)
+10-27 16:41:28.385  1947  4395 W BinderNative: 	at android.os.BinderProxy.sendDeathNotice(Binder.java:1193)
+10-27 16:41:28.390  5557  5628 W app_process: Thread attaching while runtime is shutting down: Binder:5557_3
+10-27 16:41:28.390  5557  5628 I AndroidRuntime: NOTE: attach of thread 'Binder:5557_3' failed
+10-27 16:41:28.393  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.429  1947  4237 I ActivityManager:   Force finishing activity ActivityRecord{dc06c78 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity t2263 f}
+10-27 16:41:28.429  1947  4237 W ActivityManager: Duplicate finish request for ActivityRecord{dc06c78 u0 org.isoron.uhabits.quality/org.isoron.uhabits.activities.habits.edit.EditHabitActivity t2263 f}
+10-27 16:41:28.431  1947  1965 W libprocessgroup: kill(-5566, 9) failed: No such process
+10-27 16:41:28.431  1947  1965 I libprocessgroup: Successfully killed process cgroup uid 10071 pid 5566 in 50ms
+10-27 16:41:28.523  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.530  1565  1614 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.546  1565  1565 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+10-27 16:41:28.556  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+10-27 16:41:28.557  1947  3383 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+10-27 16:41:28.557  1947  3383 I OpenGLRenderer: Initialized EGL, version 1.4
+10-27 16:41:28.557  1947  3383 D OpenGLRenderer: Swap behavior 1
+10-27 16:41:28.577  1947  3383 D EGL_emulation: eglCreateContext: 0x748eafcfafc0: maj 2 min 0 rcv 2
+10-27 16:41:28.615  1947  3383 D EGL_emulation: eglMakeCurrent: 0x748eafcfafc0: ver 2 0 (tinfo 0x748eafd22e80)
+10-27 16:41:28.628  1947  1963 W system_server: Long monitor contention with owner Binder:1947_18 (4237) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1884) waiters=0 in void com.android.server.am.ActivityManagerService.dispatchUidsChanged() for 247ms
+10-27 16:41:28.628  1947  1970 W ActivityManager: setHasOverlayUi called on unknown pid: 5566
+10-27 16:41:28.629  1947  1963 W Looper  : Slow dispatch took 248ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+10-27 16:41:28.629  1947  1963 W Looper  : Slow delivery took 240ms android.ui h=com.android.server.policy.PhoneWindowManager$PolicyHandler c=com.android.server.policy.PhoneWindowManager$20@ada2fc6 m=0
+10-27 16:41:28.630  1947  1962 W system_server: Long monitor contention with owner Binder:1947_18 (4237) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1884) waiters=3 in void com.android.server.am.TaskChangeNotificationController$MainHandler.handleMessage(android.os.Message) for 245ms
+10-27 16:41:28.630  1947  1963 W Looper  : Drained
+10-27 16:41:28.672  1947  1947 W system_server: Long monitor contention with owner Binder:1947_18 (4237) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1884) waiters=2 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 290ms
+10-27 16:41:28.674  5485  5546 D EGL_emulation: eglMakeCurrent: 0x748eaf83fb60: ver 2 0 (tinfo 0x748eaf987420)
+10-27 16:41:28.696  1947  1947 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+10-27 16:41:28.696  1947  1947 W Looper  : Slow dispatch took 314ms main h=com.android.providers.settings.SettingsProvider$SettingsRegistry$MyHandler c=null m=1
+10-27 16:41:28.696  1947  1947 W Looper  : Slow delivery took 314ms main h=com.android.providers.settings.SettingsProvider$SettingsRegistry$MyHandler c=null m=2
+10-27 16:41:28.709  1947  1947 W Looper  : Drained

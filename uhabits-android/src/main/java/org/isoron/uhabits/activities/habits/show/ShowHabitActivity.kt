@@ -146,7 +146,8 @@ class ShowHabitActivity : AppCompatActivity(), LoopAScreen, org.isoron.uhabits.a
     }
 
     override fun onPause() {
-        dismissCurrentDialog()
+        val numberDialog = org.isoron.uhabits.utils.currentDialogFragment.get()
+        if (!isChangingConfigurations || (numberDialog !is NumberDialog && numberDialog !is CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
         commandRunner.removeListener(this)
         super.onPause()
     }
@@ -154,6 +155,8 @@ class ShowHabitActivity : AppCompatActivity(), LoopAScreen, org.isoron.uhabits.a
     override fun onCommandFinished(command: Command) {
         screen.refresh()
     }
+
+    fun recordHistoryListener(): OnDateClickedListener = recordListener(presenter.historyCardPresenter)
 
     inner class Screen : ShowHabitMenuPresenter.Screen, ShowHabitPresenter.Screen {
         override fun updateWidgets() {
@@ -196,7 +199,8 @@ class ShowHabitActivity : AppCompatActivity(), LoopAScreen, org.isoron.uhabits.a
                 putString("notes", notes)
                 popupData?.put(this, this@ShowHabitActivity)
             }
-            dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
+            dialog.setRecordTarget(callback.target)
+        dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "numberDialog")
         }
 
@@ -211,6 +215,7 @@ class ShowHabitActivity : AppCompatActivity(), LoopAScreen, org.isoron.uhabits.a
             dialog.arguments = Bundle().apply {
                 putInt("color", theme.color(color).toInt())
                 putInt("value", selectedValue)
+            callback.target?.let { putString("habit_uuid", it.habitUuid); putInt("recordDay", it.date.daysSince2000) }
                 putString("notes", notes)
                 popupData?.put(this, this@ShowHabitActivity)
             }

@@ -35,6 +35,8 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
     private lateinit var statusHeading: TextView
     private lateinit var root: LinearLayout
     private var busy = false
+    private var lastFailed = false
+    private var lastMessage = ""
     private val openFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runTask {
@@ -110,10 +112,11 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
         }, LinearLayout.LayoutParams(-1, LoopA.dp(this, 56)))
         outer.addView(ScrollView(this).apply { addView(root) }, LinearLayout.LayoutParams(-1, 0, 1f))
         LoopA.surface(outer); setContentView(outer); LoopA.window(this)
-        update()
+        update(savedInstanceState?.getString("pcMessage") ?: sync.status, savedInstanceState?.getBoolean("pcFailed") ?: false)
     }
 
-    private fun update(message: String = sync.status, failed: Boolean = false) {
+    private fun update(message: String = sync.status, failed: Boolean = lastFailed) {
+        lastMessage = message; lastFailed = failed
         org.isoron.uhabits.activities.common.views.LoopMotion.text(statusHeading, when {
             failed && sync.isConfigured -> "PC에 연결하지 못했어요"
             sync.isConfigured -> "PC와 연결되어 있어요"
@@ -124,21 +127,31 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
         } else message)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("pcFailed", lastFailed)
+        outState.putString("pcMessage", if (busy) "다시 동기화해 상태를 확인해 주세요." else lastMessage)
+    }
     private fun runTask(operation: suspend () -> Unit) {
         if (busy) return
-        busy = true
-        for (i in 0 until root.childCount) if (root.getChildAt(i) is android.widget.Button) root.getChildAt(i).isEnabled = false
+        busy = true; lastFailed = false
+        for (i in 0 until root.childCount) (root.getChildAt(i) as? android.widget.Button)?.isEnabled = false
         update("처리 중…")
         scope.launch {
-            try { withContext(Dispatchers.IO) { operation() }; update() } catch (e: SyncConflict) {
-                update()
-                SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
+            var message: String? = null
+            try { withContext(Dispatchers.IO) { operation() } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: SyncConflict) {
+                if (!isFinishing && !isDestroyed) SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
             } catch (e: Exception) {
-                val message = if (e is java.net.ConnectException || e is java.net.SocketTimeoutException) "PC에 연결하지 못했습니다. PC와 서버 실행 상태를 확인하세요. 앱 기록은 유지됩니다." else e.message ?: "연결하지 못했습니다. 앱 기록은 유지됩니다."
-                update(message, failed = true)
+                lastFailed = true
+                message = if (e is java.net.ConnectException || e is java.net.SocketTimeoutException) "PC에 연결하지 못했습니다. PC와 서버 실행 상태를 확인하세요. 앱 기록은 유지됩니다." else e.message ?: "연결하지 못했습니다. 앱 기록은 유지됩니다."
             } finally {
                 busy = false
-                for (i in 0 until root.childCount) if (root.getChildAt(i) is android.widget.Button) root.getChildAt(i).isEnabled = true
+                if (!isFinishing && !isDestroyed) {
+                    update(message ?: sync.status)
+                    for (i in 0 until root.childCount) (root.getChildAt(i) as? android.widget.Button)?.isEnabled = true
+                }
             }
         }
     }

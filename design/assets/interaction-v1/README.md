@@ -1,6 +1,6 @@
 # Loop 인터랙션 에셋 v1
 
-수치 입력·메모 저장 실패·동기화 충돌 시안에서 필요한 리소스다. 에셋 생성 단계에서는 앱 코드·기존 에셋을 수정하지 않았다. **2026-10-28 후속 구현에서 Android 리소스 22개를 앱에 연결했다.** 적용 범위와 검증은 저장소 `DESIGN.md`의 인터랙션 시안 반영 절 및 `outputs/interaction-implementation-20261028/`를 따른다.
+수치 입력·메모 저장 실패·동기화 충돌 시안에서 필요한 리소스다. 에셋 생성 단계에서는 앱 코드·기존 에셋을 수정하지 않았다. **2026-10-28 후속 구현에서 Android 리소스 22개를 앱에 연결했다.** 적용 범위와 검증은 저장소 `DESIGN.md`의 인터랙션 시안 반영 절 및 [구현 검증](../../../docs/INTERACTION_UI_RESULT.md)를 따른다.
 
 [전체 미리보기](preview.png) · [색상/치수](tokens.json) · [파일 명세](manifest.json)
 
@@ -36,4 +36,4 @@
 
 ## 검증
 
-PNG/SVG/XML 무결성·투명도·밀도별 크기·색상 대비와 Android AAPT2 리소스 compile/link를 확인한다. 결과는 inspection.json이다. Android 실제 화면에 적용한 검증을 의미하지 않는다.
+PNG/SVG/XML 무결성·투명도·밀도별 크기·색상 대비와 Android AAPT2 리소스 compile/link를 확인한다. 에셋 생성 단계의 검사와 앱 통합 검증은 구분하며, 현재 검증 범위는 [구현 검증](../../../docs/INTERACTION_UI_RESULT.md)에 기록한다.

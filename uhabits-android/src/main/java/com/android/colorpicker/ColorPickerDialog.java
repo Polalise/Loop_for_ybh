@@ -115,7 +115,7 @@ public class ColorPickerDialog extends AppCompatDialogFragment implements OnColo
             showPaletteView();
         }
 
-        mAlertDialog = new AlertDialog.Builder(activity)
+        mAlertDialog = new org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(activity)
             .setTitle(mTitleResId)
             .setView(view)
             .create();

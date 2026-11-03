@@ -59,6 +59,8 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private val sync by lazy { PcSync.get(this) }
     private var day = LocalDate.now().toString()
     private var activeId: String? = null
+    private var pendingReviewId: String? = null
+    private val reviewPhotoFile get() = File(cacheDir, "meal-photo-review.txt")
     private var busy = false
     private var message = ""
     private var messageIsError = false
@@ -114,6 +116,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         day = savedInstanceState?.getString("meal_day") ?: intent.getStringExtra("date") ?: day
         activeId = savedInstanceState?.getString("meal_id")
         restoreScroll = savedInstanceState?.getInt("meal_scroll") ?: 0
+        pendingReviewId = savedInstanceState?.getString("photo_review_id")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 goBack()
@@ -128,6 +131,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         if (prefs.theme != appliedTheme || prefs.isPureBlackEnabled != appliedBlack) recreate()
     }
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("photo_review_id", pendingReviewId)
         outState.putString("meal_day", day); outState.putString("meal_id", activeId)
         outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
         if (editorDialog?.isShowing == true) editorSnapshot?.invoke()?.let { outState.putBundle("meal_editor", it) }
@@ -173,7 +177,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         setBackgroundResource(selectable.resourceId)
         setOnClickListener { run() }; layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
     }
-    private fun goBack() { if (activeId != null) { activeId = null; message = ""; render() } else finish() }
+    private fun goBack() { if (pendingReviewId != null) { pendingReviewId = null; reviewPhotoFile.delete(); render(); return }; if (activeId != null) { activeId = null; message = ""; render() } else finish() }
     private var motionPresentationKey: String? = null
     private fun render(preservePosition: Boolean = false) {
         val previousBody = if (::body.isInitialized) body else null
@@ -224,7 +228,8 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         root.addView(contentScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         footer = column().apply { setPadding(dp(24), dp(12), dp(24), dp(12)); setBackgroundColor(color(R.attr.routineBackground)) }
         root.addView(footer)
-        if (meal != null) editor(meal) else diary()
+        if (meal != null && pendingReviewId == meal.id && reviewPhotoFile.exists()) photoReview(meal)
+        else if (meal != null) editor(meal) else diary()
         LoopA.surface(root)
         val motionKey = "$activeId|$day"
         val previousMotionKey = motionPresentationKey
@@ -506,6 +511,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         val input = EditText(this).apply { setText(restored?.getString("title") ?: p.getString("title")); hint = "아침, 점심, 저녁, 간식"; contentDescription = "식사 이름"; minHeight = dp(48) }
         val dialog = LoopAAlertDialogBuilder(this).setTitle("식사 이름").setView(org.isoron.uhabits.activities.common.views.LoopAPopup.field(input, "식사 이름")).setNegativeButton("취소", null).setPositiveButton("저장", null).create()
         dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
             val title = input.text.toString().trim()
             if (title.isEmpty() || title.length > 100) { LoopA.fieldError(input, "1~100자로 입력해 주세요."); return@setOnClickListener }
             if (p.getString("title") != title) store.save(id, p.put("title", title))
@@ -534,6 +540,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         if (index != null) builder.setNeutralButton("삭제") { _, _ -> items.remove(index); store.save(id, p.put("confirmed", false)); render(true) }
         val dialog = builder.create()
         dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
             val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
             if (n.isEmpty() || n.length > 100) { LoopA.fieldError(name, "1~100자로 입력해 주세요."); return@setOnClickListener }
             if (g == null || !g.isFinite() || g !in 0.0..10000.0) { LoopA.fieldError(grams, "0~10000g으로 입력해 주세요."); return@setOnClickListener }
@@ -556,11 +563,27 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
                 MealPhotos.prepare(this@MealActivity, uri)
             }
             val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
-            store.save(id, payload.put("photo", encoded).put("confirmed", false).put("items", JSONArray()).put("note", ""), newPhoto = true)
+            if (activeId != id) return@task "사진 선택을 취소했어요."
+            withContext(Dispatchers.IO) { reviewPhotoFile.writeText(encoded) }
+            pendingReviewId = id
             cameraFile.delete()
-            "사진을 앱에 보관했습니다. 메뉴를 분석하거나 직접 입력해 주세요."
+            "사진을 확인한 뒤 사용해 주세요. 기존 음식은 아직 바뀌지 않았어요."
         }
     }
+    private fun photoReview(meal: Meal) {
+        body.addView(photoView(reviewPhotoFile.readText()), LinearLayout.LayoutParams(-1, dp(260)).apply { topMargin = dp(16) })
+        body.addView(text("음식과 양이 잘 보이는지 확인해 주세요. 사진을 사용하면 기존 분석 내용은 초기화돼요.", 14f, true))
+        action("이 사진 사용", true, footer) {
+            val current = store.get(meal.id)?.payload
+            if (current == null) { pendingReviewId = null; render(); return@action }
+            store.save(meal.id, current.put("photo", reviewPhotoFile.readText()).put("confirmed", false).put("items", JSONArray()).put("note", ""), newPhoto = true)
+            pendingReviewId = null; reviewPhotoFile.delete(); message = "사진을 앱에 보관했어요. 음식을 직접 입력하거나 분석할 수 있어요."; render()
+        }
+        action("다시 촬영", false, body) { takePhoto() }
+        action("다른 사진", false, body) { gallery.launch(arrayOf("image/*")) }
+        action("취소", false, footer) { pendingReviewId = null; reviewPhotoFile.delete(); message = ""; render() }
+    }
+
     private fun confirmAnalysis(id: String, fresh: Boolean) {
         LoopAAlertDialogBuilder(this).setTitle(if (fresh) "새 분석 요청" else "식사 사진 분석")
             .setMessage("이 식사 사진을 연결된 PC와 OpenAI API로 전송해 분석합니다. API 사용료가 발생할 수 있어요. 사진은 앱과 동기화된 PC에 보관되며, 분석 결과는 중량·조리법에 따라 오차가 있어요.${if (fresh) " 새 요청은 이전 분석과 별도로 과금될 수 있습니다." else ""}")
@@ -589,10 +612,10 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             catch (e: MealConflict) {
                 messageIsError = true
                 message = "식사 수정 충돌 · 선택 필요"
-                LoopAAlertDialogBuilder(this@MealActivity).setTitle("어떤 식사 기록을 사용할까요?")
-                    .setMessage("${e.message}\n앱: ${store.get(e.mealId)?.payload?.optString("title") ?: "삭제됨"}\nPC: ${e.remote.optJSONObject("payload")?.optString("title") ?: "삭제됨"}")
-                    .setNegativeButton("나중에", null).setNeutralButton("PC 기록 사용") { _, _ -> store.resolve(e, false); synchronize() }
-                    .setPositiveButton("앱 기록 사용") { _, _ -> store.resolve(e, true); synchronize() }.show()
+                if (!isFinishing && !isDestroyed) MealConflictSheet.show(this@MealActivity,
+                    store.get(e.mealId)?.payload, e.remote.optJSONObject("payload")) { keepLocal ->
+                    store.resolve(e, keepLocal); synchronize()
+                }
             }
             catch (e: Exception) { messageIsError = true; message = e.message ?: "처리하지 못했습니다. 앱 기록은 보관됩니다." }
             finally { busy = false; if (!isFinishing && !isDestroyed) render() }

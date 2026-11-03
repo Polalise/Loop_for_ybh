@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">화면 테마</string>
+    <string name="showcase_pc_connection">PC 연결</string>
+    <string name="showcase_pc_summary">PC와 연결하고 기록 동기화하기</string>
+    <string name="frequency_range_error">1~%1$d 사이의 정수를 입력해 주세요.</string>
+    <string-array name="showcase_theme_names"><item>시스템 설정에 따름</item><item>밝게</item><item>어둡게</item></string-array>
+    <string name="showcase_close">닫기</string>
+    <string name="showcase_valid_target">0 이상의 숫자를 입력해 주세요.</string>
+</resources>

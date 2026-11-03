@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">0 முதல் %1$s வரையிலான எண்ணை உள்ளிடவும்.</string>
+    <string name="numeric_amount_unavailable_error">இந்த மதிப்பைப் பதிவு செய்ய முடியாது. வேறு மதிப்பைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="numeric_amount_skip_hint">இந்த நாளைத் தவிர்க்க %1$s பயன்படுத்தவும்.</string>
+</resources>

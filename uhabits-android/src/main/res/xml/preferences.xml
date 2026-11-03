@@ -24,6 +24,11 @@
             android:key="interfaceCategory"
             android:title="@string/interface_preferences">
 
+        <Preference
+                android:key="appearanceTheme"
+                android:title="@string/showcase_theme"
+                app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
                 android:defaultValue="false"
                 android:key="pref_short_toggle"
@@ -119,6 +124,12 @@
             android:title="@string/database">
 
         <Preference
+                android:key="pcConnection"
+                android:title="@string/showcase_pc_connection"
+                android:summary="@string/showcase_pc_summary"
+                app:iconSpaceReserved="false" />
+
+        <Preference
                 android:key="exportDB"
                 android:summary="@string/export_full_backup_summary"
                 android:title="@string/export_full_backup"
@@ -179,13 +190,9 @@
         </Preference>
 
         <Preference
+                android:key="aboutApp"
                 android:title="@string/about"
-                app:iconSpaceReserved="false">
-            <intent
-                    android:action="android.intent.action.VIEW"
-                    android:targetClass="org.isoron.uhabits.activities.about.AboutActivity"
-                    android:targetPackage="org.isoron.uhabits" />
-        </Preference>
+                app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 

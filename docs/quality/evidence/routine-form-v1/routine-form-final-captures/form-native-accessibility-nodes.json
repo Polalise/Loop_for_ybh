@@ -1,0 +1,46 @@
+{
+  "YES_NO": {
+    "nameInput": {
+      "label": "제목",
+      "hint": "예) 운동",
+      "editable": true
+    },
+    "questionInput": {
+      "label": "질문",
+      "hint": "예 : 오늘 운동을 했습니까?",
+      "editable": true
+    },
+    "notesInput": {
+      "label": "메모",
+      "hint": "(선택사항)",
+      "editable": true
+    }
+  },
+  "NUMERICAL": {
+    "nameInput": {
+      "label": "제목",
+      "hint": "예) 달리기",
+      "editable": true
+    },
+    "questionInput": {
+      "label": "질문",
+      "hint": "예) 오늘 몇 km를 달렸나요?",
+      "editable": true
+    },
+    "notesInput": {
+      "label": "메모",
+      "hint": "(선택사항)",
+      "editable": true
+    },
+    "targetInput": {
+      "label": "목표",
+      "hint": "예) 15",
+      "editable": true
+    },
+    "unitInput": {
+      "label": "단위",
+      "hint": "예) km",
+      "editable": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "category-actions": {
+    "targetBounds": "[60,1661][984,1776]",
+    "visibleHeightPx": 115,
+    "density": 3.0,
+    "visibleHeightDp": 38.333333333333336,
+    "sheetBounds": "[0,679][984,1776]"
+  },
+  "category-actions-expanded": {
+    "targetBounds": "[60,1661][984,1776]",
+    "visibleHeightPx": 115,
+    "density": 3.0,
+    "visibleHeightDp": 38.333333333333336,
+    "sheetBounds": "[0,679][984,1776]"
+  },
+  "category-actions-scrolled": {
+    "targetBounds": "[60,1248][984,1416]",
+    "visibleHeightPx": 168,
+    "density": 3.0,
+    "visibleHeightDp": 56.0,
+    "sheetBounds": "[0,266][984,1776]"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "merged": "66b2535a647de3939d6feb65dd9351046f19703b",
+  "reviewed": "fc177317a5978955bfeab5f445c23f5e15428412",
+  "treesEqual": true,
+  "postmergeNative": {
+    "passed": 1,
+    "failed": 1,
+    "durationSeconds": 22.612,
+    "pass": "NumericRecordFlowTest.unchangedSavePreservesThirdDecimalAndReopens",
+    "fail": "ProjectDashboardTest.focusCreationAndNativeNumericEntry:157, expected target60 but actual0, before opening NumberDialog"
+  },
+  "readOnlySnapshot": {
+    "habitsAfterTestCleanup": 0,
+    "programState": [
+      "home4-v1"
+    ]
+  },
+  "confirmedCodeFacts": [
+    "Project test captures initial habit UUIDs BEFORE launching Today",
+    "Today first load may upgradeWorkoutProgram, which adds four stable Boolean starter habits with default target0",
+    "Test then chooses the FIRST habit absent from pre-launch initial UUIDs, without filtering project category or numerical type",
+    "Its finally deletes all habits absent from that same initial snapshot"
+  ],
+  "hypothesis": "Cold-start starter habits may be mistaken for the newly created focus routine; exact selected UUID and actual focus row at failure were not instrumented, so not conclusively proven yet",
+  "limits": "No native repeat, source patch or rollback after this new failure. Product changes stopped for parent re-review; no protected/remote operational data touched."
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Εμφάνιση</string>
+    <string name="showcase_pc_connection">Σύνδεση με υπολογιστή</string>
+    <string name="showcase_pc_summary">Σύνδεση και συγχρονισμός εγγραφών με τον υπολογιστή</string>
+    <string name="frequency_range_error">Εισαγάγετε έναν ακέραιο από 1 έως %1$d.</string>
+    <string name="showcase_close">Κλείσιμο</string>
+    <string name="showcase_valid_target">Εισαγάγετε έναν αριθμό μεγαλύτερο ή ίσο του μηδενός.</string>
+    <string-array name="showcase_theme_names">
+        <item>Χρήση ρύθμισης συστήματος</item>
+        <item>Φωτεινό</item>
+        <item>Σκοτεινό</item>
+    </string-array>
+</resources>

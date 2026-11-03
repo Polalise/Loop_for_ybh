@@ -1,0 +1,10 @@
+{
+  "projectOriginalCommit": "a10a9150f73d3139025b23ea83d4e5f312edaa2a",
+  "originalNormalizedSHA256": "f8a0d36f838db77f5aa8100d6a3047864295ca509159868c0685d43916369f84",
+  "probeNormalizedSHA256": "2eda76adb6f5d268dd2ae055bb821d15c9cc269f22c2f9847392bcd9d8ada4ee",
+  "onlyDifference": "class name changed; normalized terminal newline",
+  "originalRuntimeSeconds": 23.114,
+  "originalResult": "1/1 passed, not reproduced; initial failure cause remains unproven",
+  "finalTodayNormalizedSHA256": "45ba3bfd102a51b5a7de6764e95297ff4f85b98c3b305ba02af8a0dd343a9203",
+  "finalProbeExcludedFromAPK": true
+}

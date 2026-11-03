@@ -18,7 +18,13 @@
  */
 package org.isoron.uhabits.core.ui.callbacks
 
+import org.isoron.platform.time.LocalDate
+
+data class NumberPickerTarget(val habitUuid: String, val date: LocalDate)
+
 fun interface NumberPickerCallback {
+    val target: NumberPickerTarget? get() = null
+
     fun onNumberPicked(
         newValue: Double,
         notes: String
@@ -27,9 +33,20 @@ fun interface NumberPickerCallback {
 }
 
 fun interface CheckMarkDialogCallback {
+    val target: NumberPickerTarget? get() = null
     fun onNotesSaved(
         value: Int,
         notes: String
     )
     fun onNotesDismissed() {}
+}
+
+/** Carries display context without changing record command semantics. */
+fun CheckMarkDialogCallback.forRecord(habitUuid: String?, date: LocalDate): CheckMarkDialogCallback {
+    val callback = this
+    return object : CheckMarkDialogCallback {
+        override val target = habitUuid?.let { NumberPickerTarget(it, date) }
+        override fun onNotesSaved(value: Int, notes: String) = callback.onNotesSaved(value, notes)
+        override fun onNotesDismissed() = callback.onNotesDismissed()
+    }
 }

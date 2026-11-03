@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">المظهر</string>
+    <string name="showcase_pc_connection">الاتصال بالكمبيوتر</string>
+    <string name="showcase_pc_summary">الاتصال بالكمبيوتر ومزامنة السجلات معه</string>
+    <string name="frequency_range_error">أدخل عددًا صحيحًا من 1 إلى %1$d.</string>
+    <string name="showcase_close">إغلاق</string>
+    <string name="showcase_valid_target">أدخل رقمًا أكبر من أو يساوي صفرًا.</string>
+    <string-array name="showcase_theme_names">
+        <item>استخدام إعداد النظام</item>
+        <item>فاتح</item>
+        <item>داكن</item>
+    </string-array>
+</resources>

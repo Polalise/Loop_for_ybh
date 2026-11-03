@@ -42,9 +42,12 @@ class EditSettingRootView(
     context: Context,
     private val habitList: HabitList,
     private val onSave: (habit: Habit, action: Int) -> Unit,
-    args: SettingUtils.Arguments?
+    args: SettingUtils.Arguments?,
+    state: android.os.Bundle? = null
 ) : FrameLayout(context) {
 
+    private var actionTargetId: Long? = null
+    private val eligible = habitList.filter { !it.isArchived }
     private var binding = AutomationBinding.inflate(LayoutInflater.from(context))
 
     init {
@@ -61,31 +64,48 @@ class EditSettingRootView(
         binding.buttonSave.stateListAnimator = null; binding.buttonSave.elevation = 0f
         org.isoron.uhabits.activities.common.views.LoopA.text(binding.buttonSave, 600)
         binding.buttonSave.textSize = 15f
-        binding.buttonSave.isEnabled = habitList.count() > 0
+        binding.buttonSave.isEnabled = eligible.isNotEmpty()
         populateHabitSpinner()
         binding.habitSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) {
             }
 
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                populateActionSpinner(habitList.getByPosition(position).isNumerical)
+                val target = eligible.getOrNull(position) ?: return
+                if (actionTargetId != target.id) {
+                    actionTargetId = target.id
+                    populateActionSpinner(target.isNumerical)
+                }
             }
         }
         binding.buttonSave.setOnClickListener {
-            val habit = habitList.getByPosition(binding.habitSpinner.selectedItemPosition)
+            val habit = eligible.getOrNull(binding.habitSpinner.selectedItemPosition)?.takeUnless { it.isArchived } ?: return@setOnClickListener
             val action = mapSpinnerPositionToAction(
                 isNumerical = habit.isNumerical,
                 itemPosition = binding.actionSpinner.selectedItemPosition
             )
             onSave(habit, action)
         }
-        args?.let {
-            binding.habitSpinner.setSelection(habitList.indexOf(it.habit))
+        if (state != null && eligible.isNotEmpty()) {
+            val selected = eligible.indexOfFirst { it.id == state.getLong("automationHabit", -1) }.coerceAtLeast(0)
+            binding.habitSpinner.setSelection(selected)
+            actionTargetId = eligible[selected].id
+            populateActionSpinner(eligible[selected].isNumerical)
+            binding.actionSpinner.setSelection(mapActionToSpinnerPosition(state.getInt("automationAction", ACTION_CHECK)))
+        } else args?.let {
+            binding.habitSpinner.setSelection(eligible.indexOf(it.habit).coerceAtLeast(0))
+            actionTargetId = it.habit.id
             populateActionSpinner(it.habit.isNumerical)
             binding.actionSpinner.setSelection(mapActionToSpinnerPosition(it.action))
         }
     }
 
+    fun saveDraft(state: android.os.Bundle) {
+        eligible.getOrNull(binding.habitSpinner.selectedItemPosition)?.let { habit ->
+            state.putLong("automationHabit", habit.id!!)
+            state.putInt("automationAction", mapSpinnerPositionToAction(habit.isNumerical, binding.actionSpinner.selectedItemPosition))
+        }
+    }
     private fun mapSpinnerPositionToAction(isNumerical: Boolean, itemPosition: Int): Int {
         return if (isNumerical) {
             when (itemPosition) {
@@ -113,7 +133,7 @@ class EditSettingRootView(
     }
 
     private fun populateHabitSpinner() {
-        val names = habitList.mapTo(LinkedList()) { it.name }
+        val names = eligible.mapTo(LinkedList()) { it.name }
         val adapter = ArrayAdapter(context, R.layout.loop_a_spinner_item, names)
         adapter.setDropDownViewResource(simple_spinner_dropdown_item)
         binding.habitSpinner.adapter = adapter

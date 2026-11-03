@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Оформление</string>
+    <string name="showcase_pc_connection">Подключение к ПК</string>
+    <string name="showcase_pc_summary">Подключите ПК и синхронизируйте записи</string>
+    <string name="frequency_range_error">Введите целое число от 1 до %1$d.</string>
+    <string name="showcase_close">Закрыть</string>
+    <string name="showcase_valid_target">Введите число больше или равное нулю.</string>
+    <string-array name="showcase_theme_names">
+        <item>Как в системе</item>
+        <item>Светлая</item>
+        <item>Тёмная</item>
+    </string-array>
+</resources>

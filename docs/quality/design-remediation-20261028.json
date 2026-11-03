@@ -1,0 +1,389 @@
+{
+  "complete_capture_entries": 218,
+  "partial_capture_entries": 2,
+  "scope": "29 representative screenshots; shared-component mapping, not 218 individual reruns",
+  "changes": [
+    {
+      "title": "기존 달력 수치 입력의 문맥",
+      "capture_ids": [
+        "118n-day-number",
+        "118n-day-number-no-keyboard"
+      ],
+      "issue_ids": [
+        "A01"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/23-legacy-number-context.png",
+      "status": "complete"
+    },
+    {
+      "title": "프로젝트 입력 오류 안내",
+      "capture_ids": [
+        "008-project-task-add",
+        "009-project-task-validation",
+        "012-focus-add",
+        "013-focus-validation"
+      ],
+      "issue_ids": [
+        "B02"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/02-focus-validation.png",
+      "status": "complete"
+    },
+    {
+      "title": "식사 입력 오류 안내",
+      "capture_ids": [
+        "059-meal-title-editor",
+        "060-meal-title-validation",
+        "073b-food-grams-validation",
+        "073c-food-density-validation"
+      ],
+      "issue_ids": [
+        "B02"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/05-food-grams-validation.png",
+      "status": "complete"
+    },
+    {
+      "title": "식사 동기화 충돌 비교",
+      "capture_ids": [
+        "166-meal-conflict"
+      ],
+      "issue_ids": [
+        "A09"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/09-meal-conflict-comparison.png",
+      "status": "complete"
+    },
+    {
+      "title": "음식 검토 우선 배치",
+      "capture_ids": [
+        "075-meal-review",
+        "082-meal-saved-edit",
+        "169-meal-analysis-review",
+        "169-analysis-review-page-02"
+      ],
+      "issue_ids": [
+        "A08"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/03-meal-review.png",
+      "status": "complete"
+    },
+    {
+      "title": "분석 실패와 이전 결과 구분",
+      "capture_ids": [
+        "170-analysis-error-01",
+        "170-analysis-error-02",
+        "170-analysis-error-03",
+        "170-analysis-error-04",
+        "170-analysis-error-05",
+        "170-analysis-error-06",
+        "170-analysis-error-07",
+        "170-analysis-error-08",
+        "170-analysis-error-09",
+        "071-meal-analysis-unconfigured"
+      ],
+      "issue_ids": [
+        "A06",
+        "A13"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/07-analysis-error-previous-result.png",
+      "status": "complete"
+    },
+    {
+      "title": "홈 바로 체크 이동",
+      "capture_ids": [
+        "001-home",
+        "142-home-dark",
+        "147-home-black",
+        "150-home-future",
+        "172-home-empty"
+      ],
+      "issue_ids": [
+        "A03"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/24-home-quick-check.png",
+      "status": "complete"
+    },
+    {
+      "title": "공통 운동 상세의 정보 위계",
+      "capture_ids": [
+        "151-workout-future",
+        "w1-00-guide",
+        "w1-expand-01",
+        "w1-expand-02",
+        "w1-expand-03",
+        "w1-expand-04",
+        "w1-expand-05",
+        "w1-expand-06",
+        "w1-expand-07",
+        "w1-expand-08",
+        "w1-expand-09",
+        "w1-expand-10",
+        "w1-expand-11",
+        "w1-expand-12",
+        "w1-expand-13",
+        "w1-page-01",
+        "w1-page-02",
+        "w1-page-03",
+        "w1-page-04",
+        "w1-page-05",
+        "w1-page-06",
+        "w1-page-07",
+        "w1-page-08",
+        "w1-page-09",
+        "w1-page-10",
+        "w1-page-11",
+        "w1-page-12",
+        "w1-page-13",
+        "w1-page-14",
+        "w2-00-guide",
+        "w2-expand-01",
+        "w2-expand-02",
+        "w2-expand-03",
+        "w2-expand-04",
+        "w2-expand-05",
+        "w2-expand-06",
+        "w2-expand-07",
+        "w2-expand-08",
+        "w2-expand-09",
+        "w2-page-01",
+        "w2-page-02",
+        "w2-page-03",
+        "w2-page-04",
+        "w2-page-05",
+        "w2-page-06",
+        "w2-page-07",
+        "w2-page-08",
+        "w2-page-09",
+        "w2-page-10",
+        "w2-page-11",
+        "w2-page-12",
+        "w2-page-13",
+        "w3-00-guide",
+        "w3-expand-01",
+        "w3-expand-02",
+        "w3-expand-03",
+        "w3-expand-04",
+        "w3-expand-05",
+        "w3-expand-06",
+        "w3-expand-07",
+        "w3-expand-08",
+        "w3-expand-09",
+        "w3-expand-10",
+        "w3-expand-11",
+        "w3-expand-12",
+        "w3-expand-13",
+        "w3-expand-14",
+        "w3-page-01",
+        "w3-page-02",
+        "w3-page-03",
+        "w3-page-04",
+        "w3-page-05",
+        "w3-page-06",
+        "w3-page-07",
+        "w3-page-08",
+        "w3-page-09",
+        "w3-page-10",
+        "w3-page-11",
+        "w3-page-12",
+        "w3-page-13",
+        "w4-00-guide",
+        "w4-expand-01",
+        "w4-expand-02",
+        "w4-expand-03",
+        "w4-expand-04",
+        "w4-expand-05",
+        "w4-expand-06",
+        "w4-expand-07",
+        "w4-expand-08",
+        "w4-expand-09",
+        "w4-page-01",
+        "w4-page-02",
+        "w4-page-03",
+        "w4-page-04",
+        "w4-page-05",
+        "w4-page-06",
+        "w4-page-07",
+        "w4-page-08",
+        "w4-page-09",
+        "w4-page-10",
+        "w4-page-11",
+        "w4-page-12",
+        "w4-page-13"
+      ],
+      "issue_ids": [
+        "A07"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/11-workout-guidance.png",
+      "status": "complete"
+    },
+    {
+      "title": "기록·관리·복구 메뉴 구분",
+      "capture_ids": [
+        "019-project-row-menu",
+        "027-record-status",
+        "181-save-retry-menu"
+      ],
+      "issue_ids": [
+        "A17"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/12-grouped-record-menu.png",
+      "status": "complete"
+    },
+    {
+      "title": "리포트 기간 이동·상태 범례",
+      "capture_ids": [
+        "039-report-week",
+        "040-report-week-page-01",
+        "040-report-week-page-02",
+        "040-report-week-page-03",
+        "040-report-week-page-04",
+        "040-report-week-page-05",
+        "040-report-week-page-06",
+        "041-report-month",
+        "042-report-month-page-01",
+        "042-report-month-page-02",
+        "042-report-month-page-03",
+        "042-report-month-page-04",
+        "042-report-month-page-05",
+        "043-report-all",
+        "044-report-all-page-01",
+        "044-report-all-page-02",
+        "044-report-all-page-03",
+        "044-report-all-page-04",
+        "044-report-all-page-05",
+        "045-report-no-archive",
+        "046-report-previous",
+        "146-report-dark"
+      ],
+      "issue_ids": [
+        "A04",
+        "A05",
+        "A11"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/15-report-legend.png",
+      "status": "complete"
+    },
+    {
+      "title": "기록 표 가까이에 상태 설명",
+      "capture_ids": [
+        "022-task-records",
+        "026-record-legend",
+        "154-project-state-1",
+        "154-project-state-2",
+        "154-project-state-3"
+      ],
+      "issue_ids": [
+        "A11"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/28-record-state-key.png",
+      "status": "complete"
+    },
+    {
+      "title": "추이의 실제 값 표시",
+      "capture_ids": [
+        "005-lifestyle-empty",
+        "006-lifestyle-empty-bottom",
+        "034-lifestyle-filled",
+        "035-lifestyle-bottom-1",
+        "035-lifestyle-bottom-2",
+        "145-lifestyle-dark",
+        "017-project-focus-saved"
+      ],
+      "issue_ids": [
+        "A10"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/25-lifestyle-exact-values.png",
+      "status": "complete"
+    },
+    {
+      "title": "긴 설명 접기·점수 차트 가독성",
+      "capture_ids": [
+        "111-habit-statistics",
+        "118n-numeric-statistics"
+      ],
+      "issue_ids": [
+        "A12"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/29-legacy-statistics-labels.png",
+      "status": "partial"
+    },
+    {
+      "title": "연결 직후 기본 행동 확인",
+      "capture_ids": [
+        "163-pc-configured"
+      ],
+      "issue_ids": [
+        "A14"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/27-pc-configured-primary-action.png",
+      "status": "complete"
+    },
+    {
+      "title": "반복 주기 입력 터치 크기 확인",
+      "capture_ids": [
+        "096-frequency-picker",
+        "097-frequency-1",
+        "097-frequency-2",
+        "097-frequency-3",
+        "097-frequency-4"
+      ],
+      "issue_ids": [
+        "B03"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/16-frequency-48dp.png",
+      "status": "complete"
+    },
+    {
+      "title": "현재 Loop 온보딩",
+      "capture_ids": [
+        "087-intro-1",
+        "088-intro-2",
+        "089-intro-3"
+      ],
+      "issue_ids": [
+        "A15"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/17-intro-first.png",
+      "status": "complete"
+    },
+    {
+      "title": "현재 로고·접는 크레딧",
+      "capture_ids": [
+        "137-about",
+        "138-about-page-01",
+        "138-about-page-02",
+        "138-about-page-03",
+        "138-about-page-04",
+        "138-about-page-05",
+        "138-about-page-06",
+        "138-about-page-07",
+        "138-about-page-08",
+        "138-about-page-09",
+        "138-about-page-10",
+        "138-about-page-11",
+        "138-about-page-12",
+        "138-about-page-13",
+        "138-about-page-14",
+        "138-about-page-15",
+        "138b-about-page-01",
+        "138b-about-page-02",
+        "138b-about-page-03",
+        "138b-about-page-04",
+        "138b-about-page-05",
+        "138b-about-page-06",
+        "138b-about-page-07",
+        "138b-about-page-08",
+        "139-developer-enabled"
+      ],
+      "issue_ids": [
+        "A15",
+        "A18"
+      ],
+      "image": "../ui-remediation-20261028/design-remediation/21-about-expanded-credits.png",
+      "status": "complete"
+    }
+  ],
+  "native_tests": 56,
+  "unit_tests": 292
+}

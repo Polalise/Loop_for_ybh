@@ -72,6 +72,7 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
             onDateClickedListener = onDateClickedListener ?: object : OnDateClickedListener {},
             padding = 10.0
         )
+        chart?.dataOffset = savedInstanceState?.getInt("historyOffset") ?: 0
         dataView = AndroidDataView(requireContext(), null)
         dataView.view = chart!!
 
@@ -86,6 +87,8 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
         return dialog
     }
 
+    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putInt("historyOffset", chart?.dataOffset ?: 0) }
+
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         currentDialog = null
@@ -94,6 +97,9 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
     override fun onResume() {
         super.onResume()
         commandRunner.addListener(this)
+        if (onDateClickedListener == null) (activity as? org.isoron.uhabits.activities.habits.show.ShowHabitActivity)?.let {
+            setOnDateClickedListener(it.recordHistoryListener())
+        }
         refreshData()
     }
 

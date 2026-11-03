@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Útlit</string>
+    <string name="showcase_pc_connection">Tenging við tölvu</string>
+    <string name="showcase_pc_summary">Tengdu og samstilltu færslur við tölvuna þína</string>
+    <string name="frequency_range_error">Sláðu inn heiltölu frá 1 til %1$d.</string>
+    <string name="showcase_close">Loka</string>
+    <string name="showcase_valid_target">Sláðu inn tölu sem er stærri en eða jöfn núlli.</string>
+    <string-array name="showcase_theme_names">
+        <item>Nota kerfisstillingu</item>
+        <item>Ljóst</item>
+        <item>Dökkt</item>
+    </string-array>
+</resources>

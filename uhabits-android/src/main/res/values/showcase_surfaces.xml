@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared route chrome; domain overlays continue to provide their own accent. -->
+    <style name="ShowcaseLegacyLight" parent="ShowcaseHomeLight">
+        <item name="colorPrimary">?attr/routinePrimary</item>
+        <item name="colorPrimaryDark">?attr/routineBackground</item>
+        <item name="colorAccent">?attr/routinePrimary</item>
+        <item name="colorOnPrimary">?attr/routineOnPrimary</item>
+        <item name="colorSurface">?attr/routineSurface</item>
+        <item name="colorOnSurface">?attr/routineText</item>
+        <item name="colorControlNormal">?attr/routineMuted</item>
+        <item name="colorControlActivated">?attr/routinePrimary</item>
+        <item name="android:colorAccent">?attr/routinePrimary</item>
+        <item name="android:colorBackground">?attr/routineBackground</item>
+        <item name="android:windowBackground">?attr/routineBackground</item>
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:textColorPrimary">?attr/routineText</item>
+        <item name="android:textColorSecondary">?attr/routineMuted</item>
+        <item name="android:textColorHint">?attr/routineMuted</item>
+        <item name="contrast0">?attr/routineSurface</item>
+        <item name="contrast20">?attr/routineOutline</item>
+        <item name="contrast40">?attr/routineHistoryOutline</item>
+        <item name="contrast60">?attr/routineMuted</item>
+        <item name="contrast80">?attr/routineMuted</item>
+        <item name="contrast100">?attr/routineText</item>
+        <item name="aboutScreenColor">?attr/routinePrimary</item>
+        <item name="windowBackgroundColor">?attr/routineBackground</item>
+        <item name="cardBgColor">?attr/routineSurface</item>
+        <item name="cardBackground">@drawable/bg_showcase_card</item>
+        <item name="headerBackgroundColor">?attr/routineBackground</item>
+        <item name="highlightedBackgroundColor">?attr/routineCompleted</item>
+        <item name="useHabitColorAsPrimary">false</item>
+        <item name="materialAlertDialogTheme">@style/ShowcaseAlertDialog</item>
+        <item name="alertDialogTheme">@style/ShowcasePopupTheme</item>
+        <item name="popupMenuStyle">@style/ShowcasePopupMenu</item>
+        <item name="listPopupWindowStyle">@style/ShowcaseListPopup</item>
+        <item name="dropDownListViewStyle">@style/ShowcasePopupList</item>
+        <item name="android:spinnerDropDownItemStyle">@style/ShowcaseSpinnerItem</item>
+        <item name="bottomSheetDialogTheme">@style/ShowcaseBottomSheet</item>
+        <item name="buttonBarPositiveButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="toolbarPopupTheme">@style/ShowcasePopupOverlay</item>
+    </style>
+    <style name="ShowcaseLegacyDark" parent="ShowcaseLegacyLight">
+        <item name="routineBackground">#121824</item>
+        <item name="routineSurface">#1C2535</item>
+        <item name="routineText">#EDF2FF</item>
+        <item name="routineMuted">#B0BED4</item>
+        <item name="routinePrimary">#A7B9FF</item>
+        <item name="routineOnPrimary">#15265D</item>
+        <item name="routineCompleted">#283754</item>
+        <item name="routineOutline">#4E607C</item>
+        <item name="routineHistoryOutline">#94A4BF</item>
+        <item name="routineExercise">#FFB38D</item>
+        <item name="routineFood">#78DCC8</item>
+        <item name="routineLife">#78DCC8</item>
+        <item name="toolbarPopupTheme">@style/ShowcasePopupOverlay</item>
+    </style>
+    <style name="ShowcaseLegacyBlack" parent="ShowcaseLegacyDark">
+        <item name="routineBackground">#000000</item>
+        <item name="routineSurface">#000000</item>
+    </style>
+    <style name="ShowcaseAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">?attr/routinePrimary</item>
+        <item name="colorAccent">?attr/routinePrimary</item>
+        <item name="colorOnPrimary">?attr/routineOnPrimary</item>
+        <item name="colorSurface">?attr/routineSurface</item>
+        <item name="colorOnSurface">?attr/routineText</item>
+        <item name="android:textColorPrimary">?attr/routineText</item>
+        <item name="android:textColorSecondary">?attr/routineMuted</item>
+        <item name="android:textColorHint">?attr/routineMuted</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="shapeAppearanceOverlay">@style/ShowcaseDialogShape</item>
+        <item name="buttonBarPositiveButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/ShowcaseDialogButton</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/ShowcaseDialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/ShowcaseDialogBody</item>
+    </style>
+    <style name="ShowcaseDialogShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="ShowcaseDialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/showcase_dialog_action</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+    <style name="ShowcaseDialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textColor">?attr/routineText</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="ShowcaseDialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:textColor">?attr/routineMuted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="ShowcaseBottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/ShowcaseBottomSheetStyle</item>
+        <item name="colorSurface">?attr/routineSurface</item>
+        <item name="colorOnSurface">?attr/routineText</item>
+    </style>
+    <style name="ShowcaseBottomSheetStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShowcaseSheetShape</item>
+        <item name="backgroundTint">?attr/routineSurface</item>
+    </style>
+    <style name="ShowcaseSheetShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="ShowcaseToolbarOverlay" parent="ThemeOverlay.AppCompat">
+        <item name="android:textColorPrimary">?attr/routineText</item>
+        <item name="colorControlNormal">?attr/routineText</item>
+    </style>
+</resources>

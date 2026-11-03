@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Itxura</string>
+    <string name="showcase_pc_connection">PC konexioa</string>
+    <string name="showcase_pc_summary">Konektatu eta sinkronizatu erregistroak ordenagailuarekin</string>
+    <string name="frequency_range_error">Sartu 1 eta %1$d arteko zenbaki oso bat.</string>
+    <string name="showcase_close">Itxi</string>
+    <string name="showcase_valid_target">Sartu zero edo handiagoa den zenbaki bat.</string>
+    <string-array name="showcase_theme_names">
+        <item>Erabili sistemaren ezarpena</item>
+        <item>Argia</item>
+        <item>Iluna</item>
+    </string-array>
+</resources>

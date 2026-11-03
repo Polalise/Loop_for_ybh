@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Tampilan</string>
+    <string name="showcase_pc_connection">Koneksi PC</string>
+    <string name="showcase_pc_summary">Hubungkan dan sinkronkan catatan dengan PC Anda</string>
+    <string name="frequency_range_error">Masukkan bilangan bulat dari 1 hingga %1$d.</string>
+    <string name="showcase_close">Tutup</string>
+    <string name="showcase_valid_target">Masukkan angka lebih besar dari atau sama dengan nol.</string>
+    <string-array name="showcase_theme_names">
+        <item>Gunakan pengaturan sistem</item>
+        <item>Terang</item>
+        <item>Gelap</item>
+    </string-array>
+</resources>

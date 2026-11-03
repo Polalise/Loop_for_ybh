@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Vzhľad</string>
+    <string name="showcase_pc_connection">Pripojenie k počítaču</string>
+    <string name="showcase_pc_summary">Pripojte počítač a synchronizujte záznamy</string>
+    <string name="frequency_range_error">Zadajte celé číslo od 1 do %1$d.</string>
+    <string name="showcase_close">Zavrieť</string>
+    <string name="showcase_valid_target">Zadajte číslo väčšie alebo rovné nule.</string>
+    <string-array name="showcase_theme_names">
+        <item>Použiť nastavenie systému</item>
+        <item>Svetlý</item>
+        <item>Tmavý</item>
+    </string-array>
+</resources>

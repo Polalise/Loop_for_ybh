@@ -284,6 +284,7 @@ class ListHabitsScreen(
             putString("notes", notes)
             popupData?.put(this, context)
         }
+        dialog.setRecordTarget(callback.target)
         dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
         dialog.dismissCurrentAndShow(fm, "numberDialog")
     }
@@ -300,6 +301,7 @@ class ListHabitsScreen(
         dialog.arguments = Bundle().apply {
             putInt("color", theme.color(color).toInt())
             putInt("value", selectedValue)
+            callback.target?.let { putString("habit_uuid", it.habitUuid); putInt("recordDay", it.date.daysSince2000) }
             putString("notes", notes)
             popupData?.put(this, context)
         }

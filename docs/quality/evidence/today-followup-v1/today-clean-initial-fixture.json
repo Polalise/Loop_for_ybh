@@ -1,0 +1,31 @@
+{
+  "database": "quality/test.db",
+  "rawSHA256": "00ecc1b57455679ff9760c1248499fcfbd60bc7557017b5d796e1fb6ecb0f0ef",
+  "habitCount": 0,
+  "starterMappings": [
+    {
+      "habit_uuid": "5b424800000040008000000000000101",
+      "name": "월 · 상체 A",
+      "template_category": "exercise",
+      "retained_category": null
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000102",
+      "name": "화 · 하체 A",
+      "template_category": "exercise",
+      "retained_category": null
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000103",
+      "name": "목 · 상체 B",
+      "template_category": "exercise",
+      "retained_category": null
+    },
+    {
+      "habit_uuid": "5b424800000040008000000000000104",
+      "name": "토 · 하체 B",
+      "template_category": "exercise",
+      "retained_category": null
+    }
+  ]
+}

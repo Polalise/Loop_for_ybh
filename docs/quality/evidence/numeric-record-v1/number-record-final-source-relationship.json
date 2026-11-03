@@ -1,0 +1,15 @@
+{
+  "prelabel37Source": "number-record-prelabel-source-proof.json",
+  "finalSource": "number-record-label-source-proof.json",
+  "changedFilesAfter37": [
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/NumberDialogPrecisionTest.kt",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/NumericRecordFlowTest.kt",
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/common/dialogs/NumberDialog.kt",
+    "uhabits-android/src/main/res/layout/checkmark_popup.xml"
+  ],
+  "validation": "37/37 before error label; final13 affected native + final compact with same-process post-profile original no-op; unchanged product parser, target metadata, consumer writers, listener removal retain prior native proof",
+  "apkSHA256": {
+    "work\\quality-build\\uhabits-android\\outputs\\apk\\debug\\uhabits-android-debug.apk": "bf65e7f3ab5f5b02d0a0d90663d74474ae28397a7d3fd6e2ea8c797bb18c6e68",
+    "work\\quality-build\\uhabits-android\\outputs\\apk\\androidTest\\debug\\uhabits-android-debug-androidTest.apk": "37217f0c4c13b2522b274111f9943cda14ef7e2f99fd0cf18861b7d32d676825"
+  }
+}

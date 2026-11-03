@@ -1,0 +1,27 @@
+{
+  "baseCommit": "133f31942f26a0277d1be612039307cf5caa91e5",
+  "todaySourceNormalizedSHA256": "539ab70ae9c3019aa8ed24a11a80d8a237bb78f428f1629cccd3cdfc551fb8e8",
+  "normal23Result": "23/23",
+  "normal23Seconds": 474.149,
+  "normalClassOrder": [
+    "TodayFlowTest",
+    "ShowcaseHomeTest",
+    "RoutineDetailTest",
+    "LifestyleDashboardTest",
+    "ProjectDashboardTest",
+    "ReportDashboardTest"
+  ],
+  "originalTimingClassOrder": [
+    "TodayFlowTest",
+    "ShowcaseHomeTest",
+    "RoutineDetailTest",
+    "LifestyleDashboardTest",
+    "ProjectOriginalTimingProbeTest",
+    "ReportDashboardTest"
+  ],
+  "originalTimingSameOrderResult": "23/23",
+  "productSourceChanged": false,
+  "originalTimingSameOrderSeconds": 487.608,
+  "finalDefaultTestAPKExcludesProbe": true,
+  "finalDefaultTestAPKSHA256": "b6630b609b4cb17d75270997c1ce432bb0889be6baf979ab0f51b3a2748bde39"
+}

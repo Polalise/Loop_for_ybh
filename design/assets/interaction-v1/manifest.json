@@ -1,9 +1,9 @@
 {
   "version": 1,
   "reference_concepts": [
-    "../../../outputs/ui-improvement-concepts-20261028/01-number-entry.png",
-    "../../../outputs/ui-improvement-concepts-20261028/02-memo-save-failure.png",
-    "../../../outputs/ui-improvement-concepts-20261028/03-sync-conflict.png"
+    "../../interaction-concepts-v1/01-number-entry.png",
+    "../../interaction-concepts-v1/02-memo-save-failure.png",
+    "../../interaction-concepts-v1/03-sync-conflict.png"
   ],
   "new_icon_glyphs": [
     "error",
@@ -699,7 +699,6 @@
     "android/res/values/li_dimens.xml",
     "android/res/values/li_themes.xml"
   ],
-  "status": "Android resources integrated into InteractionUi, TodayActivity and SyncConflictSheet; standalone source assets retained",
-  "quota_heartbeat": "Not registered: model mapping / secondary limit availability is unknown",
-  "implementation_verification": "../../../outputs/interaction-implementation-20261028/verification.json"
+  "status": "Integrated: themed numeric dialog, memo recovery and PC conflict comparison",
+  "implementation_verification": "../../../docs/INTERACTION_UI_RESULT.md"
 }

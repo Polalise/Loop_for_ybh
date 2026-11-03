@@ -1,8 +1,8 @@
 # Loop UI Showcase · 구현용 이미지 에셋 v1
 
-기준: [00-loop-ui-showcase.png](../../../outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png)  
-생성일: 2026-10-25  
-도구: built-in image_gen  
+기준: [00-loop-ui-showcase.png](../../../outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png)
+생성일: 2026-10-25
+도구: built-in image_gen
 상태: **고해상도 원본 에셋 제작 완료 / 메인·운동·생활 화면에 8종 Android 통합**
 
 사용자가 00 UI Showcase를 구현 방향으로 선택한 요청에 따라 만든 별도 에셋이다. 에셋 제작 당시에는 앱 코드·DB·기록·런처 아이콘을 변경하지 않았다. 2026-10-26 메인·운동·생활 화면 구현에서 8개 에셋을 최적화한 WebP로 통합했으며, 실제 적용 범위는 `DESIGN.md`와 `docs/REDESIGN_RESULT.md`에 기록한다. 나머지 에셋은 후속 화면용 원본이다.

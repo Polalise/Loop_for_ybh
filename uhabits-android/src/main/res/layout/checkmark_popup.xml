@@ -3,6 +3,7 @@
     <LinearLayout android:id="@+id/numberButtons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
         <TextView android:id="@+id/valueLabel" style="@style/LoopA.FormLabel" android:text="@string/loop_a_popup_record_value" />
         <androidx.appcompat.widget.AppCompatEditText android:id="@+id/value" style="@style/LoopA.FormField" android:inputType="numberDecimal" android:selectAllOnFocus="true" android:layout_marginBottom="18dp" />
+        <TextView android:id="@+id/numberError" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="12sp" android:textColor="?attr/loopAError" android:accessibilityLiveRegion="polite" android:layout_marginBottom="8dp" />
     </LinearLayout>
     <TextView style="@style/LoopA.FormLabel" android:text="@string/notes" />
     <androidx.appcompat.widget.AppCompatEditText android:id="@+id/notes" style="@style/LoopA.FormField" android:minHeight="92dp" android:gravity="top|start" android:hint="@string/notes" android:inputType="textCapSentences|textMultiLine" android:layout_marginBottom="8dp" />

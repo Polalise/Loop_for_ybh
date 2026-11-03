@@ -18,14 +18,14 @@ import org.isoron.uhabits.activities.common.views.LoopA
 import org.isoron.uhabits.utils.sres
 
 /** Readable, progressively disclosed content for long and short routine descriptions. */
-internal class RoutineDetailView(context: Context) : LinearLayout(context) {
+internal open class RoutineDetailView(context: Context) : LinearLayout(context) {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     init {
         orientation = VERTICAL
         setPadding(dp(24), dp(12), dp(24), dp(32))
     }
 
-    fun label(value: String, size: Float = 15f, muted: Boolean = false, bold: Boolean = false) = TextView(context).apply {
+    open fun label(value: String, size: Float = 15f, muted: Boolean = false, bold: Boolean = false) = TextView(context).apply {
         text = value
         textSize = size
         setTextColor(sres.getColor(if (muted) R.attr.routineMuted else R.attr.routineText))

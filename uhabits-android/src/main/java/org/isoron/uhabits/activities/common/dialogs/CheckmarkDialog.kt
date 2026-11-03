@@ -37,7 +37,14 @@ import org.isoron.uhabits.utils.InterfaceUtils.getFontAwesome
 import org.isoron.uhabits.utils.sres
 
 class CheckmarkDialog : AppCompatDialogFragment() {
-    var onToggle: (Int, String) -> Unit = { _, _ -> }
+    var onToggle: (Int, String) -> Unit = { value, notes ->
+        val args = requireArguments()
+        val app = (requireActivity().application as HabitsApplication).component
+        val habit = args.getString("habit_uuid")?.let { app.habitList.getByUUID(it) }
+        val day = args.getInt("recordDay", Int.MAX_VALUE)
+        if (habit != null && day <= org.isoron.platform.time.getToday().daysSince2000) app.commandRunner.run(
+            org.isoron.uhabits.core.commands.CreateRepetitionCommand(app.habitList, habit, org.isoron.platform.time.LocalDate(day), value, notes))
+    }
     var onDismiss: () -> Unit = {}
 
     private var dismissedViaSaveAction = false
@@ -48,10 +55,10 @@ class CheckmarkDialog : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val appComponent = (requireActivity().application as HabitsApplication).component
         val prefs = appComponent.preferences
-        view = CheckmarkPopupBinding.inflate(LayoutInflater.from(context))
+        view = CheckmarkPopupBinding.inflate(LayoutInflater.from(android.view.ContextThemeWrapper(requireContext(), org.isoron.uhabits.activities.common.views.LoopAPopup.theme(requireContext()))))
         originalNotes = requireArguments().getString("notes")!!
         originalValue = requireArguments().getInt("value")
-        view.notes.setText(originalNotes)
+        view.notes.setText(savedInstanceState?.getString("draftNotes") ?: originalNotes)
         if (!prefs.isSkipEnabled) view.skipBtn.visibility = GONE
         if (!prefs.areQuestionMarksEnabled) view.unknownBtn.visibility = GONE
         view.booleanButtons.visibility = VISIBLE
@@ -84,15 +91,25 @@ class CheckmarkDialog : AppCompatDialogFragment() {
         return dialog
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("draftNotes", view.notes.text.toString())
+    }
+    override fun onStart() {
+        super.onStart()
+        org.isoron.uhabits.utils.currentDialogFragment = java.lang.ref.WeakReference(this)
+    }
     override fun onDismiss(dialog: DialogInterface) {
+        val changingConfiguration = activity?.isChangingConfigurations == true
         super.onDismiss(dialog)
 
-        if (!dismissedViaSaveAction) {
+        if (!dismissedViaSaveAction && !changingConfiguration) {
             val currentNotes = view.notes.text.toString().trim()
             if (currentNotes != originalNotes) {
                 onToggle(originalValue, currentNotes)
             }
         }
-        onDismiss()
+        if (!changingConfiguration) onDismiss()
+        if (org.isoron.uhabits.utils.currentDialogFragment.get() === this) org.isoron.uhabits.utils.currentDialogFragment = java.lang.ref.WeakReference(null)
     }
 }

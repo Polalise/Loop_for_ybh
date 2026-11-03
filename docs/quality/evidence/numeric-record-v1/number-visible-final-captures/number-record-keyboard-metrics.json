@@ -1,0 +1,22 @@
+{
+  "value": {
+    "screenBounds": "[108,507][389,669]",
+    "visibleFrame": "[0,81][1080,1758]",
+    "localVisibleBounds": "[0,273][281,435]"
+  },
+  "notes": {
+    "screenBounds": "[108,234][972,504]",
+    "visibleFrame": "[0,81][1080,1758]",
+    "localVisibleBounds": "[0,0][864,270]"
+  },
+  "saveBtn": {
+    "screenBounds": "[392,507][606,669]",
+    "visibleFrame": "[0,81][1080,1758]",
+    "localVisibleBounds": "[284,273][498,435]"
+  },
+  "numberError": {
+    "screenBounds": "[108,672][972,908]",
+    "visibleFrame": "[0,81][1080,1758]",
+    "localVisibleBounds": "[0,438][864,674]"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "verdict": "four starter rows/categories and program state preserved; only one actual creation UUID cleaned per case",
+  "cases": [
+    {
+      "file": "project-daily-fixture-4119.jsonl",
+      "baselineCount": 4,
+      "afterCleanupCount": 4,
+      "allHabitColumnsAndCategoriesEqual": true,
+      "programStateEqual": true,
+      "created": {
+        "uuid": "82327b344b344e94ac7dd02111f10b6c",
+        "name": "검증용 새 매일 작업",
+        "type": "0",
+        "unit": "",
+        "target_value": "0",
+        "category_id": "project"
+      }
+    },
+    {
+      "file": "project-focus-fixture-4035.jsonl",
+      "baselineCount": 4,
+      "afterCleanupCount": 4,
+      "allHabitColumnsAndCategoriesEqual": true,
+      "programStateEqual": true,
+      "created": {
+        "uuid": "294eaa97780740a1b135f6dfb3c36cc1",
+        "name": "집중 시간",
+        "type": "1",
+        "unit": "분",
+        "target_value": "60",
+        "category_id": "project"
+      }
+    }
+  ]
+}

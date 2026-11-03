@@ -1,0 +1,2 @@
+undefined
+Numeric habit statistics redesign. Appbar back 걸음 수 edit overflow. Subtitle 목표 9,000 걸음 · 매일. White overview 오늘 기록 8,500 걸음 and secondary 목표까지 500 걸음 with small blue progressrail. Score mini line section 점수 with 주 dropdown. Section 기록 이력 with 7 blue bars values and date labels, modest height. Calendar standard month grid begins below. Description as collapsed note below all metrics. Same established UI, no new gradients, no fake app brand.

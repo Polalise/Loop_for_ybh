@@ -113,10 +113,15 @@ class ListHabitsActivity : AppCompatActivity(), LoopARecordTable, org.isoron.uha
         midnightTimer.onPause()
         screen.onDetached()
         adapter.cancelRefresh()
-        dismissCurrentDialog()
+        val numberDialog = org.isoron.uhabits.utils.currentDialogFragment.get()
+        if (!isChangingConfigurations || (numberDialog !is org.isoron.uhabits.activities.common.dialogs.NumberDialog && numberDialog !is org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
         super.onPause()
     }
 
+    override fun onDestroy() {
+        if (::prefs.isInitialized) prefs.removeListener(this)
+        super.onDestroy()
+    }
     override fun onResume() {
         adapter.refresh()
         screen.onAttached()
@@ -206,4 +211,3 @@ class ListHabitsActivity : AppCompatActivity(), LoopARecordTable, org.isoron.uha
         const val ACTION_EDIT = "org.isoron.uhabits.ACTION_EDIT"
     }
 }
-

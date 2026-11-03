@@ -1,0 +1,54 @@
+[
+  {
+    "source": "design\\assets\\quality-v1\\ill_pc_pair.png",
+    "source_size": [
+      1536,
+      1024
+    ],
+    "source_sha256": "b14b74931c649817469f2bddce388f9823d76655354857db5b4831f6d83f28c9",
+    "alpha_range": [
+      0,
+      254
+    ],
+    "alpha16_bbox": [
+      145,
+      204,
+      1407,
+      916
+    ],
+    "runtime": "uhabits-android\\src\\main\\res\\drawable-nodpi\\ill_showcase_pc_pair.webp",
+    "runtime_size": [
+      768,
+      512
+    ],
+    "runtime_bytes": 187480,
+    "runtime_sha256": "8d9b0f3013367e0ced9cd4c60edded80ca471aa00a0b6c5916c28aa029df2c97",
+    "export": "Resize and lossless WebP only; no alpha/background editing"
+  },
+  {
+    "source": "design\\assets\\quality-v1\\ill_routines_empty.png",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_sha256": "74341a37f9e532b7b19816d6eac5e5aa7b6243947ecbea7ef18bddd17df40124",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "alpha16_bbox": [
+      213,
+      194,
+      1035,
+      1093
+    ],
+    "runtime": "uhabits-android\\src\\main\\res\\drawable-nodpi\\ill_showcase_routines_empty.webp",
+    "runtime_size": [
+      512,
+      512
+    ],
+    "runtime_bytes": 101104,
+    "runtime_sha256": "2e4e8d633334453276bc0e6a24a4c9de36cda4360a8e9cb179685fda3c4ad557",
+    "export": "Resize and lossless WebP only; no alpha/background editing"
+  }
+]

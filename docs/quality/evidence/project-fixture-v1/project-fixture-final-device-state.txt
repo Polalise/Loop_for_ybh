@@ -1,0 +1,3 @@
+Physical density: 420
+Override density: 480
+1.0

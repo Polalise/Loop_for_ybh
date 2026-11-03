@@ -1,0 +1,2 @@
+undefined
+Meal diary native Android redesign mint accent. Appbar back 식사 기록 overflow. Compact date navigation prev,10월28일 수요일,next. White summary 확인한 식사 합계 and bold 약 325 kcal, helper 확인한 식사만 합산해요. One compact horizontal meal row: 80dp realfood thumbnail left, 점심 right at top, 음식 1개 · 약325kcal beneath, tiny badge 저장됨, rightchevron; below direct action 식사 수정. No full-screen giant photo tile; list fits several meals. Empty state area subtle plate art absent here (one meal exists). Bottom fixed filled 식사 추가. Inset 20dp gutters, 16dp rows.

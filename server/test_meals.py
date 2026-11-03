@@ -41,7 +41,7 @@ class MealTest(unittest.TestCase):
         return dict(id=meal_id or self.id, base_version=version, payload=value)
 
     def sync(self, change=None, since=0):
-        return self.service.sync(dict(since=since, changes=[] if change is None else [change]))
+        return self.service.sync(dict(server_id=self.store.snapshot()["server_id"], since=since, changes=[] if change is None else [change]))
 
     def test_create_retry_restart_conflict_and_delete(self):
         first = self.sync(self.change(payload()))
@@ -57,6 +57,21 @@ class MealTest(unittest.TestCase):
         self.assertIsNone(deleted["changes"][0]["payload"])
         self.assertEqual(deleted, self.sync(self.change(None, 2), since=2))
         self.assertEqual({}, self.store.snapshot()["records"])
+
+    def test_changed_server_rejects_writes_without_mutation(self):
+        request = dict(server_id=self.store.snapshot()["server_id"], since=0,
+                       changes=[self.change(payload())])
+        replacement = Store(Path(self.folder.name) / "replacement.db")
+        service = MealService(replacement)
+        with self.assertRaises(MealError) as error:
+            service.sync(request)
+        self.assertEqual((409, "server_changed"), (error.exception.status, error.exception.code))
+        self.assertEqual([], service.sync(dict(server_id=replacement.snapshot()["server_id"], since=0, changes=[]))["changes"])
+        with replacement.connect() as db:
+            self.assertEqual("0", db.execute("SELECT value FROM meta WHERE key='meal_revision'").fetchone()[0])
+        request.pop("server_id")
+        with self.assertRaises(ValueError):
+            service.sync(request)
 
     def test_validation_and_atomicity(self):
         for bad in (float("nan"), float("inf"), -1, 10001, True):
@@ -78,7 +93,7 @@ class MealTest(unittest.TestCase):
         self.assertFalse(second["has_more"])
         self.assertEqual(13, len(first["changes"]) + len(second["changes"]))
         backup = Store(self.store.backup())
-        self.assertEqual(13, len(MealService(backup).sync(dict(since=0, changes=[]))["changes"]) + 3)
+        self.assertEqual(13, len(MealService(backup).sync(dict(server_id=self.store.snapshot()["server_id"], since=0, changes=[]))["changes"]) + 3)
 
     def test_analysis_request_id_deduplicates_but_not_different_photo(self):
         calls = []
@@ -106,6 +121,7 @@ class MealTest(unittest.TestCase):
 
     def test_ai_response_validation_and_nutrition_fallback(self):
         output = dict(is_food=True, items=[{k: v for k, v in payload()["items"][0].items() if k != "source"}], note="사진 중량 추정")
+        output["items"][0]["visible_evidence"] = "흰 밥알이 보입니다"
         response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(output))])])
         with patch("meals.verify_photo"), patch("meals.settings", return_value={"OPEN_AI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
             result = analyze(PHOTO)
@@ -117,6 +133,35 @@ class MealTest(unittest.TestCase):
         with patch("meals.verify_photo"), patch("meals.settings", return_value={"OPENAI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
             with self.assertRaises(MealError):
                 analyze(PHOTO)
+
+    def test_visual_evidence_is_required_and_kept_out_of_public_items(self):
+        item = dict(visible_evidence="갈색의 매끈한 직사각형 묵과 채썬 채소, 밥알은 보이지 않음", name="묵·채소무침 (묵 종류 확인 필요)", grams=250, kcal_per_100g=55)
+        for evidence in (item["visible_evidence"], "", None):
+            output = dict(is_food=True, items=[dict(item, visible_evidence=evidence)], note="묵 종류와 양념량 확인 필요")
+            response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(output))])])
+            with self.subTest(evidence=evidence), patch("meals.settings", return_value={"OPENAI_API_KEY": "test"}), patch("meals.remote_json", return_value=response):
+                if evidence:
+                    result = analyze(PHOTO)
+                    self.assertEqual(137.5, result["total_kcal"])
+                    self.assertEqual({"name", "grams", "kcal_per_100g", "source"}, set(result["items"][0]))
+                else:
+                    with self.assertRaises(MealError) as error:
+                        analyze(PHOTO)
+                    self.assertEqual("analysis_invalid_response", error.exception.code)
+
+    def test_reasoning_is_only_sent_to_supported_default_and_snapshot_models(self):
+        response = dict(status="completed", output=[dict(content=[dict(type="output_text", text=json.dumps(dict(is_food=False, items=[], note="음식 없음")))])])
+        for model in (None, "gpt-5.2-2025-12-11", "gpt-4.1-mini"):
+            config = {"OPENAI_API_KEY": "test"}
+            if model:
+                config["MEAL_ANALYSIS_MODEL"] = model
+            with self.subTest(model=model), patch("meals.settings", return_value=config), patch("meals.remote_json", return_value=response) as remote:
+                analyze(PHOTO)
+                request = remote.call_args.args[2]
+                if model == "gpt-4.1-mini":
+                    self.assertNotIn("reasoning", request)
+                else:
+                    self.assertEqual({"effort": "low"}, request["reasoning"])
 
     def test_nutrition_exact_match_units_and_unmatched_names(self):
         rows = [dict(foodNm="쌀밥", nutConSrtrQua="50g", enerc="75")]
@@ -154,12 +199,16 @@ class MealTest(unittest.TestCase):
             response = client.getresponse(); status, result = response.status, json.loads(response.read()); client.close()
             return status, result
         try:
-            body = dict(since=0, changes=[self.change(payload())])
+            body = dict(server_id=self.store.snapshot()["server_id"], since=0, changes=[self.change(payload())])
             self.assertEqual(401, request("/v1/meals/sync", body, "bad")[0])
+            wrong_server = dict(body, server_id=str(uuid.uuid4()))
+            self.assertEqual((409, {"error": "server_changed"}), request("/v1/meals/sync", wrong_server))
+            self.assertEqual([], self.sync()["changes"])
+            self.assertEqual(400, request("/v1/meals/sync", {k: v for k, v in body.items() if k != "server_id"})[0])
             status, result = request("/v1/meals/sync", body)
             self.assertEqual(200, status); self.assertEqual(1, result["protocol"])
             self.assertEqual(self.store.snapshot()["server_id"], result["server_id"])
-            self.assertEqual(400, request("/v1/meals/sync", dict(since=-1, changes=[]))[0])
+            self.assertEqual(400, request("/v1/meals/sync", dict(server_id=self.store.snapshot()["server_id"], since=-1, changes=[]))[0])
             with patch("meals.settings", return_value={}):
                 status, result = request("/v1/meals/analyze", dict(request_id=str(uuid.uuid4()), photo=PHOTO))
                 self.assertEqual(503, status); self.assertEqual({"error": "analysis_key_missing"}, result)
@@ -177,7 +226,7 @@ class MealTest(unittest.TestCase):
         client = http.client.HTTPSConnection("127.0.0.1", server.server_port, context=ssl.create_default_context(cafile=str(cert)), timeout=5)
         try:
             for changes in ([self.change(value)], []):
-                client.request("POST", "/v1/meals/sync", json.dumps(dict(since=0, changes=changes)), {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                client.request("POST", "/v1/meals/sync", json.dumps(dict(server_id=self.store.snapshot()["server_id"], since=0, changes=changes)), {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
                 response = client.getresponse()
                 self.assertEqual(200, response.status)
                 self.assertEqual("keep-alive", response.getheader("Connection"))

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Aspect</string>
+    <string name="showcase_pc_connection">Conexiune la PC</string>
+    <string name="showcase_pc_summary">Conectează și sincronizează înregistrările cu PC-ul</string>
+    <string name="frequency_range_error">Introdu un număr întreg de la 1 la %1$d.</string>
+    <string name="showcase_close">Închide</string>
+    <string name="showcase_valid_target">Introdu un număr mai mare sau egal cu zero.</string>
+    <string-array name="showcase_theme_names">
+        <item>Folosește setarea sistemului</item>
+        <item>Luminos</item>
+        <item>Întunecat</item>
+    </string-array>
+</resources>

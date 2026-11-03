@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Unesite broj od 0 do %1$s.</string>
+    <string name="numeric_amount_unavailable_error">Ova se vrijednost ne može zabilježiti. Odaberite drugu vrijednost.</string>
+    <string name="numeric_amount_skip_hint">Za preskakanje ovog dana koristite %1$s.</string>
+</resources>

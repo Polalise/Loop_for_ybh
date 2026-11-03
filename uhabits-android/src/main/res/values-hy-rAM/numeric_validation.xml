@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Մուտքագրեք թիվ 0-ից մինչև %1$s։</string>
+    <string name="numeric_amount_unavailable_error">Այս արժեքը հնարավոր չէ գրանցել։ Ընտրեք այլ արժեք։</string>
+    <string name="numeric_amount_skip_hint">Այս օրը բաց թողնելու համար օգտագործեք %1$s։</string>
+</resources>

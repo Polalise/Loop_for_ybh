@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numeric_amount_range_error">Voer een getal van 0 tot %1$s in.</string>
+    <string name="numeric_amount_unavailable_error">Deze waarde kan niet worden vastgelegd. Kies een andere waarde.</string>
+    <string name="numeric_amount_skip_hint">Gebruik %1$s om deze dag over te slaan.</string>
+</resources>

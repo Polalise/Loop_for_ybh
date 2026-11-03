@@ -1,0 +1,23 @@
+{
+  "base": "4a1f48d517c8f16207e14a65768510dd2493f90e",
+  "pre_integration_head": "7518222219081b2abf395195680ff0957300305b",
+  "conflict_files_reconciled": 75,
+  "native_unique_latest_passes": 58,
+  "native_same_apk_total": false,
+  "core_jvm": {
+    "tests": 284,
+    "suites": 56,
+    "failures": 0
+  },
+  "server": {
+    "run": 25,
+    "passed": 24,
+    "skipped": 1
+  },
+  "lint": {
+    "Error": 142,
+    "Warning": 972
+  },
+  "tested_review_apk_sha256": "45d488caacf02771675abeec9bc7e2753d800d79deec92c1479c08d95293514d",
+  "production_debug_apk_sha256": "0927a98489e28aacfa43ddaaceb6941a1ee0887f710229a9bf6ce4602d519cc6"
+}

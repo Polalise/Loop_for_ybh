@@ -1,0 +1,131 @@
+Numeric record follow-up (history-071), base dev26816a18 / merged PR10
+
+Scope: the existing numerical record dialog, its List/Today project/ShowHabit
+history consumers, and the destroyed List activity preference listener. Only
+emulator-5558 and the isolated org.isoron.uhabits.quality(.test) packages were
+used. No phone deployment, real photo, external analysis, schema/sentinel
+contract change, Core task-runner/cache locking change, or operational work.
+
+Reproduced defects
+- The original two-decimal formatter changed 70.125 to 70.12, and the original
+  <0.01 threshold changed 0.005 to zero. Native callback baseline: 2/5 passed;
+  actual UI/CommandRunner/fresh SQLite baseline: 0/2 passed.
+- Raw1/raw2 are valid numerical amounts 0.001/0.002. A first local candidate
+  incorrectly treated them as reserved; review caught this and native boundary
+  tests failed. It was corrected before commit. Only UNKNOWN(-1) and SKIP(3)
+  use special display handling. Explicit special buttons retain their contract.
+- Ordinary typed 0.003, and values rounding to the same raw3, could silently
+  become SKIP. The original native collision baseline failed 2/2 tests.
+- DecimalFormat.parse accepted prefixes of genuine typed 1.2.3 and 1,2,3.
+  Negative/nonfinite/out-of-range values also passed validation; an overlarge
+  amount clamped the actual SQLite value to Int.MAX_VALUE. The corrected comma
+  fixture sets locale after Activity resource setup, then invokes the existing
+  production onEdit presenter; it does not supply a substitute Save callback.
+- Activity.recreate lost the numerical draft. A destroyed ListHabitsActivity
+  remained registered in Preferences (destroyed=true, retained=true, listeners1).
+- At 320dp/font130/dark the numerical unknown action was only 27.85dp wide.
+
+Changes
+- Three-decimal display; per-dialog locale formatter, grouping disabled, full
+  parse consumption, finite/nonnegative/raw integer bounds, and rejection of
+  ordinary input colliding with SKIP. Invalid Save leaves the dialog and
+  original record intact; no repetition command is dispatched. Empty input
+  and explicit Skip/Unknown buttons retain existing semantics.
+- Draft value/notes/focus/selection/locale/error state survive recreation.
+  Optional callback metadata identifies habit UUID and date. Restored writers
+  resolve the current habit and owner, rather than retaining an old Activity
+  callback. Today uses its existing saveEntry; List/history use the app command.
+  Configuration pause guards retain only an owned NumberDialog; other popups
+  keep their previous dismissal behavior. Existing notes-only dismiss saving
+  remains intact.
+- Remove ListHabitsActivity from Preferences onDestroy. Test cleanup changes
+  preferences on the main thread and waits at most10s for background tasks.
+  The per-real-flow test timeout remains60s.
+- Numerical action row minimum256dp and unknown target48dp; boolean row
+  geometry is unchanged.
+- Three validation strings in all48 existing resource locales. XML/placeholder
+  parity is checked; this is not a claim of native linguistic review of every
+  translation. The Skip hint is shown only when its actual button is visible.
+- Invalid input uses a multiline, live-region message inside the dialog. The
+  original TextView.error tooltip was visibly clipped at the dialog boundary
+  even though its error-property assertions passed. Numeric notes retain80dp
+  minimum height as the message expands. Editing the amount clears the message.
+
+Timeout evidence and limits
+The first combined11 run reached the last Activity destruction but did not
+finish JUnit. One own-process SIGQUIT produced a protected trace; reading it
+was denied. No elevation or alternate protected trace access was attempted.
+An ordinary later JUnit timeout stack identified test preference restoration
+calling a destroyed List activity, then adapter RefreshTask.cancel. Listener
+unregistration and main-thread preference cleanup address that observed path.
+This does not prove the cause of the first hang.
+
+The mixed-profile preparse24 candidate was23 passed/1 failed: unchanged Save
+timed out in Espresso InteractionResultsHandler after60s. Later tests passed;
+there is no proven global Core deadlock. The actual DB commit status of that
+old candidate was not captured and is unknown. Its misleading historical
+filename number-record-accepted-native.log is retained as a FAILED candidate.
+No timeout increase, failed-assertion removal, or speculative Core lock rewrite.
+Current awaitWrite diagnostics record action_start, action_returned,
+command_finished(value/notes/UUID/day), command_observed, listener_cleanup;
+fresh SQLite assertions separately verify persisted records and neighbor days.
+
+Final verification and source relationship
+1. The earlier field.error source passed focused5/5 in111.625s and ordinary
+   37/37 in464s. The complete ordinary run was preserved and not interrupted.
+   number-record-prelabel-source-proof.json identifies its59 source files.
+2. Direct screenshot inspection found the tooltip clipping described above.
+   After that run only NumberDialog.kt, checkmark_popup.xml and the two new
+   test files changed: in-dialog error presentation, numeric notes sizing,
+   stronger visible-text/recreation/keyboard assertions and fresh SQLite/action
+   diagnostic captures. Parser logic, target metadata, consumer writers and
+   listener removal did not change. Do not describe the37 run as executing the
+   later label source. Both fingerprints and their four-file delta are retained
+   in number-record-final-source-relationship.json, including final APK hashes.
+3. Final-source focused13/13 passed230.123s: five callback validation cases,
+   five real validation/no-write/corrected-save cases, and actual List/Today
+   project/ShowHabit history recreation-save-cancel consumers. The invalid-input
+   error itself survives recreation. Native Save and fresh SQLite assertions
+   cover the same UUID/date, previous day and neighboring habit unchanged.
+4. Final-source compact1/1 passed22.888s, at320dp/font130/dark with the real
+   keyboard OPEN. All numerical actions retain48dp targets,70.125 fits, the
+   full error wraps without ellipsis, notes remain usable, invalid Save writes
+   nothing and corrected Save succeeds. Captured screen bounds plus direct
+   screenshot inspection show the lowest control/message edge at908px, above
+   the actual keyboard edge1062px (154px clearance). The application's visible
+   display frame includes IME area for this dialog, so it is not itself an IME
+   boundary proof. The screenshot/pixel-boundary proof records this caveat.
+5. The first keyboard geometry assertion failed12.259s because it compared
+   root-local getGlobalVisibleRect coordinates to a screen-space frame. That
+   failure and its source are retained. The corrected test uses actual screen
+   coordinates, full visible dimensions and recorded rectangles. No product
+   code changed between that failure and its passing rerun; no assertion or
+   timeout was removed. The old no-op diagnostic was not reached in the failed
+   run and was executed exactly once in the successful compact method.
+6. After configuration restoration was confirmed, that SAME instrumentation
+   method/process ran unchangedSavePreservesThirdDecimalAndReopens once.
+   action_start132055423ms -> command_finished132056106ms (683ms), value70125;
+   action_returned132056443ms (1020ms), then command_observed/listener_cleanup.
+   Fresh SQLite captures before and after actual native reentry retain70125,
+   original notes and previous-day33333, same UUIDf763d175594e4643b81855ccf89b991a
+   and day9796. The old mixed24 timeout is currently unreproduced, not explained
+   or retrospectively proven committed. See number-record-postprofile-proof.json.
+7. Final scoped style/APK/testAPK/CoreJVM/Androidunit/lint checks passed24s.
+   Core283 and Android9 tests passed. Lint is84errors843warnings, exactly the
+   preserved baseline by severity/id/message/module-relative path (line offsets
+   ignored); zero new/removed diagnostics. A transient new UseKtx warning was
+   fixed by normal isVisible use, with no suppression or lint-policy change.
+8. Display restored to density480/font1.0. Final read-only quality/test.db
+   snapshot contains zero numeric fixtures and four app-created starter workout
+   fixtures; metadata retains their normal exercise category. Only owned
+   quality/test processes were stopped; both final PIDs are absent.
+
+Raw native failures, logs, relevant prior source snapshots, final captures,
+fingerprints, baseline/final lint and SHA256 manifest are archived under
+docs/quality/evidence/numeric-record-v1. Large raw build/XML logs use gzip with
+both original-byte and archive-byte hashes. The denied protected trace is not
+present (an empty failed-pull file is not trace evidence).
+
+Family inventory remains scoped/partial, not whole-app completion. OS process
+loss, other Android versions, all-language visual QA, future/deleted target
+recreation, and other record-dialog consumers are not blanket-verified here.

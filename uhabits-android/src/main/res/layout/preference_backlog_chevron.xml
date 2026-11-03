@@ -1,0 +1,1 @@
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="20dp" android:layout_height="24dp" android:src="@drawable/ic_showcase_back" android:rotation="180" android:importantForAccessibility="no"/>

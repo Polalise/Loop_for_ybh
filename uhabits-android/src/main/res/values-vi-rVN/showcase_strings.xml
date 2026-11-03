@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_theme">Giao diện</string>
+    <string name="showcase_pc_connection">Kết nối PC</string>
+    <string name="showcase_pc_summary">Kết nối và đồng bộ bản ghi với PC của bạn</string>
+    <string name="frequency_range_error">Nhập số nguyên từ 1 đến %1$d.</string>
+    <string name="showcase_close">Đóng</string>
+    <string name="showcase_valid_target">Nhập một số lớn hơn hoặc bằng không.</string>
+    <string-array name="showcase_theme_names">
+        <item>Theo cài đặt hệ thống</item>
+        <item>Sáng</item>
+        <item>Tối</item>
+    </string-array>
+</resources>

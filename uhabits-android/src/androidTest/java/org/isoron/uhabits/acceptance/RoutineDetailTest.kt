@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package org.isoron.uhabits.acceptance
 
+import android.os.SystemClock
+
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -335,9 +337,20 @@ class RoutineDetailTest {
     }
 
     @Test fun exerciseCardOpensScheduledWorkoutOrHonestSelection() {
-        ActivityScenario.launch(TodayActivity::class.java).use {
-            val card = requireNotNull(device.wait(Until.findObject(By.descStartsWith("운동, 등록된 운동 4개")), 5000))
-            card.click()
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            val end = SystemClock.uptimeMillis() + 15000
+            var opened = false
+            while (!opened && SystemClock.uptimeMillis() < end) {
+                scenario.onActivity { activity ->
+                    val cards = TodayActivity::class.java.getDeclaredField("areaCards").apply { isAccessible = true }.get(activity) as Map<*, *>
+                    val card = cards["exercise"] as? android.view.View
+                    if (activity.findViewById<android.view.View>(org.isoron.uhabits.R.id.loop_startup) == null && card?.contentDescription.toString().contains("등록된 운동 4개")) {
+                        opened = card!!.performClick()
+                    }
+                }
+                if (!opened) SystemClock.sleep(50)
+            }
+            assertTrue("Loaded exercise card must keep its actual workout route", opened)
             device.waitForIdle()
             if (app.habitList.any { RoutineRepository.isWorkoutDue(it.uuid, getToday()) }) {
                 assertTrue(device.wait(Until.hasObject(By.desc("상세 닫기")), 5000))

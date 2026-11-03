@@ -1,0 +1,77 @@
+{
+  "note": "Raw native emulator captures. Synthetic fixtures only. Overview images are an explicit valid edge-state layout probe (100%,+100%,12345), not actual historical statistics or user data. No crop/resize edits.",
+  "files": [
+    {
+      "file": "settings-before.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\before-surfaces-settings-light.png",
+      "sha256": "7e73dc7a326fbf13e493063dbe1c857c0ed169fda89ad4869ab1afe0c98a7b71",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "settings-after.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\pr7-reviewed-settings-light.png",
+      "sha256": "fa5054a1eed1a9d5fc887e75f334431b5b3ccb7b2f6f426147e6605190a2bf0d",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "overview-before-320-font130.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\overview-before-overview-bounds.png",
+      "sha256": "4f22b868dbe6977528215cf234d04b7c1115b5654f67cd4b98d3daf2a911a034",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "overview-after-320-font130.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\pr7-touch-confirmed-overview-bounds.png",
+      "sha256": "4e8dc2781d2619ef1a02d511011bf6cffce525256d3aab09c365573483d0a79e",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "pc-conflict-before-320-font130.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\compact130-final-pc-conflict.png",
+      "sha256": "eb5bb37adcd6bd82d87dcca708b0f91cebeab927ff743e92d1e3ebaa56684acb",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "pc-conflict-after-320-font130.png",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\pr7-touch-confirmed-pc-conflict.png",
+      "sha256": "be96dbca119ce7c42b70d6066998b1606aa04491ff86a94ac0e5d874a7d47cba",
+      "raw_copy": true,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "file": "overview-before-bounds.json",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\overview-before-bounds.json",
+      "sha256": "492ab5cfe80ae28d900f5ba56e7e461777598a7e65f862a48749a6c51c9220ef",
+      "raw_copy": true
+    },
+    {
+      "file": "overview-after-bounds.json",
+      "source": "F:\\DevSpace\\Loop_for_ybh\\work\\local-quality-meal-editing\\pr7-touch-confirmed-bounds.json",
+      "sha256": "17755692ef1e063df91617f2c32383fa9ab059fcbb04999f4f0544340bc7fdd3",
+      "raw_copy": true
+    }
+  ]
+}

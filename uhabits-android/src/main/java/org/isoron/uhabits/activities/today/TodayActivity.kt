@@ -72,7 +72,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** Daily workspace. Views survive record writes; the existing command/model owns all calculations. */
-class TodayActivity : AppCompatActivity() {
+class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.dialogs.NumberDialog.RestoredRecordOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val modelLock = Mutex()
     private val app by lazy { (application as HabitsApplication).component }
@@ -1003,7 +1003,17 @@ class TodayActivity : AppCompatActivity() {
     }
 
     private fun editNumber(habit: Habit, day: LocalDate = selectedDay) {
-        if (day > currentDay) return
+        if (day > currentDay || supportFragmentManager.findFragmentByTag("aNumberEditor") != null) return
+        AHomeNumberDialog().apply {
+            arguments = Bundle().apply { putString("uuid", habit.uuid); putInt("day", day.daysSince2000) }
+        }.show(supportFragmentManager, "aNumberEditor")
+    }
+    override fun onRestoredNumberPicked(target: org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget, value: Double, notes: String) {
+        val habit = app.habitList.getByUUID(target.habitUuid) ?: return
+        if (habit.isNumerical && target.date <= currentDay) saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, target.date)
+    }
+    fun createNumberEditor(habit: Habit, day: LocalDate, restored: Bundle?): android.app.Dialog {
+        val inputLocale = restored?.getString("valueLocale")?.let(Locale::forLanguageTag) ?: Locale.getDefault()
         val domain = rows.firstOrNull { it.habit.uuid == habit.uuid }?.category
         val domainContext = android.view.ContextThemeWrapper(this, when (domain) {
             "exercise" -> if (darkHome()) R.style.ShowcaseWorkoutDark else R.style.ShowcaseWorkoutLight
@@ -1033,9 +1043,9 @@ class TodayActivity : AppCompatActivity() {
         val value = EditText(ui.context).apply {
             id = R.id.value
             val number = if (original >= 0 && original != Entry.SKIP) original / 1000.0 else 0.0
-            setText(java.text.DecimalFormat("0.###").format(number)); selectAll()
+            setText(restored?.getString("draftValue") ?: java.text.DecimalFormat("0.###", java.text.DecimalFormatSymbols.getInstance(inputLocale)).format(number)); selectAll()
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-            val separator = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
+            val separator = java.text.DecimalFormatSymbols.getInstance(inputLocale).decimalSeparator
             keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789$separator")
             textSize = 15f; setTextColor(ui.color(R.attr.loopInteractionText))
             contentDescription = "${habit.name}, 값, ${habit.unit}"
@@ -1046,7 +1056,7 @@ class TodayActivity : AppCompatActivity() {
         fields.addView(valueBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
         fields.addView(ui.text("메모 · 선택", 13f, muted = true).apply { setPadding(0, ui.dp(8), 0, ui.dp(4)) })
         val notes = EditText(ui.context).apply {
-            id = R.id.notes; setText(pending[key]?.notes ?: habit.originalEntries.get(day).notes)
+            id = R.id.notes; setText(restored?.getString("draftNotes") ?: pending[key]?.notes ?: habit.originalEntries.get(day).notes)
             contentDescription = "수치 기록 메모"; hint = "짧은 메모를 남겨 보세요"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             textSize = 15f; minHeight = ui.dp(92); maxLines = 3
@@ -1055,9 +1065,21 @@ class TodayActivity : AppCompatActivity() {
         }
         fields.addView(notes)
         val validation = ui.text("", 13f).apply {
+            id = R.id.numberError
             setTextColor(ui.color(R.attr.loopInteractionError)); visibility = android.view.View.GONE
             ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         }
+        restored?.getString("validation")?.takeIf { it.isNotEmpty() }?.let {
+            validation.text = it; validation.visibility = View.VISIBLE
+            valueBox.setBackgroundResource(R.drawable.bg_li_input_error)
+        }
+        value.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                validation.visibility = View.GONE; valueBox.setBackgroundResource(R.drawable.bg_li_input)
+            }
+            override fun afterTextChanged(s: android.text.Editable?) = Unit
+        })
         fields.addView(validation)
         panel.addView(ScrollView(ui.context).apply { isFillViewport = false; addView(fields) }, LinearLayout.LayoutParams(-1, -2, 1f))
         val failure = ui.failurePanel("기록을 저장하지 못했어요", "입력한 내용은 유지돼요. 다시 저장해 주세요.").apply { visibility = android.view.View.GONE }
@@ -1080,11 +1102,13 @@ class TodayActivity : AppCompatActivity() {
         }
         panel.addView(actions)
         editor = ui.sheet(this, panel)
+        value.tag = inputLocale.toLanguageTag()
         save.setOnClickListener {
             val raw = value.text.toString().trim()
             val position = java.text.ParsePosition(0)
-            val parsed = if (raw.isEmpty()) null else java.text.NumberFormat.getInstance().parse(raw, position)?.toDouble()
-            if (raw.isNotEmpty() && (parsed == null || !parsed.isFinite() || position.index != raw.length || parsed < 0 || parsed * 1000 > Int.MAX_VALUE)) {
+            val parser = java.text.NumberFormat.getInstance(inputLocale).apply { isGroupingUsed = false }
+            val parsed = if (raw.isEmpty()) null else parser.parse(raw, position)?.toDouble()
+            if (raw.isNotEmpty() && (parsed == null || !parsed.isFinite() || position.index != raw.length || parsed < 0 || parsed * 1000 > Int.MAX_VALUE || kotlin.math.round(parsed * 1000).toInt() == Entry.SKIP)) {
                 validation.text = "0~2,147,483.647 범위의 수치를 입력해 주세요."
                 validation.visibility = android.view.View.VISIBLE; valueBox.setBackgroundResource(R.drawable.bg_li_input_error)
                 return@setOnClickListener
@@ -1112,11 +1136,15 @@ class TodayActivity : AppCompatActivity() {
         value.setOnEditorActionListener { _, action, _ ->
             if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { save.performClick(); true } else false
         }
-        editor.show()
-        value.requestFocus()
+        if (restored?.getInt("focus") == R.id.notes) notes.requestFocus() else value.requestFocus()
+        restored?.let {
+            value.setSelection(it.getInt("valueSelection", value.length()).coerceIn(0, value.length()))
+            notes.setSelection(it.getInt("notesSelection", notes.length()).coerceIn(0, notes.length()))
+        }
         value.postDelayed({ if (editor.isShowing) editor.window?.let { window ->
             androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.ime())
         } }, 180)
+        return editor
     }
     private fun completionSnapshot(area: String): Map<String, Boolean> = rows.filter { row ->
         when (area) {

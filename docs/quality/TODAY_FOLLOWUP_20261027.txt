@@ -1,0 +1,123 @@
+Loop Today test follow-up after the initial seven-hour round
+
+Baseline: dev133f31942f26a0277d1be612039307cf5caa91e5 (PR9 merged).
+The original FINAL_ROUND_20261027.txt and all original failures remain intact.
+This follow-up changes TodayFlowTest only; no product source, settings,
+templates, category-preservation behavior, API or assets are changed.
+
+Confirmed test assumptions and changes
+1. Showcase cards precede the legacy check list. Native visible-object queries
+   cannot locate offscreen rows/empty actions. Wait for the real rendered View,
+   perform Espresso scrollTo on that exact View, then retain visible native
+   accessibility state and saving-completion assertions. No hidden callback is
+   substituted for menu/category taps.
+2. The starter program creates four workout routines, not a walking routine.
+   The walking capture fixture is now independently seeded and assigned life.
+   The repeated workout install count remains4 and is still asserted.
+3. Numeric header and row cannot both be assumed visible after scrolling.
+   Reveal and assert each actual UI separately. SKIP, partial50000 and
+   complete120000 still retain distinct state/accessibility/DB/memo assertions.
+4. Menu search must wait for its native target after opening. Before doing so,
+   an eager scrollTo ran during the sheet opening and failed not-displayed.
+   The initial collapsed category action also has only115px visible at3px/dp.
+   A handle swipe did not expand it; those failed geometry probes are retained.
+   A real upward scroll inside the action list expands the sheet and exposes
+   the full168px (56dp) category action. The test asserts at least48dp visible
+   before the real tap. No system animation setting was changed.
+5. Category metadata survives habit removal and repeated starter installation
+   intentionally preserves user category choices (INSERT OR IGNORE).
+   Today changed stable starter UUID...0101 to life, then left that metadata
+   for Showcase/Routine tests expecting four exercise routines. An actual
+   quality/test.db snapshot shows that UUID retainedlife and the other three
+   exercise mappings. The first follow-up23 result was21pass/2fail, at
+   ShowcaseHomeTest:137 and RoutineDetailTest:324, both exercise4 assertions.
+   The initial empty-view assertion at Showcase:131 was not the failure.
+   Today setup/teardown now clears its disposable habits and stable starter
+   category metadata, under the quality-package guard. Initial exercise
+   category and final life category are both asserted; production code stays
+   unchanged. The clean initial snapshot has zero habits and four null mappings.
+6. Rapid-toggle scroll preservation is asserted before any reveal helper can
+   change the viewport. Observe settled state without scrolling; verify original
+   View identity and the captured nonzero scroll offset, then verify visible UI.
+   Nine rapid callbacks, final cancel, DB value and memo assertions remain.
+   Selected-day/today isolation and recreation assertions remain unchanged.
+
+Project timing comparison
+Original a10 ProjectDashboardTest copied to ignored work with only its class
+name changed. The helper is compiled through a temporary test source-set init;
+it is not added to tracked sources. Normalized hashes prove that correspondence.
+One original-timing standalone case passed1/1 in23.114s. No sheet-settled wait,
+fresh-query observation or screenshot was inserted before its original cache
+assertion. The initial expected2/actual-1 failure therefore remains unproven
+and cannot be claimed fixed by the new settled-helper3/3 results.
+The first temporary init had a wrong Gradle rootDir receiver; compilation failed
+and the stale APK lacked the probe class. That setup failure is retained and is
+not a real original-case execution. The corrected run gates compile/install.
+
+Validation status at report preparation
+First migrated Today6:4pass/2fail65.264s (menu wait/header viewport).
+Focused corrected menu/header2/2 passed50.772s.
+First follow-up normal23:21pass/2fail499.165s (category fixture contamination);
+Today6 and current settled Project3 passed in that run.
+Fixture/handle pair:1pass/1fail38.189s (Showcase passed; geometry failed).
+Handle with geometry wait:0/1,32.784s (failure preserved).
+Actual action-list scroll focused1/1 passed30.570s.
+Current scoped Today ktlint and test-APK compilation passed.
+Final clean normal23 passed23/23 in474.149s: Today6, Showcase3,
+RoutineDetail6, Lifestyle3, current settled-helper Project3 and Report2.
+Ten final native PNG/XML captures were pulled before the comparison run.
+The same-order original-Project cohort passed23/23 in487.608s: same preceding
+Today/Showcase/RoutineDetail/Lifestyle classes, then original-a10 Project3,
+then Report2. Its guarded initial cleanup passed and the actual initial DB
+snapshot again shows zero habits/four null starter mappings. This is one
+same-order original-timing comparison, plus the one standalone original case;
+neither reproduced the initial failure. Its root cause remains unconfirmed.
+These cohorts overlap; they are not46 distinct cases or whole-app completion.
+The final default test APK excludes the ignored probe class (checked in dex)
+and has the unchanged normalized Today source hash recorded in source proof.
+Final read-only Today ktlint/default test-APK build passed6s. Final guarded
+theme-return/fixture cleanup passed1/1 in5.845s; actual quality/test.db has
+zero habits and all four starter mappings null. No quality/test/UIAutomator
+process remains. Density480/font1.0 restored. No further full rerun is planned.
+
+Assertion preservation audit
+All six Today methods remain. Repeated install count4; native checked/unchecked
+recreation; all four explicit entry states and persisted values; category filter
+exclusion and actual life mapping remain asserted. Added an initial exercise
+mapping assertion. Nine quick callbacks still verify saved YES_MANUAL, preserved
+memo and final UNKNOWN. View identity and exact captured scroll offset are now
+asserted before the reveal helper, as well as afterward. The absolute20px setup
+was replaced by moving20px within the actual visible row region and recording
+that nonzero offset, rather than moving the row back offscreen under new cards.
+Selected-date/today write isolation remains. The Monday-dependent future branch
+is retained; this Tuesday run exercised its past branch, while Showcase retains
+its separate future-date test. Seven date targets/48dp, checkbox class/state,
+numeric button/noncheckable status, SKIP/50000/120000 values and memo are retained.
+Header counts0/0/1 are visibly asserted after revealing the header; row state is
+then visibly asserted again. Fixtures are cleared only in setup/teardown, after
+the operation assertions, so cleanup cannot supply the expected business result.
+
+Limits
+All work uses emulator5558/org.isoron.uhabits.quality synthetic fixtures only.
+No phone, real photo/API, deployment, model/package installation or shared
+process shutdown. The method named captureEmptyLongNamesLightDarkAndLargeType
+retains its prior name; it does not independently prove a font130 configuration.
+No whole-app matrix rows are promoted merely because these tests pass.
+
+Delivery history and resumption
+At the approval pause, changes remained LOCAL/UNCOMMITTED on
+codex/today-flow-followup, HEAD133f31942f26a0277d1be612039307cf5caa91e5.
+No follow-up commit, branch push, PR creation or merge was attempted.
+Parent reported that automatic approval
+review rejected delivery of its follow-up commit/PR instruction because concrete
+user authorization for this follow-up external repository work was insufficient.
+No alternative route or retry was used during that pause.
+User subsequently approved all listed pending work at2026-10-27T03:45:56Z,
+including Loop follow-up commit/PR/verification/merge, and requested reviews
+and fixes before PR/merge at03:46:20Z. Resumed against unchanged dev133f3194;
+no existing follow-up remote branch or PR was found. All41 evidence hashes
+and the accepted normalized Today539ab70 source were rechecked unchanged.
+Final scoped compile/format checks and independent review precede delivery.
+Previously merged PR8/PR9 are unchanged. Raw follow-up evidence/SHA256SUMS
+is preserved locally in docs/quality/evidence/today-followup-v1/. Additional
+raw SQLite snapshots/build outputs remain under the ignored F: quality work root.

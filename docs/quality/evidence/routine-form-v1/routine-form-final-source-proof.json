@@ -1,0 +1,32 @@
+{
+  "base": "3ce05bf2a89c72c5b364ce3e701e3370549a3485",
+  "normalization": "CRLF to LF matching Git blobs",
+  "files": {
+    "uhabits-android/src/main/java/org/isoron/uhabits/activities/habits/edit/EditHabitActivity.kt": "35f5510f2d08b50f7da06ff14e9a756f850953047099f0b80b28b4ce5c9353b6",
+    "uhabits-android/src/main/res/layout/activity_edit_habit.xml": "d9f7bc0a6ad4cec663dffff594fa198e42c7d626d6508c788f304ae30a42ff4f",
+    "uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/RoutineFormCompletionTest.kt": "4b878e8ef5030fa56003b6a163e9686d8ba91e50387082243b1098fe162147b3"
+  },
+  "methods": [
+    "booleanCreateSelectionsSaveAndReenter",
+    "numericEditRecreateCancelAndSaveKeepsUuidAndEntries",
+    "booleanEditSaveReentryAndBackKeepUuidRecordsAndCategory",
+    "frequencyDraftSurvivesRecreationAndFinishes",
+    "colorPickerSurvivesRecreationAndFinishes",
+    "timePickerSurvivesRecreationAndFinishes",
+    "weekdayDraftSurvivesRecreationAndFinishes",
+    "correctedNameClearsItsValidationError",
+    "commaLocaleGoalCreatesWithoutLosingPrecision",
+    "invalidNumericGoalsDoNotWriteAndCorrectionSaves",
+    "compactDarkKoreanImeValidationIsReachable",
+    "deletedTargetRecreationClosesWithoutWritingAnotherRoutine",
+    "invalidTypeEntryExitsWithoutChangingRoutines",
+    "deletedTargetSaveClosesWithoutWritingAnotherRoutine",
+    "invalidMissingIdEntryExitsWithoutChangingRoutines",
+    "nativeEditableLabelsAndHintsExposeDistinctPurposeAndExamples"
+  ],
+  "runs": "native accessibility1, other normal14, compact1 separately, all same frozen source",
+  "apks": {
+    "work\\quality-build\\uhabits-android\\outputs\\apk\\debug\\uhabits-android-debug.apk": "25a9140d9a940a8d40f1297c56ed759f7c8f68ea745bc048e308354f59ccbf71",
+    "work\\quality-build\\uhabits-android\\outputs\\apk\\androidTest\\debug\\uhabits-android-debug-androidTest.apk": "611ae3d8ae2fff6750fd356f5db3e761fd8b5109bafd9fd6eb7307bba1da9eaf"
+  }
+}

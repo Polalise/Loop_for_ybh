@@ -274,4 +274,3 @@ class NativeAPopupFlowTest {
         } finally { if (previous == "null") device.executeShellCommand("settings delete system time_12_24") else device.executeShellCommand("settings put system time_12_24 $previous") }
     }
 }
-

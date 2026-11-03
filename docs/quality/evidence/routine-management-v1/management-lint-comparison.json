@@ -1,0 +1,30 @@
+{
+  "baseline": "work\\quality-management-pr13-lint.xml",
+  "baselineCounts": {
+    "Error": 84,
+    "Warning": 847
+  },
+  "finalCounts": {
+    "Error": 84,
+    "Warning": 847
+  },
+  "comparison": "severity/id/message/module-relative file paths, ignores line offsets",
+  "newDiagnostics": [],
+  "removedDiagnostics": [],
+  "unitResults": {
+    "uhabits-core": {
+      "files": 56,
+      "tests": 283,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "uhabits-android": {
+      "files": 3,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

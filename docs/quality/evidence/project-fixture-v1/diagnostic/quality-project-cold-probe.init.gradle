@@ -1,0 +1,3 @@
+gradle.afterProject { p ->
+ if (p.name == 'uhabits-android') p.android.sourceSets.androidTest.java.srcDir(new File(p.rootDir, 'work/project-cold-start-probe'))
+}

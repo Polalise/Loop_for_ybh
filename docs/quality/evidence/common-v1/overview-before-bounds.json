@@ -1,0 +1,51 @@
+{
+  "widthPixels": 1080,
+  "density": 3.375,
+  "fontScale": 1.3,
+  "values": [
+    {
+      "id": "scoreLabel",
+      "text": "100%",
+      "x": 323,
+      "width": 147,
+      "visibleWidth": 147,
+      "lines": 1,
+      "cardLeft": 54,
+      "cardRight": 1026
+    },
+    {
+      "id": "monthDiffLabel",
+      "text": "+100%",
+      "x": 495,
+      "width": 172,
+      "visibleWidth": 172,
+      "lines": 2,
+      "cardLeft": 54,
+      "cardRight": 1026
+    },
+    {
+      "id": "yearDiffLabel",
+      "text": "+100%",
+      "x": 667,
+      "width": 172,
+      "visibleWidth": 172,
+      "lines": 2,
+      "cardLeft": 54,
+      "cardRight": 1026
+    },
+    {
+      "id": "totalCountLabel",
+      "text": "12345",
+      "x": 839,
+      "width": 170,
+      "visibleWidth": 170,
+      "lines": 1,
+      "cardLeft": 54,
+      "cardRight": 1026
+    }
+  ],
+  "issues": [
+    "+100%: split or ellipsized value",
+    "+100%: split or ellipsized value"
+  ]
+}

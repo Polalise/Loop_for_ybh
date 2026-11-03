@@ -1,0 +1,126 @@
+{
+  "view_height": 162,
+  "visible_height": 162,
+  "visible_bounds": "[162,548][864,710]",
+  "window": "[0,81][1080,1062]",
+  "ancestors": [
+    {
+      "class": "android.widget.EditText",
+      "height": 162,
+      "minimum_height": 162,
+      "layout_height": -2,
+      "padding_top": 20,
+      "padding_bottom": 41,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.LinearLayout",
+      "height": 273,
+      "minimum_height": 0,
+      "layout_height": -2,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 14,
+      "margin_bottom": 41
+    },
+    {
+      "class": "android.widget.LinearLayout",
+      "height": 984,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.ScrollView",
+      "height": 519,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.FrameLayout",
+      "height": 519,
+      "minimum_height": 0,
+      "layout_height": -2,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.FrameLayout",
+      "height": 519,
+      "minimum_height": 162,
+      "layout_height": -2,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "androidx.appcompat.widget.AlertDialogLayout",
+      "height": 873,
+      "minimum_height": 0,
+      "layout_height": -2,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "androidx.appcompat.widget.ContentFrameLayout",
+      "height": 873,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "androidx.appcompat.widget.FitWindowsFrameLayout",
+      "height": 873,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.FrameLayout",
+      "height": 873,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "android.widget.LinearLayout",
+      "height": 873,
+      "minimum_height": 0,
+      "layout_height": -1,
+      "padding_top": 0,
+      "padding_bottom": 0,
+      "margin_top": 0,
+      "margin_bottom": 0
+    },
+    {
+      "class": "com.android.internal.policy.DecorView",
+      "height": 981,
+      "minimum_height": 0,
+      "layout_height": -2,
+      "padding_top": 54,
+      "padding_bottom": 54
+    }
+  ]
+}
