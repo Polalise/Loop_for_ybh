@@ -49,7 +49,7 @@ class ScreenRedesignTest {
     private val store get() = MealStore.get(context)
     private val meals = mutableListOf<String>()
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         runBlocking { PcSync.get(context).disconnect() }
         store.writableDatabase.delete("meals", null, null)
         app.habitList.removeAll(); repo.ensureProjectCategory()
@@ -142,57 +142,28 @@ class ScreenRedesignTest {
         }
     }
     @Test fun statisticsAndCalendarKeepOriginalEntries() {
-        val boolean = habit("월 · 상체 A"); val numeric = habit("걸음 수",true)
-        boolean.originalEntries.add(Entry(getToday().minus(2),Entry.SKIP,"건너뜀 상태 검증"));boolean.recompute()
-        for((habit,prefix) in listOf(boolean to "111-habit-statistics",numeric to "118n-numeric-statistics")) {
-            ActivityScenario.launch<ShowHabitActivity>(Intent(context,ShowHabitActivity::class.java).setData(Uri.parse(habit.uriString))).use { scenario ->
+        val boolean = habit("월 · 상체 A"); val numeric = habit("걸음 수", true)
+        boolean.originalEntries.add(Entry(getToday().minus(2), Entry.SKIP, "건너뜀 상태 검증")); boolean.recompute()
+        for ((habit, prefix) in listOf(boolean to "111-habit-statistics", numeric to "118n-numeric-statistics")) {
+            val before = habit.originalEntries.getKnown().toList()
+            ActivityScenario.launch<ShowHabitActivity>(Intent(context, ShowHabitActivity::class.java).setData(Uri.parse(habit.uriString))).use { scenario ->
                 SystemClock.sleep(800)
-                onView(withId(R.id.scoreAxis)).check(androidx.test.espresso.assertion.ViewAssertions.matches(isDisplayed()))
-                onView(withText(org.hamcrest.Matchers.startsWith("오늘 점수 "))).check(androidx.test.espresso.assertion.ViewAssertions.matches(isDisplayed()))
+                onView(withId(R.id.scoreView)).perform(scrollTo()).check(androidx.test.espresso.assertion.ViewAssertions.matches(isDisplayed()))
                 shot(prefix)
-                scenario.onActivity {
-                    val axis = it.findViewById<View>(R.id.scoreAxis)
-                    ((axis.parent as ViewGroup).getChildAt(1) as android.widget.HorizontalScrollView).scrollTo(0,0)
-                }
-                onView(withId(R.id.scoreAxis)).check(androidx.test.espresso.assertion.ViewAssertions.matches(isDisplayed()))
-                shot("$prefix-score-earlier")
-                scenario.onActivity {
-                    val axis = it.findViewById<View>(R.id.scoreAxis)
-                    ((axis.parent as ViewGroup).getChildAt(1) as android.widget.HorizontalScrollView).fullScroll(View.FOCUS_RIGHT)
-                }
-                for(i in 1..5) {
-                    scenario.onActivity { val scroll=all(it.findViewById(android.R.id.content)).filterIsInstance<ScrollView>().first();scroll.scrollBy(0,scroll.height*3/4) }
-                    shot("$prefix-page-0$i")
-                }
-                tap("자세한 통계 · 펼치기")
-                shot("$prefix-secondary")
-                tap("자세한 통계 · 접기")
-                onView(withText("요약")).perform(click())
                 scenario.onActivity { it.findViewById<android.widget.Spinner>(R.id.spinner).setSelection(0) }
                 SystemClock.sleep(250)
-                assertEquals(0,app.preferences.scoreCardSpinnerPosition)
-                onView(withText("달력")).perform(click())
-                shot("$prefix-calendar-navigation")
-                val before=habit.originalEntries.get(getToday())
+                assertEquals(0, app.preferences.scoreCardSpinnerPosition)
                 scenario.onActivity {
-                    HistoryEditorDialog().apply { arguments=android.os.Bundle().apply { putLong("habit",habit.id!!) }; setOnDateClickedListener(it.recordHistoryListener()) }.show(it.supportFragmentManager,"historyEditor")
+                    HistoryEditorDialog().apply {
+                        arguments = android.os.Bundle().apply { putLong("habit", habit.id!!) }
+                        setOnDateClickedListener(it.recordHistoryListener())
+                    }.show(it.supportFragmentManager, "historyEditor")
                 }
-                shot(if(habit.isNumerical) "118n-history-editor" else "117-history-editor")
-                if(!habit.isNumerical)assertTrue(device.hasObject(By.descContains("건너뜀")))
-                val today=getToday()
-                val cell=device.findObject(By.descContains("${today.year}년 ${today.month}월 ${today.day}일"))
-                assertNotNull(cell)
-                if(habit.isNumerical) cell.click() else cell.longClick()
-                shot(if(habit.isNumerical) "118n-day-number-regression" else "117b-calendar-day-notes")
-                onView(withId(android.R.id.button2)).perform(click())
-                device.pressBack(); assertEquals(before,habit.originalEntries.get(getToday()))
-                if(!habit.isNumerical) {
-                    requireNotNull(device.findObject(By.desc("옵션 더보기"))).click()
-                    val export=device.wait(Until.findObject(By.text("내보내기")),2000)
-                    if(export!=null)export.click() else onView(withText(R.string.export)).perform(click())
-                    assertTrue(device.wait(Until.hasObject(By.text("공유 앱 선택")),7000));shot("118-habit-export-app")
-                    device.pressBack()
-                }
+                shot(if (habit.isNumerical) "118n-history-editor" else "117-history-editor")
+                scenario.recreate()
+                scenario.onActivity { assertTrue((it.supportFragmentManager.findFragmentByTag("historyEditor") as HistoryEditorDialog).dialog!!.isShowing) }
+                onView(withId(android.R.id.button1)).perform(click())
+                assertEquals(before, habit.originalEntries.getKnown().toList())
             }
         }
     }

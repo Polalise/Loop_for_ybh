@@ -66,6 +66,8 @@ abstract class Theme {
         }
     }
 
+    open fun historyTextColor(background: Color): Color? = null
+
     val checkmarkButtonSize = 48.0
     val smallTextSize = 10.0
     val regularTextSize = 17.0

@@ -24,9 +24,14 @@ import android.content.Context
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Build.VERSION.SDK_INT
+import androidx.core.content.ContextCompat
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.LoopA
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.ThemeSwitcher
+import org.isoron.uhabits.core.ui.views.DarkTheme
+import org.isoron.uhabits.core.ui.views.LightTheme
+import org.isoron.uhabits.core.ui.views.PureBlackTheme
 import org.isoron.uhabits.core.ui.views.Theme
 import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.inject.ActivityScope
@@ -38,7 +43,7 @@ constructor(
     preferences: Preferences
 ) : ThemeSwitcher(preferences) {
 
-    override var currentTheme: Theme = ShowcaseLightTheme()
+    override var currentTheme: Theme = LightTheme()
 
     override fun getSystemTheme(): Int {
         if (SDK_INT < 29) return THEME_LIGHT
@@ -51,42 +56,32 @@ constructor(
     }
 
     override fun applyDarkTheme() {
-        currentTheme = ShowcaseDarkTheme()
         context.setTheme(R.style.AppBaseThemeDark)
-        context.theme.applyStyle(R.style.ShowcaseLegacyDark, true)
-        applySystemBars()
+        LoopA.theme(context, true)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, DarkTheme()) else DarkTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
+        (context as Activity).window.navigationBarColor =
+            ContextCompat.getColor(context, R.color.grey_900)
     }
 
     override fun applyLightTheme() {
-        currentTheme = ShowcaseLightTheme()
         context.setTheme(R.style.AppBaseTheme)
-        context.theme.applyStyle(R.style.ShowcaseLegacyLight, true)
-        applySystemBars()
+        LoopA.theme(context, false)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, LightTheme()) else LightTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
     }
 
     override fun applyPureBlackTheme() {
-        currentTheme = ShowcaseBlackTheme()
         context.setTheme(R.style.AppBaseThemeDark_PureBlack)
-        context.theme.applyStyle(R.style.ShowcaseLegacyBlack, true)
-        applySystemBars()
-    }
-
-    private fun applySystemBars() {
-        val activity = context as? Activity ?: return
-        val resources = org.isoron.uhabits.utils.StyledResources(context)
-        val background = resources.getColor(R.attr.routineBackground)
-        activity.window.statusBarColor = background
-        activity.window.navigationBarColor = background
-        androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-            val light = androidx.core.graphics.ColorUtils.calculateLuminance(background) > 0.5
-            isAppearanceLightStatusBars = light
-            isAppearanceLightNavigationBars = light
-        }
+        LoopA.theme(context, true, true)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, PureBlackTheme()) else PureBlackTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
+        (context as Activity).window.navigationBarColor =
+            ContextCompat.getColor(context, R.color.black)
     }
 
     fun applyDialog() {
-        context.setTheme(if (isNightMode) R.style.BaseDialogDark else R.style.BaseDialog)
-        context.theme.applyStyle(if (isNightMode) R.style.ShowcaseLegacyDark else R.style.ShowcaseLegacyLight, true)
-        applySystemBars()
+        context.setTheme(R.style.LoopAWidgetSheet)
+        LoopA.theme(context, isNightMode)
     }
 }

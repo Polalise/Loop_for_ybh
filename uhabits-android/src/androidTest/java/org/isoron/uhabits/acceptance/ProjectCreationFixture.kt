@@ -24,7 +24,7 @@ import java.io.File
 /** Construct only after the real home bootstrap and project sheet have settled. */
 internal class ProjectCreationFixture(private val context: HabitsApplication, label: String) {
     init {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(!PcSync.get(context).isConfigured)
     }
 

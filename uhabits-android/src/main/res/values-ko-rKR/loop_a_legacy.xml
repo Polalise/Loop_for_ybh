@@ -1,0 +1,20 @@
+<resources>
+    <string name="loop_a_target_condition">목표 달성 조건</string>
+    <string name="loop_a_aggregation_period">집계 주기</string>
+    <string name="loop_a_score_period">습관 점수 집계 주기 선택</string>
+    <string name="loop_a_completion_period">완료 기록 집계 주기 선택</string>
+    <string name="loop_a_record_add">루틴 추가</string>
+    <string name="loop_a_record_all">전체</string>
+    <string name="loop_a_record_exercise">운동</string>
+    <string name="loop_a_record_nutrition">식단</string>
+    <string name="loop_a_record_life">생활</string>
+    <string name="loop_a_record_project">프로젝트</string>
+    <string name="loop_a_record_category_empty">이 분류에는 표시할 루틴이 없어요.</string>
+    <string name="loop_a_record_category_filter">%1$s 기록 분류</string>
+    <string name="loop_a_record_manage_selected">선택한 루틴 관리</string>
+    <string name="loop_a_record_empty_title">등록한 루틴이 없어요</string>
+    <string name="loop_a_record_filtered_empty_title">표시할 루틴이 없어요</string>
+    <string name="loop_a_record_empty_help">루틴을 추가하면 날짜별 기록을 한곳에서 볼 수 있어요.</string>
+    <string name="loop_a_record_filtered_empty_help">필터를 바꾸거나 새 루틴을 추가해 보세요.</string>
+    <string name="loop_a_record_completed_help">필터를 바꾸면 완료한 기록도 볼 수 있어요.</string>
+</resources>

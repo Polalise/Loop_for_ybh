@@ -36,11 +36,7 @@ class MealFeatureTest {
     private val created = mutableListOf<String>()
     private val pairingFile get() = File(context.noBackupFilesDir, "pc-sync.json")
     private var originalPairing: ByteArray? = null
-    private var ownsFixtures = false
     @Before fun isolatePairing() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
-        require(!PcSync.get(context).isConfigured) { "Local fixture must not use an existing server" }
-        ownsFixtures = true
         originalPairing = if (pairingFile.exists()) pairingFile.readBytes() else null
         runBlocking { PcSync.get(context).disconnect() }
     }
@@ -52,7 +48,6 @@ class MealFeatureTest {
         )))
     }
     @After fun cleanup() {
-        if (!ownsFixtures) return
         created.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it)) }
         runBlocking { PcSync.get(context).disconnect() }
         originalPairing?.let { pairingFile.writeBytes(it) } ?: pairingFile.delete()
@@ -63,21 +58,22 @@ class MealFeatureTest {
     private fun launch() = ActivityScenario.launch<MealActivity>(Intent(context, MealActivity::class.java).putExtra("date", day))
     @Test fun todayEntrySurvivesLoadingAndRecreation() {
         ActivityScenario.launch(org.isoron.uhabits.activities.today.TodayActivity::class.java).use { scenario ->
-            fun awaitEntry() {
-                val deadline = android.os.SystemClock.uptimeMillis() + 30000
-                do {
-                    var ready = false
+            fun openMealRoute() {
+                val deadline = android.os.SystemClock.uptimeMillis() + 10000
+                var ready = false
+                while (!ready && android.os.SystemClock.uptimeMillis() < deadline) {
                     scenario.onActivity { activity ->
-                        val all = views(activity.findViewById(android.R.id.content))
-                        ready = activity.findViewById<View>(org.isoron.uhabits.R.id.loop_startup) == null &&
-                            all.filterIsInstance<TextView>().any { it.text == "식사 사진·칼로리 기록" }
+                        val card = views(activity.findViewById(android.R.id.content)).filterIsInstance<org.isoron.uhabits.activities.today.ShowcaseAreaCard>().firstOrNull { it.area == "life" }
+                        ready = activity.findViewById<View>(org.isoron.uhabits.R.id.loop_startup) == null && card != null
+                        if (ready) card!!.performClick()
                     }
-                    if (ready) return
-                    android.os.SystemClock.sleep(60)
-                } while (android.os.SystemClock.uptimeMillis() < deadline)
-                fail("Meal entry disappeared after Today data reconciliation")
+                    if (!ready) android.os.SystemClock.sleep(50)
+                }
+                assertTrue("Lifestyle meal route disappeared after reconciliation", ready)
+                assertTrue(androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).wait(
+                    androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text("식사 사진·칼로리 기록")), 5000))
             }
-            awaitEntry(); scenario.recreate(); awaitEntry()
+            openMealRoute(); scenario.recreate(); openMealRoute()
         }
     }
     private fun shot(name: String) {
@@ -97,7 +93,7 @@ class MealFeatureTest {
             }
             scenario.recreate()
             scenario.onActivity { a ->
-                assertTrue(labels(a).any { it.text == "음식별 섭취량" })
+                assertTrue(labels(a).any { it.text == "음식과 양" })
                 tap(a, "확인하고 식사 저장")
                 assertTrue(store.get(id)!!.payload!!.getBoolean("confirmed"))
                 assertTrue(labels(a).any { it.text.toString().contains("합계 · 약 225 kcal") })

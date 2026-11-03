@@ -24,19 +24,23 @@ internal object SyncConflictSheet {
         val ui = InteractionUi(activity)
         val panel = ui.column().apply { setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(12)) }
         val dialog = ui.sheet(activity, panel)
-        panel.addView(ui.text("변경 내용 확인", 26f, true).apply { ViewCompat.setAccessibilityHeading(this, true) })
+        panel.addView(LinearLayout(ui.context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ui.text("변경 내용 확인", 22f, true).apply { ViewCompat.setAccessibilityHeading(this, true) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ui.close("닫기") { dialog.cancel() })
+        })
         panel.addView(ui.text(if (conflict.labels.size == 1) conflict.labels.first() else "서로 다른 기록 ${conflict.labels.size}개", 14f, muted = true).apply {
             setPadding(0, ui.dp(6), 0, ui.dp(12))
         })
         val body = ui.column()
-        body.addView(ui.text("앱과 PC에서 수정한 기록이 달라요.", 16f).apply { setPadding(0, 0, 0, ui.dp(8)) })
+        body.addView(ui.text("앱과 PC에서 수정한 기록이 달라요.", 14f, muted = true).apply { setPadding(0, 0, 0, ui.dp(8)) })
         val choices = mutableMapOf<ConflictChoice, Pair<LinearLayout, RadioButton>>()
         var selected: ConflictChoice? = null
         val apply = ui.button("선택한 기록 적용", true) { }.apply { isEnabled = false }
         for ((choice, title) in listOf(ConflictChoice.APP to "앱 기록", ConflictChoice.PC to "PC 기록")) {
             val option = ui.column().apply {
-                setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8))
-                setBackgroundResource(R.drawable.bg_li_version_option)
+                setPadding(0, ui.dp(12), 0, ui.dp(12))
+                org.isoron.uhabits.activities.common.views.LoopA.rules(this, ui.color(R.attr.loopInteractionOutline), bottom = true)
                 isFocusable = true; isClickable = true
                 contentDescription = "$title 선택"
             }
@@ -49,15 +53,12 @@ internal object SyncConflictSheet {
             }
             heading.addView(radio, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
             heading.addView(ui.column().apply {
-                addView(ui.text(title, 18f, true))
+                addView(ui.text(title, 15f, true))
                 addView(ui.text("수정 시각 정보 없음", 12f, muted = true).apply { setPadding(0, ui.dp(4), 0, 0) })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             option.addView(heading)
             val values = ui.column().apply {
-                setPadding(ui.dp(12), ui.dp(4), ui.dp(12), ui.dp(8))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(ui.color(R.attr.loopInteractionSurface)); cornerRadius = ui.dp(12).toFloat()
-                }
+                setPadding(0, ui.dp(4), 0, ui.dp(8))
             }
             option.addView(values, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
             if (conflict.items.isEmpty()) values.addView(ui.text("비교 내용을 불러오지 못했습니다. 나중에 다시 동기화해 주세요.", 14f))
@@ -65,17 +66,8 @@ internal object SyncConflictSheet {
                 if (conflict.items.size > 1) values.addView(ui.text(item.label, 14f, true).apply { setPadding(0, ui.dp(12), 0, ui.dp(6)) })
                 fields(item, choice).forEach { (label, value) ->
                     val line = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(4), 0, 0) }
-                    line.addView(ui.text(label, 14f, muted = true), LinearLayout.LayoutParams(ui.dp(44), -2))
-                    if (label == "상태" && value in listOf("완료", "미완료")) {
-                        val done = value == "완료"
-                        line.addView(ui.text(value, 14f, true).apply {
-                            setTextColor(android.graphics.Color.parseColor(if (ui.dark) { if (done) "#78DCC8" else "#FFB38D" } else { if (done) "#087C69" else "#A64720" }))
-                            setPadding(ui.dp(12), ui.dp(4), ui.dp(12), ui.dp(4))
-                            background = android.graphics.drawable.GradientDrawable().apply {
-                                setColor(android.graphics.Color.parseColor(if (ui.dark) { if (done) "#1B3337" else "#352B2B" } else { if (done) "#EAF7F4" else "#FFF1E9" })); cornerRadius = ui.dp(16).toFloat()
-                            }
-                        })
-                    } else line.addView(ui.text(value, 15f), LinearLayout.LayoutParams(0, -2, 1f))
+                    line.addView(ui.text(label, 13f, muted = true), LinearLayout.LayoutParams(ui.dp(60), -2))
+                    line.addView(ui.text(value, 15f), LinearLayout.LayoutParams(0, -2, 1f))
                     values.addView(line)
                 }
             }
@@ -98,18 +90,28 @@ internal object SyncConflictSheet {
         }
         panel.addView(ScrollView(ui.context).apply { addView(body) }, LinearLayout.LayoutParams(-1, -2, 1f))
         val info = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(4), 0, ui.dp(8)) }
-        info.addView(ImageView(ui.context).apply {
-            setImageResource(R.drawable.badge_li_info); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)).apply { marginEnd = ui.dp(8) })
         info.addView(ui.text("다른 변경 사항은 함께 합쳐집니다.", 13f, muted = true), LinearLayout.LayoutParams(0, -2, 1f))
         panel.addView(info)
-        apply.minHeight = ui.dp(48); apply.minimumHeight = ui.dp(48)
+        apply.minHeight = ui.dp(50); apply.minimumHeight = ui.dp(50)
         apply.setOnClickListener { selected?.let { dialog.dismiss(); onChoice(it) } }
-        panel.addView(apply, LinearLayout.LayoutParams(-1, -2))
-        panel.addView(ui.button("나중에 결정") { dialog.cancel() }.apply {
-            minHeight = ui.dp(48); minimumHeight = ui.dp(48)
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        val later = ui.button("나중에 결정") { dialog.cancel() }.apply {
+            minHeight = ui.dp(50); minimumHeight = ui.dp(50)
+            background = org.isoron.uhabits.activities.common.views.LoopA.shape(context, ui.color(R.attr.routineCompleted), 12)
             setTextColor(ui.color(R.attr.loopInteractionPrimary))
+        }
+        val bars = ViewCompat.getRootWindowInsets(activity.window.decorView)?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        val width = activity.resources.displayMetrics.widthPixels - (bars?.left ?: 0) - (bars?.right ?: 0) - ui.dp(48)
+        val gap = ui.dp(10)
+        val equal = (width - gap) / 2
+        val stacked = listOf(later, apply).any { it.paint.measureText(it.text.toString()) + ui.dp(24) > equal }
+        panel.addView(LinearLayout(ui.context).apply {
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            listOf(later, apply).forEachIndexed { index, button ->
+                button.setPadding(ui.dp(12), 0, ui.dp(12), 0)
+                addView(button, LinearLayout.LayoutParams(if (stacked) -1 else 0, ui.dp(50), if (stacked) 0f else 1f).apply {
+                    if (index > 0) { if (stacked) topMargin = gap else marginStart = gap }
+                })
+            }
         }, LinearLayout.LayoutParams(-1, -2))
         dialog.show()
     }

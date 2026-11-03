@@ -93,6 +93,22 @@ class HabitMatcherTest : BaseUnitTest() {
         assertMatches(habits, "swimming", emptyList())
     }
 
+    @Test
+    fun uuidConstraintComposesWithExistingArchiveAndSearchRules() {
+        val included = buildHabit("Exercise Walk")
+        val other = buildHabit("Life Walk")
+        val archived = buildHabit("Archived Walk").apply { isArchived = true }
+        val all = listOf(included, other, archived)
+        val allowed = setOf(included.uuid!!, archived.uuid!!)
+        val matcher = HabitMatcher(searchQuery = "Walk", allowedUUIDs = allowed)
+        assertEquals(listOf(included), all.filter(matcher::matches))
+        assertEquals(listOf(included, archived), all.filter(matcher.copy(isArchivedAllowed = true)::matches))
+        assertEquals(emptyList(), all.filter(matcher.copy(searchQuery = "Life")::matches))
+        assertEquals(emptyList(), all.filter(matcher.copy(allowedUUIDs = emptySet())::matches))
+        assertEquals(listOf(included, other), all.filter(matcher.copy(allowedUUIDs = null)::matches))
+        assertEquals(listOf(included, other), all.filter(HabitMatcher()::matches))
+    }
+
     private fun assertMatches(habits: List<Habit>, query: String, expected: List<Habit>) {
         val matcher = HabitMatcher(searchQuery = query)
         val actual = habits.filter(matcher::matches)

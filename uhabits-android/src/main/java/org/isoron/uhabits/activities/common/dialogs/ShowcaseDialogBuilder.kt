@@ -95,7 +95,6 @@ object ShowcasePopups {
         } else {
             // Platform picker buttons otherwise keep the framework's white background tint.
             button.backgroundTintList = ColorStateList.valueOf(fill)
-            (button as? androidx.appcompat.widget.AppCompatButton)?.supportBackgroundTintList = ColorStateList.valueOf(fill)
             button.background = GradientDrawable().apply { setColor(fill); cornerRadius = dp(context, 12).toFloat() }
             button.layoutParams = button.layoutParams.apply { height = dp(context, 52) }
         }

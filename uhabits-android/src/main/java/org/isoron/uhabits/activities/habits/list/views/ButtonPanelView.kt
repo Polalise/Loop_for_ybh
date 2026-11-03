@@ -82,8 +82,8 @@ abstract class ButtonPanelView<T : View>(
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val buttonWidth = dim(R.dimen.checkmarkWidth)
-        val buttonHeight = dim(R.dimen.checkmarkHeight)
+        val buttonWidth = org.isoron.uhabits.activities.common.views.LoopA.cellWidth(context)
+        val buttonHeight = org.isoron.uhabits.activities.common.views.LoopA.recordRowHeight(context).toFloat()
         val width = (buttonWidth * buttonCount)
         super.onMeasure(
             width.toMeasureSpec(EXACTLY),

@@ -180,23 +180,21 @@ fun View.setupToolbar(
     theme: Theme,
     displayHomeAsUpEnabled: Boolean = true
 ) {
-    // Habit colors remain in swatches/charts; shared route chrome belongs to the product palette.
-    toolbar.elevation = 0f
+    toolbar.elevation = InterfaceUtils.dpToPixels(context, 2f)
     val res = StyledResources(context)
     toolbar.title = title
-    val background = res.getColor(R.attr.routineBackground)
-    val ink = res.getColor(R.attr.routineText)
-    toolbar.background = ColorDrawable(background)
-    toolbar.setTitleTextColor(ink)
-    toolbar.setSubtitleTextColor(res.getColor(R.attr.routineMuted))
-    toolbar.overflowIcon?.mutate()?.setTint(ink)
+    val toolbarColor = if (!res.getBoolean(R.attr.useHabitColorAsPrimary)) {
+        StyledResources(context).getColor(R.attr.colorPrimary)
+    } else {
+        theme.color(color).toInt()
+    }
+    toolbar.background = ColorDrawable(toolbarColor)
     toolbar.applyToolbarInsets()
     val activity = context as AppCompatActivity
-    activity.window.statusBarColor = background
+    activity.window.statusBarColor = toolbarColor
     activity.setSupportActionBar(toolbar)
     activity.supportActionBar?.setDisplayHomeAsUpEnabled(displayHomeAsUpEnabled)
-    toolbar.navigationIcon?.mutate()?.setTint(ink)
-
+    if (context is org.isoron.uhabits.activities.common.views.LoopAScreen) org.isoron.uhabits.activities.common.views.LoopA.toolbar(toolbar)
 }
 
 fun View.currentTheme(): Theme {

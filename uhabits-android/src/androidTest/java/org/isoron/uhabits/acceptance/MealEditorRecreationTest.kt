@@ -40,7 +40,7 @@ class MealEditorRecreationTest {
     private var owned = false
 
     @Before fun isolate() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(!PcSync.get(context).isConfigured) { "Local editor regression must not use a server" }
         initialTheme = context.component.preferences.theme
         owned = true

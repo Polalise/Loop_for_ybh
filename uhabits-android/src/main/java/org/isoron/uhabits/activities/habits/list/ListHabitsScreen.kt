@@ -269,6 +269,9 @@ class ListHabitsScreen(
         picker.dismissCurrentAndShow(activity.supportFragmentManager, "picker")
     }
 
+    private var popupData: org.isoron.uhabits.activities.common.views.RecordPopupData? = null
+    fun prepareRecordPopup(habit: Habit, date: org.isoron.platform.time.LocalDate) { popupData = org.isoron.uhabits.activities.common.views.RecordPopupData(habit, date) }
+
     override fun showNumberPopup(
         value: Double,
         notes: String,
@@ -279,6 +282,7 @@ class ListHabitsScreen(
         dialog.arguments = Bundle().apply {
             putDouble("value", value)
             putString("notes", notes)
+            popupData?.put(this, context)
         }
         dialog.setRecordTarget(callback.target)
         dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
@@ -297,9 +301,9 @@ class ListHabitsScreen(
         dialog.arguments = Bundle().apply {
             putInt("color", theme.color(color).toInt())
             putInt("value", selectedValue)
+            callback.target?.let { putString("habit_uuid", it.habitUuid); putInt("recordDay", it.date.daysSince2000) }
             putString("notes", notes)
-            callback.target?.let { putString("habit_uuid", it.habitUuid); putString("record_date", "${it.date.year}-${it.date.month}-${it.date.day}") }
-
+            popupData?.put(this, context)
         }
         dialog.onToggle = { v, n -> callback.onNotesSaved(v, n) }
         dialog.dismissCurrentAndShow(fm, "checkmarkDialog")

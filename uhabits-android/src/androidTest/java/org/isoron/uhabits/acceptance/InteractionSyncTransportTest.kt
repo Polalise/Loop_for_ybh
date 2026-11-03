@@ -21,13 +21,12 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-/** Requires only tools/interaction_sync_fixture.py and adb reverse tcp:18766. */
+/** Requires only work/interaction_sync_fixture.py and adb reverse tcp:18766. */
 class InteractionSyncTransportTest {
     @Test fun pairedTlsConflictPcChoiceAppliesComparedRecord() {
         require(android.os.Build.FINGERPRINT.contains("generic"))
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
-        require(context.packageName == "org.isoron.uhabits.quality")
         val app = context.component
         val sync = PcSync.get(context)
         val device = UiDevice.getInstance(instrumentation)
@@ -59,9 +58,6 @@ class InteractionSyncTransportTest {
                 assertEquals("운동 시간을 저녁으로 변경", h.originalEntries.get(getToday()).notes)
                 assertTrue(device.wait(Until.gone(By.text("변경 내용 확인")), 5000))
             }
-        } finally {
-            runBlocking(Dispatchers.IO) { sync.disconnect() }
-            app.habitList.remove(h)
-        }
+        } finally { runBlocking(Dispatchers.IO) { sync.disconnect() } }
     }
 }

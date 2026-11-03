@@ -24,7 +24,6 @@ import android.view.Gravity.CENTER
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.isoron.uhabits.R
@@ -37,17 +36,12 @@ import org.isoron.uhabits.utils.str
 class EmptyListView(context: Context) : LinearLayout(context) {
     var textTextView: TextView
     var iconTextView: TextView
-    private val illustration = ImageView(context)
 
     init {
         orientation = VERTICAL
         gravity = CENTER
         visibility = View.GONE
 
-        setPadding(dp(24f).toInt(), dp(16f).toInt(), dp(24f).toInt(), dp(16f).toInt())
-        illustration.setImageResource(R.drawable.ill_showcase_routines_empty)
-        illustration.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        addView(illustration, dp(144f).toInt(), dp(144f).toInt())
         iconTextView = TextView(context).apply {
             text = str(R.string.fa_star_half_o)
             typeface = getFontAwesome()
@@ -65,7 +59,6 @@ class EmptyListView(context: Context) : LinearLayout(context) {
         textTextView = TextView(context).apply {
             text = str(R.string.no_habits_found)
             gravity = CENTER
-            textSize = 16f
             setPadding(0, dp(20.0f).toInt(), 0, 0)
             setTextColor(sres.getColor(R.attr.contrast60))
         }
@@ -78,16 +71,12 @@ class EmptyListView(context: Context) : LinearLayout(context) {
 
     fun showDone() {
         visibility = VISIBLE
-        illustration.visibility = GONE
-        iconTextView.visibility = VISIBLE
         iconTextView.text = str(R.string.fa_umbrella_beach)
         textTextView.text = str(R.string.no_habits_left_to_do)
     }
 
     fun showEmpty() {
         visibility = VISIBLE
-        illustration.visibility = VISIBLE
-        iconTextView.visibility = GONE
         iconTextView.text = str(R.string.fa_star_half_o)
         textTextView.text = str(R.string.no_habits_found)
     }

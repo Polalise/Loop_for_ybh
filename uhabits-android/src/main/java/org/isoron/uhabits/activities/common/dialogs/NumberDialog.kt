@@ -77,19 +77,13 @@ class NumberDialog : AppCompatDialogFragment() {
         valueFormat = DecimalFormat("0.###", DecimalFormatSymbols.getInstance(valueLocale)).apply {
             isGroupingUsed = false
         }
-        view = CheckmarkPopupBinding.inflate(LayoutInflater.from(context))
-        arrayOf(view.yesBtn).forEach {
-            it.setTextColor(requireArguments().getInt("color"))
-        }
-        arrayOf(view.noBtn, view.unknownBtnNumber).forEach {
-            it.setTextColor(view.root.sres.getColor(R.attr.contrast60))
-        }
-        arrayOf(view.yesBtn, view.noBtn, view.unknownBtnNumber).forEach {
-            it.typeface = InterfaceUtils.getFontAwesome(requireContext())
-        }
+        view = CheckmarkPopupBinding.inflate(LayoutInflater.from(android.view.ContextThemeWrapper(requireContext(), org.isoron.uhabits.activities.common.views.LoopAPopup.theme(requireContext()))))
         if (!prefs.isSkipEnabled) view.skipBtnNumber.visibility = View.GONE
         if (!prefs.areQuestionMarksEnabled) view.unknownBtnNumber.visibility = View.GONE
         view.numberButtons.visibility = View.VISIBLE
+        view.numberStatus.visibility = View.VISIBLE
+        val unit = args.getString("recordUnit") ?: args.getString("unit").orEmpty()
+        view.valueLabel.text = (args.getString("recordName") ?: args.getString("habitName") ?: getString(R.string.loop_a_popup_record_value)) + if (unit.isBlank()) "" else " ($unit)"
         // Keep notes readable when a multiline validation message expands this dialog.
         view.notes.layoutParams = view.notes.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
         view.notes.minimumHeight = (80 * resources.displayMetrics.density).roundToInt()
@@ -136,9 +130,6 @@ class NumberDialog : AppCompatDialogFragment() {
             }
             return@setOnKeyListener false
         }
-        view.saveBtn.setOnClickListener {
-            save()
-        }
         view.skipBtnNumber.setOnClickListener {
             commitValue(Entry.SKIP.toDouble() / 1000)
         }
@@ -160,11 +151,13 @@ class NumberDialog : AppCompatDialogFragment() {
             view.value.setSelection(it.getInt("valueSelection", view.value.length()).coerceIn(0, view.value.length()))
             view.notes.setSelection(it.getInt("notesSelection", view.notes.length()).coerceIn(0, view.notes.length()))
         }
-        if (usesInputSheet()) return interactionDialog()
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(view.root)
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
+        val dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireContext())
+            .setTitle(args.getString("recordTitle") ?: args.getString("recordName") ?: getString(R.string.loop_a_popup_record_title))
+            .setMessage(args.getString("habitName"))
+            .setView(ScrollView(requireContext()).apply { addView(view.root) })
+            .setNegativeButton(R.string.loop_a_popup_close, null).setPositiveButton(R.string.save, null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).apply { id = R.id.saveBtn; setOnClickListener { save() } }
         }
         return dialog
     }
@@ -214,51 +207,12 @@ class NumberDialog : AppCompatDialogFragment() {
             requireContext().contentResolver,
             Settings.Secure.DEFAULT_INPUT_METHOD
         )
-        if (currKeyboard.contains("swiftkey") || currKeyboard.contains("samsung")) {
+        if (currKeyboard.orEmpty().contains("swiftkey") || currKeyboard.orEmpty().contains("samsung")) {
             view.value.inputType = EditorInfo.TYPE_CLASS_TEXT
         }
     }
 
     private fun usesInputSheet() = requireArguments().getBoolean("interactionStyle") || requireArguments().getBoolean("unifiedInputStyle")
-
-    /** Every record entry point shares #015; parser, target and restoration stay unchanged. */
-    private fun interactionDialog(): Dialog {
-        val name = requireArguments().getString("recordName").orEmpty().ifBlank { "수치" }
-        val unit = requireArguments().getString("recordUnit").orEmpty()
-        val date = LocalDate(requireArguments().getInt("recordDay"))
-        val dateText = java.text.SimpleDateFormat(if (date.year == getToday().year) "M월 d일 EEEE" else "yyyy년 M월 d일 EEEE", Locale.KOREAN).apply {
-            timeZone = java.util.TimeZone.getTimeZone("UTC")
-        }.format(java.util.Date(date.unixTime))
-        val sheet = ValueInputDialog(requireActivity() as androidx.appcompat.app.AppCompatActivity,
-            if (name.endsWith("기록") || name.length > 8) name else "$name 기록",
-            if (name.length > 8) dateText else "$dateText · $name")
-        view.value.contentDescription = "$name, 값, $unit"
-        sheet.input(name, view.value, unit, large = true)
-        (view.numberError.parent as? ViewGroup)?.removeView(view.numberError)
-        view.numberError.apply { maxWidth = Int.MAX_VALUE; setTextColor(sheet.ui.color(R.attr.loopInteractionError)) }
-        sheet.body.addView(view.numberError, LinearLayout.LayoutParams(-1, -2))
-        view.notes.apply { maxLines = 3; contentDescription = "수치 기록 메모"; hint = "짧은 메모를 남겨 보세요" }
-        sheet.input("메모 · 선택", view.notes, optional = true)
-        sheet.onExplicitCancel = { explicitlyCancelled = true }
-        if (!requireArguments().getBoolean("interactionStyle")) {
-            // Calendar/list/widget users retain their existing skip/unknown commands.
-            val states = LinearLayout(sheet.ui.context)
-            if (view.skipBtnNumber.visibility == View.VISIBLE) states.addView(sheet.ui.button(getString(R.string.skip_day)) {
-                view.skipBtnNumber.performClick()
-            }.apply { id = R.id.skipBtnNumber }, LinearLayout.LayoutParams(0, -2, 1f))
-            if (view.unknownBtnNumber.visibility == View.VISIBLE) states.addView(sheet.ui.button("미기록") {
-                view.unknownBtnNumber.performClick()
-            }.apply { id = R.id.unknownBtnNumber }, LinearLayout.LayoutParams(0, -2, 1f))
-            if (states.childCount > 0) {
-                if (states.childCount == 2) (states.getChildAt(0).layoutParams as LinearLayout.LayoutParams).marginEnd = sheet.ui.dp(8)
-                sheet.alternateActions.visibility = View.VISIBLE
-                sheet.alternateActions.addView(states, LinearLayout.LayoutParams(-1, -2))
-            }
-        }
-        sheet.positive.id = R.id.saveBtn
-        sheet.positive.setOnClickListener { save() }
-        return sheet
-    }
 
     fun save() {
         val text = view.value.text.toString()

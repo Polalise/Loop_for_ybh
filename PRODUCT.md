@@ -7,7 +7,8 @@ android
 ## Capabilities and constraints
 Kotlin Android Views / Material Components를 유지한다. 기존 기록 상태, 반복 빈도, 수치형 습관, 점수, 메모, 알림, DB 백업·복원, PC 양방향 동기화를 보존한다. DB 스키마를 디자인 목적으로 변경하지 않는다.
 ## Brand commitments
-사용자 지정: 메인 화면·운동 상세·생활 관리·프로젝트·리포트·식사 등록은 `outputs/visual-concepts-gpt-20261025/00-loop-ui-showcase.png`와 `design/assets/showcase-v1` 에셋을 기준으로 한다. 밝은 배경·파란 공통 강조·주황 운동·민트 생활·보라 프로젝트를 사용한다. 바로 체크와 작은 누적 격자, 친근한 한국어를 유지한다. 전체 기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase의 공통 파랑/네이비와 밝음·어두움 체계로 통일한다. 설정·PC 연결·자동화·위젯 루틴 선택도 승인된 `design/backlog-ui-v1` 시안의 Showcase 구성으로 통일한다. 기존 Preference 키와 결과 반환, 자동화 동작·대상 제한, 위젯 선택 취소 의미를 유지한다. 브랜드 자산 복제 없음.
+사용자 승인 A안(`outputs/design-review-A-full-20261102/BRIEF.md`)을 홈·상세·생활·프로젝트·리포트·식사뿐 아니라 기록·루틴 편집·설정·정보·PC 연결·자동화와 앱 소유 팝업/선택/입력 상태 전체의 시각 기준으로 사용한다. 밝고 차가운 배경·파란 공통 강조·주황 운동·민트 생활/식사·보라 프로젝트, 기존 연속 루프 로고·영역 입체 아이콘·풍경, 바로 체크·작은 누적 기록·친근한 한국어를 유지한다. 이전 Sage Calm / Dark Mint 및 일부 Showcase 화면만의 적용 경계는 대체한다. 현재 토큰과 네이티브 보완은 DESIGN.md와 docs/design-a-implementation/NATIVE_PRESENTATION_NOTES.md를 따른다. Android 소유 시스템 화면·바·키보드는 실제 OS를 유지한다. 기존 기록·기능·계산·DB·PC 동기화·식사 계약과 브랜드 자산 복제 금지는 유지한다.
+
 ## Accessibility
 48dp 터치 영역, sp 글자 확대, 모양과 문구로 상태 전달, 모션 감소 준수. 에뮬레이터 우선 검증.
 

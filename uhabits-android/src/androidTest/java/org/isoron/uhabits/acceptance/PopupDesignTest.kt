@@ -38,7 +38,7 @@ class PopupDesignTest {
     private val owned = mutableListOf<String>()
     private val dir get() = File(context.getExternalFilesDir(null), "popup-design").apply { mkdirs() }
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(android.os.Build.FINGERPRINT.contains("generic"))
         runBlocking { PcSync.get(context).disconnect() }
         app.habitList.removeAll()

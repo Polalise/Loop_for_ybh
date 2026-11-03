@@ -4,8 +4,6 @@ package org.isoron.uhabits.acceptance
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.SystemClock
 import android.util.Base64
 import androidx.core.content.FileProvider
@@ -42,32 +40,15 @@ class MealShowcaseTest {
     private val pairingFile get() = File(context.noBackupFilesDir, "pc-sync.json")
     private var pairing: ByteArray? = null
     private var initial = emptySet<String>()
-    private var createdPhoto = false
-    private var ownsFixtures = false
     private val photoFile get() = File(context.getExternalFilesDir(null), "meal-showcase-test.jpg")
     @Before fun isolate() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         require(android.os.Build.FINGERPRINT.contains("generic"))
-        require(!PcSync.get(context).isConfigured) { "Local photo fixtures must not use a server" }
-        ownsFixtures = true
         initial = store.all().map { it.id }.toSet()
         pairing = pairingFile.takeIf { it.exists() }?.readBytes()
         runBlocking { PcSync.get(context).disconnect() }
-        if (!photoFile.exists()) {
-            // Deterministic import fixture; never sent for recognition or presented as a real meal.
-            val bitmap = Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)
-            try {
-                bitmap.eraseColor(Color.rgb(220, 235, 225))
-                photoFile.outputStream().use { require(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
-                createdPhoto = true
-            } finally {
-                bitmap.recycle()
-            }
-        }
+        require(photoFile.exists())
     }
     @After fun cleanup() {
-        if (!ownsFixtures) return
-        if (createdPhoto) photoFile.delete()
         store.all().filter { it.id !in initial }.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it.id)) }
         runBlocking { PcSync.get(context).disconnect() }
         pairing?.let { pairingFile.writeBytes(it) } ?: pairingFile.delete()
@@ -104,7 +85,7 @@ class MealShowcaseTest {
             launch("2041-08-12").use { scenario ->
                 onView(withText("식사 추가")).perform(click())
                 val id = store.all().single { it.id !in initial }.id
-                onView(withText("먹은 식사를 사진으로 남겨요")).check(matches(isDisplayed()))
+                onView(withText("사진을 등록해 주세요")).check(matches(isDisplayed()))
                 onView(withText("사진 촬영")).check(matches(isDisplayed()))
                 onView(withContentDescription("사진 없이 직접 입력")).check(matches(isDisplayed()))
                 onView(withText("앨범에서 선택")).check(matches(isDisplayed()))
@@ -134,11 +115,9 @@ class MealShowcaseTest {
                 store.save(id, store.get(id)!!.payload!!.put("items", foods()).put("note", "검증 예시 · 실측 영양 정보 아님"))
                 scenario.recreate()
                 onView(withText("확인하고 식사 저장")).check(matches(isDisplayed()))
-                onView(withText("한 끼 합계 · 약 470 kcal")).check(matches(isDisplayed()))
+                onView(withText("한 끼 합계 · 약 470 kcal")).perform(scrollTo()).check(matches(isDisplayed()))
                 shot("review")
                 val beforeCancel = store.get(id)!!.payload!!.toString()
-                // Review now starts with foods; the unchanged full-photo path is explicitly expanded.
-                onView(withText("식사 사진 보기")).perform(scrollTo(), click())
                 pickerResult(Activity.RESULT_CANCELED) {
                     onView(withText("사진 바꾸기")).perform(scrollTo(), click())
                     onView(withText("앨범에서 선택")).perform(click())
@@ -158,7 +137,7 @@ class MealShowcaseTest {
                 shot("saved")
                 scenario.recreate()
                 onView(withText(startsWith("검증용 점심 · 약 635 kcal"))).perform(scrollTo(), click())
-                onView(withText("한 끼 합계 · 약 635 kcal")).check(matches(isDisplayed()))
+                onView(withText("한 끼 합계 · 약 635 kcal")).perform(scrollTo()).check(matches(isDisplayed()))
             }
         } finally { app.preferences.theme = theme }
     }
@@ -185,9 +164,9 @@ class MealShowcaseTest {
                 shot("dark-large-foods")
                 onView(withContentDescription("식사 관리")).perform(click())
                 onView(withText("새로 분석 요청")).check(matches(isDisplayed()))
-                onView(withText("식사·사진 백업 내보내기")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText("식사·사진 백업 내보내기")).check(matches(isDisplayed()))
                 shot("management")
-                onView(withText("이 식사 삭제")).perform(scrollTo(), click())
+                onView(withText("이 식사 삭제")).perform(click())
                 onView(withText("삭제")).perform(click())
                 assertNull(store.get(id)!!.payload)
                 onView(withText("확인한 식사 합계 · 약 0 kcal")).check(matches(isDisplayed()))

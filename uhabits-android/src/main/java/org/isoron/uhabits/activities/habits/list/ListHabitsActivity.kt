@@ -28,6 +28,8 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import org.isoron.uhabits.activities.common.views.LoopARecordTable
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat.checkSelfPermission
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +37,6 @@ import kotlinx.coroutines.Dispatchers
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseExceptionHandler
 import org.isoron.uhabits.HabitsApplication
-import org.isoron.uhabits.activities.common.dialogs.NumberDialog
 import org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.TaskRunner
@@ -46,11 +47,10 @@ import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.applyRootViewInsets
-import org.isoron.uhabits.utils.currentDialogFragment
 import org.isoron.uhabits.utils.dismissCurrentDialog
 import org.isoron.uhabits.utils.restartWithFade
 
-class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
+class ListHabitsActivity : AppCompatActivity(), LoopARecordTable, org.isoron.uhabits.activities.common.views.RecordPopupHost, Preferences.Listener {
 
     var pureBlack: Boolean = false
     lateinit var appComponent: HabitsApplicationComponent
@@ -80,6 +80,8 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         menu.behavior.onPreferencesChanged()
     }
 
+    override fun prepareRecordPopup(habit: org.isoron.uhabits.core.models.Habit, date: LocalDate) { screen.prepareRecordPopup(habit, date) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -89,13 +91,13 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
             activityContext = this
         )
         component.themeSwitcher.apply()
-        theme.applyStyle(org.isoron.uhabits.R.style.RecordLibraryTheme, true)
 
         prefs = appComponent.preferences
         prefs.addListener(this)
         pureBlack = prefs.isPureBlackEnabled
         midnightTimer = appComponent.midnightTimer
         rootView = component.listHabitsRootView
+        rootView.onManageSelected = { component.listHabitsSelectionMenu.showManagementMenu() }
         screen = component.listHabitsScreen
         adapter = component.habitCardListAdapter
         taskRunner = appComponent.taskRunner
@@ -104,14 +106,15 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         component.listHabitsBehavior.onStartup()
         rootView.applyRootViewInsets()
         setContentView(rootView)
+        org.isoron.uhabits.activities.common.views.LoopA.window(this)
     }
 
     override fun onPause() {
         midnightTimer.onPause()
         screen.onDetached()
         adapter.cancelRefresh()
-        val numberDialog = currentDialogFragment.get()
-        if (!isChangingConfigurations || (numberDialog !is NumberDialog && numberDialog !is org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
+        val numberDialog = org.isoron.uhabits.utils.currentDialogFragment.get()
+        if (!isChangingConfigurations || (numberDialog !is org.isoron.uhabits.activities.common.dialogs.NumberDialog && numberDialog !is org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog) || numberDialog.activity !== this) dismissCurrentDialog()
         super.onPause()
     }
 
@@ -119,7 +122,6 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         if (::prefs.isInitialized) prefs.removeListener(this)
         super.onDestroy()
     }
-
     override fun onResume() {
         adapter.refresh()
         screen.onAttached()
@@ -166,6 +168,11 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
 
     override fun onCreateOptionsMenu(m: Menu): Boolean {
         menu.onCreate(menuInflater, m)
+        // A moves Add to its persistent footer; Filter remains available through More.
+        m.findItem(org.isoron.uhabits.R.id.actionCreateHabit)?.isVisible = false
+        m.findItem(org.isoron.uhabits.R.id.action_filter)?.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        for (index in 0 until m.size()) m.getItem(index).icon?.mutate()?.setTint(LoopA.color(this, org.isoron.uhabits.R.attr.routineText))
+        findViewById<androidx.appcompat.widget.Toolbar>(org.isoron.uhabits.R.id.toolbar)?.let { toolbar -> toolbar.post { LoopA.menu(toolbar) } }
         return true
     }
 
@@ -181,16 +188,18 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
     }
 
     private fun parseIntents() {
-        val incoming = intent ?: return
-        if (incoming.action != ACTION_EDIT || !incoming.hasExtra("habit") || !incoming.hasExtra("timestamp")) return
-        val habitId = incoming.getLongExtra("habit", -1)
-        val timestampMillis = incoming.getLongExtra("timestamp", 0)
-        // Consume only the one-shot payload. Keep the non-null launch intent and its action.
-        incoming.removeExtra("habit")
-        incoming.removeExtra("timestamp")
-        val habit = appComponent.habitList.getById(habitId) ?: return
-        val date = LocalDate.fromUnixTime(timestampMillis)
-        component.listHabitsBehavior.onEdit(habit, date, 0f, 0f)
+        if (intent == null) return
+        if (intent.action == ACTION_EDIT) {
+            val habitId = intent.extras?.getLong("habit")
+            val timestampMillis = intent.extras?.getLong("timestamp")
+            if (habitId != null && timestampMillis != null) {
+                val habit = appComponent.habitList.getById(habitId)!!
+                val date = LocalDate.fromUnixTime(timestampMillis)
+                prepareRecordPopup(habit, date)
+                component.listHabitsBehavior.onEdit(habit, date, 0f, 0f)
+            }
+        }
+        intent = null
     }
 
     override fun onNewIntent(intent: Intent?) {

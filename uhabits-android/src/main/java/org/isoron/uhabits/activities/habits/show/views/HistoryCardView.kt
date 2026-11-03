@@ -28,28 +28,46 @@ import org.isoron.uhabits.core.ui.screens.habits.show.views.HistoryCardPresenter
 import org.isoron.uhabits.core.ui.screens.habits.show.views.HistoryCardState
 import org.isoron.uhabits.core.ui.views.HistoryChart
 import org.isoron.uhabits.databinding.ShowHabitHistoryBinding
+import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.R
 import java.util.Locale
 
 class HistoryCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
 
     private var binding = ShowHabitHistoryBinding.inflate(LayoutInflater.from(context), this)
 
-    private val calendar = org.isoron.uhabits.activities.common.views.RecordCalendarView(context)
     init {
-        orientation = VERTICAL
-        binding.chart.visibility = GONE
-        addView(calendar, 1, LayoutParams(-1, -2))
-        binding.edit.text = "기록 편집"
-        binding.edit.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routinePrimary))
-        binding.edit.minimumHeight = (48 * resources.displayMetrics.density).toInt()
+        binding.edit.apply {
+            layoutParams = LinearLayout.LayoutParams(-1, LoopA.dp(context, 50))
+            minHeight = LoopA.dp(context, 50); minimumHeight = minHeight
+            minWidth = 0; minimumWidth = 0; isAllCaps = false
+            textSize = 15f; LoopA.text(this, 600)
+            gravity = android.view.Gravity.CENTER
+            setPadding(LoopA.dp(context, 14), 0, LoopA.dp(context, 14), 0)
+            backgroundTintList = null
+            background = LoopA.shape(context, LoopA.color(context, R.attr.routineCompleted), 12)
+            setTextColor(LoopA.color(context, R.attr.routinePrimary))
+            elevation = 0f; stateListAnimator = null
+        }
     }
+
     fun setState(state: HistoryCardState) {
-        binding.title.textSize=18f;binding.title.setTypeface(binding.title.typeface,android.graphics.Typeface.BOLD)
-        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
-        calendar.bind(state)
+        val androidColor = state.theme.color(state.color).toInt()
+        binding.title.setTextColor(androidColor)
+        binding.chart.view = HistoryChart(
+            today = state.today,
+            paletteColor = state.color,
+            theme = state.theme,
+            dateFormatter = JavaLocalDateFormatter(Locale.getDefault()),
+            series = state.series,
+            defaultSquare = state.defaultSquare,
+            notesIndicators = state.notesIndicators,
+            firstWeekday = state.firstWeekday
+        )
+        binding.chart.postInvalidate()
     }
+
     fun setListener(presenter: HistoryCardPresenter) {
-        calendar.listener = presenter
         binding.edit.setOnClickListener { presenter.onClickEditButton() }
     }
 }

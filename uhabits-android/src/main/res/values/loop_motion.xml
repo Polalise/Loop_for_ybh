@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="loop_motion_cleanup" />
+    <item type="id" name="loop_motion_transform" />
+    <item type="id" name="loop_motion_content_key" />
+    <item type="id" name="loop_motion_expanded" />
+    <item type="id" name="loop_motion_sheet" />
+    <item type="id" name="loop_motion_field_bound" />
+    <item type="id" name="loop_motion_insets" />
+    <item type="id" name="loop_a_type_role" />
+    <item type="id" name="loop_a_type_weight" />
+    <item type="id" name="loop_motion_indicator" />
+    <item type="id" name="loop_motion_binding" />
+    <item type="id" name="loop_motion_departure_snapshot" />
+    <style name="LoopMotionSheetWindow" parent="">
+        <item name="android:windowEnterAnimation">@anim/loop_motion_window_in</item>
+        <item name="android:windowExitAnimation">@anim/loop_motion_window_out</item>
+    </style>
+</resources>

@@ -30,7 +30,7 @@ class WorkoutConceptTest {
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val dir get() = File(context.getExternalFilesDir(null), "workout-concepts").apply { mkdirs() }
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(android.os.Build.FINGERPRINT.contains("generic"))
         runBlocking { PcSync.get(context).disconnect() }
         app.habitList.removeAll(); repo.installStarter(app.modelFactory, app.habitList)

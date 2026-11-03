@@ -1,0 +1,8 @@
+<resources>
+    <string name="loop_a_popup_date">Choose a date</string>
+    <string name="loop_a_popup_select">Select</string>
+    <string name="loop_a_popup_year">Choose a year</string>
+    <string name="loop_a_popup_choose_year">%1$s, choose a year</string>
+    <string name="loop_a_popup_next_month">Next month</string>
+    <string name="loop_a_popup_previous_month">Previous month</string>
+</resources>

@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.LoopA
 
 /**
  * User-approved continuous-loop identity: blue symbol, navy wordmark, cool white surface.
@@ -49,7 +50,7 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
         }
         group.addView(mark, LinearLayout.LayoutParams(dp(144), dp(86)))
         group.addView(label(R.string.loop_startup_name, 34f, R.color.loop_startup_text).apply {
-            typeface = Typeface.create("sans-serif-rounded", Typeface.BOLD)
+            LoopA.text(this, 700)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
         group.addView(label(R.string.loop_startup_tagline, 14f, R.color.loop_startup_muted),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
@@ -67,6 +68,7 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
             visibility = View.INVISIBLE
             accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        LoopA.text(loading)
         addView(loading, LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
     }
 
@@ -104,5 +106,6 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
         gravity = Gravity.CENTER
         setTextColor(ContextCompat.getColor(context, color))
         includeFontPadding = false
+        LoopA.text(this)
     }
 }

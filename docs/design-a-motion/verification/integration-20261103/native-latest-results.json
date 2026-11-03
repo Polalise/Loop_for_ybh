@@ -1,0 +1,234 @@
+{
+  "org.isoron.uhabits.acceptance.MealPr20RegressionTest#titleDraftSurvivesRecreationAndDismissedDraftDoesNotReturn": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.MealPr20RegressionTest#streamedPhotoBackupOver64MiBRoundTripsAndLateInvalidInputRollsBack": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.MealPr20RegressionTest#foodDraftErrorsAndSelectionSurviveActivityRecreation": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.MealPr20RegressionTest#remotePhotoChangesRotateAnalysisIdButIdenticalPhotosAndLocalChoiceDoNot": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.MealPr20RegressionTest#openingAndRenamingFoodPreservesExactNumbersAndNoOpConfirmation": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#notesOnlyDismissalPreservesOriginalAmount": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#oneThousandthSurvivesUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#repeatedCommaSeparatorPreservesAmount": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#commaLocalePreservesThirdDecimal": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#repeatedDecimalSeparatorPreservesAmount": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#twoThousandthsSurviveUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#smallValidAmountSurvivesUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#invalidNumericRangePreservesOriginalAmount": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#maximumRawAmountSurvivesUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#explicitSpecialActionsKeepTheirSentinels": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#thirdDecimalSurvivesUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#collisionWithSkipDisabledDoesNotSuggestHiddenButton": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#fourThousandthsSurviveUnchangedSave": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NumberDialogPrecisionTest#typedSkipCollisionPreservesOriginalAmount": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#rapidContentReplacementSettlesAndDetachRestoresPresentation": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#scrolledContentFadeCannotPaintOverStationaryHeaderAndFooter": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#dialogInterruptionDismissesExactlyOnceWithoutWaitingForDomainWork": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#disabledSystemMotionHasImmediateReadableStateAndRestoresSetting": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#sheetDismissCallbackDoesNotWaitForDeparturePresentation": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#clearingValidationDuringExpansionRestoresFollowingGrid": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#reversedDisclosureSettlesAtNaturalGridAndNeverScalesText": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAMotionTest#sheetChoiceUsesRealCurrentSelectionAndCallsImmediateCallbackOnce": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.ProjectDashboardTest#creationValidatesAndPersistsDailyRoutine": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.ProjectDashboardTest#projectRecordsAndDisplayModes": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.ProjectDashboardTest#focusCreationAndNativeNumericEntry": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#templateCheckStatesCategoryAndRecreation": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#themeChangeIsAppliedOnReturn": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#selectedDateDoesNotChangeTodaysRecord": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#captureEmptyLongNamesLightDarkAndLargeType": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.TodayFlowTest#numericalSkipAndPartialValuesRemainDistinct": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#genericNumericalAndFutureDetails": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#darkAndLargeTextKeepActionsVisible": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#workoutDisclosurePinnedActionsAndRecordingPreserveNotes": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#exerciseCardOpensScheduledWorkoutOrHonestSelection": {
+    "code": 0,
+    "log": "pr20-integration-followup-native3.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#pastDayMemoKeepsTodayAndReturnsToSameDetail": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#memoKeyboardLargeTypeKeepsActionsAndCancelPreservesRecord": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.RoutineDetailTest#checkedItemsAndExampleMemoShortcut": {
+    "code": 0,
+    "log": "pr20-integration-native.log"
+  },
+  "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#koreanFrequencyShowsCounts": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#invalidFrequencyKeepsEditorAndValidValueSurvivesBackground": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.AIntegrationTargetTest#homeNumericDraftValidationAndStableTargetSurviveRecreation": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.AIntegrationTargetTest#legacyNumberPopupRestoresCallbackToItsOriginalRecord": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.MealFeatureTest#todayEntrySurvivesLoadingAndRecreation": {
+    "code": 0,
+    "log": "pr20-integration-followup-native3.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#clock24HourRingsAndClearKeepTheReminderContract": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#menusPeriodsAndDeleteCancelKeepTheRoutine": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#calendarYearMonthCancelAndSaveUseTheChosenDate": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#editorColorFrequencyClockAndWeekdaySaveRealValues": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#typePickerCancelDoesNotCreateARoutine": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#widgetSearchAndAutomationReturnTheSelectedIds": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.NativeAPopupFlowTest#recordPopupsKeepExactDatePrecisionAndDismissNotesContract": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#invalidNumericTargetStaysOpenAndTargetTypeSurvivesRecreation": {
+    "code": 0,
+    "log": "pr20-integration-final-native.log"
+  },
+  "org.isoron.uhabits.acceptance.AIntegrationTargetTest#automationRestoresSelectedTargetAndNonDefaultAction": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  },
+  "org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest#frequencyOptionsFitWidthAndCustomSaveIsReachable": {
+    "code": 0,
+    "log": "pr20-integration-grid-final.log"
+  }
+}

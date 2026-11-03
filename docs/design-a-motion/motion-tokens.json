@@ -1,0 +1,105 @@
+{
+  "status": "audit_corrections_implemented_current_APK373_states_verified_frame_performance_unmet",
+  "units": {
+    "duration": "ms",
+    "distance": "dp",
+    "scale": "unitless",
+    "spring": "Android SpringForce parameters; not CSS equivalent"
+  },
+  "duration": {
+    "press": 80,
+    "release": 180,
+    "state": 180,
+    "content": 220,
+    "disclosure": 260,
+    "navigationIn": 320,
+    "navigationOut": 240,
+    "sheetSettleTarget": 380,
+    "sheetOut": 260,
+    "scrimIn": 180,
+    "scrimOut": 160,
+    "error": 180,
+    "success": 240,
+    "milestoneTarget": 600,
+    "milestoneMax": 700,
+    "checkPath": 140,
+    "peerNavigation": 260,
+    "mealSuccess": 240,
+    "projectRow": 200
+  },
+  "easing": {
+    "enter": [
+      0.16,
+      1,
+      0.3,
+      1
+    ],
+    "standard": [
+      0.2,
+      0,
+      0,
+      1
+    ],
+    "exit": [
+      0.4,
+      0,
+      1,
+      1
+    ]
+  },
+  "spring": {
+    "pressRelease": {
+      "stiffness": 900,
+      "dampingRatio": 0.9
+    },
+    "sheet": {
+      "stiffness": 500,
+      "dampingRatio": 1.0
+    },
+    "milestoneIllustration": {
+      "stiffness": 280,
+      "dampingRatio": 0.86
+    }
+  },
+  "distance": {
+    "navigation": 24,
+    "content": 8,
+    "milestoneIllustrationMax": 4
+  },
+  "scale": {
+    "largePress": 0.985,
+    "milestoneIllustrationMax": 1.025
+  },
+  "sheetDrag": {
+    "dismissFraction": 0.25,
+    "dismissVelocityDpPerSecond": 900
+  },
+  "policies": {
+    "systemAnimationsDisabled": "instant_state_no_spatial_motion",
+    "oneOwnerPerProperty": true,
+    "cancelFromCurrentValue": true,
+    "domainOperationWaitsForAnimation": false,
+    "successOnlyAfterCommit": true,
+    "milestoneOncePerDateAreaTransitionSession": true,
+    "OSOwnedSurfaces": "no_custom_animation"
+  },
+  "note": "All values are Loop proposals. Springs settle by physics, not a simultaneously forced duration. Native performance and touch/haptics unverified.",
+  "runtimeExceptions": {
+    "release": "SpringAnimation900/0.9; settles by physical threshold, not fixed180ms",
+    "sheetSettleTarget": "SpringAnimation500/1; actual measured body height",
+    "standardDialogExit": "visible app host: noninteractive last-frame Picture body260ms and independent dim160ms; real dialog callbacks immediate. External Activity without visible app host: native Window160ms fallback.",
+    "milestone": "art starts140ms after real commit, kick80ms, then SpringForce280/0.86; real optimistic count is never falsified or delayed",
+    "modernIME": "API30+ actual platform insets, runtime not yet validated",
+    "modernBack": "API34+ native owner, runtime not yet validated"
+  },
+  "verification": {
+    "currentApkSha256": "47de2c8c839a3bb2fd19a9342f815f2de86f734f9a94f310c2bf3a9bf490d04d",
+    "currentNativeAppStates": 373,
+    "OSReferences": 16,
+    "nativeMechanismTests": 8,
+    "projectDomainTests": 3,
+    "coreTests": 284,
+    "pixelIdentityCertified": false,
+    "physicalFramePerformanceCertified": false
+  }
+}

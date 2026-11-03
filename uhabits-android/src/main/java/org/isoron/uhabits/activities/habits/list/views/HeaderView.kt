@@ -57,9 +57,9 @@ class HeaderView(
         }
 
     init {
-        setScrollerBucketSize(dim(R.dimen.checkmarkWidth).toInt())
-        setBackgroundColor(sres.getColor(R.attr.routineBackground))
-        elevation = 0f
+        setScrollerBucketSize(org.isoron.uhabits.activities.common.views.LoopA.cellWidth(context).toInt())
+        setBackgroundColor(sres.getColor(R.attr.headerBackgroundColor))
+        elevation = dp(2.0f)
     }
 
     override fun atMidnight() {
@@ -90,7 +90,7 @@ class HeaderView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val height = dim(R.dimen.checkmarkHeight)
+        val height = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) dp(34f) else dim(R.dimen.checkmarkHeight)
         setMeasuredDimension(widthMeasureSpec, height.toMeasureSpec(EXACTLY))
     }
 
@@ -107,23 +107,23 @@ class HeaderView(
         private val paint = TextPaint().apply {
             color = Color.BLACK
             isAntiAlias = true
-            textSize = 12f * resources.displayMetrics.scaledDensity
+            textSize = dim(R.dimen.tinyTextSize)
             textAlign = Paint.Align.CENTER
-            typeface = Typeface.DEFAULT_BOLD
-            color = sres.getColor(R.attr.routineMuted)
+            typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context, 600)
+            color = sres.getColor(R.attr.contrast60)
         }
 
         fun draw(canvas: Canvas) {
             val today = getToday()
-            val width = dim(R.dimen.checkmarkWidth)
-            val height = dim(R.dimen.checkmarkHeight)
+            val width = org.isoron.uhabits.activities.common.views.LoopA.cellWidth(context)
+            val height = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) dp(34f) else dim(R.dimen.checkmarkHeight)
             val isReversed = prefs.isCheckmarkSequenceReversed
 
             val em = paint.measureText("m")
 
             repeat(buttonCount) { index ->
                 rect.set(0f, 0f, width, height)
-                rect.offset(canvas.width.toFloat() - dp(20.0f), 0f)
+                rect.offset(canvas.width.toFloat(), 0f)
 
                 if (isReversed) {
                     rect.offset(-(index + 1) * width, 0f)
@@ -141,6 +141,13 @@ class HeaderView(
                 }
 
                 val date = today.minus(index + dataOffset)
+                if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) {
+                    paint.typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context)
+                    paint.textSize = 11f * resources.displayMetrics.scaledDensity
+                    val text = "${date.month}/${date.day}"
+                    canvas.drawText(text, rect.centerX(), rect.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
+                    return@repeat
+                }
                 val dayOfWeek = dateFormatter.shortWeekdayName(date).uppercase()
                 val dayOfMonth = date.day.toString()
                 val y1 = rect.centerY() - 0.25 * em

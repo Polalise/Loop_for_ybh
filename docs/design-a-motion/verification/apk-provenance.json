@@ -1,0 +1,8 @@
+{
+  "apk": "Loop-A-corrected-debug.apk",
+  "sha256": "47de2c8c839a3bb2fd19a9342f815f2de86f734f9a94f310c2bf3a9bf490d04d",
+  "bytes": 39274732,
+  "definedDexClasses": 18183,
+  "forbiddenTestClassDefinitions": [],
+  "baselineSourceBackup": "work/a-motion-correction/before-source.zip"
+}

@@ -35,8 +35,7 @@ class FrequencyCardView(context: Context, attrs: AttributeSet) : LinearLayout(co
         binding.frequencyChart.setFrequency(state.frequency)
         binding.frequencyChart.setIsNumerical(state.isNumerical)
         binding.frequencyChart.setFirstWeekday(state.firstWeekday)
-        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
-        binding.title.setTypeface(binding.title.typeface,android.graphics.Typeface.BOLD)
+        binding.title.setTextColor(androidColor)
         binding.frequencyChart.setColor(androidColor)
     }
 }

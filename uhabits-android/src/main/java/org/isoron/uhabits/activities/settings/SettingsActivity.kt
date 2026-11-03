@@ -20,6 +20,8 @@ package org.isoron.uhabits.activities.settings
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import org.isoron.uhabits.activities.common.views.LoopAScreen
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
@@ -29,7 +31,7 @@ import org.isoron.uhabits.databinding.SettingsActivityBinding
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.setupToolbar
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : AppCompatActivity(), LoopAScreen {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val component = (application as HabitsApplication).component
@@ -43,10 +45,9 @@ class SettingsActivity : AppCompatActivity() {
             color = PaletteColor(11),
             theme = themeSwitcher.currentTheme
         )
-        org.isoron.uhabits.activities.common.views.ShowcaseScreen.toolbar(binding.toolbar)
-        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
-        binding.root.setBackgroundColor(org.isoron.uhabits.utils.StyledResources(this).getColor(R.attr.routineBackground))
         binding.root.applyRootViewInsets()
+        LoopA.surface(binding.root)
         setContentView(binding.root)
+        LoopA.window(this)
     }
 }

@@ -1,0 +1,817 @@
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.MealPr20RegressionTest:
+INSTRUMENTATION_STATUS: test=titleDraftSurvivesRecreationAndDismissedDraftDoesNotReturn
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=titleDraftSurvivesRecreationAndDismissedDraftDoesNotReturn
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=streamedPhotoBackupOver64MiBRoundTripsAndLateInvalidInputRollsBack
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=streamedPhotoBackupOver64MiBRoundTripsAndLateInvalidInputRollsBack
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=foodDraftErrorsAndSelectionSurviveActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=foodDraftErrorsAndSelectionSurviveActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=remotePhotoChangesRotateAnalysisIdButIdenticalPhotosAndLocalChoiceDoNot
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=remotePhotoChangesRotateAnalysisIdButIdenticalPhotosAndLocalChoiceDoNot
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openingAndRenamingFoodPreservesExactNumbersAndNoOpConfirmation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.MealPr20RegressionTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openingAndRenamingFoodPreservesExactNumbersAndNoOpConfirmation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.NumberDialogPrecisionTest:
+INSTRUMENTATION_STATUS: test=notesOnlyDismissalPreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in notesOnlyDismissalPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=notesOnlyDismissalPreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=oneThousandthSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in oneThousandthSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=oneThousandthSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=repeatedCommaSeparatorPreservesAmount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=repeatedCommaSeparatorPreservesAmount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=commaLocalePreservesThirdDecimal
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in commaLocalePreservesThirdDecimal(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=commaLocalePreservesThirdDecimal
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=repeatedDecimalSeparatorPreservesAmount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=repeatedDecimalSeparatorPreservesAmount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=twoThousandthsSurviveUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in twoThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=twoThousandthsSurviveUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=smallValidAmountSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in smallValidAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=smallValidAmountSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidNumericRangePreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in invalidNumericRangePreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=invalidNumericRangePreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=maximumRawAmountSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in maximumRawAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=maximumRawAmountSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=explicitSpecialActionsKeepTheirSentinels
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in explicitSpecialActionsKeepTheirSentinels(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=explicitSpecialActionsKeepTheirSentinels
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=thirdDecimalSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=thirdDecimalSurvivesUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=collisionWithSkipDisabledDoesNotSuggestHiddenButton
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in collisionWithSkipDisabledDoesNotSuggestHiddenButton(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=collisionWithSkipDisabledDoesNotSuggestHiddenButton
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=fourThousandthsSurviveUnchangedSave
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in fourThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=fourThousandthsSurviveUnchangedSave
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=typedSkipCollisionPreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NumberDialogPrecisionTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in typedSkipCollisionPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=typedSkipCollisionPreservesOriginalAmount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.NativeAMotionTest:
+INSTRUMENTATION_STATUS: test=rapidContentReplacementSettlesAndDetachRestoresPresentation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=rapidContentReplacementSettlesAndDetachRestoresPresentation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=scrolledContentFadeCannotPaintOverStationaryHeaderAndFooter
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=scrolledContentFadeCannotPaintOverStationaryHeaderAndFooter
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=dialogInterruptionDismissesExactlyOnceWithoutWaitingForDomainWork
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=dialogInterruptionDismissesExactlyOnceWithoutWaitingForDomainWork
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=disabledSystemMotionHasImmediateReadableStateAndRestoresSetting
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=disabledSystemMotionHasImmediateReadableStateAndRestoresSetting
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=sheetDismissCallbackDoesNotWaitForDeparturePresentation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sheetDismissCallbackDoesNotWaitForDeparturePresentation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=clearingValidationDuringExpansionRestoresFollowingGrid
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=clearingValidationDuringExpansionRestoresFollowingGrid
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=reversedDisclosureSettlesAtNaturalGridAndNeverScalesText
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=reversedDisclosureSettlesAtNaturalGridAndNeverScalesText
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=sheetChoiceUsesRealCurrentSelectionAndCallsImmediateCallbackOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.NativeAMotionTest
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sheetChoiceUsesRealCurrentSelectionAndCallsImmediateCallbackOnce
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.ProjectDashboardTest:
+INSTRUMENTATION_STATUS: test=creationValidatesAndPersistsDailyRoutine
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=creationValidatesAndPersistsDailyRoutine
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=projectRecordsAndDisplayModes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=projectRecordsAndDisplayModes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=focusCreationAndNativeNumericEntry
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.ProjectDashboardTest
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=focusCreationAndNativeNumericEntry
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.TodayFlowTest:
+INSTRUMENTATION_STATUS: test=templateCheckStatesCategoryAndRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=templateCheckStatesCategoryAndRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=themeChangeIsAppliedOnReturn
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themeChangeIsAppliedOnReturn
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=selectedDateDoesNotChangeTodaysRecord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=selectedDateDoesNotChangeTodaysRecord
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=rapidToggleKeepsSameViewScrollAndNotesAndDateIsolation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=captureEmptyLongNamesLightDarkAndLargeType
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=captureEmptyLongNamesLightDarkAndLargeType
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=numericalSkipAndPartialValuesRemainDistinct
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.TodayFlowTest
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=numericalSkipAndPartialValuesRemainDistinct
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.RoutineDetailTest:
+INSTRUMENTATION_STATUS: test=genericNumericalAndFutureDetails
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=genericNumericalAndFutureDetails
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=darkAndLargeTextKeepActionsVisible
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=darkAndLargeTextKeepActionsVisible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=workoutDisclosurePinnedActionsAndRecordingPreserveNotes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=workoutDisclosurePinnedActionsAndRecordingPreserveNotes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=exerciseCardOpensScheduledWorkoutOrHonestSelection
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Required value was null.
+	at org.isoron.uhabits.acceptance.RoutineDetailTest.exerciseCardOpensScheduledWorkoutOrHonestSelection(RoutineDetailTest.kt:339)
+
+INSTRUMENTATION_STATUS: stream=
+Error in exerciseCardOpensScheduledWorkoutOrHonestSelection(org.isoron.uhabits.acceptance.RoutineDetailTest):
+java.lang.IllegalArgumentException: Required value was null.
+	at org.isoron.uhabits.acceptance.RoutineDetailTest.exerciseCardOpensScheduledWorkoutOrHonestSelection(RoutineDetailTest.kt:339)
+
+INSTRUMENTATION_STATUS: test=exerciseCardOpensScheduledWorkoutOrHonestSelection
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=pastDayMemoKeepsTodayAndReturnsToSameDetail
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=pastDayMemoKeepsTodayAndReturnsToSameDetail
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=memoKeyboardLargeTypeKeepsActionsAndCancelPreservesRecord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=memoKeyboardLargeTypeKeepsActionsAndCancelPreservesRecord
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=checkedItemsAndExampleMemoShortcut
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.RoutineDetailTest
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=checkedItemsAndExampleMemoShortcut
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest:
+INSTRUMENTATION_STATUS: test=koreanFrequencyShowsCounts
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+
+INSTRUMENTATION_STATUS: stream=
+Error in koreanFrequencyShowsCounts(org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+
+INSTRUMENTATION_STATUS: test=koreanFrequencyShowsCounts
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidFrequencyKeepsEditorAndValidValueSurvivesBackground
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=45
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+
+INSTRUMENTATION_STATUS: stream=
+Error in invalidFrequencyKeepsEditorAndValidValueSurvivesBackground(org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest):
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+
+INSTRUMENTATION_STATUS: test=invalidFrequencyKeepsEditorAndValidValueSurvivesBackground
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 366.701
+There were 17 failures:
+1) notesOnlyDismissalPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+2) oneThousandthSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+3) repeatedCommaSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+4) commaLocalePreservesThirdDecimal(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+5) repeatedDecimalSeparatorPreservesAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+6) twoThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+7) smallValidAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+8) invalidNumericRangePreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+9) maximumRawAmountSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+10) explicitSpecialActionsKeepTheirSentinels(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+11) thirdDecimalSurvivesUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+12) collisionWithSkipDisabledDoesNotSuggestHiddenButton(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+13) fourThousandthsSurviveUnchangedSave(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+14) typedSkipCollisionPreservesOriginalAmount(org.isoron.uhabits.acceptance.NumberDialogPrecisionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.NumberDialogPrecisionTest.guard(NumberDialogPrecisionTest.kt:41)
+15) exerciseCardOpensScheduledWorkoutOrHonestSelection(org.isoron.uhabits.acceptance.RoutineDetailTest)
+java.lang.IllegalArgumentException: Required value was null.
+	at org.isoron.uhabits.acceptance.RoutineDetailTest.exerciseCardOpensScheduledWorkoutOrHonestSelection(RoutineDetailTest.kt:339)
+16) koreanFrequencyShowsCounts(org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+17) invalidFrequencyKeepsEditorAndValidValueSurvivesBackground(org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.isoron.uhabits.acceptance.CommonSurfaceInteractionTest.prepare(CommonSurfaceInteractionTest.kt:66)
+
+FAILURES!!!
+Tests run: 45,  Failures: 17
+
+
+INSTRUMENTATION_CODE: -1

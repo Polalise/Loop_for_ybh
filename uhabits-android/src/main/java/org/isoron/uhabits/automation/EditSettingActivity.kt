@@ -20,13 +20,15 @@
 package org.isoron.uhabits.automation
 
 import android.os.Bundle
+import org.isoron.uhabits.activities.common.views.LoopAScreen
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
 import org.isoron.uhabits.core.models.HabitMatcher
 import org.isoron.uhabits.utils.applyRootViewInsets
 
-class EditSettingActivity : AppCompatActivity() {
+class EditSettingActivity : AppCompatActivity(), LoopAScreen {
     private lateinit var form: EditSettingRootView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,9 +50,9 @@ class EditSettingActivity : AppCompatActivity() {
             args = args,
             state = savedInstanceState
         )
-        form=view
+        form = view
         view.applyRootViewInsets()
         setContentView(view)
     }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState);form.saveDraft(outState) }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); if (::form.isInitialized) form.saveDraft(outState) }
 }

@@ -36,7 +36,7 @@ class MealEditingPrecisionTest {
     private val day = "2045-06-17"
 
     @Before fun guard() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Dedicated quality test application only" }
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review")) { "Dedicated quality test application only" }
     }
 
     @After fun cleanup() {

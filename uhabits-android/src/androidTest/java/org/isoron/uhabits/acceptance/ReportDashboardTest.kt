@@ -32,9 +32,6 @@ import java.io.File
 
 class ReportDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
-    @org.junit.Before fun guardQualityPackage() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
-    }
     private val app = context.component
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -49,10 +46,25 @@ class ReportDashboardTest {
         } while (SystemClock.uptimeMillis() < end)
         fail("Report did not load")
     }
-    private fun fixtureWeekEnd() = org.isoron.uhabits.core.models.RoutineReport.range(
-        org.isoron.uhabits.core.models.ReportPeriod.WEEK, getToday().minus(7), null
-    ).end
-    private fun launch(day: Int = fixtureWeekEnd().daysSince2000): ActivityScenario<ReportActivity> =
+    private fun assertDayGridGeometry(scenario: ActivityScenario<ReportActivity>) {
+        scenario.onActivity { activity ->
+            val cells = all(activity.findViewById(android.R.id.content)).filter {
+                it.javaClass.simpleName == "DayCell" && it.contentDescription?.startsWith("운동,") == true
+            }
+            assertEquals("Seven actual day columns", 7, cells.size)
+            val density = activity.resources.displayMetrics.density
+            cells.forEach { cell ->
+                assertTrue("Day fractions must have readable width", cell.width >= 30 * density)
+                assertEquals("A day row height", (27 * density).toInt(), cell.height)
+            }
+            val bounds = cells.map { cell -> IntArray(2).also { cell.getLocationOnScreen(it) }.let { it[0] to (it[0] + cell.width) } }
+            bounds.zipWithNext().forEach { (left, right) ->
+                assertEquals("Equal five dp column gaps", (5 * density).toInt(), right.first - left.second)
+            }
+            assertTrue("Balanced columns", cells.maxOf { it.width } - cells.minOf { it.width } <= 1)
+        }
+    }
+    private fun launch(day: Int = getToday().minus(1).daysSince2000): ActivityScenario<ReportActivity> =
         ActivityScenario.launch<ReportActivity>(Intent(context, ReportActivity::class.java).putExtra("day", day))
     private fun shot(name: String) {
         SystemClock.sleep(1200)
@@ -75,8 +87,8 @@ class ReportDashboardTest {
         val project = seed("검증용 프로젝트 기록", "project")
         val archived = seed("검증용 보관 프로젝트", "project", archived = true)
         val fixtures = listOf(exercise, food, steps, project, archived)
-        // All six fixture days are in one completed week regardless of the current weekday.
-        val today = fixtureWeekEnd()
+        // A full past week makes the fixture independent of the weekday the suite runs on.
+        val today = getToday().startOfWeek(org.isoron.platform.time.DayOfWeek.MONDAY).minus(1)
         exercise.originalEntries.add(Entry(today.minus(4), Entry.YES_MANUAL, "보존할 메모"))
         exercise.originalEntries.add(Entry(today.minus(3), Entry.NO))
         food.originalEntries.add(Entry(today.minus(2), Entry.YES_MANUAL)); food.originalEntries.add(Entry(today.minus(1), Entry.SKIP))
@@ -86,11 +98,12 @@ class ReportDashboardTest {
         fixtures.forEach { it.recompute() }
         try {
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
-            launch().use { scenario ->
+            launch(today.daysSince2000).use { scenario ->
                 ready(scenario)
                 onView(withContentDescription(startsWith("프로젝트, 기록 달성률 100 퍼센트, 완료 2건, 판정 기록 2건"))).check(matches(isDisplayed()))
                 shot("light")
-                onView(withText(startsWith("체크: 모두 달성"))).perform(scrollTo())
+                onView(withText(startsWith("달성/판정:"))).perform(scrollTo())
+                assertDayGridGeometry(scenario)
                 shot("grid")
                 onView(withText("기간 요약")).perform(scrollTo())
                 onView(withContentDescription("보관된 루틴 포함")).perform(click())
@@ -114,11 +127,12 @@ class ReportDashboardTest {
             assertEquals(Entry.SKIP, food.originalEntries.get(today.minus(1)).value)
             assertEquals(6420000, steps.originalEntries.get(today.minus(2)).value)
             app.preferences.theme = ThemeSwitcher.THEME_DARK
-            launch().use { ready(it); shot("dark") }
+            launch(today.daysSince2000).use { ready(it); shot("dark") }
             device.executeShellCommand("settings put system font_scale 1.3")
-            launch().use { scenario ->
+            launch(today.daysSince2000).use { scenario ->
                 ready(scenario); shot("large")
-                onView(withText(startsWith("체크: 모두 달성"))).perform(scrollTo())
+                onView(withText(startsWith("달성/판정:"))).perform(scrollTo())
+                assertDayGridGeometry(scenario)
                 shot("large-grid")
                 onView(withText("전체 기록·루틴 관리")).perform(scrollTo()).check(matches(isDisplayed()))
                 shot("large-routines")

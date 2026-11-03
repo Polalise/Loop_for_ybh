@@ -69,7 +69,7 @@ class NumericRecordFlowTest {
     private var guarded = false
 
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(!PcSync.get(context).isConfigured)
         originalLocale = Locale.getDefault()
         originalSkip = app.preferences.isSkipEnabled

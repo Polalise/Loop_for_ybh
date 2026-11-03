@@ -1,195 +1,739 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-29T08:55:00.378253+00:00",
+  "generatedAt": "2026-11-03T02:06:13.637385+00:00",
   "title": "Design System: Loop YBH",
   "extensions": {
-    "motion": [
-      {
-        "name": "routine-row-completion",
-        "value": "160ms Android ValueAnimator.ofArgb",
-        "purpose": "완료 행 배경 전환. ValueAnimator.areAnimatorsEnabled()가 false면 즉시 적용."
+    "colorMeta": {
+      "primary": {
+        "displayName": "primary",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.20074 267.64)",
+          "oklch(26% 0.20074 267.64)",
+          "oklch(38% 0.20074 267.64)",
+          "oklch(49% 0.20074 267.64)",
+          "oklch(61% 0.20074 267.64)",
+          "oklch(72% 0.20074 267.64)",
+          "oklch(84% 0.20074 267.64)",
+          "oklch(95% 0.20074 267.64)"
+        ]
       },
-      {
-        "name": "loop-startup-symbol-reveal",
-        "value": "420ms Android ViewPropertyAnimator alpha 0.45 to 1, DecelerateInterpolator",
-        "purpose": "첫 데이터 로딩 중 연속 루프 심벌을 은은하게 표시한다. 시스템 animator가 꺼지면 즉시 표시하며 최소 시작 대기 시간을 만들지 않는다."
+      "background": {
+        "displayName": "background",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00573 264.53)",
+          "oklch(26% 0.00573 264.53)",
+          "oklch(38% 0.00573 264.53)",
+          "oklch(49% 0.00573 264.53)",
+          "oklch(61% 0.00573 264.53)",
+          "oklch(72% 0.00573 264.53)",
+          "oklch(84% 0.00573 264.53)",
+          "oklch(95% 0.00573 264.53)"
+        ]
       },
-      {
-        "name": "loop-startup-dismiss",
-        "value": "140ms Android ViewPropertyAnimator alpha to 0",
-        "purpose": "첫 데이터 로딩 성공·실패 시 시작 화면을 해제한다. 시스템 animator가 꺼지면 즉시 전환한다."
+      "surface": {
+        "displayName": "surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 89.88)",
+          "oklch(26% 0.00000 89.88)",
+          "oklch(38% 0.00000 89.88)",
+          "oklch(49% 0.00000 89.88)",
+          "oklch(61% 0.00000 89.88)",
+          "oklch(72% 0.00000 89.88)",
+          "oklch(84% 0.00000 89.88)",
+          "oklch(95% 0.00000 89.88)"
+        ]
       },
-      {
-        "name": "loop-startup-loading-label",
-        "value": "700ms delayed visibility",
-        "purpose": "첫 데이터 로딩이 계속될 때만 준비 문구를 표시하고 시작 화면 해제 시 예약을 취소한다."
+      "text": {
+        "displayName": "text",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.03964 259.34)",
+          "oklch(26% 0.03964 259.34)",
+          "oklch(38% 0.03964 259.34)",
+          "oklch(49% 0.03964 259.34)",
+          "oklch(61% 0.03964 259.34)",
+          "oklch(72% 0.03964 259.34)",
+          "oklch(84% 0.03964 259.34)",
+          "oklch(95% 0.03964 259.34)"
+        ]
       },
+      "muted": {
+        "displayName": "muted",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.03793 260.93)",
+          "oklch(26% 0.03793 260.93)",
+          "oklch(38% 0.03793 260.93)",
+          "oklch(49% 0.03793 260.93)",
+          "oklch(61% 0.03793 260.93)",
+          "oklch(72% 0.03793 260.93)",
+          "oklch(84% 0.03793 260.93)",
+          "oklch(95% 0.03793 260.93)"
+        ]
+      },
+      "outline": {
+        "displayName": "outline",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01209 259.82)",
+          "oklch(26% 0.01209 259.82)",
+          "oklch(38% 0.01209 259.82)",
+          "oklch(49% 0.01209 259.82)",
+          "oklch(61% 0.01209 259.82)",
+          "oklch(72% 0.01209 259.82)",
+          "oklch(84% 0.01209 259.82)",
+          "oklch(95% 0.01209 259.82)"
+        ]
+      },
+      "field-outline": {
+        "displayName": "field-outline",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.02044 257.48)",
+          "oklch(26% 0.02044 257.48)",
+          "oklch(38% 0.02044 257.48)",
+          "oklch(49% 0.02044 257.48)",
+          "oklch(61% 0.02044 257.48)",
+          "oklch(72% 0.02044 257.48)",
+          "oklch(84% 0.02044 257.48)",
+          "oklch(95% 0.02044 257.48)"
+        ]
+      },
+      "completed": {
+        "displayName": "completed",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01824 269.09)",
+          "oklch(26% 0.01824 269.09)",
+          "oklch(38% 0.01824 269.09)",
+          "oklch(49% 0.01824 269.09)",
+          "oklch(61% 0.01824 269.09)",
+          "oklch(72% 0.01824 269.09)",
+          "oklch(84% 0.01824 269.09)",
+          "oklch(95% 0.01824 269.09)"
+        ]
+      },
+      "history-outline": {
+        "displayName": "history-outline",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.04013 261.21)",
+          "oklch(26% 0.04013 261.21)",
+          "oklch(38% 0.04013 261.21)",
+          "oklch(49% 0.04013 261.21)",
+          "oklch(61% 0.04013 261.21)",
+          "oklch(72% 0.04013 261.21)",
+          "oklch(84% 0.04013 261.21)",
+          "oklch(95% 0.04013 261.21)"
+        ]
+      },
+      "exercise": {
+        "displayName": "exercise",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.14340 39.78)",
+          "oklch(26% 0.14340 39.78)",
+          "oklch(38% 0.14340 39.78)",
+          "oklch(49% 0.14340 39.78)",
+          "oklch(61% 0.14340 39.78)",
+          "oklch(72% 0.14340 39.78)",
+          "oklch(84% 0.14340 39.78)",
+          "oklch(95% 0.14340 39.78)"
+        ]
+      },
+      "exercise-label": {
+        "displayName": "exercise-label",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.13571 41.02)",
+          "oklch(26% 0.13571 41.02)",
+          "oklch(38% 0.13571 41.02)",
+          "oklch(49% 0.13571 41.02)",
+          "oklch(61% 0.13571 41.02)",
+          "oklch(72% 0.13571 41.02)",
+          "oklch(84% 0.13571 41.02)",
+          "oklch(95% 0.13571 41.02)"
+        ]
+      },
+      "exercise-surface": {
+        "displayName": "exercise-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01857 51.98)",
+          "oklch(26% 0.01857 51.98)",
+          "oklch(38% 0.01857 51.98)",
+          "oklch(49% 0.01857 51.98)",
+          "oklch(61% 0.01857 51.98)",
+          "oklch(72% 0.01857 51.98)",
+          "oklch(84% 0.01857 51.98)",
+          "oklch(95% 0.01857 51.98)"
+        ]
+      },
+      "life": {
+        "displayName": "life",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.09580 176.77)",
+          "oklch(26% 0.09580 176.77)",
+          "oklch(38% 0.09580 176.77)",
+          "oklch(49% 0.09580 176.77)",
+          "oklch(61% 0.09580 176.77)",
+          "oklch(72% 0.09580 176.77)",
+          "oklch(84% 0.09580 176.77)",
+          "oklch(95% 0.09580 176.77)"
+        ]
+      },
+      "life-surface": {
+        "displayName": "life-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01426 180.71)",
+          "oklch(26% 0.01426 180.71)",
+          "oklch(38% 0.01426 180.71)",
+          "oklch(49% 0.01426 180.71)",
+          "oklch(61% 0.01426 180.71)",
+          "oklch(72% 0.01426 180.71)",
+          "oklch(84% 0.01426 180.71)",
+          "oklch(95% 0.01426 180.71)"
+        ]
+      },
+      "project": {
+        "displayName": "project",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.16682 288.19)",
+          "oklch(26% 0.16682 288.19)",
+          "oklch(38% 0.16682 288.19)",
+          "oklch(49% 0.16682 288.19)",
+          "oklch(61% 0.16682 288.19)",
+          "oklch(72% 0.16682 288.19)",
+          "oklch(84% 0.16682 288.19)",
+          "oklch(95% 0.16682 288.19)"
+        ]
+      },
+      "project-surface": {
+        "displayName": "project-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.02422 293.59)",
+          "oklch(26% 0.02422 293.59)",
+          "oklch(38% 0.02422 293.59)",
+          "oklch(49% 0.02422 293.59)",
+          "oklch(61% 0.02422 293.59)",
+          "oklch(72% 0.02422 293.59)",
+          "oklch(84% 0.02422 293.59)",
+          "oklch(95% 0.02422 293.59)"
+        ]
+      },
+      "error": {
+        "displayName": "error",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.12973 32.72)",
+          "oklch(26% 0.12973 32.72)",
+          "oklch(38% 0.12973 32.72)",
+          "oklch(49% 0.12973 32.72)",
+          "oklch(61% 0.12973 32.72)",
+          "oklch(72% 0.12973 32.72)",
+          "oklch(84% 0.12973 32.72)",
+          "oklch(95% 0.12973 32.72)"
+        ]
+      },
+      "error-surface": {
+        "displayName": "error-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01716 35.34)",
+          "oklch(26% 0.01716 35.34)",
+          "oklch(38% 0.01716 35.34)",
+          "oklch(49% 0.01716 35.34)",
+          "oklch(61% 0.01716 35.34)",
+          "oklch(72% 0.01716 35.34)",
+          "oklch(84% 0.01716 35.34)",
+          "oklch(95% 0.01716 35.34)"
+        ]
+      },
+      "dark-primary": {
+        "displayName": "dark-primary",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.10165 272.82)",
+          "oklch(26% 0.10165 272.82)",
+          "oklch(38% 0.10165 272.82)",
+          "oklch(49% 0.10165 272.82)",
+          "oklch(61% 0.10165 272.82)",
+          "oklch(72% 0.10165 272.82)",
+          "oklch(84% 0.10165 272.82)",
+          "oklch(95% 0.10165 272.82)"
+        ]
+      },
+      "dark-on-primary": {
+        "displayName": "dark-on-primary",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.10089 266.93)",
+          "oklch(26% 0.10089 266.93)",
+          "oklch(38% 0.10089 266.93)",
+          "oklch(49% 0.10089 266.93)",
+          "oklch(61% 0.10089 266.93)",
+          "oklch(72% 0.10089 266.93)",
+          "oklch(84% 0.10089 266.93)",
+          "oklch(95% 0.10089 266.93)"
+        ]
+      },
+      "dark-background": {
+        "displayName": "dark-background",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.02813 259.92)",
+          "oklch(26% 0.02813 259.92)",
+          "oklch(38% 0.02813 259.92)",
+          "oklch(49% 0.02813 259.92)",
+          "oklch(61% 0.02813 259.92)",
+          "oklch(72% 0.02813 259.92)",
+          "oklch(84% 0.02813 259.92)",
+          "oklch(95% 0.02813 259.92)"
+        ]
+      },
+      "dark-surface": {
+        "displayName": "dark-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.03494 258.92)",
+          "oklch(26% 0.03494 258.92)",
+          "oklch(38% 0.03494 258.92)",
+          "oklch(49% 0.03494 258.92)",
+          "oklch(61% 0.03494 258.92)",
+          "oklch(72% 0.03494 258.92)",
+          "oklch(84% 0.03494 258.92)",
+          "oklch(95% 0.03494 258.92)"
+        ]
+      },
+      "dark-text": {
+        "displayName": "dark-text",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01199 259.82)",
+          "oklch(26% 0.01199 259.82)",
+          "oklch(38% 0.01199 259.82)",
+          "oklch(49% 0.01199 259.82)",
+          "oklch(61% 0.01199 259.82)",
+          "oklch(72% 0.01199 259.82)",
+          "oklch(84% 0.01199 259.82)",
+          "oklch(95% 0.01199 259.82)"
+        ]
+      },
+      "dark-muted": {
+        "displayName": "dark-muted",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.02745 257.04)",
+          "oklch(26% 0.02745 257.04)",
+          "oklch(38% 0.02745 257.04)",
+          "oklch(49% 0.02745 257.04)",
+          "oklch(61% 0.02745 257.04)",
+          "oklch(72% 0.02745 257.04)",
+          "oklch(84% 0.02745 257.04)",
+          "oklch(95% 0.02745 257.04)"
+        ]
+      },
+      "dark-outline": {
+        "displayName": "dark-outline",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.04121 255.41)",
+          "oklch(26% 0.04121 255.41)",
+          "oklch(38% 0.04121 255.41)",
+          "oklch(49% 0.04121 255.41)",
+          "oklch(61% 0.04121 255.41)",
+          "oklch(72% 0.04121 255.41)",
+          "oklch(84% 0.04121 255.41)",
+          "oklch(95% 0.04121 255.41)"
+        ]
+      },
+      "dark-completed": {
+        "displayName": "dark-completed",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.05827 262.89)",
+          "oklch(26% 0.05827 262.89)",
+          "oklch(38% 0.05827 262.89)",
+          "oklch(49% 0.05827 262.89)",
+          "oklch(61% 0.05827 262.89)",
+          "oklch(72% 0.05827 262.89)",
+          "oklch(84% 0.05827 262.89)",
+          "oklch(95% 0.05827 262.89)"
+        ]
+      },
+      "dark-history-outline": {
+        "displayName": "dark-history-outline",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.04344 260.91)",
+          "oklch(26% 0.04344 260.91)",
+          "oklch(38% 0.04344 260.91)",
+          "oklch(49% 0.04344 260.91)",
+          "oklch(61% 0.04344 260.91)",
+          "oklch(72% 0.04344 260.91)",
+          "oklch(84% 0.04344 260.91)",
+          "oklch(95% 0.04344 260.91)"
+        ]
+      },
+      "black-background": {
+        "displayName": "black-background",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.00000 0.00)",
+          "oklch(26% 0.00000 0.00)",
+          "oklch(38% 0.00000 0.00)",
+          "oklch(49% 0.00000 0.00)",
+          "oklch(61% 0.00000 0.00)",
+          "oklch(72% 0.00000 0.00)",
+          "oklch(84% 0.00000 0.00)",
+          "oklch(95% 0.00000 0.00)"
+        ]
+      },
+      "dark-exercise": {
+        "displayName": "dark-exercise",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.10270 47.43)",
+          "oklch(26% 0.10270 47.43)",
+          "oklch(38% 0.10270 47.43)",
+          "oklch(49% 0.10270 47.43)",
+          "oklch(61% 0.10270 47.43)",
+          "oklch(72% 0.10270 47.43)",
+          "oklch(84% 0.10270 47.43)",
+          "oklch(95% 0.10270 47.43)"
+        ]
+      },
+      "dark-on-exercise": {
+        "displayName": "dark-on-exercise",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.05389 47.25)",
+          "oklch(26% 0.05389 47.25)",
+          "oklch(38% 0.05389 47.25)",
+          "oklch(49% 0.05389 47.25)",
+          "oklch(61% 0.05389 47.25)",
+          "oklch(72% 0.05389 47.25)",
+          "oklch(84% 0.05389 47.25)",
+          "oklch(95% 0.05389 47.25)"
+        ]
+      },
+      "dark-exercise-surface": {
+        "displayName": "dark-exercise-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.01480 18.01)",
+          "oklch(26% 0.01480 18.01)",
+          "oklch(38% 0.01480 18.01)",
+          "oklch(49% 0.01480 18.01)",
+          "oklch(61% 0.01480 18.01)",
+          "oklch(72% 0.01480 18.01)",
+          "oklch(84% 0.01480 18.01)",
+          "oklch(95% 0.01480 18.01)"
+        ]
+      },
+      "dark-life": {
+        "displayName": "dark-life",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.09910 179.20)",
+          "oklch(26% 0.09910 179.20)",
+          "oklch(38% 0.09910 179.20)",
+          "oklch(49% 0.09910 179.20)",
+          "oklch(61% 0.09910 179.20)",
+          "oklch(72% 0.09910 179.20)",
+          "oklch(84% 0.09910 179.20)",
+          "oklch(95% 0.09910 179.20)"
+        ]
+      },
+      "dark-on-life": {
+        "displayName": "dark-on-life",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.04968 176.47)",
+          "oklch(26% 0.04968 176.47)",
+          "oklch(38% 0.04968 176.47)",
+          "oklch(49% 0.04968 176.47)",
+          "oklch(61% 0.04968 176.47)",
+          "oklch(72% 0.04968 176.47)",
+          "oklch(84% 0.04968 176.47)",
+          "oklch(95% 0.04968 176.47)"
+        ]
+      },
+      "dark-life-surface": {
+        "displayName": "dark-life-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.03603 192.82)",
+          "oklch(26% 0.03603 192.82)",
+          "oklch(38% 0.03603 192.82)",
+          "oklch(49% 0.03603 192.82)",
+          "oklch(61% 0.03603 192.82)",
+          "oklch(72% 0.03603 192.82)",
+          "oklch(84% 0.03603 192.82)",
+          "oklch(95% 0.03603 192.82)"
+        ]
+      },
+      "dark-project": {
+        "displayName": "dark-project",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.10393 292.60)",
+          "oklch(26% 0.10393 292.60)",
+          "oklch(38% 0.10393 292.60)",
+          "oklch(49% 0.10393 292.60)",
+          "oklch(61% 0.10393 292.60)",
+          "oklch(72% 0.10393 292.60)",
+          "oklch(84% 0.10393 292.60)",
+          "oklch(95% 0.10393 292.60)"
+        ]
+      },
+      "dark-on-project": {
+        "displayName": "dark-on-project",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.08951 291.19)",
+          "oklch(26% 0.08951 291.19)",
+          "oklch(38% 0.08951 291.19)",
+          "oklch(49% 0.08951 291.19)",
+          "oklch(61% 0.08951 291.19)",
+          "oklch(72% 0.08951 291.19)",
+          "oklch(84% 0.08951 291.19)",
+          "oklch(95% 0.08951 291.19)"
+        ]
+      },
+      "dark-project-surface": {
+        "displayName": "dark-project-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.04939 293.29)",
+          "oklch(26% 0.04939 293.29)",
+          "oklch(38% 0.04939 293.29)",
+          "oklch(49% 0.04939 293.29)",
+          "oklch(61% 0.04939 293.29)",
+          "oklch(72% 0.04939 293.29)",
+          "oklch(84% 0.04939 293.29)",
+          "oklch(95% 0.04939 293.29)"
+        ]
+      },
+      "dark-error": {
+        "displayName": "dark-error",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.08699 32.10)",
+          "oklch(26% 0.08699 32.10)",
+          "oklch(38% 0.08699 32.10)",
+          "oklch(49% 0.08699 32.10)",
+          "oklch(61% 0.08699 32.10)",
+          "oklch(72% 0.08699 32.10)",
+          "oklch(84% 0.08699 32.10)",
+          "oklch(95% 0.08699 32.10)"
+        ]
+      },
+      "dark-error-surface": {
+        "displayName": "dark-error-surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.04657 21.94)",
+          "oklch(26% 0.04657 21.94)",
+          "oklch(38% 0.04657 21.94)",
+          "oklch(49% 0.04657 21.94)",
+          "oklch(61% 0.04657 21.94)",
+          "oklch(72% 0.04657 21.94)",
+          "oklch(84% 0.04657 21.94)",
+          "oklch(95% 0.04657 21.94)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Loop",
+        "purpose": "번들 800 + paint.textSkewX -0.20f; 홈 로고만."
+      },
+      "body": {
+        "displayName": "한국어 본문",
+        "purpose": "본문 유형별 1.55–1.9 행간; 긴 원문 전체 보존."
+      }
+    },
+    "shadows": [
       {
-        "name": "meal-analysis-indeterminate",
-        "value": "1400ms linear infinite Android ValueAnimator, 105deg round-cap Canvas arc, 6dp stroke",
-        "purpose": "Unknown-duration analysis only; separate mint bowl center. Does not start when system animators are disabled; cancels on detach. Code-derived behavior, not motion certification from static captures."
+        "name": "native-popup-window",
+        "value": "Android elevation 0dp",
+        "purpose": "실제 뷰/접근성 좌표 정합성. 그림자 프리셋 아님."
       }
     ],
-    "colorMeta": {
-      "showcase-text": {
-        "displayName": "읽기 위계의 네이비",
-        "role": "neutral"
+    "native": {
+      "platform": "Android Views / Material Components",
+      "source": [
+        "LoopA.kt",
+        "LoopAPopup.kt",
+        "res/values/loop_a.xml",
+        "res/values/showcase.xml"
+      ],
+      "units": "dp / sp; snippets use illustrative CSS px only",
+      "rampPolicy": "합성 OKLCH 스트립은 패널 탐색용이며 제품 팔레트가 아니다. 실제 색상은 DESIGN.md frontmatter와 네이티브 리소스만 사용한다.",
+      "themePolicy": "Black replaces screen background with black; remaining dark semantic roles persist.",
+      "systemBoundary": "실제 systemBars/displayCutout/IME; API28 비교 24dp status +48dp navigation, comp30/24; OS별 고정 규격 아님.",
+      "input": "52dp minimum field, 92dp minimum memo; 1dp field-outline, 2dp contextual focus; caption+error outline; IME-safe actions.",
+      "selection": "Single radio / multiple check preserve callbacks; immediate choice keeps immediate apply; explicit save stays explicit."
+    },
+    "motion": [
+      {
+        "name": "startup-symbol",
+        "value": "420ms Android alpha animation / DecelerateInterpolator",
+        "purpose": "시스템 animator 비활성 시 즉시 표시."
       },
-      "meal-background": {
-        "displayName": "식사 검토의 연한 민트",
-        "role": "neutral"
+      {
+        "name": "startup-dismiss",
+        "value": "140ms Android alpha animation",
+        "purpose": "성공/실패 시 종료; 시스템 animator 비활성 시 즉시 전환."
       },
-      "showcase-primary": {
-        "displayName": "Showcase 공통 파랑",
-        "role": "primary"
+      {
+        "name": "startup-loading-label",
+        "value": "700ms delayed visibility",
+        "purpose": "로딩 지속 시에만 표시; 시작 최소 대기 시간 아님."
+      },
+      {
+        "name": "loop-native-feedback",
+        "value": "press80ms/0.985 art only; state180ms; content220ms; disclosure260ms",
+        "purpose": "현재 값에서 중단·역전; 정지 그리드와 고정 조작 영역 유지."
+      },
+      {
+        "name": "loop-native-navigation",
+        "value": "hierarchy320ms/24dp, peer260msfade, exit240ms; sheetSpring500/1; visibleAppHostExitBody260ms/dim160ms, immediate real callbacks",
+        "purpose": "실제 창 소유자별 한 번만 전환. API34+ Activity 복귀는 OS 소유."
+      },
+      {
+        "name": "loop-native-completion",
+        "value": "art starts140ms after commit; kick80ms; SpringForce280/0.86; existingArt<=1.025scale/4dp",
+        "purpose": "오늘 실제 저장 성공과 하루·영역당 중복 억제. 가상 데이터/보상 UI 없음."
+      },
+      {
+        "name": "loop-native-policy",
+        "value": "systemAnimatorDisabled=>immediate state/no spatial motion; detach cleanup",
+        "purpose": "측정 상태: API28 에뮬레이터 켬/끔 모두 프레임 목표 미달. 실기기 성능 인증 아님."
       }
-    },
-    "nativeBoundary": {
-      "legacy": "Sage/Mint tokens preserve historical implementation context; settings, PC connection, automation and routine selection now extend the approved Showcase world. Do not reapply the legacy palette to these screens.",
-      "preview": "Self-contained HTML/CSS is a visual approximation only. Android resources, dp/sp, ripple, IME and native accessibility remain authoritative.",
-      "platform": "Kotlin Android Views / Material Components",
-      "external": "OS camera confirmation and Android share/Bluetooth UI are outside app-owned completion.",
-      "sources": [
-        "res/values/showcase.xml",
-        "res/values/styles_record_screens.xml",
-        "activities/common/views/ShowcaseScreen.kt",
-        "activities/habits/show/ShowHabitView.kt",
-        "activities/common/views/BacklogUi.kt",
-        "activities/settings/SettingsFragment.kt",
-        "activities/settings/BacklogHeaderPreference.kt",
-        "activities/settings/SettingsGroupDecoration.kt",
-        "activities/today/PcConnectionActivity.kt",
-        "automation/EditSettingRootView.kt",
-        "activities/common/dialogs/RoutineSelectionView.kt",
-        "widgets/activities/HabitPickerDialog.kt",
-        "meals/MealActivity.kt",
-        "activities/common/views/MealAnalysisRing.kt"
-      ]
-    },
-    "evidence": {
-      "scope": "54 native PNG/XML states; Android 9/API28 1080x1920 density420 and representative dark/font130. Final ship resolves the sole score-axis finding; it is not a second full review, pixel match, motion or TalkBack certification.",
-      "boundedVerdict": "docs/quality/screen-redesign-review-20261029.md",
-      "fullReview": "docs/quality/screen-redesign-full-review-20261029.md",
-      "packet": ".impeccable/review/screen-redesign-v2/packet.json"
-    },
-    "backlogEvidence": {
-      "brief": "design/backlog-ui-v1/BRIEF.md",
-      "packet": ".impeccable/review/backlog-ui-v1/packet.json",
-      "initialReview": "docs/quality/backlog-ui-initial-review-20261029.md",
-      "fullRebuildReview": "docs/quality/backlog-ui-rebuild-review-20261029.md",
-      "boundedVerdict": "docs/quality/backlog-ui-review-20261029.md",
-      "documentation": "docs/quality/backlog-ui-documentation-20261029.md",
-      "scope": "Ten approved comps; 25 canonical native PNG/XML captures. Final ship scores only four material fixes resolved after the full rebuild review; no new whole-surface approval or measured pixel match.",
-      "device": "Isolated emulator-5558 Android9/API28 phone 1080x1920 density420; representative dark/font130/IME. No tablet, hardware, TalkBack, live paid analysis or remote PC success certification.",
-      "tests": "Reported latest 11 unique native passes: fix1b-native 10 plus superseding fix1-meal-native 1. Android 9/core 283 unit passes. Not rerun for documentation.",
-      "provenance": "29 design rasters scanned, 0 missing; 9 runtime ill_backlog WebPs counted in source. Synthetic food photograph only in AndroidTest.",
-      "stateBoundary": "24 planned review states: 22 complete, 2 partial (134/135 report/repair entry and RESULT contract only; actual operation results not revalidated). Preserve all previous 332 records and OS/external/pre-existing completion metadata."
-    },
-    "backlogContracts": {
-      "hero": "Painted subject bounds via ImageView matrix; full-width subtitle below title/art; Korean word ReplacementSpans preserve original string, font metrics and sp.",
-      "settings": "Rounded real Preference groups, semantic vectors and dividers/chevrons; fresh tree on routing, existing keys/dialogs/results.",
-      "automation": "Actual target ID, eligible active inventory, original five operations; execution summary fixed above single Save, outside content scroll; draft survives rotation.",
-      "picker": "Caller-restricted active inventory, query/type filter, staged ID and confirm/cancel; search empty differs from inventory empty.",
-      "pc": "Configured settings do not prove connection success; actual status, failure, diagnostics and preservation assurance remain distinct.",
-      "meal": "Actual stored photo; analysis vs other busy state; direct entry disabled while busy; no-food only completed empty analysis (or explicitly injected test presentation), manual edit clears marker; transmission consent preserved."
+    ],
+    "motionVerification": {
+      "systemReferenceStates": 16,
+      "finalApkSha256": "47de2c8c839a3bb2fd19a9342f815f2de86f734f9a94f310c2bf3a9bf490d04d",
+      "nativeMechanismTests": 8,
+      "performanceAcceptance": "not_certified_physical_unmet_emulator",
+      "pixelIdentityCertified": false,
+      "limits": [
+        "landscape attempt remained portrait",
+        "modern Android and physical60/120Hz/TalkBack/KoreanIME not verified",
+        "Earlier font2 clipping claim refuted by unobstructed capture; glyph rasterization remains platform-dependent; no pixel100 certificate"
+      ],
+      "report": "docs/design-a-motion/IMPLEMENTATION.md",
+      "projectDomainTests": 3,
+      "correctionStatus": "implemented_and_current_state_verified",
+      "correctionReport": "docs/design-a-motion/CORRECTION_IMPLEMENTATION_20261103.md",
+      "nativeTestsElapsedSeconds": 55.738,
+      "historicalNativeAppStaticPairs": 373,
+      "currentFinalNativeAppStates": 373,
+      "currentFullOnOffPairs": false
     }
   },
   "components": [
     {
-      "css": ".ds-save{font:16px sans-serif;min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:#4266E8;color:white}.ds-save:hover{filter:brightness(.96)}.ds-save:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-save:active{filter:brightness(.9)}",
+      "name": "주요 행동",
       "kind": "button",
-      "description": "네이티브 MaterialButton의 정적 웹 미리보기. Android ripple·IME 동작은 Kotlin/XML이 기준이다.",
-      "html": "<button class=\"ds-save\">저장</button>",
-      "refersTo": "button-showcase",
-      "name": "주요 저장"
+      "refersTo": "button-primary",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<button class=\"ds-btn\">저장</button>",
+      "css": ".ds-btn{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;font-weight:600;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:#4266E8;color:#fff}.ds-btn:hover{filter:brightness(.96)}.ds-btn:focus-visible{outline:2px solid #4266E8;outline-offset:3px}.ds-btn:active{filter:brightness(.90)}.ds-btn:disabled{background:#E3E8F0;color:#637086}"
     },
     {
-      "name": "보조 동작",
-      "html": "<button class=\"ds-secondary\">취소</button>",
+      "name": "보조 행동",
       "kind": "button",
-      "css": ".ds-secondary{font:16px sans-serif;min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:#EDF2FF;color:#4266E8}.ds-secondary:hover{filter:brightness(.96)}.ds-secondary:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-secondary:active{filter:brightness(.9)}",
-      "description": "닫기·취소 등 보조 동작의 미리보기."
+      "refersTo": "button-secondary",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<button class=\"ds-btn\">취소</button>",
+      "css": ".ds-btn{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;font-weight:600;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:#4266E8;color:#fff}.ds-btn:hover{filter:brightness(.96)}.ds-btn:focus-visible{outline:2px solid #4266E8;outline-offset:3px}.ds-btn:active{filter:brightness(.90)}.ds-btn:disabled{background:#E3E8F0;color:#637086}.ds-btn{background:#EDF2FF;color:#4266E8}"
     },
     {
-      "css": ".ds-field{display:grid;gap:8px;font:13px sans-serif;color:#60708A}.ds-field input{min-height:48px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:#F7F9FD;color:#17264A;font:16px sans-serif}.ds-field input:hover{border-color:#75839B}.ds-field input:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-field small{color:#B3261E;font-size:13px}",
+      "name": "프로젝트 행동",
+      "kind": "button",
+      "refersTo": "button-project",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<button class=\"ds-btn\">작업 추가</button>",
+      "css": ".ds-btn{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;font-weight:600;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:#4266E8;color:#fff}.ds-btn:hover{filter:brightness(.96)}.ds-btn:focus-visible{outline:2px solid #4266E8;outline-offset:3px}.ds-btn:active{filter:brightness(.90)}.ds-btn:disabled{background:#E3E8F0;color:#637086}.ds-btn{background:#6650BF}.ds-btn:focus-visible{outline-color:#6650BF}"
+    },
+    {
+      "name": "라벨과 필드",
       "kind": "input",
-      "description": "의미별 입력 묶음 안의 레이블과 입력. 오류는 지속 문구로 표시한다.",
-      "html": "<label class=\"ds-field\">이름<input value=\"\" aria-invalid=\"true\" aria-describedby=\"ds-error\"><small id=\"ds-error\">비워 둘 수 없습니다.</small></label>",
-      "refersTo": "record-input",
-      "name": "기록 입력"
+      "refersTo": "field",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<label class=\"ds-label\">작업 이름<input class=\"ds-input\" placeholder=\"작업 이름 입력\"></label>",
+      "css": ".ds-label{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;display:block;font-size:13px;line-height:19px;color:#637086}.ds-input{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;display:block;margin-top:8px;min-height:52px;padding:0 14px;border:1px solid #CDD6E3;border-radius:10px;background:#fff;color:#192538;width:90%}.ds-input:hover{border-color:#637086}.ds-input:focus-visible{border:2px solid #6650BF;outline:0}.ds-input:active{background:#F7F9FD}"
+    },
+    {
+      "name": "영역 표면",
+      "kind": "card",
+      "refersTo": "area-card",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<button class=\"ds-card\"><strong>프로젝트</strong><span>실제 작업과 집중 시간</span></button>",
+      "css": ".ds-card{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border:0;border-radius:16px;background:#F0EDFF;color:#192538;width:100%;min-height:48px}.ds-card span{font-size:13px;color:#637086}.ds-card:hover{filter:brightness(.98)}.ds-card:focus-visible{outline:2px solid #6650BF;outline-offset:2px}.ds-card:active{filter:brightness(.95)}"
     },
     {
       "name": "분류 필터",
-      "html": "<div class=\"ds-filter\"><button aria-pressed=\"true\">전체</button><button aria-pressed=\"false\">운동</button></div>",
       "kind": "chip",
-      "css": ".ds-filter{display:flex;gap:8px;overflow:auto}.ds-filter button{min-height:48px;min-width:48px;padding:8px 12px;border:0;border-radius:12px;background:#F7F9FD;color:#17264A;font:14px sans-serif}.ds-filter [aria-pressed=true]{background:#4266E8;color:#fff}.ds-filter button:hover{filter:brightness(.96)}.ds-filter button:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-filter button:active{filter:brightness(.9)}",
-      "description": "선택 문구와 면으로 구별하며 작은 화면은 가로 탐색한다."
-    },
-    {
-      "css": ".ds-stat{padding:16px;border-radius:20px;background:#fff;color:#17264A;font:14px sans-serif}.ds-stat strong{font-size:18px}.ds-stat p{color:#60708A}.ds-plot{display:flex;gap:8px;align-items:center}.ds-plot span{color:#60708A;line-height:24px;font-size:12px;flex-shrink:0}.ds-plot svg{width:100%;height:72px}",
-      "kind": "card",
-      "description": "실제 요약·점수·이력·달력의 평평한 표면. 아래 수치는 미리보기 예시다.",
-      "html": "<section class=\"ds-stat\"><strong>점수</strong><p>오늘 점수 46%</p><div class=\"ds-plot\"><span>100%<br>50%<br>0%</span><svg viewBox=\"0 0 240 72\" aria-label=\"점수선 미리보기\"><path d=\"M0 56 L40 50 L80 54 L120 28 L160 35 L200 26 L240 38\" fill=\"none\" stroke=\"#4266E8\" stroke-width=\"3\"/></svg></div></section>",
-      "refersTo": "record-card",
-      "name": "통계 카드"
-    },
-    {
-      "name": "선택 관리",
-      "html": "<section class=\"ds-selection\"><strong>선택한 습관 함께 관리</strong><p>색상을 바꾸거나 보관할 수 있어요. 뒤로가기로 선택 해제.</p><button aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12l4 4L19 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>식후 걷기 · 운동</button></section>",
-      "kind": "custom",
-      "css": ".ds-selection{font:14px sans-serif;padding:16px;border-radius:20px;background:#EDF2FF;color:#17264A}.ds-selection strong{font-size:20px}.ds-selection p{color:#60708A;line-height:1.5}.ds-selection button{display:flex;align-items:center;gap:12px;background:#fff;color:#17264A;border:0;border-radius:12px;padding:12px;min-height:48px;font:16px sans-serif}.ds-selection button:hover{filter:brightness(.96)}.ds-selection button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-selection button:active{filter:brightness(.9)}",
-      "description": "선택 중에는 별도 선택 체크와 관리 안내를 제공한다. SVG는 웹 미리보기용이며 실제 분류 에셋의 대체품이 아니다."
+      "refersTo": "filter-selected",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다.",
+      "html": "<div class=\"ds-filters\"><button aria-pressed=\"true\">전체</button><button aria-pressed=\"false\">운동</button></div>",
+      "css": ".ds-filters{display:flex;border-bottom:1px solid #E3E8F0}.ds-filters button{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;border:0;border-bottom:2px solid transparent;background:transparent;color:#637086;min-width:48px;min-height:48px;padding:0 12px}.ds-filters button[aria-pressed=true]{color:#4266E8;font-weight:600;border-bottom-color:#4266E8}.ds-filters button:hover{background:#EDF2FF}.ds-filters button:focus-visible{outline:2px solid #4266E8;outline-offset:-2px}.ds-filters button:active{background:#E3E8F0}"
     },
     {
       "name": "하단 탐색",
-      "html": "<nav class=\"ds-nav\" aria-label=\"주 탐색\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M4 10l8-7 8 7v10H4z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>오늘</button><button>기록</button><button>설정</button></nav>",
       "kind": "nav",
-      "css": ".ds-nav{display:flex;padding:4px 16px;background:#fff;gap:8px}.ds-nav button{display:grid;place-items:center;gap:4px;flex:1;min-height:48px;border:0;border-radius:12px;background:#fff;color:#60708A;font:12px sans-serif}.ds-nav [aria-current]{color:#4266E8;background:#EDF2FF}.ds-nav button:hover{filter:brightness(.96)}.ds-nav button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-nav button:active{filter:brightness(.9)}",
-      "description": "아이콘과 라벨이 있는 오늘·기록·설정. 아래 SVG는 웹 미리보기의 단순 기호다."
-    },
-    {
-      "name": "설정 그룹",
-      "kind": "card",
-      "description": "실제 Preference 제목/행/구분선/방향 표시의 정적 웹 근사. 키·값·Material 스위치는 네이티브 원본이 기준이다.",
-      "html": "<section class=\"ds-settings\"><strong>백업 및 내보내기</strong><button>CSV 내보내기 <span aria-hidden=\"true\">›</span></button><button>백업 폴더 <span aria-hidden=\"true\">›</span></button></section>",
-      "css": ".ds-settings{padding:12px;border-radius:20px;background:#fff;color:#17264A;font:16px sans-serif}.ds-settings strong{display:block;padding:8px;font-size:18px}.ds-settings button{display:flex;justify-content:space-between;align-items:center;min-height:56px;width:100%;padding:12px 8px;border:0;background:#fff;color:#17264A;font:16px sans-serif}.ds-settings button+button{border-top:1px solid #D9E1EF}.ds-settings button:hover{background:#F7F9FD}.ds-settings button:focus-visible{outline:2px solid #4266E8;outline-offset:2px}.ds-settings button:active{background:#EDF2FF}"
-    },
-    {
-      "name": "자동화 실행 요약과 저장",
-      "kind": "custom",
-      "refersTo": "button-backlog",
-      "description": "내용 스크롤 밖에서 실행 요약을 저장 바로 위에 유지한다. 이 HTML은 고정 영역 내용의 미리보기이며 Android 배치·IME를 대신하지 않는다.",
-      "html": "<section class=\"ds-execution\"><div><small>실행 내용</small><p>선택한 루틴 · 전환</p></div><button>자동화 저장</button></section>",
-      "css": ".ds-execution{padding:12px 20px;background:#F7F9FD;color:#17264A;font:16px sans-serif}.ds-execution div{padding:12px;border-radius:20px;background:#fff}.ds-execution small{color:#60708A;font-size:13px}.ds-execution p{margin:8px 0 0;font-weight:700}.ds-execution button{width:100%;min-height:52px;margin-top:8px;border:0;border-radius:12px;background:#4266E8;color:#fff;font:bold 16px sans-serif}.ds-execution button:hover{filter:brightness(.96)}.ds-execution button:focus-visible{outline:2px solid #17264A;outline-offset:2px}.ds-execution button:active{filter:brightness(.9)}"
+      "refersTo": "nav",
+      "description": "웹 미리보기 전용: px는 Android dp/sp 검증이 아니며 코드/문서의 네이티브 상태가 기준이다. 아이콘 생략 미리보기이며 네이티브는 24dp 아이콘+라벨이다.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"주 탐색\"><button aria-current=\"page\">오늘</button><button>기록</button><button>설정</button></nav>",
+      "css": ".ds-nav{display:flex;gap:8px;background:#fff;padding:8px 0;min-height:50px}.ds-nav button{font-family:\"Noto Sans KR\",sans-serif;font-size:15px;font-size:12px;flex:1;min-height:48px;min-width:48px;border:0;background:transparent;color:#637086}.ds-nav button[aria-current]{color:#4266E8}.ds-nav button:hover{background:#EDF2FF}.ds-nav button:focus-visible{outline:2px solid #4266E8}.ds-nav button:active{background:#E3E8F0}"
     }
   ],
   "narrative": {
-    "donts": [
-      "Don't 날짜 터치 영역을 줄여 한 화면에 맞추지 않는다.",
-      "Don't 일일 요약에 N일 주기 목표를 일일 실패처럼 합산하지 않는다.",
-      "Don't 시안의 예시 수치·사진·제한이나 iOS 시스템 크롬을 제품 사실로 도입하지 않는다.",
-      "Don't 기능 통과를 시각 승인이나 측정하지 않은 픽셀 일치율로 바꾸어 보고하지 않는다.",
-      "Don't 검증 범위를 실제 기기·TalkBack·모션 인증까지 확대해 설명하지 않는다."
+    "northStar": "작은 실천의 체크리스트",
+    "overview": "친근한 한국어와 작은 누적 기록을 밝고 차가운 배경 위에 정돈한다. 공통 파랑과 운동·생활/식사·프로젝트의 영역 강조, 넉넉한 기준선, 읽기 쉬운 본문으로 빠른 체크와 상세 기록을 연결한다. 래스터 입체 아이콘과 풍경은 분위기를 만들고 문구·수치·버튼·차트는 네이티브 뷰로 유지한다.\n\n사용자가 승인한 A안은 홈뿐 아니라 기록·루틴 편집·상세 통계·설정·정보·PC 연결·식사·자동화와 앱 소유 팝업/선택/입력 상태까지 적용하는 현재 시각 기준이다. 이전 Sage Calm / Dark Mint와 일부 Showcase 화면만 바꾸던 경계는 대체되었다. Android 소유 권한·카메라·파일 선택기·시스템 설정·키보드는 실제 OS가 표시한다.",
+    "keyCharacteristics": [
+      "빠른 체크와 상세 기록 진입을 구분하는 한 열 구성.",
+      "색·기호·문구·접근성 상태를 함께 사용하는 실제 기록 표현.",
+      "전체 앱에 이어지는 영역 강조와 24dp 기준선."
     ],
     "rules": [
       {
-        "section": "colors",
-        "name": "The History Contrast Rule",
-        "body": "작은 기록에 일반 outline을 재사용하지 않는다. 기록 외곽선은 전용 history-outline을 사용한다."
+        "name": "The Context Accent Rule",
+        "body": "팝업과 폼은 진입 영역의 primary/on-primary를 따른다. 프로젝트 입력·선택·오류 화면을 공통 파랑으로 되돌리지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Full Prose Rule",
+        "body": "긴 안내·정보·운동 원문은 한 번 이어지는 본문으로 유지한다. 시안의 가시 영역에 맞추려고 내용을 생략하거나 스크롤마다 다시 시작하지 않는다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Native Boundary Rule",
+        "body": "시스템 바·IME·시스템 화면은 실제 OS 영역으로 유지한다. 앱 본문을 압축하거나 가짜 OS 그림을 넣어 시안과의 차이를 감추지 않는다.",
+        "section": "layout"
       }
     ],
-    "keyCharacteristics": [
-      "빠른 체크와 상세 기록 진입을 분리한 한 열 목록.",
-      "색과 함께 체크·기호·문구로 전달하는 기록 상태.",
-      "장식보다 읽기 쉬운 이름, 상태, 짧은 누적 기록."
-    ],
     "dos": [
-      "Do 한국어 이름과 상태를 읽을 공간을 우선하고 sp 확대를 유지한다.",
-      "Do 색 외에 기호·문구·접근성 상태를 함께 제공한다.",
-      "Do 기존 전체 기록과 월간 차트의 진입 경로를 유지한다.",
-      "Do 원본 계산·기록·메모·사진을 유지하며 보조 통계와 설명을 펼쳐 제공한다."
+      "Do 한국어 이름·설명 전체와 sp 확대를 유지하고 긴 내용은 스크롤한다.",
+      "Do 색 외에 기호·문구·checked/selected 접근성 상태를 함께 제공한다.",
+      "Do 실제 날짜·원본 값·메모·사진·PC 상태와 기존 저장/닫기 의미를 유지한다."
     ],
-    "overview": "친근한 한국어와 작은 누적 기록을 네이티브 Android Views로 구현한다. 사용자 지정 Showcase 세계의 차가운 밝은 배경·네이비 위계·파란 공통 강조와 실제 입체 에셋을 사용한다. 운동은 주황, 생활·식사는 민트, 프로젝트는 보라로 구별한다.\n\n기록 목록·선택, 습관 편집·상세 통계·달력 편집은 Showcase로 이전했다. 설정·PC 연결·자동화·위젯 선택도 승인 후속 시안으로 이전했다. Sage/Mint 이름의 frontmatter 토큰은 과거 구현 기록이며, Showcase 화면에 재적용하지 않는다. 토큰의 실제 Android 원본은 `res/values/showcase.xml`, `styles_record_screens.xml`과 각 drawable이다. 아래 날짜가 붙은 구현 기록은 보존하되 현재 기록 화면의 구성은 2026-10-29 계약을 우선한다.",
-    "northStar": "작은 실천의 체크리스트"
+    "donts": [
+      "Don't 미기록·실제 0·건너뜀·자동 반영·미완료·미래를 같은 상태로 그리지 않는다.",
+      "Don't 작은 날짜 타깃이나 글자 축소로 고정 시안 크기에 억지로 맞추지 않는다.",
+      "Don't 예시 기록·샘플 칼로리·타이머·센서·AI 배지를 디자인 변경으로 추가하지 않는다.",
+      "Don't 전체 389개 픽셀 일치·최신 Android·실기기 검증을 이 문서 생성의 성과로 주장하지 않는다."
+    ]
   }
 }

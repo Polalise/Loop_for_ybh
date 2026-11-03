@@ -66,7 +66,7 @@ class RoutineManagementSheetTest {
     private val preservedTables = listOf("Habits", "Repetitions", "RoutineHabitMeta", "RoutineCategories", "RoutineTemplates", "RoutineTemplateItems", "RoutineProgramState")
 
     @Before fun prepare() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(!PcSync.get(context).isConfigured)
         originalTheme = app.preferences.theme
         originalLocales = AppCompatDelegate.getApplicationLocales()

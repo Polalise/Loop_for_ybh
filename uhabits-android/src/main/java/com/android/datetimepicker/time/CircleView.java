@@ -51,7 +51,7 @@ public class CircleView extends View {
 
         StyledResources styledResources = new StyledResources(context);
         mCircleColor = styledResources.getColor(R.attr.contrast0);
-        mDotColor = mCircleColor;
+        mDotColor = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(context, R.attr.routinePrimary);
         mPaint.setAntiAlias(true);
 
         mIsInitialized = false;
@@ -88,16 +88,8 @@ public class CircleView extends View {
 
         if (!mDrawValuesReady) {
             mXCenter = getWidth() / 2;
-            mYCenter = getHeight() / 2;
-            mCircleRadius = (int) (Math.min(mXCenter, mYCenter) * mCircleRadiusMultiplier);
-
-            if (!mIs24HourMode) {
-                // We'll need to draw the AM/PM circles, so the main circle will need to have
-                // a slightly higher center. To keep the entire view centered vertically, we'll
-                // have to push it up by half the radius of the AM/PM circles.
-                int amPmCircleRadius = (int) (mCircleRadius * mAmPmCircleRadiusMultiplier);
-                mYCenter -= amPmCircleRadius / 2;
-            }
+            mCircleRadius = (int) (125 * getResources().getDisplayMetrics().density);
+            mYCenter = (int) (125 * getResources().getDisplayMetrics().density);
 
             mDrawValuesReady = true;
         }
@@ -108,6 +100,6 @@ public class CircleView extends View {
 
         // Draw a small black circle in the center.
         mPaint.setColor(mDotColor);
-        canvas.drawCircle(mXCenter, mYCenter, 2, mPaint);
+        canvas.drawCircle(mXCenter, mYCenter, 3 * getResources().getDisplayMetrics().density, mPaint);
     }
 }

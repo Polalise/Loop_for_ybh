@@ -30,6 +30,7 @@ import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.LoopA
 import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.ReportPeriod
@@ -44,7 +45,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-class ReportActivity : AppCompatActivity() {
+class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.views.LoopMotionPeer {
     private val app by lazy { (application as HabitsApplication).component }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loadJob: Job? = null
@@ -70,7 +71,7 @@ class ReportActivity : AppCompatActivity() {
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun text(value: String, size: Float = 14f) = TextView(this).apply {
-        text = value; textSize = size; includeFontPadding = false
+        text = value; textSize = size; LoopA.text(this)
         setTextColor(color(R.attr.routineText)); setPadding(0, dp(5), 0, dp(5))
     }
     private fun button(value: String, run: () -> Unit) = MaterialButton(this).apply {
@@ -108,16 +109,16 @@ class ReportActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
         }
-        val top = column().apply { setPadding(dp(20), dp(12), dp(20), 0) }
-        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        heading.addView(text("리포트", 26f).apply { setTypeface(typeface, Typeface.BOLD); ViewCompat.setAccessibilityHeading(this, true) }, LinearLayout.LayoutParams(0, -2, 1f))
+        val top = column().apply { setPadding(dp(24), 0, dp(24), 0) }
+        val heading = android.widget.FrameLayout(this).apply { minimumHeight = dp(56) }
+        heading.addView(text("리포트", 18f).apply { gravity = Gravity.CENTER; LoopA.role(this, LoopA.TypeRole.TITLE); ViewCompat.setAccessibilityHeading(this, true) }, android.widget.FrameLayout.LayoutParams(-1, dp(56)))
         val archiveToggle = CheckBox(this).apply {
             text = "보관 포함"; contentDescription = "보관된 루틴 포함"; textSize = 12f; minHeight = dp(48)
             setTextColor(color(R.attr.routineMuted)); isChecked = includeArchived
             buttonTintList = ColorStateList.valueOf(color(R.attr.routinePrimary))
             setOnCheckedChangeListener { _, checked -> includeArchived = checked; render() }
         }
-        heading.addView(archiveToggle); top.addView(heading)
+        heading.addView(archiveToggle, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL)); top.addView(heading)
         val periods = LinearLayout(this)
         listOf("주간", "월간", "전체").forEachIndexed { index, name ->
             val tab = button(name) {
@@ -125,27 +126,30 @@ class ReportActivity : AppCompatActivity() {
                 if (period == ReportPeriod.ALL) anchor = today
                 render()
             }
-            tabs.add(tab); periods.addView(tab, LinearLayout.LayoutParams(0, -2, 1f).apply { if (index > 0) marginStart = dp(6) })
+            tab.insetTop = 0; tab.insetBottom = 0; tab.cornerRadius = 0; tab.setPadding(0, 0, 0, 0); tab.minWidth = dp(48); tab.minimumWidth = dp(48)
+            tabs.add(tab); periods.addView(tab, LinearLayout.LayoutParams(-2, -2).apply { if (index > 0) marginStart = dp(20) })
         }
-        top.addView(periods, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        top.addView(periods, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 0 })
         val dates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         previous = button("") { shift(false) }.apply { contentDescription = "이전 기간"; icon = getDrawable(R.drawable.ic_report_previous); iconTint = ColorStateList.valueOf(color(R.attr.routinePrimary)); setPadding(dp(12), 0, dp(12), 0); iconPadding = 0 }
         next = button("") { shift(true) }.apply { contentDescription = "다음 기간"; icon = getDrawable(R.drawable.ic_report_next); iconTint = ColorStateList.valueOf(color(R.attr.routinePrimary)); setPadding(dp(12), 0, dp(12), 0); iconPadding = 0 }
+        listOf(previous, next).forEach { it.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT) }
         rangeLabel = text("").apply {
             gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            minHeight = dp(48)
+            minimumHeight = dp(48); isClickable = true; isFocusable = true
             setOnClickListener {
-                org.isoron.uhabits.activities.common.dialogs.ShowcaseDatePickerDialog(this@ReportActivity, { _, year, month, day ->
-                    anchor = LocalDate(year, month + 1, day).coerceAtMost(today)
-                    if (period == ReportPeriod.ALL) period = ReportPeriod.WEEK
-                    render()
-                }, anchor.year, anchor.month - 1, anchor.day).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                org.isoron.uhabits.activities.common.views.LoopADatePickerDialog(this@ReportActivity,
+                    org.isoron.uhabits.activities.common.views.LoopAPopup.theme(this@ReportActivity), { _, y, m, d ->
+                        anchor = LocalDate(y, m + 1, d).coerceAtMost(today)
+                        if (period == ReportPeriod.ALL) period = ReportPeriod.WEEK
+                        render()
+                    }, anchor.year, anchor.month - 1, anchor.day).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
             }
         }
         dates.addView(previous, LinearLayout.LayoutParams(dp(48), dp(48)))
         dates.addView(rangeLabel, LinearLayout.LayoutParams(0, -2, 1f))
         dates.addView(next, LinearLayout.LayoutParams(dp(48), dp(48)))
-        top.addView(dates, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        top.addView(dates, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 0 })
         root.addView(top)
         val content = column()
         message = text("기록을 불러오는 중이에요.").apply { setPadding(dp(20), dp(12), dp(20), dp(12)); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
@@ -153,11 +157,11 @@ class ReportActivity : AppCompatActivity() {
         dashboard = ReportDashboardView(this)
         content.addView(message); content.addView(retry); content.addView(dashboard)
         root.addView(ScrollView(this).apply { isFillViewport = true; addView(content) }, LinearLayout.LayoutParams(-1, 0, 1f))
-        val nav = LinearLayout(this).apply { setPadding(dp(12), dp(8), dp(12), dp(8)); setBackgroundColor(color(R.attr.routineSurface)) }
+        val nav = LinearLayout(this).apply { setPadding(dp(24), dp(8), dp(24), dp(8)); setBackgroundColor(color(R.attr.routineSurface)) }
         listOf("오늘", "기록", "설정").forEachIndexed { index, name ->
             val ink = color(if (index == 1) R.attr.routinePrimary else R.attr.routineMuted)
             nav.addView(column().apply {
-                gravity = Gravity.CENTER; minimumHeight = dp(56); isClickable = true; isFocusable = true; isSelected = index == 1
+                gravity = Gravity.CENTER; minimumHeight = dp(50); isClickable = true; isFocusable = true; isSelected = index == 1
                 val selectable = android.util.TypedValue()
                 theme.resolveAttribute(android.R.attr.selectableItemBackground, selectable, true)
                 setBackgroundResource(selectable.resourceId)
@@ -172,7 +176,7 @@ class ReportActivity : AppCompatActivity() {
                 } }
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        root.addView(nav); setContentView(root)
+        root.addView(nav); LoopA.typography(root); setContentView(root)
     }
 
     override fun onResume() {
@@ -207,9 +211,7 @@ class ReportActivity : AppCompatActivity() {
         val earliest = routines.flatMap { it.records }.filter { it.date <= today }.minOfOrNull { it.date }
         val range = RoutineReport.range(period, anchor, earliest)
         tabs.forEachIndexed { index, tab ->
-            tab.isSelected = index == period.ordinal
-            tab.setTextColor(color(if (tab.isSelected) R.attr.routineOnPrimary else R.attr.routineMuted))
-            tab.backgroundTintList = ColorStateList.valueOf(color(if (tab.isSelected) R.attr.routinePrimary else R.attr.routineSurface))
+            LoopA.tab(tab, index == period.ordinal, color(R.attr.routinePrimary), color(R.attr.routineMuted))
             ViewCompat.setStateDescription(tab, if (tab.isSelected) "선택됨" else "")
         }
         previous.isEnabled = period != ReportPeriod.ALL

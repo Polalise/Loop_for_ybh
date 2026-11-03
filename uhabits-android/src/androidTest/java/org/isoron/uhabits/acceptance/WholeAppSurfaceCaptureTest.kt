@@ -59,7 +59,7 @@ class WholeAppSurfaceCaptureTest {
         }
     }
     @Test fun captureLegacyAndUtilitySurfaces() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         val oldTheme = app.preferences.theme
         val oldFirst = app.preferences.isFirstRun
         val oldLocales = AppCompatDelegate.getApplicationLocales()
@@ -114,7 +114,7 @@ class WholeAppSurfaceCaptureTest {
         }
     }
     @Test fun widgetEditIntentSurvivesReentryAndRejectsStaleTargets() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         val first = app.preferences.isFirstRun
         app.preferences.isFirstRun = false
         val habit = app.modelFactory.buildHabit().apply { name = "검증용 위젯 기록"; frequency = Frequency.DAILY }

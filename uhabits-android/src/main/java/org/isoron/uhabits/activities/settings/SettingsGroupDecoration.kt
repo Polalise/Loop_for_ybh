@@ -5,7 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceGroupAdapter
+import androidx.preference.PreferenceGroup
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.RecyclerView
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.BacklogUi
@@ -13,7 +16,16 @@ import org.isoron.uhabits.activities.common.views.BacklogUi
 /** A single rounded surface joins each real Preference category and its rows. */
 class SettingsGroupDecoration : RecyclerView.ItemDecoration() {
     override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        val adapter=parent.adapter as? PreferenceGroupAdapter ?: return
+        val adapter = parent.adapter as? PreferenceGroup.PreferencePositionCallback ?: return
+        val fragment = runCatching { FragmentManager.findFragment<PreferenceFragmentCompat>(parent) }.getOrNull() ?: return
+        fun preferenceAt(group: PreferenceGroup, position: Int): Preference? {
+            for (i in 0 until group.preferenceCount) {
+                val item = group.getPreference(i)
+                if (adapter.getPreferenceAdapterPosition(item) == position) return item
+                if (item is PreferenceGroup) preferenceAt(item, position)?.let { return it }
+            }
+            return null
+        }
         val ui=BacklogUi(parent.context)
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=ui.color(R.attr.routineSurface) }
         val groups=linkedMapOf<String,RectF>()
@@ -23,7 +35,7 @@ class SettingsGroupDecoration : RecyclerView.ItemDecoration() {
             val child=parent.getChildAt(i)
             val position=parent.getChildAdapterPosition(child)
             if(position==RecyclerView.NO_POSITION)continue
-            val pref=adapter.getItem(position) ?: continue
+            val pref=preferenceAt(fragment.preferenceScreen, position) ?: continue
             if(pref.key=="backlogIntro") { previous=null;continue }
             val group=if(pref is PreferenceCategory)pref.key else (pref.parent as? PreferenceCategory)?.key ?: pref.key ?: continue
             val top=child.top+child.translationY

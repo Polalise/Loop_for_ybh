@@ -38,7 +38,7 @@ class NumberDialogPrecisionTest {
     private var originalLocale = Locale.getDefault()
 
     @Before fun guard() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(!PcSync.get(context).isConfigured)
         originalSkip = prefs.isSkipEnabled
         originalQuestions = prefs.areQuestionMarksEnabled
@@ -143,6 +143,7 @@ class NumberDialogPrecisionTest {
                 show(scenario, 70.125, locale = Locale.US) { amount, _ -> saved = amount }
                 // Defensive validation of pasted/restored text, not a claim all symbols can be typed by this IME.
                 onView(withId(R.id.value)).perform(replaceText(text)).check(matches(withText(text)))
+                closeSoftKeyboard()
                 onView(withId(R.id.saveBtn)).perform(click())
                 if (saved != null) failures.add("$text -> $saved")
                 onView(withId(R.id.numberError)).check { view, error ->

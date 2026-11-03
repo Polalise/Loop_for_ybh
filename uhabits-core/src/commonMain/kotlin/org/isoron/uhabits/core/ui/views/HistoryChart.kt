@@ -271,7 +271,7 @@ class HistoryChart(
             }
         }
 
-        val textColor = if (theme.cardBackgroundColor == Color.TRANSPARENT) {
+        val textColor = theme.historyTextColor(squareColor) ?: if (theme.cardBackgroundColor == Color.TRANSPARENT) {
             theme.highContrastTextColor
         } else {
             val c1 = squareColor.contrast(theme.cardBackgroundColor)

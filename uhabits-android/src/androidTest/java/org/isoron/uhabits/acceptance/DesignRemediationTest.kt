@@ -49,7 +49,7 @@ class DesignRemediationTest {
     private val dir get() = File(context.getExternalFilesDir(null), "design-remediation").apply { mkdirs() }
     private fun all(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList()
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         require(android.os.Build.FINGERPRINT.contains("generic"))
         runBlocking { PcSync.get(context).disconnect() }
         app.habitList.removeAll(); repo.ensureProjectCategory()

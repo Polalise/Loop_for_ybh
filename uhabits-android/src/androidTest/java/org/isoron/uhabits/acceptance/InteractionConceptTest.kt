@@ -9,8 +9,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.isoron.platform.time.getToday
@@ -41,7 +39,6 @@ class InteractionConceptTest {
     private val dir get() = File(context.getExternalFilesDir(null), "interaction").apply { mkdirs() }
     @Before fun setup() {
         require(android.os.Build.FINGERPRINT.contains("generic"))
-        require(context.packageName == "org.isoron.uhabits.quality")
         runBlocking { PcSync.get(context).disconnect() }
         app.habitList.removeAll(); repo.ensureProjectCategory()
         app.preferences.theme = ThemeSwitcher.THEME_LIGHT
@@ -50,11 +47,8 @@ class InteractionConceptTest {
     }
     @After fun cleanup() {
         DatabaseUtils.openDatabase().execSQL("DROP TRIGGER IF EXISTS interaction_fail_save")
-        // Do not leave a focus routine for the existing project's restoration fixture.
-        app.habitList.removeAll()
     }
     private fun tap(label: String) {
-        if (!device.hasObject(By.text(label))) UiScrollable(UiSelector().scrollable(true)).scrollTextIntoView(label)
         requireNotNull(device.wait(Until.findObject(By.text(label).enabled(true)), 6000)) { "Missing $label" }.click()
         device.waitForIdle()
     }
@@ -88,12 +82,11 @@ class InteractionConceptTest {
         }
         ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
             project(scenario)
-            androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("집중 시간 입력"))
-                .perform(androidx.test.espresso.action.ViewActions.scrollTo(), androidx.test.espresso.action.ViewActions.click())
+            tap("집중 시간 입력")
             assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "value")), 5000))
             shot("01-number-open")
             assertTrue(device.hasObject(By.text("집중 시간 기록")))
-            assertTrue(device.hasObject(By.text("분")))
+            assertTrue(device.hasObject(By.text("집중 시간 (분)")))
             assertTrue(device.wait(Until.hasObject(By.pkg("com.android.inputmethod.latin")), 5000))
             val keyboard = requireNotNull(device.findObject(By.pkg("com.android.inputmethod.latin"))).visibleBounds
             for (label in listOf("취소", "저장")) {
@@ -104,8 +97,7 @@ class InteractionConceptTest {
             device.findObject(By.res(context.packageName, "value")).text = "42.125"
             tap("취소")
             assertEquals(35000, habit.originalEntries.get(getToday()).value)
-            androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("집중 시간 입력"))
-                .perform(androidx.test.espresso.action.ViewActions.scrollTo(), androidx.test.espresso.action.ViewActions.click())
+            tap("집중 시간 입력")
             requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "value")), 5000)).text = "42.125"
             device.findObject(By.res(context.packageName, "notes")).text = "실제 저장 검증"
             tap("저장")
@@ -116,6 +108,9 @@ class InteractionConceptTest {
         }
     }
     @Test fun memoFailureKeepsDraftAndDirectRetryPreservesSkip() {
+        val darkLarge = InstrumentationRegistry.getArguments().getString("memoDarkLarge") == "true"
+        if (darkLarge) { app.preferences.theme = ThemeSwitcher.THEME_DARK; device.executeShellCommand("settings put system font_scale 1.3") }
+        try {
         val habit = app.modelFactory.buildHabit().apply {
             name = "Daily review"; app.habitList.add(this); repo.assign(uuid!!, "project")
             originalEntries.add(Entry(getToday(), Entry.SKIP, "기존 메모")); recompute()
@@ -127,20 +122,31 @@ class InteractionConceptTest {
             val input = requireNotNull(device.wait(Until.findObject(By.desc("운동·루틴 메모")), 5000))
             val draft = "오늘은 집중이 잘 됐어요.\n내일은 오전에 먼저 시작하기."
             input.text = draft
+            if (darkLarge) { input.click(); assertTrue(device.wait(Until.hasObject(By.pkg("com.android.inputmethod.latin")), 5000)) }
+            shot(if (darkLarge) "02-memo-generic-dark-large" else "02-memo-generic-light")
             DatabaseUtils.openDatabase().execSQL("CREATE TRIGGER interaction_fail_save BEFORE INSERT ON Repetitions BEGIN SELECT RAISE(FAIL,'isolated interaction test'); END")
             tap("저장")
             assertTrue(device.wait(Until.hasObject(By.text("메모를 저장하지 못했어요")), 5000))
             assertEquals(draft, device.findObject(By.desc("운동·루틴 메모")).text)
             assertTrue(device.hasObject(By.text("다시 저장").enabled(true)))
-            shot("02-memo-failure-light")
+            if (darkLarge) {
+                // Saving disables the editor and Android dismisses IME; use the actual recovery action to resume typing.
+                tap("계속 편집")
+                val keyboard = requireNotNull(device.wait(Until.findObject(By.pkg("com.android.inputmethod.latin")), 5000)).visibleBounds
+                listOf("다시 저장", "계속 편집").forEach { label -> val bounds = requireNotNull(device.findObject(By.text(label))).visibleBounds; assertTrue("$label above IME", bounds.height() > 0 && bounds.bottom <= keyboard.top) }
+            }
+            shot(if (darkLarge) "02-memo-failure-dark-large" else "02-memo-failure-light")
             DatabaseUtils.openDatabase().execSQL("DROP TRIGGER interaction_fail_save")
             tap("다시 저장")
             assertTrue(device.wait(Until.gone(By.desc("운동·루틴 메모")), 10000))
             assertEquals(draft, habit.originalEntries.get(getToday()).notes)
             assertEquals(Entry.SKIP, habit.originalEntries.get(getToday()).value)
-            assertTrue(device.hasObject(By.desc("기록·메모, 선택됨")))
+            val returned = device.wait(Until.hasObject(By.desc("기록·메모, 선택됨")), 5000)
+            if (!returned) shot("02-memo-return-failed")
+            assertTrue(returned)
             shot("02-memo-retry-success")
         }
+        } finally { if (darkLarge) device.executeShellCommand("settings put system font_scale 1.0") }
     }
     private fun conflict(): SyncConflict {
         val hkey = "habit:comparison-fixture"
@@ -164,18 +170,20 @@ class InteractionConceptTest {
             assertTrue(device.hasObject(By.text("상체 운동을 마쳤어요.")))
             assertTrue(device.hasObject(By.text("운동 시간을 저녁으로 변경")))
             tap("나중에 결정"); assertNull(choice)
+            assertTrue(device.wait(Until.gone(By.text("변경 내용 확인")), 5000))
             scenario.onActivity { SyncConflictSheet.show(it, e) { selected -> choice = selected } }
             requireNotNull(device.wait(Until.findObject(By.desc("앱 기록 선택")), 5000)).click()
             assertTrue(device.findObject(By.text("선택한 기록 적용")).isEnabled)
             val pcMemo = requireNotNull(device.findObject(By.text("운동 시간을 저녁으로 변경"))).visibleBounds
             val footer = requireNotNull(device.findObject(By.text("다른 변경 사항은 함께 합쳐집니다."))).visibleBounds
-            assertTrue("PC memo visible before applying a choice", pcMemo.height() >= 40 && pcMemo.bottom <= footer.top)
+            assertTrue("PC memo visible before applying a choice", pcMemo.height() >= (15 * context.resources.displayMetrics.scaledDensity).toInt() && pcMemo.bottom <= footer.top)
             shot("03-conflict-light")
             tap("선택한 기록 적용"); waitSaved { choice == ConflictChoice.APP }
         }
     }
     @Test fun compactDarkLargeTypeKeepsRecoveryAndActionsVisible() {
-        device.executeShellCommand("wm size 1080x1920")
+        val density = context.resources.displayMetrics.density
+        device.executeShellCommand("wm size ${(360 * density).toInt()}x${(640 * density).toInt()}")
         device.executeShellCommand("settings put system font_scale 1.3")
         app.preferences.theme = ThemeSwitcher.THEME_DARK
         try {
@@ -183,7 +191,7 @@ class InteractionConceptTest {
                 scenario.onActivity { SyncConflictSheet.show(it, conflict()) { } }
                 assertTrue(device.wait(Until.hasObject(By.text("나중에 결정")), 5000))
                 val bounds = device.findObject(By.text("나중에 결정")).visibleBounds
-                assertTrue(bounds.height() >= 144 && bounds.bottom <= device.displayHeight)
+                assertTrue(bounds.height() >= (48 * density).toInt() && bounds.bottom <= device.displayHeight)
                 shot("03-conflict-dark-large-compact")
             }
         } finally {

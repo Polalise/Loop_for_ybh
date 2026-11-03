@@ -1,0 +1,6 @@
+{
+  "watchedAppCoreGradleFiles": 808,
+  "changedAfterFinalBuild": [],
+  "finalApkSha256": "47de2c8c839a3bb2fd19a9342f815f2de86f734f9a94f310c2bf3a9bf490d04d",
+  "boundary": "Documentation/test-helper updates are separate. Production app/core/Gradle sources remained unchanged during final replay."
+}

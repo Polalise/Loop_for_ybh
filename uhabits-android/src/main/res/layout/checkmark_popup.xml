@@ -1,125 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
-  ~
-  ~ This file is part of Loop Habit Tracker.
-  ~
-  ~ Loop Habit Tracker is free software: you can redistribute it and/or modify
-  ~ it under the terms of the GNU General Public License as published by the
-  ~ Free Software Foundation, either version 3 of the License, or (at your
-  ~ option) any later version.
-  ~
-  ~ Loop Habit Tracker is distributed in the hope that it will be useful, but
-  ~ WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
-  ~ or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
-  ~ more details.
-  ~
-  ~ You should have received a copy of the GNU General Public License along
-  ~ with this program. If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/container"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:background="@drawable/checkmark_dialog_bg"
-    android:minWidth="208dp"
-    android:minHeight="128dp"
-    android:orientation="vertical"
-    app:divider="@drawable/checkmark_dialog_divider"
-    app:showDividers="middle">
-
-    <androidx.appcompat.widget.AppCompatEditText
-        android:id="@+id/notes"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/transparent"
-        android:gravity="center"
-        android:hint="@string/notes"
-        android:inputType="textCapSentences|textMultiLine"
-        android:padding="4dp"
-        android:text=""
-        android:textSize="@dimen/smallTextSize" />
-
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/booleanButtons"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        app:divider="@drawable/checkmark_dialog_divider"
-        app:showDividers="middle">
-
-        <TextView
-            android:id="@+id/yesBtn"
-            style="@style/CheckmarkPopupBtn"
-            android:text="@string/fa_check" />
-
-        <TextView
-            android:id="@+id/skipBtn"
-            style="@style/CheckmarkPopupBtn"
-            android:text="@string/fa_skipped" />
-
-        <TextView
-            android:id="@+id/noBtn"
-            style="@style/CheckmarkPopupBtn"
-            android:text="@string/fa_times" />
-
-        <TextView
-            android:id="@+id/unknownBtn"
-            style="@style/CheckmarkPopupBtn"
-            android:text="@string/fa_question" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/numberButtons"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:minWidth="256dp"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        app:divider="@drawable/checkmark_dialog_divider"
-        app:showDividers="middle">
-
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/value"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="2"
-            android:background="@color/transparent"
-            android:inputType="numberDecimal"
-            android:selectAllOnFocus="true"
-            android:textAlignment="center"
-            android:textSize="@dimen/smallTextSize" />
-
-        <TextView
-            android:id="@+id/saveBtn"
-            style="@style/NumericalPopupBtn"
-            android:text="@string/save" />
-
-        <TextView
-            android:id="@+id/skipBtnNumber"
-            style="@style/NumericalPopupBtn"
-            android:text="@string/skip_day" />
-
-        <TextView
-            android:id="@+id/unknownBtnNumber"
-            style="@style/CheckmarkPopupBtn"
-            android:layout_width="48dp"
-            android:layout_weight="0"
-            android:text="@string/fa_question" />
-    </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <TextView
-        android:id="@+id/numberError"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite"
-        android:maxWidth="256dp"
-        android:padding="12dp"
-        android:textColor="?attr/routineError"
-        android:textSize="14sp"
-        android:visibility="gone" />
-</androidx.appcompat.widget.LinearLayoutCompat>
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:id="@+id/numberButtons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/valueLabel" style="@style/LoopA.FormLabel" android:text="@string/loop_a_popup_record_value" />
+        <androidx.appcompat.widget.AppCompatEditText android:id="@+id/value" style="@style/LoopA.FormField" android:inputType="numberDecimal" android:selectAllOnFocus="true" android:layout_marginBottom="18dp" />
+        <TextView android:id="@+id/numberError" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="12sp" android:textColor="?attr/loopAError" android:accessibilityLiveRegion="polite" android:layout_marginBottom="8dp" />
+    </LinearLayout>
+    <TextView style="@style/LoopA.FormLabel" android:text="@string/notes" />
+    <androidx.appcompat.widget.AppCompatEditText android:id="@+id/notes" style="@style/LoopA.FormField" android:minHeight="92dp" android:gravity="top|start" android:hint="@string/notes" android:inputType="textCapSentences|textMultiLine" android:layout_marginBottom="8dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/loop_a_popup_notes_close" android:textSize="12sp" android:includeFontPadding="false" android:fontFamily="@font/loop_a_regular" android:textColor="?attr/routineMuted" android:layout_marginBottom="18dp" />
+    <LinearLayout android:id="@+id/booleanButtons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <CheckedTextView android:id="@+id/yesBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:gravity="center_vertical" android:text="@string/loop_a_popup_completed" android:textSize="15sp" android:includeFontPadding="false" android:fontFamily="@font/loop_a_regular" android:textColor="?attr/routineText" android:checkMark="@drawable/loop_a_radio_selector" />
+        <CheckedTextView android:id="@+id/skipBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:gravity="center_vertical" android:text="@string/loop_a_popup_skipped" android:textSize="15sp" android:includeFontPadding="false" android:fontFamily="@font/loop_a_regular" android:textColor="?attr/routineText" android:checkMark="@drawable/loop_a_radio_selector" />
+        <CheckedTextView android:id="@+id/noBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:gravity="center_vertical" android:text="@string/loop_a_popup_not_done" android:textSize="15sp" android:includeFontPadding="false" android:fontFamily="@font/loop_a_regular" android:textColor="?attr/routineText" android:checkMark="@drawable/loop_a_radio_selector" />
+        <CheckedTextView android:id="@+id/unknownBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:gravity="center_vertical" android:text="@string/loop_a_popup_missing" android:textSize="15sp" android:includeFontPadding="false" android:fontFamily="@font/loop_a_regular" android:textColor="?attr/routineText" android:checkMark="@drawable/loop_a_radio_selector" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/numberStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone">
+        <TextView android:id="@+id/skipBtnNumber" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/skip_day" android:textSize="14sp" android:includeFontPadding="false" android:textColor="?attr/routineMuted" />
+        <TextView android:id="@+id/unknownBtnNumber" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/loop_a_popup_missing" android:textSize="14sp" android:includeFontPadding="false" android:textColor="?attr/routineMuted" />
+    </LinearLayout>
+</LinearLayout>

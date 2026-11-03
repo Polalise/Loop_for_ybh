@@ -51,8 +51,13 @@ class ListHabitsSelectionMenu(
     val activity = (context as AppCompatActivity)
 
     var activeActionMode: ActionMode? = null
-    private var selectionBar: android.view.View? = null
-    private var originalBottomPadding = 0
+
+    fun showManagementMenu() {
+        val mode = activeActionMode ?: return
+        org.isoron.uhabits.activities.common.views.LoopAPopup.showMenu(
+            activity, mode.menu, activity.getString(R.string.loop_a_popup_selection_more)
+        ) { item -> onActionItemClicked(mode, item) }
+    }
 
     fun onSelectionStart() {
         activity.startSupportActionMode(this)
@@ -68,21 +73,6 @@ class ListHabitsSelectionMenu(
 
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
         activeActionMode = mode
-        val host = activity as? ListHabitsActivity
-        if (host != null) {
-            val ui = org.isoron.uhabits.activities.today.InteractionUi(activity)
-            val bar = android.widget.LinearLayout(activity).apply {
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(12))
-                background = org.isoron.uhabits.activities.common.views.ShowcaseScreen.shape(context, R.attr.routineSurface)
-                addView(ui.button("색상 변경") { behavior.onChangeColor() }, android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ui.dp(8) })
-                addView(ui.button("보관") { behavior.onArchiveHabits() }.apply { isEnabled = behavior.canArchive() }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
-            }
-            selectionBar = bar
-            host.rootView.addView(bar, android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
-            originalBottomPadding = host.rootView.listView.paddingBottom
-            host.rootView.listView.setPadding(0, 0, 0, originalBottomPadding + ui.dp(80))
-        }
         activity.menuInflater.inflate(R.menu.list_habits_selection, menu)
         return true
     }
@@ -94,28 +84,19 @@ class ListHabitsSelectionMenu(
         val itemUnarchive = menu.findItem(R.id.action_unarchive_habit)
         val itemNotify = menu.findItem(R.id.action_notify)
 
-        val ink = org.isoron.uhabits.utils.StyledResources(activity).getColor(R.attr.routineText)
-        for (index in 0 until menu.size()) menu.getItem(index).icon?.mutate()?.setTint(ink)
-        activity.window.decorView.post {
-            fun tint(view:android.view.View) {
-                if(view is android.widget.ImageView){view.imageTintList=android.content.res.ColorStateList.valueOf(ink);view.setColorFilter(ink)}
-                if(view is android.view.ViewGroup)for(i in 0 until view.childCount)tint(view.getChildAt(i))
-            }
-            activity.findViewById<android.view.View>(androidx.appcompat.R.id.action_mode_bar)?.let(::tint)
-        }
-        (activity as? ListHabitsActivity)?.rootView?.setSelectionCount(listAdapter.selected.size)
         itemColor.isVisible = true
         itemEdit.isVisible = behavior.canEdit()
         itemArchive.isVisible = behavior.canArchive()
         itemUnarchive.isVisible = behavior.canUnarchive()
         itemNotify.isVisible = prefs.isDeveloper
-        activeActionMode?.title = "${listAdapter.selected.size}개 선택"
+        activeActionMode?.title = activity.getString(R.string.loop_a_selection_count, listAdapter.selected.size)
+        for (index in 0 until menu.size()) menu.getItem(index).icon?.mutate()?.setTint(org.isoron.uhabits.activities.common.views.LoopA.color(activity, R.attr.routineText))
+        activity.window.decorView.post {
+            activity.findViewById<android.view.View>(androidx.appcompat.R.id.action_mode_bar)?.let { root -> org.isoron.uhabits.activities.common.views.LoopAPopup.bindMenu(root, menu, activity.getString(R.string.loop_a_popup_selection_more)) }
+        }
         return true
     }
     override fun onDestroyActionMode(mode: ActionMode?) {
-        selectionBar?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; selectionBar = null
-        (activity as? ListHabitsActivity)?.rootView?.listView?.setPadding(0, 0, 0, originalBottomPadding)
-        (activity as? ListHabitsActivity)?.rootView?.setSelectionCount(0)
         listController.value.onSelectionFinished()
     }
 

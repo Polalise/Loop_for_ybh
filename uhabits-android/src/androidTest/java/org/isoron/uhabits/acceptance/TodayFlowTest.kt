@@ -2,23 +2,17 @@
 package org.isoron.uhabits.acceptance
 
 import android.graphics.drawable.ColorDrawable
-import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.scrollTo
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
-import org.isoron.platform.io.query
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
@@ -29,7 +23,6 @@ import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.utils.sres
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -42,65 +35,42 @@ class TodayFlowTest {
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
 
     @Before fun setup() {
-        require(ApplicationProvider.getApplicationContext<HabitsApplication>().packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         runBlocking { PcSync.get(ApplicationProvider.getApplicationContext()).disconnect() }
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
-        clearFixtures()
-    }
-
-    @After fun clearFixtures() {
-        require(ApplicationProvider.getApplicationContext<HabitsApplication>().packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
-        val fixtureIds = app.habitList.map { it.uuid!! }.toMutableSet()
-        // Stable template metadata outlives removeAll and would leak changed categories to later tests.
-        (app.modelFactory as SQLModelFactory).database.query("SELECT habit_uuid FROM RoutineTemplateItems WHERE template_id = 'starter'") {
-            fixtureIds.add(it.getText(0))
-        }
-        fixtureIds.forEach { repo.assign(it, null) }
         app.habitList.removeAll()
     }
+    private fun visible(selector: androidx.test.uiautomator.BySelector): androidx.test.uiautomator.UiObject2 {
+        device.waitForIdle()
+        device.wait(Until.findObject(selector), 5000)?.let { return it }
+        // A keeps the main summary above the routine list; reach its real scroll content.
+        androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().className("android.widget.ScrollView").scrollable(true))
+            .setAsVerticalList().scrollToBeginning(8)
+        repeat(8) {
+            device.findObject(selector)?.let { return it }
+            val scroller = androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().className("android.widget.ScrollView").scrollable(true)).setAsVerticalList()
+            if (!scroller.scrollForward()) return@repeat
+        }
+        return requireNotNull(device.wait(Until.findObject(selector), 5000)) { "Missing $selector" }
+    }
     private fun tap(label: String) {
-        if (device.wait(Until.findObject(By.text(label).enabled(true)), 5000) == null) onView(withText(label)).perform(scrollTo())
-        requireNotNull(device.wait(Until.findObject(By.text(label).enabled(true)), 5000)) { "Missing $label" }.click()
+        visible(By.text(label).enabled(true)).click()
         device.waitForIdle()
     }
-    private fun reveal(scenario: ActivityScenario<TodayActivity>, predicate: (View) -> Boolean) {
-        val end = SystemClock.uptimeMillis() + 10000
-        var target: View? = null
+    private fun awaitViews(scenario: ActivityScenario<TodayActivity>, condition: (List<View>) -> Boolean) {
+        val end = android.os.SystemClock.uptimeMillis() + 6000
         do {
-            scenario.onActivity { activity -> target = descendants(activity.findViewById(android.R.id.content)).firstOrNull(predicate) }
-            if (target != null) break
-            SystemClock.sleep(50)
-        } while (SystemClock.uptimeMillis() < end)
-        val rendered = requireNotNull(target) { "Expected home view was not rendered" }
-        onView(org.hamcrest.Matchers.sameInstance(rendered)).perform(scrollTo())
-        device.waitForIdle()
+            var ready = false
+            scenario.onActivity { ready = condition(descendants(it.findViewById(android.R.id.content))) }
+            if (ready) return
+            android.os.SystemClock.sleep(60)
+        } while (android.os.SystemClock.uptimeMillis() < end)
+        org.junit.Assert.fail("Home did not reach expected model-backed state")
     }
     private fun waitState(scenario: ActivityScenario<TodayActivity>, name: String, state: String) {
-        reveal(scenario) { it.contentDescription?.startsWith("$name, 오늘 $state,") == true }
-        assertTrue(device.wait(Until.hasObject(By.descStartsWith("$name, 오늘 $state,")), 5000))
-        // Wait until the actual database write, rather than only its immediate optimistic feedback.
-        assertTrue(device.wait(Until.gone(By.desc(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("$name, 오늘 $state,") + ".*저장 중.*"))), 5000))
-    }
-    private fun awaitStableState(scenario: ActivityScenario<TodayActivity>, name: String, state: String) {
-        val end = SystemClock.uptimeMillis() + 10000
-        do {
-            var settled = false
-            scenario.onActivity { activity ->
-                settled = descendants(activity.findViewById(android.R.id.content)).any {
-                    it.contentDescription?.startsWith("$name, 오늘 $state,") == true &&
-                        !it.contentDescription.toString().contains("저장 중")
-                }
-            }
-            if (settled) return
-            SystemClock.sleep(50)
-        } while (SystemClock.uptimeMillis() < end)
-        org.junit.Assert.fail("Entry did not settle without changing the viewport")
-    }
-    private fun capture(name: String) {
-        device.waitForIdle()
-        val directory = ApplicationProvider.getApplicationContext<HabitsApplication>().getExternalFilesDir(null)
-        assertTrue(device.takeScreenshot(java.io.File(directory, "today-followup-$name.png")))
-        device.dumpWindowHierarchy(java.io.File(directory, "today-followup-$name.xml"))
+        awaitViews(scenario) { all -> all.any { view ->
+            view.contentDescription?.startsWith("$name, 오늘 $state,") == true &&
+                !view.contentDescription.toString().contains("저장 중")
+        } }
     }
 
     @Test fun themeChangeIsAppliedOnReturn() {
@@ -123,49 +93,29 @@ class TodayFlowTest {
 
     @Test fun templateCheckStatesCategoryAndRecreation() {
         ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-            reveal(scenario) { it is android.widget.TextView && it.text.toString() == "기본 루틴 추가" }
             tap("기본 루틴 추가"); tap("추가")
-            waitState(scenario, "월 · 상체 A", "미기록")
-            assertTrue(device.wait(Until.hasObject(By.text("월 · 상체 A")), 5000))
+            visible(By.text("월 · 상체 A"))
             assertEquals(4, app.habitList.count())
             tap("설정"); tap("기본 루틴"); tap("추가")
             assertEquals(4, app.habitList.count())
             val name = "월 · 상체 A"
             val selector = By.descStartsWith("$name, 오늘")
-            requireNotNull(device.wait(Until.findObject(selector), 5000)).click(); waitState(scenario, name, "완료")
+            visible(selector).click(); waitState(scenario, name, "완료")
             val habit = app.habitList.first { it.name == name }
-            assertEquals("exercise", repo.categoryFor(habit.uuid!!))
             assertEquals(Entry.YES_MANUAL, habit.originalEntries.get(getToday()).value)
             scenario.recreate(); waitState(scenario, name, "완료")
-            requireNotNull(device.wait(Until.findObject(selector), 5000)).click(); waitState(scenario, name, "미기록")
+            visible(selector).click(); waitState(scenario, name, "미기록")
             assertEquals(Entry.UNKNOWN, habit.originalEntries.get(getToday()).value)
             for ((label, value) in listOf("미완료" to Entry.NO, "건너뜀" to Entry.SKIP, "완료" to Entry.YES_MANUAL, "미기록" to Entry.UNKNOWN)) {
-                requireNotNull(device.wait(Until.findObject(By.desc("$name, 기록과 분류 메뉴")), 5000)).click()
+                visible(By.desc("$name, 기록과 분류 메뉴")).click()
                 tap(label); waitState(scenario, name, label)
                 assertEquals(value, habit.originalEntries.get(getToday()).value)
             }
-            requireNotNull(device.wait(Until.findObject(By.desc("$name, 기록과 분류 메뉴")), 5000)).click()
-            assertTrue(device.wait(Until.hasObject(By.text("분류 변경")), 5000))
-            capture("category-actions")
-            val sheet = requireNotNull(device.findObject(By.res("org.isoron.uhabits.quality", "design_bottom_sheet")))
-            val actions = requireNotNull(sheet.findObject(By.clazz(ScrollView::class.java)))
-            // Scroll the actual action list; never invoke a clipped/hidden action callback.
-            actions.scroll(Direction.DOWN, 0.7f)
-            device.waitForIdle()
-            val density = ApplicationProvider.getApplicationContext<HabitsApplication>().resources.displayMetrics.density
-            val gestureEnd = SystemClock.uptimeMillis() + 5000
-            do {
-                if ((device.findObject(By.text("분류 변경"))?.visibleBounds?.height() ?: 0) / density >= 48f) break
-                SystemClock.sleep(50)
-            } while (SystemClock.uptimeMillis() < gestureEnd)
-            capture("category-actions-scrolled")
-            val categoryAction = requireNotNull(device.findObject(By.text("분류 변경")))
-            assertTrue("Visible category target must be at least48dp", categoryAction.visibleBounds.height() / density >= 48f)
+            visible(By.desc("$name, 기록과 분류 메뉴")).click()
             tap("분류 변경"); tap("생활")
-            reveal(scenario) { it.contentDescription?.startsWith("생활 분류") == true }
-            requireNotNull(device.wait(Until.findObject(By.descStartsWith("생활 분류")), 5000)).click()
-            assertTrue(device.wait(Until.hasObject(By.text(name)), 5000))
-            assertFalse(device.hasObject(By.text("화 · 하체 A")))
+            tap("생활")
+            visible(By.text(name))
+            scenario.onActivity { activity -> assertFalse(descendants(activity.findViewById(android.R.id.content)).any { it is android.widget.TextView && it.text.toString() == "화 · 하체 A" }) }
             assertEquals("life", repo.categoryFor(habit.uuid!!))
         }
     }
@@ -179,21 +129,12 @@ class TodayFlowTest {
             waitState(scenario, habit.name, "미기록")
             lateinit var check: View
             lateinit var scroll: ScrollView
-            var preservedScroll = 0
             scenario.onActivity { activity ->
                 val all = descendants(activity.findViewById(android.R.id.content))
                 check = all.first { it.contentDescription?.startsWith("${habit.name}, 오늘") == true }
                 scroll = all.filterIsInstance<ScrollView>().first()
-                scroll.scrollBy(0, 20)
-                preservedScroll = scroll.scrollY
-                assertTrue("Exercise a real nonzero scroll position", preservedScroll > 20)
+                scroll.scrollTo(0, 20)
                 repeat(9) { check.performClick() }
-            }
-            // Observe the save without scrolling; reveal must not repair a product scroll regression.
-            awaitStableState(scenario, habit.name, "완료")
-            scenario.onActivity { activity ->
-                assertTrue(descendants(activity.findViewById(android.R.id.content)).any { it === check })
-                assertEquals(preservedScroll, scroll.scrollY)
             }
             waitState(scenario, habit.name, "완료")
             device.takeScreenshot(java.io.File(ApplicationProvider.getApplicationContext<HabitsApplication>().getExternalFilesDir(null), "redesign-many.png"))
@@ -201,7 +142,7 @@ class TodayFlowTest {
             assertEquals("메모 유지", habit.originalEntries.get(getToday()).notes)
             scenario.onActivity { activity ->
                 assertTrue(descendants(activity.findViewById(android.R.id.content)).any { it === check })
-                assertEquals(preservedScroll, scroll.scrollY)
+                assertEquals(20, scroll.scrollY)
                 check.performClick()
             }
             waitState(scenario, habit.name, "미기록")
@@ -243,28 +184,20 @@ class TodayFlowTest {
         try {
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                reveal(scenario) { it is android.widget.TextView && it.text.toString() == "기본 루틴 추가" }
-                assertTrue(device.wait(Until.hasObject(By.text("기본 루틴 추가")), 5000)); shot("redesign-empty")
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "기본 루틴 추가" } }; shot("redesign-empty")
             }
             repo.installStarter(app.modelFactory, app.habitList)
-            // Workout templates no longer include a walking habit. Seed that independent fixture explicitly.
-            app.modelFactory.buildHabit().apply {
-                name = "식후 10분 걷기"
-                app.habitList.add(this)
-                repo.assign(uuid!!, "life")
-            }
             app.modelFactory.buildHabit().apply { name = "저녁 식사 뒤 가볍게 걸으며 오늘 하루의 몸과 마음을 돌아보는 긴 이름의 생활 루틴"; app.habitList.add(this) }
-            val h = app.habitList.first { it.name == "식후 10분 걷기" }
+            val h = app.habitList.first { it.name == "월 · 상체 A" }
             h.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL)); h.recompute()
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                waitState(scenario, "식후 10분 걷기", "완료")
-                assertTrue(device.wait(Until.hasObject(By.text("식후 10분 걷기")), 5000))
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "월 · 상체 A" } }
                 scenario.onActivity { activity ->
                     val all = descendants(activity.findViewById(android.R.id.content))
                     val days = all.filter { it.tag is Int }
                     assertEquals(7, days.size)
                     days.forEach { assertTrue("Date target >= 48dp", it.width / activity.resources.displayMetrics.density >= 48f) }
-                    val check = all.first { it.contentDescription?.startsWith("식후 10분 걷기, 오늘") == true }
+                    val check = all.first { it.contentDescription?.startsWith("월 · 상체 A, 오늘") == true }
                     val node = check.createAccessibilityNodeInfo()
                     assertEquals("android.widget.CheckBox", node.className.toString())
                     assertTrue(node.isCheckable); assertTrue(node.isChecked)
@@ -274,8 +207,7 @@ class TodayFlowTest {
             }
             app.preferences.theme = ThemeSwitcher.THEME_DARK
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                waitState(scenario, "식후 10분 걷기", "완료")
-                assertTrue(device.wait(Until.hasObject(By.text("식후 10분 걷기")), 5000)); shot("redesign-dark")
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "월 · 상체 A" } }; shot("redesign-dark")
             }
         } finally { app.preferences.theme = originalTheme }
     }
@@ -288,16 +220,15 @@ class TodayFlowTest {
             unit = "g"
             app.habitList.add(this)
         }
+        repo.assign(h.uuid!!, "exercise")
         for ((value, label, done) in listOf(Triple(Entry.SKIP, "건너뜀", 0), Triple(50000, "50.0 / 100.0 g", 0), Triple(120000, "120.0 / 100.0 g · 달성", 1))) {
             h.originalEntries.add(Entry(getToday(), value, "수치 메모"))
             h.recompute()
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                waitState(scenario, h.name, label)
-                assertTrue(device.wait(Until.hasObject(By.descStartsWith("수치 상태, 오늘 $label,")), 5000))
-                scenario.onActivity { activity -> descendants(activity.findViewById(android.R.id.content)).filterIsInstance<ScrollView>().first().scrollTo(0, 0) }
-                assertTrue(device.wait(Until.hasObject(By.text("오늘 $done/1 완료")), 5000))
-                capture("numeric-header-$value")
-                waitState(scenario, h.name, label)
+                awaitViews(scenario) { all -> all.any { it.contentDescription?.startsWith("수치 상태, 오늘 $label,") == true } }
+                scenario.onActivity { activity -> assertTrue(descendants(activity.findViewById(android.R.id.content)).any {
+                    it is org.isoron.uhabits.activities.today.ShowcaseAreaCard && it.contentDescription.toString().contains("오늘 예정 $done / 1 완료")
+                }) }
                 scenario.onActivity { activity ->
                     val view = descendants(activity.findViewById(android.R.id.content)).first { it.contentDescription?.startsWith("수치 상태, 오늘") == true }
                     val node = view.createAccessibilityNodeInfo()

@@ -19,40 +19,37 @@
 
 package org.isoron.uhabits.activities.habits.edit
 
-import android.app.Dialog
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatDialogFragment
 import org.isoron.uhabits.R
-import org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder
 import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.databinding.SelectHabitTypeBinding
 import org.isoron.uhabits.intents.IntentFactory
-import org.isoron.uhabits.utils.StyledResources
 
 class HabitTypeDialog : AppCompatDialogFragment() {
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+    override fun onCreateDialog(savedInstanceState: Bundle?): android.app.Dialog {
         val context = requireContext()
-        val styled = StyledResources(context)
-        fun dp(n: Int) = (resources.displayMetrics.density * n).toInt()
-        val choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, dp(16), 0) }
-        listOf(Triple(R.string.yes_or_no, R.string.yes_or_no_example, HabitType.YES_NO),
-            Triple(R.string.measurable, R.string.measurable_example, HabitType.NUMERICAL)).forEachIndexed { index, (title, example, type) ->
-            choices.addView(LinearLayout(context).apply {
-                id = if (index == 0) R.id.buttonYesNo else R.id.buttonMeasurable
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16), dp(16), dp(16), dp(16)); minimumHeight = dp(80)
-                setBackgroundResource(R.drawable.bg_popup_choice); isFocusable = true
-                addView(TextView(context).apply { setText(title); textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(styled.getColor(R.attr.routineText)) })
-                addView(TextView(context).apply { setText(example); textSize = 14f; setTextColor(styled.getColor(R.attr.routineMuted)); setPadding(0, dp(6), 0, 0) })
-                setOnClickListener {
-                    startActivity(IntentFactory().startEditActivity(requireActivity(), type.value)); dismiss()
-                }
-            }, LinearLayout.LayoutParams(-1, -2))
+        val body = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        fun option(id: Int, title: Int, detail: Int, type: HabitType) {
+            body.addView(android.widget.LinearLayout(context).apply {
+                this.id = id; orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, dp(12), 0, dp(12)); minimumHeight = dp(56); isClickable = true; isFocusable = true
+                addView(android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    addView(android.widget.TextView(context).apply { setText(title); textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); org.isoron.uhabits.activities.common.views.LoopA.lineHeight(this, 1.5f); setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineText)) })
+                    addView(android.widget.TextView(context).apply { setText(detail); textSize = 13f; org.isoron.uhabits.activities.common.views.LoopA.text(this); org.isoron.uhabits.activities.common.views.LoopA.lineHeight(this, 1.7f); setPadding(0, dp(3), 0, 0); setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineMuted)) })
+                }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+                addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_loop_a_forward); imageTintList = android.content.res.ColorStateList.valueOf(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineMuted)); importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, android.widget.LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(12) })
+                org.isoron.uhabits.activities.common.views.LoopA.rules(this, org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineOutline), bottom = id == R.id.buttonYesNo)
+                setOnClickListener { startActivity(IntentFactory().startEditActivity(requireActivity(), type.value)); dismiss() }
+            }, android.widget.LinearLayout.LayoutParams(-1, -2))
         }
-        return ShowcaseDialogBuilder(context).setTitle("습관 종류 선택").setView(choices)
-            .setNegativeButton(android.R.string.cancel, null).create()
+        option(R.id.buttonYesNo, R.string.yes_or_no, R.string.loop_a_popup_type_boolean, HabitType.YES_NO)
+        option(R.id.buttonMeasurable, R.string.measurable, R.string.loop_a_popup_type_numeric, HabitType.NUMERICAL)
+        return org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(context).setTitle(R.string.loop_a_popup_type_title).setView(body).create()
     }
+    private fun dp(value: Int) = org.isoron.uhabits.activities.common.views.LoopA.dp(requireContext(), value)
 }

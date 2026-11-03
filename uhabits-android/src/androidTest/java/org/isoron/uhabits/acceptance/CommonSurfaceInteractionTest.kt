@@ -63,7 +63,7 @@ class CommonSurfaceInteractionTest {
     private var oldLocales = LocaleListCompat.getEmptyLocaleList()
 
     @Before fun prepare() {
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         oldTheme = app.preferences.theme
         oldFirst = app.preferences.isFirstRun
         oldLocales = AppCompatDelegate.getApplicationLocales()
@@ -108,7 +108,7 @@ class CommonSurfaceInteractionTest {
                 dialog.findViewById<EditText>(R.id.everyXDaysTextView)!!.setText("0")
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
                 assertTrue(dialog.isShowing)
-                assertNotNull(dialog.findViewById<EditText>(R.id.everyXDaysTextView)!!.error)
+                assertNotNull((dialog.window!!.decorView as android.view.ViewGroup).findViewWithTag<android.widget.TextView>("loop-a-field-error"))
                 assertNull(picked)
             }
             shot("frequency-invalid")
@@ -252,7 +252,7 @@ class CommonSurfaceInteractionTest {
                 activity.findViewById<EditText>(R.id.targetInput).setText(".")
                 activity.findViewById<android.view.View>(R.id.buttonSave).performClick()
                 assertFalse(activity.isFinishing)
-                assertNotNull(activity.findViewById<EditText>(R.id.targetInput).error)
+                assertNotNull((activity.findViewById<EditText>(R.id.targetInput).parent as android.view.ViewGroup).findViewWithTag<android.widget.TextView>("loop-a-field-error"))
                 activity.targetType = org.isoron.uhabits.core.models.NumericalHabitType.AT_MOST
             }
             shot("numeric-invalid")

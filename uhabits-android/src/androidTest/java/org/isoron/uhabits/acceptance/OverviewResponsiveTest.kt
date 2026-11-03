@@ -38,7 +38,7 @@ import java.util.regex.Pattern
 class OverviewResponsiveTest {
     @Test fun allOverviewValuesRemainWholeAndInsideTheCard() {
         val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
-        require(context.packageName == "org.isoron.uhabits.quality")
+        require(context.packageName in setOf("org.isoron.uhabits.quality", "org.isoron.uhabits.ybh.pr20review"))
         val app = context.component
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(instrumentation)

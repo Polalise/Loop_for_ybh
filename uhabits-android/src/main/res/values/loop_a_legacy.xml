@@ -1,0 +1,20 @@
+<resources>
+    <string name="loop_a_target_condition">Target condition</string>
+    <string name="loop_a_aggregation_period">Aggregation period</string>
+    <string name="loop_a_score_period">Choose habit score period</string>
+    <string name="loop_a_completion_period">Choose completion record period</string>
+    <string name="loop_a_record_add">Add routine</string>
+    <string name="loop_a_record_all">All</string>
+    <string name="loop_a_record_exercise">Exercise</string>
+    <string name="loop_a_record_nutrition">Meals</string>
+    <string name="loop_a_record_life">Life</string>
+    <string name="loop_a_record_project">Projects</string>
+    <string name="loop_a_record_category_empty">There are no routines to show in this category.</string>
+    <string name="loop_a_record_category_filter">Filter %1$s records</string>
+    <string name="loop_a_record_manage_selected">Manage selected routines</string>
+    <string name="loop_a_record_empty_title">No routines yet</string>
+    <string name="loop_a_record_filtered_empty_title">No routines to show</string>
+    <string name="loop_a_record_empty_help">Add a routine to keep your daily records here.</string>
+    <string name="loop_a_record_filtered_empty_help">Change your filters or add a routine.</string>
+    <string name="loop_a_record_completed_help">Change your filters to view completed records.</string>
+</resources>

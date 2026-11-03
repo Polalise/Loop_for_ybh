@@ -25,7 +25,6 @@ import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
@@ -38,6 +37,7 @@ class FrequencyPickerDialog(
 ) : AppCompatDialogFragment() {
     private var _binding: FrequencyPickerDialogBinding? = null
     private val binding get() = _binding!!
+    private val errors = mutableMapOf<EditText, TextView>()
 
     var onFrequencyPicked: (num: Int, den: Int) -> Unit = { _, _ -> }
 
@@ -46,23 +46,12 @@ class FrequencyPickerDialog(
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        errors.clear()
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = ValueInputDialog(requireActivity() as androidx.appcompat.app.AppCompatActivity,
-            getString(R.string.frequency), "반복 횟수와 기간을 선택해 주세요.", getString(R.string.save))
-        _binding = FrequencyPickerDialogBinding.inflate(LayoutInflater.from(dialog.ui.context))
-        binding.root.setPadding(0, dialog.ui.dp(8), 0, 0)
-        dialog.body.addView(binding.root)
-        listOf(binding.everyXDaysTextView, binding.xTimesPerWeekTextView, binding.xTimesPerMonthTextView,
-            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { field ->
-            val row = field.parent as LinearLayout
-            val parent = row.parent as LinearLayout
-            field.background = dialog.ui.context.getDrawable(R.drawable.bg_li_input)
-            field.setTextColor(dialog.ui.color(R.attr.loopInteractionText))
-            field.errorLabel.setTextColor(dialog.ui.color(R.attr.loopInteractionError))
-            parent.addView(field.errorLabel, parent.indexOfChild(row) + 1)
-        }
+        _binding = FrequencyPickerDialogBinding.inflate(LayoutInflater.from(requireActivity()))
+
         freqNumerator = savedInstanceState?.getInt("frequencyNumerator") ?: freqNumerator
         freqDenominator = savedInstanceState?.getInt("frequencyDenominator") ?: freqDenominator
 
@@ -131,8 +120,45 @@ class FrequencyPickerDialog(
             if (hasFocus) check(binding.xTimesPerYDaysRadioButton)
         }
 
-        binding.everyDayRadioButton.contentDescription = getString(R.string.every_day)
+        org.isoron.uhabits.activities.common.views.LoopA.typography(binding.root)
+        fun style(view: android.view.View) {
+            if (view is RadioButton) {
+                view.minimumWidth = org.isoron.uhabits.activities.common.views.LoopA.dp(requireContext(), 48)
+                view.minimumHeight = org.isoron.uhabits.activities.common.views.LoopA.dp(requireContext(), 48)
+                view.buttonTintList = android.content.res.ColorStateList.valueOf(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routinePrimary))
+            } else if (view is EditText) { view.textSize = 15f; view.setPadding(0, 0, 0, 0); view.setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routineText)) }
+            else if (view is TextView) { view.textSize = 15f; view.setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routineText)) }
+            if (view is android.view.ViewGroup) repeat(view.childCount) { style(view.getChildAt(it)) }
+        }
+        style(binding.root)
+        listOf(binding.everyXDaysTextView, binding.xTimesPerWeekTextView, binding.xTimesPerMonthTextView,
+            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { input ->
+            val row = input.parent as LinearLayout
+            val parent = row.parent as LinearLayout
+            val caption = TextView(requireContext()).apply {
+                tag = "loop-a-field-error"; textSize = 12f; visibility = android.view.View.GONE
+                org.isoron.uhabits.activities.common.views.LoopA.text(this)
+                setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.loopAError))
+                accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+            // A's inputs share horizontal rows: validation belongs below the row, not inside it.
+            parent.addView(caption, parent.indexOfChild(row) + 1, LinearLayout.LayoutParams(-1, -2))
+            errors[input] = caption
+            input.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    org.isoron.uhabits.activities.common.views.LoopMotion.reveal(caption, false, 180, 4)
+                }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+        }
         populateViews()
+        val dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.loop_a_popup_frequency)
+            .setView(android.widget.ScrollView(requireContext()).apply { addView(binding.root) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.save, null)
+            .create()
         dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { onSaveClicked() } }
         return dialog
     }
@@ -141,17 +167,10 @@ class FrequencyPickerDialog(
         str: String,
         container: LinearLayout
     ) {
-        val radio = container.getChildAt(0) as RadioButton
-        radio.contentDescription = str.replace("%d", "…")
-        container.setOnClickListener { radio.performClick() }
         val parts = str.split("%d")
         for (i in parts.indices) {
             container.addView(
-                TextView(container.context).apply {
-                    text = parts[i].trim()
-                    if (text.isEmpty()) visibility = android.view.View.GONE
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, text.length.coerceAtLeast(1).toFloat())
-                },
+                TextView(activity).apply { text = parts[i].trim(); textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this); setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineText)) },
                 2 * i + 1
             )
         }
@@ -159,11 +178,17 @@ class FrequencyPickerDialog(
 
     private fun onSaveClicked() {
         listOf(binding.everyXDaysTextView, binding.xTimesPerWeekTextView, binding.xTimesPerMonthTextView,
-            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { it.error = null }
+            binding.xTimesPerYDaysXTextView, binding.xTimesPerYDaysYTextView).forEach { input -> errors[input]?.let { org.isoron.uhabits.activities.common.views.LoopMotion.reveal(it, false, 180, 4) } }
         fun value(input: EditText, maximum: Int): Int? {
             val number = input.text.toString().trim().toIntOrNull()
             if (number == null || number !in 1..maximum) {
-                input.error = getString(R.string.frequency_range_error, maximum)
+                errors[input]?.let { caption ->
+                    caption.text = getString(R.string.frequency_range_error, maximum)
+                    org.isoron.uhabits.activities.common.views.LoopMotion.reveal(caption, true, 180, 4)
+                    org.isoron.uhabits.activities.common.views.LoopMotion.whenSettled(caption) {
+                        caption.requestRectangleOnScreen(android.graphics.Rect(0, 0, caption.width, caption.height), false)
+                    }
+                }
                 input.requestFocus()
                 return null
             }
@@ -196,6 +221,8 @@ class FrequencyPickerDialog(
         view.isChecked = true
         view.requestFocus()
     }
+
+
 
     private fun populateViews() {
         uncheckAll()

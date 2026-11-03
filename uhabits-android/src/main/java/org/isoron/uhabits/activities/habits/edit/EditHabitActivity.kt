@@ -22,6 +22,7 @@ package org.isoron.uhabits.activities.habits.edit
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.content.res.Resources
+import org.isoron.uhabits.activities.common.views.LoopA
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.View
@@ -76,7 +77,7 @@ fun formatFrequency(freqNum: Int, freqDen: Int, resources: Resources) = when {
     else -> resources.getString(R.string.x_times_per_y_days, freqNum, freqDen)
 }
 
-class EditHabitActivity : AppCompatActivity() {
+class EditHabitActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.views.LoopAScreen {
 
     private lateinit var themeSwitcher: AndroidThemeSwitcher
     private lateinit var binding: ActivityEditHabitBinding
@@ -106,12 +107,8 @@ class EditHabitActivity : AppCompatActivity() {
         binding.root.applyBottomInset()
         binding.toolbar.applyToolbarInsets()
         setContentView(binding.root)
-        binding.formIntro.addView(org.isoron.uhabits.activities.common.views.ShowcaseScreen.intro(this,
-            "매일 쌓는 작은 실천", "나에게 맞는 이름과 기록 기준을 정해 보세요."))
-        listOf(binding.nameInput, binding.targetInput).forEach { input ->
-            val parent = input.parent as android.widget.LinearLayout
-            parent.addView(input.errorLabel, parent.indexOfChild(input) + 1, android.widget.LinearLayout.LayoutParams(-1, -2))
-        }
+        LoopA.surface(binding.root)
+        LoopA.toolbar(binding.toolbar)
 
         if (intent.hasExtra("habitId")) {
             binding.toolbar.title = getString(R.string.edit_habit)
@@ -199,11 +196,9 @@ class EditHabitActivity : AppCompatActivity() {
 
         populateTargetType()
         binding.targetTypePicker.setOnClickListener {
-            val builder = org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(this)
-            val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
-            arrayAdapter.add(getString(R.string.target_type_at_least))
-            arrayAdapter.add(getString(R.string.target_type_at_most))
-            builder.setAdapter(arrayAdapter) { dialog, which ->
+            val builder = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
+            builder.setTitle(R.string.loop_a_target_condition)
+            builder.setSingleChoiceItems(singleChoiceEntries(arrayOf(getString(R.string.target_type_at_least), getString(R.string.target_type_at_most))), if (targetType == NumericalHabitType.AT_LEAST) 0 else 1) { dialog, which ->
                 targetType = when (which) {
                     0 -> NumericalHabitType.AT_LEAST
                     else -> NumericalHabitType.AT_MOST
@@ -216,12 +211,9 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.numericalFrequencyPicker.setOnClickListener {
-            val builder = org.isoron.uhabits.activities.common.dialogs.ShowcaseDialogBuilder(this)
-            val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
-            arrayAdapter.add(getString(R.string.every_day))
-            arrayAdapter.add(getString(R.string.every_week))
-            arrayAdapter.add(getString(R.string.every_month))
-            builder.setAdapter(arrayAdapter) { dialog, which ->
+            val builder = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
+            builder.setTitle(R.string.loop_a_aggregation_period)
+            builder.setSingleChoiceItems(singleChoiceEntries(arrayOf(getString(R.string.every_day), getString(R.string.every_week), getString(R.string.every_month))), when (freqDen) { 7 -> 1; 30 -> 2; else -> 0 }) { dialog, which ->
                 freqDen = when (which) {
                     1 -> 7
                     2 -> 30
@@ -390,12 +382,12 @@ class EditHabitActivity : AppCompatActivity() {
     private fun validate(): Boolean {
         var firstInvalid: EditText? = null
         if (binding.nameInput.text.toString().isBlank()) {
-            binding.nameInput.error = getString(R.string.validation_cannot_be_blank)
+            LoopA.fieldError(binding.nameInput, getString(R.string.validation_cannot_be_blank))
             firstInvalid = binding.nameInput
         }
         if (habitType == HabitType.NUMERICAL) {
             if (readTarget() == null) {
-                binding.targetInput.error = getString(R.string.showcase_valid_target)
+                LoopA.fieldError(binding.targetInput, getString(R.string.showcase_valid_target))
                 if (firstInvalid == null) firstInvalid = binding.targetInput
             }
         }
@@ -436,26 +428,26 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
+    private fun singleChoiceEntries(labels: Array<String>): android.widget.ListAdapter =
+        object : android.widget.ArrayAdapter<String>(this, R.layout.loop_a_popup_radio_item, labels) {
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View =
+                super.getView(position, convertView, parent).also { row ->
+                    (row as android.widget.TextView).apply { textSize = 14f; LoopA.text(this) }
+                }
+        }
+
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
-        binding.colorButton.backgroundTintList = ColorStateList.valueOf(androidColor)
-        binding.colorButton.background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(androidColor); cornerRadius = 24 * resources.displayMetrics.density
+        binding.colorButton.backgroundTintList = null
+        val hex = String.format("#%06X", androidColor and 0xFFFFFF)
+        binding.colorButton.text = hex
+        binding.colorButton.contentDescription = "${getString(R.string.color)}, $hex"
+        val swatch = android.graphics.drawable.GradientDrawable().apply {
+            setColor(androidColor); cornerRadius = LoopA.dp(this@EditHabitActivity, 3).toFloat()
+            setSize(LoopA.dp(this@EditHabitActivity, 20), LoopA.dp(this@EditHabitActivity, 20))
         }
-        binding.colorButton.elevation = 0f; binding.colorButton.stateListAnimator = null
-        binding.buttonSave.elevation = 0f; binding.buttonSave.stateListAnimator = null
-        val resources = org.isoron.uhabits.utils.StyledResources(this)
-        val background = resources.getColor(R.attr.routineBackground)
-        val ink = resources.getColor(R.attr.routineText)
-        window.statusBarColor = background
-        binding.toolbar.setBackgroundColor(background)
-        binding.toolbar.setTitleTextColor(ink)
-        binding.toolbar.navigationIcon?.mutate()?.setTint(ink)
-        binding.colorButton.contentDescription = getString(R.string.color)
-        binding.buttonSave.setTextColor(resources.getColor(R.attr.routineOnPrimary))
-        binding.buttonSave.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.attr.routinePrimary))
-        binding.buttonSave.strokeWidth = 0
-        binding.buttonSave.minimumHeight = (48 * this.resources.displayMetrics.density).toInt()
+        binding.colorButton.setCompoundDrawablesRelativeWithIntrinsicBounds(swatch, null, getDrawable(R.drawable.ic_loop_a_select), null)
+        LoopA.toolbar(binding.toolbar)
     }
 
     override fun onSaveInstanceState(state: Bundle) {

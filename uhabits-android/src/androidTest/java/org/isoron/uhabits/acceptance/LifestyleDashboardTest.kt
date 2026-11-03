@@ -30,9 +30,6 @@ import java.io.File
 /** Scoped fixtures: never remove existing habits or touch the separate meals database. */
 class LifestyleDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
-    @org.junit.Before fun guardQualityPackage() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
-    }
     private val app = context.component
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -55,7 +52,7 @@ class LifestyleDashboardTest {
     }
     private fun shot(name: String) {
         // Capture the settled Material sheet, rather than a frame in its opening animation.
-        SystemClock.sleep(400)
+        device.waitForIdle(); SystemClock.sleep(400)
         assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "lifestyle-$name.png")))
     }
     private fun seed(name: String, category: String, unit: String? = null): Habit = app.modelFactory.buildHabit().apply {

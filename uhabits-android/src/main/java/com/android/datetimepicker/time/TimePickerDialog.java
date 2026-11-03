@@ -207,9 +207,7 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState)
     {
-        final AppCompatDialog dialog = new AppCompatDialog(getActivity(), R.style.TimePickerDialog);
-        dialog.setOnShowListener(ignored -> org.isoron.uhabits.activities.common.dialogs.ShowcasePopups.styleWindow(dialog));
-        return dialog;
+        return new AppCompatDialog(getActivity(), R.style.TimePickerDialog);
     }
 
     @Override
@@ -365,8 +363,8 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
         int contrast20 = styledResources.getColor(R.attr.contrast20);
         int contrast60 = styledResources.getColor(R.attr.contrast60);
         int contrast80 = styledResources.getColor(R.attr.contrast80);
-        view.findViewById(R.id.time_display_background).setBackgroundColor(Color.BLUE);
-        view.findViewById(R.id.time_display).setBackgroundColor(contrast0);
+        view.findViewById(R.id.time_display_background).setBackgroundColor(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getActivity(), R.attr.routineSurface));
+        view.findViewById(R.id.time_display).setBackgroundColor(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getActivity(), R.attr.routineSurface));
         ((TextView) view.findViewById(R.id.separator)).setTextColor(contrast80);
         ((TextView) view.findViewById(R.id.ampm_label)).setTextColor(contrast80);
         view.findViewById(R.id.line).setBackgroundColor(contrast20);
@@ -374,13 +372,27 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
         mDoneButton.setBackgroundColor(contrast0);
         mClearButton.setTextColor(contrast80);
         mClearButton.setBackgroundColor(contrast0);
-        mTimePicker.setBackgroundColor(contrast20);
-        mUnselectedColor = contrast80;
+        mTimePicker.setBackgroundColor(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getActivity(), R.attr.routineSurface));
+        mUnselectedColor = contrast60;
         mMinuteView.setTextColor(mUnselectedColor);
         mHourView.setTextColor(mSelectedColor);
 
-        org.isoron.uhabits.activities.common.dialogs.ShowcasePopups.styleTimePicker(view, getActivity());
-
+        float density = getResources().getDisplayMetrics().density;
+        mTimePicker.getLayoutParams().height = (int) ((mIs24HourMode ? 250 : 310) * density);
+        for (TextView label : new TextView[] {mHourView, mMinuteView, mHourSpaceView, mMinuteSpaceView}) {
+            org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.text(label, 600);
+        }
+        mDoneButton.setTextSize(15); mClearButton.setTextSize(15);
+        org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.text(mDoneButton, 600);
+        org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.text(mClearButton, 600);
+        mDoneButton.setAllCaps(false); mClearButton.setAllCaps(false);
+        mDoneButton.setStateListAnimator(null); mClearButton.setStateListAnimator(null);
+        mDoneButton.setBackgroundTintList(null); mClearButton.setBackgroundTintList(null);
+        mDoneButton.setBackground(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.shape(getActivity(), mSelectedColor, 12));
+        mDoneButton.setTextColor(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getActivity(), R.attr.routineOnPrimary));
+        mClearButton.setBackground(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.shape(getActivity(), org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getActivity(), R.attr.routineCompleted), 12)); mClearButton.setTextColor(mSelectedColor);
+        mDoneButton.setMinimumHeight((int) (50 * density)); mClearButton.setMinimumHeight((int) (50 * density));
+        view.findViewById(R.id.timePickerClose).setOnClickListener(v -> dismiss());
         return view;
     }
 
@@ -526,6 +538,8 @@ public class TimePickerDialog extends AppCompatDialogFragment implements OnValue
         int minuteColor = (index == MINUTE_INDEX) ? mSelectedColor : mUnselectedColor;
         mHourView.setTextColor(hourColor);
         mMinuteView.setTextColor(minuteColor);
+        org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.rules(mHourView, index == HOUR_INDEX ? mSelectedColor : android.graphics.Color.TRANSPARENT, false, true, false, 2);
+        org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.rules(mMinuteView, index == MINUTE_INDEX ? mSelectedColor : android.graphics.Color.TRANSPARENT, false, true, false, 2);
 
         ObjectAnimator pulseAnimator = Utils.getPulseAnimator(labelToAnimate, 0.85f, 1.1f);
         if (delayLabelAnimate) {

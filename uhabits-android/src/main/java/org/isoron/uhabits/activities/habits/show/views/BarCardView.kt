@@ -35,14 +35,31 @@ import java.util.Locale
 class BarCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
 
     private var binding = ShowHabitBarBinding.inflate(LayoutInflater.from(context), this)
+    private var boundKey: Any? = null
 
     fun setState(state: BarCardState) {
-        orientation = VERTICAL
-        binding.chart.bind(state.entries.map { CompactRecordChart.Point(it.date,it.value / 1000.0) }, false)
-        binding.chartScroll.post { binding.chartScroll.fullScroll(android.view.View.FOCUS_RIGHT) }
-        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
-        binding.boolSpinner.visibility = if(state.isNumerical) GONE else VISIBLE
-        binding.numericalSpinner.visibility = if(state.isNumerical) VISIBLE else GONE
+        val key = listOf(state.entries.map { it.date to it.value },state.boolSpinnerPosition,state.numericalSpinnerPosition,state.bucketSize,state.isNumerical,
+            state.theme.javaClass.name,state.theme.color(state.color).toInt(),state.theme.cardBackgroundColor.toInt(),state.theme.lowContrastTextColor.toInt(),state.theme.mediumContrastTextColor.toInt(),state.theme.smallTextSize)
+        if (boundKey == key) return
+        boundKey = key
+        val androidColor = state.theme.color(state.color).toInt()
+        val plot = BarChart(state.theme, JavaLocalDateFormatter(Locale.getDefault())).apply {
+            series = mutableListOf(state.entries.map { it.value / 1000.0 })
+            colors = mutableListOf(theme.color(state.color.paletteIndex))
+            axis = state.entries.map { it.date }
+        }
+        binding.chart.view = plot
+        org.isoron.uhabits.activities.common.views.LoopMotion.value(binding.chart, "plot", 0f, 1f, 260L, { plot.plotProgress = it.toDouble(); binding.chart.invalidate() })
+        binding.chart.resetDataOffset()
+        binding.chart.postInvalidate()
+
+        binding.title.setTextColor(androidColor)
+        if (state.isNumerical) {
+            binding.boolSpinner.visibility = GONE
+        } else {
+            binding.numericalSpinner.visibility = GONE
+        }
+
         binding.numericalSpinner.setSelection(state.numericalSpinnerPosition)
         binding.boolSpinner.setSelection(state.boolSpinnerPosition)
     }

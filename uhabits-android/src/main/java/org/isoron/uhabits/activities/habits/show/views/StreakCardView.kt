@@ -28,14 +28,9 @@ import org.isoron.uhabits.databinding.ShowHabitStreakBinding
 
 class StreakCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
     private val binding = ShowHabitStreakBinding.inflate(LayoutInflater.from(context), this)
-    private val empty=org.isoron.uhabits.activities.common.views.ShowcaseScreen.text(context,"연속 완료 기록이 아직 없어요.",14f,true)
-    init { addView(empty) }
     fun setState(state: StreakCardState) {
-        empty.visibility=if(state.bestStreaks.isEmpty())VISIBLE else GONE
-        binding.streakChart.visibility=if(state.bestStreaks.isEmpty())GONE else VISIBLE
         val androidColor = state.theme.color(state.color).toInt()
-        binding.title.setTextColor(org.isoron.uhabits.utils.StyledResources(context).getColor(org.isoron.uhabits.R.attr.routineText))
-        binding.title.setTypeface(binding.title.typeface,android.graphics.Typeface.BOLD)
+        binding.title.setTextColor(androidColor)
         binding.streakChart.setColor(androidColor)
         binding.streakChart.setStreaks(state.bestStreaks)
         postInvalidate()

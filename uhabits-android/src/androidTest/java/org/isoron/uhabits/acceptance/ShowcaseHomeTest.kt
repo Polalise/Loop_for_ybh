@@ -27,7 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 
-/** Disposable quality application only: fixtures reset its synthetic habits. */
+/** Emulator-only: the runner backs up and restores app data around this destructive fixture suite. */
 class ShowcaseHomeTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val app = context.component
@@ -35,14 +35,13 @@ class ShowcaseHomeTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private var originalTheme = 0
     @Before fun setup() {
-        require(context.packageName == "org.isoron.uhabits.quality") { "Disposable quality application only" }
         originalTheme = app.preferences.theme
         runBlocking { PcSync.get(context).disconnect() }
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
         app.habitList.removeAll()
         app.preferences.theme = ThemeSwitcher.THEME_LIGHT
     }
-    @After fun restoreTheme() { if (context.packageName == "org.isoron.uhabits.quality") app.preferences.theme = originalTheme }
+    @After fun restoreTheme() { app.preferences.theme = originalTheme }
     private fun descendants(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
     private fun views(activity: TodayActivity) = descendants(activity.findViewById(android.R.id.content))
     private fun await(scenario: ActivityScenario<TodayActivity>, condition: (List<View>) -> Boolean) {
@@ -105,14 +104,11 @@ class ShowcaseHomeTest {
             }
             device.waitForIdle()
             val day = getToday().plus(1)
-            androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(android.widget.DatePicker::class.java))
-                .perform(object : androidx.test.espresso.ViewAction {
-                    override fun getConstraints(): org.hamcrest.Matcher<View> = androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(android.widget.DatePicker::class.java)
-                    override fun getDescription() = "Choose tomorrow in the native calendar"
-                    override fun perform(controller: androidx.test.espresso.UiController, view: View) {
-                        (view as android.widget.DatePicker).updateDate(day.year, day.month - 1, day.day)
-                    }
-                })
+            val datePrefix = String.format(java.util.Locale.US, "%04d-%02d-%02d", day.year, day.month, day.day)
+            if (!device.hasObject(androidx.test.uiautomator.By.descStartsWith(datePrefix))) {
+                requireNotNull(device.findObject(androidx.test.uiautomator.By.desc("다음 달"))).click()
+            }
+            requireNotNull(device.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.descStartsWith(datePrefix)), 5000)).click()
             androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(android.R.id.button1))
                 .perform(androidx.test.espresso.action.ViewActions.click())
             await(scenario) { it.any { view -> view.contentDescription?.startsWith("${habit.name}, ") == true && !view.isEnabled } }
@@ -123,6 +119,85 @@ class ShowcaseHomeTest {
             device.waitForIdle()
             assertNotNull(device.findObject(androidx.test.uiautomator.By.text("PC 연결")))
             device.pressBack()
+        }
+    }
+
+    @Test fun scrolledWeekAndFiltersKeepGeometryAndLiveActions() {
+        val habit = seed("고정 영역 운동", "exercise")
+        seed("고정 영역 생활", "life")
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            await(scenario) { it.any { view -> view.contentDescription?.startsWith("${habit.name}, 오늘") == true } }
+            lateinit var week: View
+            lateinit var filters: View
+            lateinit var original: View
+            scenario.onActivity { activity ->
+                val all = views(activity)
+                week = all.first { it.tag == "a-selected-week" }
+                filters = all.first { it.tag == "a-routine-context" }
+                original = check(all, habit.name)
+                all.filterIsInstance<ScrollView>().first().scrollTo(0, 10000)
+            }
+            device.waitForIdle()
+            scenario.onActivity { activity ->
+                val all = views(activity)
+                assertSame(week, all.first { it.tag == "a-selected-week" })
+                assertSame(filters, all.first { it.tag == "a-routine-context" })
+                val weekRect = android.graphics.Rect()
+                val filterRect = android.graphics.Rect()
+                assertTrue(week.getGlobalVisibleRect(weekRect))
+                assertTrue(filters.getGlobalVisibleRect(filterRect))
+                val density = activity.resources.displayMetrics.density
+                assertTrue("Week must remain fully visible", weekRect.height() >= 48 * density)
+                assertEquals("Aligned horizontal gutters", weekRect.left, filterRect.left)
+                val title = all.filterIsInstance<TextView>().first { it.text.toString() == "바로 체크하기" }
+                val titleRect = android.graphics.Rect()
+                assertTrue(title.getGlobalVisibleRect(titleRect))
+                assertTrue("Week must not cover the heading", titleRect.top >= weekRect.bottom)
+                assertTrue(all.any { it === original })
+                original.performClick()
+            }
+            await(scenario) { it.any { view -> view.contentDescription?.startsWith("${habit.name}, 오늘 완료,") == true && !view.contentDescription.toString().contains("저장 중") } }
+            assertEquals(Entry.YES_MANUAL, habit.originalEntries.get(getToday()).value)
+            scenario.onActivity { activity -> views(activity).filterIsInstance<ScrollView>().first().scrollTo(0, 0) }
+            device.waitForIdle()
+            scenario.onActivity { activity ->
+                val all = views(activity)
+                assertSame(week, all.first { it.tag == "a-selected-week" })
+                assertSame(filters, all.first { it.tag == "a-routine-context" })
+                all.first { it.contentDescription == "날짜 선택" }.performClick()
+            }
+            device.waitForIdle()
+            assertNotNull(device.findObject(androidx.test.uiautomator.By.desc("다음 달")))
+            device.pressBack()
+        }
+    }
+
+    @Test fun captureLargeTypeAndPureBlack() {
+        val scale = device.executeShellCommand("settings get system font_scale").trim().toFloatOrNull() ?: 1f
+        val black = app.preferences.isPureBlackEnabled
+        repo.installStarter(app.modelFactory, app.habitList)
+        try {
+            device.executeShellCommand("settings put system font_scale 1.3")
+            ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+                await(scenario) { it.filterIsInstance<ShowcaseAreaCard>().any { card -> card.contentDescription.toString().contains("등록된 운동 4개") } }
+                shot("large-top")
+                scenario.onActivity { activity -> views(activity).filterIsInstance<ScrollView>().first().scrollTo(0, 600) }
+                device.waitForIdle(); shot("large-list")
+            }
+            device.executeShellCommand("settings put system font_scale 1.0")
+            app.preferences.theme = ThemeSwitcher.THEME_DARK
+            app.preferences.isPureBlackEnabled = true
+            ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+                await(scenario) { it.filterIsInstance<ShowcaseAreaCard>().any { card -> card.contentDescription.toString().contains("등록된 운동 4개") } }
+                shot("black")
+                scenario.onActivity { activity ->
+                    val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+                    assertEquals(android.graphics.Color.BLACK, (root.background as android.graphics.drawable.ColorDrawable).color)
+                }
+            }
+        } finally {
+            app.preferences.isPureBlackEnabled = black
+            device.executeShellCommand("settings put system font_scale $scale")
         }
     }
 

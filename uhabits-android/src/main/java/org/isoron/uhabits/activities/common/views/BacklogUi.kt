@@ -37,7 +37,7 @@ class BacklogUi(val context: Context) {
             if (bold) setTypeface(typeface, Typeface.BOLD)
             breakStrategy=android.text.Layout.BREAK_STRATEGY_BALANCED
         }
-    fun image(resource: Int, size: Int) = object:ImageView(context) {
+    fun image(resource: Int, size: Int) = object:androidx.appcompat.widget.AppCompatImageView(context) {
         override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) {
             super.onSizeChanged(w,h,oldw,oldh)
             val bounds=when(resource) {

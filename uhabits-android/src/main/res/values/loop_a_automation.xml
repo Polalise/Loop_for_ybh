@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loop_a_automation_title">Automation settings</string>
+    <string name="loop_a_automation_heading">Record with a predefined action</string>
+    <string name="loop_a_automation_lead">Choose the habit and action to run from Tasker.</string>
+    <string name="loop_a_about_tagline">A routine tool for consistent records</string>
+</resources>

@@ -53,6 +53,25 @@ class HabitCardListAdapter(
     ListHabitsMenuBehavior.Adapter,
     ListHabitsSelectionMenuBehavior.Adapter {
     val observable: ModelObservable = ModelObservable()
+    private var baseMatcher = HabitMatcher()
+    private var categoryUUIDs: Set<String>? = null
+
+    fun setCategoryUUIDs(uuids: Set<String>?) {
+        val immutable = uuids?.toSet()
+        if (categoryUUIDs == immutable) return
+        categoryUUIDs = immutable
+        applyComposedFilter()
+        cache.refreshAllHabits()
+    }
+
+    private fun applyComposedFilter() {
+        val allowed = when {
+            baseMatcher.allowedUUIDs == null -> categoryUUIDs
+            categoryUUIDs == null -> baseMatcher.allowedUUIDs
+            else -> baseMatcher.allowedUUIDs!!.intersect(categoryUUIDs!!)
+        }
+        cache.setFilter(baseMatcher.copy(allowedUUIDs = allowed))
+    }
     private var listView: HabitCardListView? = null
     val selected: LinkedList<Habit> = LinkedList()
     override fun atMidnight() {
@@ -65,6 +84,13 @@ class HabitCardListAdapter(
 
     fun hasNoHabit(): Boolean {
         return cache.hasNoHabit()
+    }
+
+    fun hasOnlyCompletedFilteredHabits(habits: Iterable<Habit>): Boolean {
+        if (baseMatcher.isCompletedAllowed && baseMatcher.isEnteredAllowed) return false
+        val withoutCompletion = baseMatcher.copy(isCompletedAllowed = true, isEnteredAllowed = true)
+        val candidates = habits.filter { withoutCompletion.matches(it) && (categoryUUIDs == null || it.uuid in categoryUUIDs!!) }
+        return candidates.isNotEmpty() && candidates.all { it.isCompletedToday() }
     }
 
     /**
@@ -219,7 +245,8 @@ class HabitCardListAdapter(
     }
 
     override fun setFilter(matcher: HabitMatcher) {
-        cache.setFilter(matcher)
+        baseMatcher = matcher
+        applyComposedFilter()
     }
 
     /**
@@ -258,6 +285,7 @@ class HabitCardListAdapter(
         val k = selected.indexOf(h)
         if (k < 0) selected.add(h) else selected.remove(h)
         notifyDataSetChanged()
+        observable.notifyListeners()
     }
 
     init {
