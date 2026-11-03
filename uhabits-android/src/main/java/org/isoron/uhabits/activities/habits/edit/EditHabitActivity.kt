@@ -27,9 +27,10 @@ import android.text.Html
 import android.text.Spanned
 import android.text.format.DateFormat
 import android.view.View
-import android.widget.ArrayAdapter
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
+import org.isoron.uhabits.activities.common.views.LoopAScreen
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import com.android.datetimepicker.time.RadialPickerLayout
@@ -69,7 +70,7 @@ fun formatFrequency(freqNum: Int, freqDen: Int, resources: Resources) = when {
     else -> resources.getString(R.string.x_times_per_y_days, freqNum, freqDen)
 }
 
-class EditHabitActivity : AppCompatActivity() {
+class EditHabitActivity : AppCompatActivity(), LoopAScreen {
 
     private lateinit var themeSwitcher: AndroidThemeSwitcher
     private lateinit var binding: ActivityEditHabitBinding
@@ -95,9 +96,13 @@ class EditHabitActivity : AppCompatActivity() {
         themeSwitcher.apply()
 
         binding = ActivityEditHabitBinding.inflate(layoutInflater)
-        binding.root.applyRootViewInsets()
-        binding.root.applyBottomInset()
-        binding.toolbar.applyToolbarInsets()
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom)); insets
+        }
         setContentView(binding.root)
 
         if (intent.hasExtra("habitId")) {
@@ -152,7 +157,19 @@ class EditHabitActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.elevation = 10.0f
+        supportActionBar?.elevation = 0f
+        LoopA.toolbar(binding.toolbar)
+        LoopA.surface(binding.root)
+        listOf(binding.colorButton, binding.buttonCancel, binding.buttonSave).forEach {
+            it.stateListAnimator = null; it.elevation = 0f
+        }
+        binding.buttonCancel.strokeWidth = 0
+        binding.buttonCancel.cornerRadius = LoopA.dp(this, 12)
+        binding.buttonCancel.insetTop = 0; binding.buttonCancel.insetBottom = 0
+        LoopA.text(binding.buttonCancel, 600)
+        LoopA.text(binding.buttonSave, 600)
+        binding.buttonCancel.textSize = 15f; binding.buttonSave.textSize = 15f
+        binding.buttonCancel.setOnClickListener { finish() }
 
         val colorPickerDialogFactory = ColorPickerDialogFactory(this)
         binding.colorButton.setOnClickListener {
@@ -177,11 +194,9 @@ class EditHabitActivity : AppCompatActivity() {
 
         populateTargetType()
         binding.targetTypePicker.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
-            val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
-            arrayAdapter.add(getString(R.string.target_type_at_least))
-            arrayAdapter.add(getString(R.string.target_type_at_most))
-            builder.setAdapter(arrayAdapter) { dialog, which ->
+            val builder = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
+            builder.setTitle(R.string.loop_a_target_condition)
+            builder.setSingleChoiceItems(singleChoiceEntries(arrayOf(getString(R.string.target_type_at_least), getString(R.string.target_type_at_most))), if (targetType == NumericalHabitType.AT_LEAST) 0 else 1) { dialog, which ->
                 targetType = when (which) {
                     0 -> NumericalHabitType.AT_LEAST
                     else -> NumericalHabitType.AT_MOST
@@ -194,12 +209,9 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.numericalFrequencyPicker.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
-            val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
-            arrayAdapter.add(getString(R.string.every_day))
-            arrayAdapter.add(getString(R.string.every_week))
-            arrayAdapter.add(getString(R.string.every_month))
-            builder.setAdapter(arrayAdapter) { dialog, which ->
+            val builder = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
+            builder.setTitle(R.string.loop_a_aggregation_period)
+            builder.setSingleChoiceItems(singleChoiceEntries(arrayOf(getString(R.string.every_day), getString(R.string.every_week), getString(R.string.every_month))), when (freqDen) { 7 -> 1; 30 -> 2; else -> 0 }) { dialog, which ->
                 freqDen = when (which) {
                     1 -> 7
                     2 -> 30
@@ -234,7 +246,7 @@ class EditHabitActivity : AppCompatActivity() {
                 currentHour,
                 currentMin,
                 is24HourMode,
-                androidColor
+                LoopA.color(this, R.attr.routinePrimary)
             )
             dialog.dismissCurrentAndShow(supportFragmentManager, "timePicker")
         }
@@ -308,12 +320,12 @@ class EditHabitActivity : AppCompatActivity() {
     private fun validate(): Boolean {
         var isValid = true
         if (binding.nameInput.text.isEmpty()) {
-            binding.nameInput.error = getFormattedValidationError(R.string.validation_cannot_be_blank)
+            LoopA.fieldError(binding.nameInput, getFormattedValidationError(R.string.validation_cannot_be_blank))
             isValid = false
         }
         if (habitType == HabitType.NUMERICAL) {
             if (binding.targetInput.text.isEmpty()) {
-                binding.targetInput.error = getString(R.string.validation_cannot_be_blank)
+                LoopA.fieldError(binding.targetInput, getString(R.string.validation_cannot_be_blank))
                 isValid = false
             }
         }
@@ -345,6 +357,14 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
+    private fun singleChoiceEntries(labels: Array<String>): android.widget.ListAdapter =
+        object : android.widget.ArrayAdapter<String>(this, R.layout.loop_a_popup_radio_item, labels) {
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View =
+                super.getView(position, convertView, parent).also { row ->
+                    (row as android.widget.TextView).apply { textSize = 14f; LoopA.text(this) }
+                }
+        }
+
     private fun populateTargetType() {
         binding.targetTypePicker.text = when (targetType) {
             NumericalHabitType.AT_MOST -> getString(R.string.target_type_at_most)
@@ -354,11 +374,16 @@ class EditHabitActivity : AppCompatActivity() {
 
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
-        binding.colorButton.backgroundTintList = ColorStateList.valueOf(androidColor)
-        if (!themeSwitcher.isNightMode) {
-            window.statusBarColor = androidColor
-            binding.toolbar.setBackgroundColor(androidColor)
+        binding.colorButton.backgroundTintList = null
+        val hex = String.format("#%06X", androidColor and 0xFFFFFF)
+        binding.colorButton.text = hex
+        binding.colorButton.contentDescription = "${getString(R.string.color)}, $hex"
+        val swatch = android.graphics.drawable.GradientDrawable().apply {
+            setColor(androidColor); cornerRadius = LoopA.dp(this@EditHabitActivity, 3).toFloat()
+            setSize(LoopA.dp(this@EditHabitActivity, 20), LoopA.dp(this@EditHabitActivity, 20))
         }
+        binding.colorButton.setCompoundDrawablesRelativeWithIntrinsicBounds(swatch, null, getDrawable(R.drawable.ic_loop_a_select), null)
+        LoopA.toolbar(binding.toolbar)
     }
 
     private fun getFormattedValidationError(@StringRes resId: Int): Spanned {

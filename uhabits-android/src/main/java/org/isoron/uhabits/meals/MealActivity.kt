@@ -1,0 +1,524 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.isoron.uhabits.meals
+
+import android.app.DatePickerDialog
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.BitmapFactory
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.widget.ProgressBar
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import org.isoron.uhabits.activities.common.views.LoopAScreen
+import org.isoron.uhabits.activities.common.views.LoopA
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.button.MaterialButton
+import org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.today.PcConnectionActivity
+import org.isoron.uhabits.inject.HabitsActivityComponent
+import org.isoron.uhabits.inject.create
+import org.isoron.uhabits.sync.PcSync
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.time.LocalDate
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Extends the incumbent native visual system: photo, editable foods, confirmed diary. */
+class MealActivity : AppCompatActivity(), LoopAScreen {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val photoCache = object : android.util.LruCache<String, android.graphics.Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.byteCount
+    }
+    private val store by lazy { MealStore.get(this) }
+    private val sync by lazy { PcSync.get(this) }
+    private var day = LocalDate.now().toString()
+    private var activeId: String? = null
+    private var busy = false
+    private var message = ""
+    private var messageIsError = false
+    private lateinit var body: LinearLayout
+    private lateinit var footer: LinearLayout
+    private var contentScroll: ScrollView? = null
+    private var restoreScroll = 0
+    private var appliedTheme = -1
+    private var appliedBlack = false
+    private val cameraFile get() = File(cacheDir, "meal-camera.jpg")
+    private val gallery = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importPhoto(uri)
+    }
+    private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success) importPhoto(FileProvider.getUriForFile(this, packageName, cameraFile))
+        else cameraFile.delete()
+    }
+    private val exportBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) task("식사 백업을 저장하고 있어요…") {
+            withContext(Dispatchers.IO) {
+                contentResolver.openOutputStream(uri, "wt")?.use { it.write(store.backup().toString().toByteArray(Charsets.UTF_8)) }
+                    ?: error("백업 파일을 열지 못했습니다.")
+            }
+            "식사와 사진을 백업했습니다. 개인 파일이므로 안전하게 보관해 주세요."
+        }
+    }
+    private val importBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) task("식사 백업을 복원하고 있어요…") {
+            withContext(Dispatchers.IO) {
+                val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                    val out = ByteArrayOutputStream(); val buffer = ByteArray(8192)
+                    while (true) {
+                        val count = input.read(buffer); if (count < 0) break
+                        require(out.size() + count <= 64 * 1024 * 1024) { "64MB 이하의 식사 백업을 선택해 주세요." }
+                        out.write(buffer, 0, count)
+                    }
+                    out.toByteArray()
+                } ?: error("백업 파일을 열지 못했습니다.")
+                store.restore(JSONObject(bytes.toString(Charsets.UTF_8)))
+            }
+            "식사 백업을 앱에 복원했습니다. PC 동기화는 별도로 실행해 주세요."
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val app = (application as HabitsApplication).component
+        HabitsActivityComponent::class.create(parent = app, activityContext = this).themeSwitcher.apply()
+        val dark = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) < 0.5
+        theme.applyStyle(when {
+            dark && app.preferences.isPureBlackEnabled -> R.style.ShowcaseHomeBlack
+            dark -> R.style.ShowcaseHomeDark
+            else -> R.style.ShowcaseHomeLight
+        }, true)
+        theme.applyStyle(if (dark) R.style.ShowcaseLifestyleDark else R.style.ShowcaseLifestyleLight, true)
+        // Message severity uses the same explicit interaction roles as native sheets.
+        theme.applyStyle(if (dark) R.style.LoopAInteractionDark else R.style.LoopAInteractionLight, true)
+        appliedTheme = app.preferences.theme; appliedBlack = app.preferences.isPureBlackEnabled
+        day = savedInstanceState?.getString("meal_day") ?: intent.getStringExtra("date") ?: day
+        activeId = savedInstanceState?.getString("meal_id")
+        restoreScroll = savedInstanceState?.getInt("meal_scroll") ?: 0
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                goBack()
+            }
+        })
+        render()
+    }
+    override fun onResume() {
+        super.onResume()
+        val prefs = (application as HabitsApplication).component.preferences
+        if (prefs.theme != appliedTheme || prefs.isPureBlackEnabled != appliedBlack) recreate()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("meal_day", day); outState.putString("meal_id", activeId)
+        outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
+        super.onSaveInstanceState(outState)
+    }
+    override fun onDestroy() { scope.cancel(); photoCache.evictAll(); super.onDestroy() }
+    private fun dp(n: Int) = (resources.displayMetrics.density * n).roundToInt()
+    private fun color(attr: Int): Int = android.util.TypedValue().also { theme.resolveAttribute(attr, it, true) }.data
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    private fun text(value: String, size: Float = 15f, muted: Boolean = false) = TextView(this).apply {
+        text = value; textSize = size; LoopA.text(this); setTextColor(color(if (muted) R.attr.routineMuted else R.attr.routineText))
+        setPadding(0, dp(6), 0, dp(6))
+    }
+    private fun heading(value: String, parent: LinearLayout = body) {
+        parent.addView(text(value, 20f).apply { LoopA.text(this, 600); ViewCompat.setAccessibilityHeading(this, true) })
+    }
+    private fun card(): LinearLayout = column().apply {
+        setPadding(0, dp(12), 0, dp(12))
+        background = null
+        body.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(8) })
+    }
+    private fun makeAction(label: String, primary: Boolean = false, run: () -> Unit) = MaterialButton(this).apply {
+        text = label; textSize = 15f; LoopA.text(this, 600); isAllCaps = false; minHeight = dp(50); cornerRadius = dp(12)
+        insetTop = 0; insetBottom = 0; elevation = 0f; stateListAnimator = null; letterSpacing = 0f
+        setTextColor(color(if (primary) R.attr.routineOnPrimary else R.attr.routinePrimary))
+        backgroundTintList = ColorStateList.valueOf(color(if (primary) R.attr.routinePrimary else R.attr.routineCompleted))
+        isEnabled = !busy; alpha = if (busy) 0.5f else 1f
+        setOnClickListener { if (!busy) run() }
+    }
+    private fun action(label: String, primary: Boolean = false, parent: LinearLayout = body, run: () -> Unit) {
+        parent.addView(makeAction(label, primary, run), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+    }
+    private fun control(kind: String, description: String, run: () -> Unit) = MealActionIcon(this, kind).apply {
+        contentDescription = description; isClickable = true; isFocusable = true
+        val selectable = android.util.TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectable, true)
+        setBackgroundResource(selectable.resourceId)
+        setOnClickListener { run() }; layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+    }
+    private fun goBack() { if (activeId != null) { activeId = null; message = ""; render() } else finish() }
+    private var motionPresentationKey: String? = null
+    private fun render(preservePosition: Boolean = false) {
+        val previousBody = if (::body.isInitialized) body else null
+        val oldY = if (preservePosition) contentScroll?.scrollY ?: 0 else restoreScroll
+        restoreScroll = 0
+        val root = column().apply { setBackgroundColor(color(R.attr.routineBackground)) }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom); insets
+        }
+        window.statusBarColor = color(R.attr.routineBackground)
+        window.navigationBarColor = window.statusBarColor
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(color(R.attr.routineBackground)) > 0.5
+            isAppearanceLightNavigationBars = isAppearanceLightStatusBars
+        }
+        val meal = activeId?.let { store.get(it) }?.takeIf { it.payload != null }
+        if (meal == null) activeId = null
+        val hasItems = (meal?.payload?.getJSONArray("items")?.length() ?: 0) > 0
+        val title = if (meal == null) "식사 기록" else if (hasItems) "음식과 양 확인" else "식사 추가"
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), 0, dp(16), 0); minimumHeight = dp(56) }
+        header.addView(control("back", if (meal == null) "식사 기록 닫기" else "목록으로 · 임시 저장 유지") { goBack() })
+        header.addView(text(title, 18f).apply { gravity = Gravity.CENTER; LoopA.role(this, LoopA.TypeRole.TITLE); ViewCompat.setAccessibilityHeading(this, true) }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(control("more", "식사 관리") { if (!busy) management() }.apply { isEnabled = !busy; alpha = if (busy) 0.4f else 1f })
+        root.addView(header)
+        if (message.isNotEmpty()) root.addView(text(message, 13f, true).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            if (messageIsError) {
+                // Match the approved13sp/1.6 CSS line box, including its outer
+                // half-leading, while retaining Android's real text layout.
+                val boxHeight = (textSize * 1.6f).roundToInt()
+                val leading = (boxHeight - lineHeight).coerceAtLeast(0)
+                androidx.core.widget.TextViewCompat.setLineHeight(this, boxHeight)
+                setPadding(dp(14), dp(12) + leading / 2, dp(14), dp(12) + leading - leading / 2)
+                setTextColor(color(R.attr.loopInteractionOnErrorContainer))
+                background = LoopA.shape(context, color(R.attr.loopInteractionErrorContainer), 10)
+            } else {
+                setPadding(dp(24), dp(8), dp(24), dp(8))
+                setTextColor(color(R.attr.routinePrimary)); setBackgroundColor(color(R.attr.routineCompleted))
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { if (messageIsError) setMargins(dp(24), dp(12), dp(24), 0) })
+        if (busy) root.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true; indeterminateTintList = ColorStateList.valueOf(color(R.attr.routinePrimary))
+            contentDescription = "식사 처리 중"
+        }, LinearLayout.LayoutParams(-1, dp(4)))
+        body = column().apply { setPadding(dp(24), dp(12), dp(24), dp(32)) }
+        contentScroll = ScrollView(this).apply { isFillViewport = true; addView(body) }
+        root.addView(contentScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        footer = column().apply { setPadding(dp(24), dp(12), dp(24), dp(12)); setBackgroundColor(color(R.attr.routineBackground)) }
+        root.addView(footer)
+        if (meal != null) editor(meal) else diary()
+        LoopA.surface(root)
+        val motionKey = "$activeId|$day"
+        val previousMotionKey = motionPresentationKey
+        motionPresentationKey = motionKey
+        if (previousMotionKey != null && previousMotionKey != motionKey && previousBody != null) {
+            body.setTag(R.id.loop_motion_content_key, previousMotionKey)
+            org.isoron.uhabits.activities.common.views.LoopMotion.contentChanged(body,motionKey,-12,240L,previousBody)
+        }
+        setContentView(root)
+        org.isoron.uhabits.activities.common.views.LoopMotionInsets.install(root)
+        ViewCompat.requestApplyInsets(root)
+        contentScroll?.post { contentScroll?.scrollTo(0, oldY) }
+    }
+    private fun chooseDate(id: String? = null) {
+        if (busy) return
+        val selected = LocalDate.parse(if (id == null) day else store.get(id)!!.payload!!.getString("date"))
+        org.isoron.uhabits.activities.common.views.LoopADatePickerDialog(this, org.isoron.uhabits.activities.common.views.LoopAPopup.theme(this), { _, y, m, d ->
+            day = LocalDate.of(y, m + 1, d).toString()
+            if (id != null) store.get(id)?.payload?.let { store.save(id, it.put("date", day).put("confirmed", false)) }
+            message = ""; render()
+        }, selected.year, selected.monthValue - 1, selected.dayOfMonth).apply { org.isoron.uhabits.activities.common.views.LoopAPopup.install(this) }.show()
+    }
+    private fun dateName(value: String): String {
+        val date = LocalDate.parse(value)
+        val format = if (date.year == LocalDate.now().year) "M월 d일 EEEE" else "yyyy년 M월 d일"
+        return date.format(java.time.format.DateTimeFormatter.ofPattern(format, Locale.KOREAN))
+    }
+    private fun diary() {
+        val dates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        dates.addView(control("back", "이전 식사 날짜") { if (!busy) { day = LocalDate.parse(day).minusDays(1).toString(); message = ""; render() } })
+        dates.addView(makeAction(dateName(day)) { chooseDate() }.apply { backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT); setTextColor(color(R.attr.routineText)); textSize = 18f; minHeight = dp(48); minimumHeight = dp(48); contentDescription = "식사 날짜 선택, $day" }, LinearLayout.LayoutParams(0, -2, 1f))
+        dates.addView(control("next", "다음 식사 날짜") { if (!busy) { day = LocalDate.parse(day).plusDays(1).toString(); message = ""; render() } })
+        body.addView(dates)
+        val meals = store.all().filter { it.payload?.optString("date") == day }
+        val total = meals.filter { it.payload!!.optBoolean("confirmed") }.sumOf { MealStore.total(it.payload!!) }
+        if (meals.isNotEmpty()) body.addView(text("확인한 식사", 20f).apply {
+            LoopA.text(this, 600); ViewCompat.setAccessibilityHeading(this, true)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24); bottomMargin = dp(12) })
+        if (meals.isEmpty()) card().apply {
+            addView(ImageView(this@MealActivity).apply { setImageResource(R.drawable.ill_showcase_meal_photo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(dp(58), dp(58)).apply { bottomMargin = dp(10) })
+            addView(text("오늘의 식사를 남겨 보세요", 20f).apply { LoopA.text(this, 600) })
+            addView(text("사진을 등록하거나 음식과 양을 직접 입력할 수 있어요.", 14f, true))
+        }
+        body.addView(text("확인한 식사 합계 · 약 ${kcal(total)} kcal", 13f, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        body.addView(text("확인하고 저장한 식사만 합산해요.", 12f, true))
+        meals.forEach { meal ->
+            val p = meal.payload!!
+            val saved = p.optBoolean("confirmed")
+            val state = if (saved) "약 ${kcal(MealStore.total(p))} kcal" else "확인 전 · 임시 저장"
+            val syncState = if (sync.isConfigured && meal.dirty) "PC 동기화 대기" else "앱에 저장됨"
+            val openMeal = { if (!busy) { activeId = meal.id; message = ""; render() } }
+            card().apply {
+                setPadding(dp(18), dp(18), dp(18), dp(28))
+                background = LoopA.shape(context, color(R.attr.routineSurface), 16)
+                isClickable = true; isFocusable = true
+                contentDescription = "${p.getString("title")} · $state, 음식 ${p.getJSONArray("items").length()}개, $syncState"
+                setOnClickListener { openMeal() }
+                if (p.getString("photo").isNotEmpty()) addView(photoView(p.getString("photo"), true).apply {
+                    setOnClickListener { openMeal() }
+                }, LinearLayout.LayoutParams(-1, dp(186)).apply { topMargin = dp(10); bottomMargin = dp(28) })
+                addView(text("${p.getString("title")} · $state", 20f).apply {
+                    LoopA.text(this, 600); minimumHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
+                    isClickable = true; isFocusable = true; setOnClickListener { openMeal() }
+                }, LinearLayout.LayoutParams(-1, -2))
+                addView(text("음식 ${p.getJSONArray("items").length()}개 · ${if (saved) syncState else "임시 저장 · 합계 제외"}", 12f, true),
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            }
+        }
+        action("식사 추가", true, footer) { activeId = store.create(day); message = ""; render() }
+    }
+    private fun photoView(encoded: String, thumbnail: Boolean = false) = ImageView(this).apply {
+        val image = this
+        val cached = photoCache.get(encoded)
+        if (cached != null) setImageBitmap(cached) else scope.launch {
+            try {
+                val bitmap = withContext(Dispatchers.IO) {
+                    photoCache.get(encoded) ?: run {
+                        val bytes = android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP)
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.also { photoCache.put(encoded, it) }
+                    }
+                }
+                // A new photo/render owns a new ImageView. Late results never paint over it.
+                if (image.isAttachedToWindow && !isFinishing && bitmap != null) {
+                    image.setImageBitmap(bitmap)
+                    org.isoron.uhabits.activities.common.views.LoopMotion.value(image, "photo", .6f, 1f, 180L, { image.alpha = it })
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                android.util.Log.w("MealActivity", "Photo display unavailable", e)
+                if (image.isAttachedToWindow) image.contentDescription = "사진을 표시하지 못했어요"
+            }
+        }
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        contentDescription = if (thumbnail) "저장한 식사 사진" else "등록한 식사 사진"
+        background = GradientDrawable().apply { setColor(color(R.attr.routineSurface)); cornerRadius = dp(16).toFloat() }; clipToOutline = true
+        if (thumbnail) importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private fun takePhoto() {
+        if (busy) return
+        try { camera.launch(FileProvider.getUriForFile(this, packageName, cameraFile)) }
+        catch (_: Exception) { messageIsError = true; message = "카메라를 열 수 없습니다. 앨범 선택을 이용해 주세요."; render() }
+    }
+    private fun choosePhoto() {
+        if (busy) return
+        LoopAAlertDialogBuilder(this).setTitle("사진 바꾸기").setItems(arrayOf("사진 촬영", "앨범에서 선택")) { _, index ->
+            if (index == 0) takePhoto() else gallery.launch(arrayOf("image/*"))
+        }.setNegativeButton("취소", null).show()
+    }
+    private fun editor(meal: Meal) {
+        val p = meal.payload!!
+        val items = p.getJSONArray("items")
+        val hasFoods = items.length() > 0
+        val photo = p.getString("photo")
+        body.addView(makeAction(dateName(p.getString("date"))) { chooseDate(meal.id) }.apply { backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT); setTextColor(color(R.attr.routineText)); textSize = 18f; minHeight = dp(48); minimumHeight = dp(48) }, LinearLayout.LayoutParams(-1, -2))
+        body.addView(text("식사 이름", 12f, true))
+        body.addView(makeAction(p.getString("title")) { editTitle(meal.id) }.apply {
+            contentDescription = "식사 이름 변경, ${p.getString("title")}"; gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            backgroundTintList = ColorStateList.valueOf(color(R.attr.routineSurface)); strokeWidth = dp(1)
+            strokeColor = ColorStateList.valueOf(color(R.attr.loopAFieldOutline)); cornerRadius = dp(10)
+            setTextColor(color(R.attr.routineText)); LoopA.text(this); minHeight = dp(52)
+            icon = getDrawable(R.drawable.ic_loop_a_select); iconGravity = MaterialButton.ICON_GRAVITY_END
+            iconTint = ColorStateList.valueOf(color(R.attr.routineText))
+        }, LinearLayout.LayoutParams(-1, -2))
+        if (photo.isNotEmpty()) {
+            body.addView(photoView(photo), LinearLayout.LayoutParams(-1, dp(208)).apply { topMargin = dp(12) })
+            if (!hasFoods) action("사진 바꾸기") { choosePhoto() }
+        } else if (!hasFoods) {
+            card().apply {
+                addView(ImageView(this@MealActivity).apply { setImageResource(R.drawable.ill_showcase_meal_photo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(dp(58), dp(58)).apply { bottomMargin = dp(10) })
+                addView(text("사진을 등록해 주세요", 20f).apply { LoopA.text(this, 600) })
+                addView(text("사진은 선택 후 앱에 임시 저장돼요.", 14f, true))
+            }
+        } else action("사진 추가") { choosePhoto() }
+        if (hasFoods) {
+            body.addView(text("음식과 양", 20f).apply { LoopA.text(this, 600); ViewCompat.setAccessibilityHeading(this, true) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+            items.let { foods ->
+                val list = card()
+                for (index in 0 until foods.length()) {
+                    val food = foods.getJSONObject(index)
+                    val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+                    row.addView(makeAction("${food.getString("name")} ${kcal(food.getDouble("grams"))} g · 약 ${kcal(food.getDouble("grams") * food.getDouble("kcal_per_100g") / 100)} kcal") { editFood(meal.id, index) }.apply {
+                        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                        backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT); setTextColor(color(R.attr.routineText)); LoopA.text(this); minHeight = dp(64); setPadding(0, dp(12), 0, dp(12))
+                        contentDescription = "${food.getString("name")} 수정·삭제, ${kcal(food.getDouble("grams"))} g"
+                    }, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(control("next", "${food.getString("name")} 수정·삭제") { if (!busy) editFood(meal.id, index) })
+                    list.addView(row)
+                    list.addView(text(food.getString("source"), 12f, true))
+                    LoopA.rules(row, color(R.attr.routineOutline), bottom = true)
+                }
+            }
+            body.addView(text("한 끼 합계 · 약 ${kcal(MealStore.total(p))} kcal", 20f).apply { LoopA.text(this, 600) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+            val inlineActions = LinearLayout(this)
+            fun inlineAction(label: String, run: () -> Unit) = text(label, 14f).apply {
+                LoopA.text(this, 600); setTextColor(color(R.attr.routinePrimary)); minimumHeight = dp(48)
+                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(4), 0)
+                isClickable = true; isFocusable = true; isEnabled = !busy; setOnClickListener { if (!busy) run() }
+            }
+            inlineActions.addView(inlineAction("음식 직접 입력") { editFood(meal.id, null) })
+            inlineActions.addView(inlineAction(if (photo.isEmpty()) "사진 추가" else "사진 바꾸기") { choosePhoto() })
+            body.addView(inlineActions)
+            body.addView(text(if (p.optBoolean("confirmed")) "저장된 식사 · 수정 후 다시 확인해 주세요" else "확인 전 · 메뉴와 양을 확인해 주세요", 12f, true),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+            body.addView(text("사진 속 중량·조리법은 추정하므로 확인해 주세요.", 12f, true))
+            if (p.getString("note").isNotBlank()) body.addView(text(p.getString("note"), 13f, true))
+            action("확인하고 식사 저장", true, footer) { confirmSave(meal.id) }
+        } else if (photo.isNotEmpty()) {
+            body.addView(text("분석에는 PC 서버와 인터넷 연결이 필요해요. 결과의 메뉴와 양을 직접 확인해 주세요.", 13f, true))
+            if (!sync.isConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
+            action("음식 직접 입력") { editFood(meal.id, null) }
+            action("메뉴·칼로리 분석", true, footer) { confirmAnalysis(meal.id, false) }
+        } else {
+            action("사진 촬영", true, footer) { takePhoto() }
+            val alternatives = LinearLayout(this)
+            alternatives.addView(makeAction("앨범에서 선택") { gallery.launch(arrayOf("image/*")) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+            alternatives.addView(makeAction("직접 입력") { editFood(meal.id, null) }.apply { contentDescription = "사진 없이 직접 입력" }, LinearLayout.LayoutParams(0, -2, 1f))
+            footer.addView(alternatives, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
+    }
+    private fun confirmSave(id: String) {
+        val p = store.get(id)?.payload ?: return
+        if (p.getJSONArray("items").length() == 0) { messageIsError = true; message = "음식을 추가하거나 사진을 분석해 주세요."; render(); return }
+        store.save(id, p.put("confirmed", true)); day = p.getString("date"); activeId = null
+        messageIsError = false; message = "식사를 앱에 저장했어요."; render()
+        if (sync.isConfigured) synchronize()
+    }
+    private fun management() {
+        val meal = activeId?.let { store.get(it) }?.takeIf { it.payload != null }
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (meal != null) {
+            if (meal.payload!!.getString("photo").isNotEmpty()) actions.add("새로 분석 요청" to { confirmAnalysis(meal.id, true) })
+            actions.add("목록으로 · 임시 저장 유지" to { goBack() })
+            actions.add("이 식사 삭제" to {
+                LoopAAlertDialogBuilder(this).setTitle("식사 기록 삭제").setMessage("이 식사와 사진을 삭제할까요? PC에는 다음 동기화 때 반영됩니다.")
+                    .setNegativeButton("취소", null).setPositiveButton("삭제") { _, _ -> store.save(meal.id, null); activeId = null; messageIsError = false; message = "식사를 삭제했어요."; render(); if (sync.isConfigured) synchronize() }.show()
+            })
+        }
+        actions.add("식사 기록 PC 동기화" to { synchronize() })
+        actions.add("식사·사진 백업 내보내기" to { exportBackup.launch("Loop-meals-${LocalDate.now()}.json") })
+        actions.add("식사 백업 복원" to {
+            LoopAAlertDialogBuilder(this).setTitle("식사 백업 복원").setMessage("같은 식사 ID만 백업 내용으로 교체하고, 다른 식사와 습관은 유지합니다.")
+                .setNegativeButton("취소", null).setPositiveButton("백업 파일 선택") { _, _ -> importBackup.launch(arrayOf("application/json", "text/plain")) }.show()
+        })
+        actions.add((if (sync.isConfigured) "PC 연결 확인" else "PC 연결 설정") to { startActivity(Intent(this, PcConnectionActivity::class.java)) })
+        LoopAAlertDialogBuilder(this).setTitle("식사 관리").setItems(actions.map { it.first }.toTypedArray()) { _, index -> actions[index].second() }.setNegativeButton("닫기", null).show()
+    }
+    private fun editTitle(id: String) {
+        val p = store.get(id)?.payload ?: return
+        val input = EditText(this).apply { setText(p.getString("title")); hint = "아침, 점심, 저녁, 간식"; contentDescription = "식사 이름"; minHeight = dp(48) }
+        val dialog = LoopAAlertDialogBuilder(this).setTitle("식사 이름").setView(org.isoron.uhabits.activities.common.views.LoopAPopup.field(input, "식사 이름")).setNegativeButton("취소", null).setPositiveButton("저장", null).create()
+        dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            val title = input.text.toString().trim()
+            if (title.isEmpty() || title.length > 100) { LoopA.fieldError(input, "1~100자로 입력해 주세요."); return@setOnClickListener }
+            store.save(id, p.put("title", title)); dialog.dismiss(); render(true)
+        } }; dialog.show()
+    }
+    private fun editFood(id: String, index: Int?) {
+        val p = store.get(id)?.payload ?: return
+        val items = p.getJSONArray("items")
+        if (index == null && items.length() >= 30) { messageIsError = true; message = "음식은 한 끼에 최대 30개까지 기록할 수 있어요."; render(); return }
+        val old = index?.let { items.getJSONObject(it) }
+        val form = column()
+        fun field(label: String, value: String, numeric: Boolean = false): EditText {
+            return EditText(this).apply {
+                setText(value); hint = label; contentDescription = label; minHeight = dp(48)
+                inputType = if (numeric) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL else InputType.TYPE_CLASS_TEXT
+                form.addView(org.isoron.uhabits.activities.common.views.LoopAPopup.field(this, label))
+            }
+        }
+        val name = field("음식 이름", old?.getString("name") ?: "")
+        val grams = field("먹은 양 (g)", old?.getDouble("grams")?.let { kcal(it) } ?: "100", true)
+        val density = field("100g당 칼로리 (kcal)", old?.getDouble("kcal_per_100g")?.let { kcal(it) } ?: "", true)
+        val builder = LoopAAlertDialogBuilder(this).setTitle(if (old == null) "음식 추가" else "음식 수정")
+            .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
+        if (index != null) builder.setNeutralButton("삭제") { _, _ -> items.remove(index); store.save(id, p.put("confirmed", false)); render(true) }
+        val dialog = builder.create()
+        dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+            val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
+            if (n.isEmpty() || n.length > 100) { LoopA.fieldError(name, "1~100자로 입력해 주세요."); return@setOnClickListener }
+            if (g == null || !g.isFinite() || g !in 0.0..10000.0) { LoopA.fieldError(grams, "0~10000g으로 입력해 주세요."); return@setOnClickListener }
+            if (k == null || !k.isFinite() || k !in 0.0..1000.0) { LoopA.fieldError(density, "0~1000 kcal로 입력해 주세요."); return@setOnClickListener }
+            val source = if (old != null && old.getString("name") == n && old.getDouble("kcal_per_100g") == k) old.getString("source") else "사용자 입력"
+            val food = JSONObject().put("name", n).put("grams", g).put("kcal_per_100g", k).put("source", source)
+            if (index == null) items.put(food) else items.put(index, food)
+            store.save(id, p.put("confirmed", false)); dialog.dismiss(); render(true)
+        } }; dialog.show()
+    }
+    private fun importPhoto(uri: Uri) {
+        val id = activeId ?: return
+        task("사진을 준비하고 있어요…") {
+            val encoded = withContext(Dispatchers.IO) {
+                MealPhotos.prepare(this@MealActivity, uri)
+            }
+            val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
+            store.save(id, payload.put("photo", encoded).put("confirmed", false).put("items", JSONArray()).put("note", ""), newPhoto = true)
+            cameraFile.delete()
+            "사진을 앱에 보관했습니다. 메뉴를 분석하거나 직접 입력해 주세요."
+        }
+    }
+    private fun confirmAnalysis(id: String, fresh: Boolean) {
+        LoopAAlertDialogBuilder(this).setTitle(if (fresh) "새 분석 요청" else "식사 사진 분석")
+            .setMessage("이 식사 사진을 연결된 PC와 OpenAI API로 전송해 분석합니다. API 사용료가 발생할 수 있어요. 사진은 앱과 동기화된 PC에 보관되며, 분석 결과는 중량·조리법에 따라 오차가 있어요.${if (fresh) " 새 요청은 이전 분석과 별도로 과금될 수 있습니다." else ""}")
+            .setNegativeButton("취소", null).setPositiveButton("전송하고 분석") { _, _ ->
+                if (busy) return@setPositiveButton
+                if (fresh) store.newAnalysis(id)
+                task("메뉴와 섭취량을 분석하고 있어요…") {
+                    val meal = store.get(id) ?: error("기록을 찾을 수 없습니다.")
+                    val result = sync.mealRequest("/v1/meals/analyze", JSONObject().put("request_id", meal.analysisId).put("photo", meal.payload!!.getString("photo")))
+                    val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 결과를 반영하지 않았습니다."
+                    store.save(id, payload.put("items", result.getJSONArray("items")).put("note", result.getString("note")).put("confirmed", false))
+                    messageIsError = result.getJSONArray("items").length() == 0
+                    if (messageIsError) "음식을 식별하지 못했어요. 사진을 바꾸거나 직접 입력해 주세요." else "메뉴와 양을 확인하고 식사를 저장해 주세요."
+                }
+            }.show()
+    }
+    private fun synchronize() = task("식사 기록을 PC와 동기화하고 있어요…") {
+        withContext(Dispatchers.IO) { store.synchronize(sync) }
+    }
+    private fun task(progress: String, block: suspend () -> String) {
+        if (busy) return
+        busy = true; messageIsError = false; message = progress; render()
+        scope.launch {
+            try { message = block() }
+            catch (e: CancellationException) { throw e }
+            catch (e: MealConflict) {
+                messageIsError = true
+                message = "식사 수정 충돌 · 선택 필요"
+                LoopAAlertDialogBuilder(this@MealActivity).setTitle("어떤 식사 기록을 사용할까요?")
+                    .setMessage("${e.message}\n앱: ${store.get(e.mealId)?.payload?.optString("title") ?: "삭제됨"}\nPC: ${e.remote.optJSONObject("payload")?.optString("title") ?: "삭제됨"}")
+                    .setNegativeButton("나중에", null).setNeutralButton("PC 기록 사용") { _, _ -> store.resolve(e, false); synchronize() }
+                    .setPositiveButton("앱 기록 사용") { _, _ -> store.resolve(e, true); synchronize() }.show()
+            }
+            catch (e: Exception) { messageIsError = true; message = e.message ?: "처리하지 못했습니다. 앱 기록은 보관됩니다." }
+            finally { busy = false; if (!isFinishing && !isDestroyed) render() }
+        }
+    }
+    private fun kcal(value: Double) = String.format(Locale.US, "%.1f", value).removeSuffix(".0")
+}

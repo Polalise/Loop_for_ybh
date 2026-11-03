@@ -1,0 +1,8 @@
+<resources>
+    <string name="loop_a_popup_date">날짜 선택</string>
+    <string name="loop_a_popup_select">선택</string>
+    <string name="loop_a_popup_year">연도 선택</string>
+    <string name="loop_a_popup_choose_year">%1$s, 연도 선택</string>
+    <string name="loop_a_popup_next_month">다음 달</string>
+    <string name="loop_a_popup_previous_month">이전 달</string>
+</resources>

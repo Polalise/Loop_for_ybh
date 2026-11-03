@@ -1,0 +1,705 @@
+{
+  "version": 1,
+  "reference_concepts": [
+    "../../../outputs/ui-improvement-concepts-20261028/01-number-entry.png",
+    "../../../outputs/ui-improvement-concepts-20261028/02-memo-save-failure.png",
+    "../../../outputs/ui-improvement-concepts-20261028/03-sync-conflict.png"
+  ],
+  "new_icon_glyphs": [
+    "error",
+    "info"
+  ],
+  "reused_icon_paths": [
+    "close",
+    "check"
+  ],
+  "png_exports": [
+    {
+      "file": "png/light/mdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/light/mdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        144,
+        144
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        192,
+        192
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/light/mdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/light/mdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        144,
+        144
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        192,
+        192
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/light/mdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/light/mdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "light",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/light/hdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "light",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/light/xhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "light",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/light/xxhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "light",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/light/xxxhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "light",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/ic_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        144,
+        144
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/badge_li_error.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        192,
+        192
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/ic_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        144,
+        144
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/badge_li_info.png",
+      "kind": "transparent vector export",
+      "logical_dp": 48,
+      "pixels": [
+        192,
+        192
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/ic_li_close.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    },
+    {
+      "file": "png/dark/mdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        24,
+        24
+      ],
+      "theme": "dark",
+      "density": "mdpi"
+    },
+    {
+      "file": "png/dark/hdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        36,
+        36
+      ],
+      "theme": "dark",
+      "density": "hdpi"
+    },
+    {
+      "file": "png/dark/xhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        48,
+        48
+      ],
+      "theme": "dark",
+      "density": "xhdpi"
+    },
+    {
+      "file": "png/dark/xxhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        72,
+        72
+      ],
+      "theme": "dark",
+      "density": "xxhdpi"
+    },
+    {
+      "file": "png/dark/xxxhdpi/ic_li_check.png",
+      "kind": "transparent vector export",
+      "logical_dp": 24,
+      "pixels": [
+        96,
+        96
+      ],
+      "theme": "dark",
+      "density": "xxxhdpi"
+    }
+  ],
+  "android_files": [
+    "android/res/color/li_primary_text.xml",
+    "android/res/color/li_radio_tint.xml",
+    "android/res/color/li_secondary_text.xml",
+    "android/res/drawable/badge_li_error.xml",
+    "android/res/drawable/badge_li_info.xml",
+    "android/res/drawable/bg_li_button_primary.xml",
+    "android/res/drawable/bg_li_button_secondary.xml",
+    "android/res/drawable/bg_li_error_panel.xml",
+    "android/res/drawable/bg_li_info_panel.xml",
+    "android/res/drawable/bg_li_input.xml",
+    "android/res/drawable/bg_li_input_error.xml",
+    "android/res/drawable/bg_li_memo.xml",
+    "android/res/drawable/bg_li_sheet.xml",
+    "android/res/drawable/bg_li_sheet_handle.xml",
+    "android/res/drawable/bg_li_version_option.xml",
+    "android/res/drawable/ic_li_check.xml",
+    "android/res/drawable/ic_li_close.xml",
+    "android/res/drawable/ic_li_error.xml",
+    "android/res/drawable/ic_li_info.xml",
+    "android/res/values/li_attrs.xml",
+    "android/res/values/li_dimens.xml",
+    "android/res/values/li_themes.xml"
+  ],
+  "status": "Android resources integrated into InteractionUi, TodayActivity and SyncConflictSheet; standalone source assets retained",
+  "quota_heartbeat": "Not registered: model mapping / secondary limit availability is unknown",
+  "implementation_verification": "../../../outputs/interaction-implementation-20261028/verification.json"
+}

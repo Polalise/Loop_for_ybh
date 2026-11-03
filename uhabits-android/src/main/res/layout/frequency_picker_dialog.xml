@@ -20,16 +20,17 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_margin="0dp"
-        android:paddingTop="16dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:paddingTop="0dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
         android:orientation="vertical">
 
     <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:gravity="center_vertical">
 
         <RadioButton
@@ -47,7 +48,8 @@
     <LinearLayout
             android:id="@+id/everyXDaysContainer"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:gravity="center_vertical">
 
         <RadioButton
@@ -58,9 +60,9 @@
         <EditText
                 android:id="@+id/everyXDaysTextView"
                 android:layout_width="50dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:gravity="center"
-                android:background="@drawable/bg_input_box"
+                android:background="@drawable/bg_loop_a_field"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:inputType="number"
@@ -72,7 +74,8 @@
     <LinearLayout
             android:id="@+id/xTimesPerWeekContainer"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:gravity="center_vertical">
 
         <RadioButton
@@ -83,9 +86,9 @@
         <EditText
                 android:id="@+id/xTimesPerWeekTextView"
                 android:layout_width="50dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:gravity="center"
-                android:background="@drawable/bg_input_box"
+                android:background="@drawable/bg_loop_a_field"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:inputType="number"
@@ -98,7 +101,8 @@
     <LinearLayout
             android:id="@+id/xTimesPerMonthContainer"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:gravity="center_vertical">
 
         <RadioButton
@@ -109,9 +113,9 @@
         <EditText
                 android:id="@+id/xTimesPerMonthTextView"
                 android:layout_width="50dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:gravity="center"
-                android:background="@drawable/bg_input_box"
+                android:background="@drawable/bg_loop_a_field"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:inputType="number"
@@ -123,7 +127,8 @@
     <LinearLayout
         android:id="@+id/xTimesPerYDaysContainer"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
+            android:minHeight="64dp"
         android:gravity="center_vertical">
 
         <RadioButton
@@ -134,9 +139,9 @@
         <EditText
             android:id="@+id/xTimesPerYDaysXTextView"
             android:layout_width="50dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:gravity="center"
-            android:background="@drawable/bg_input_box"
+            android:background="@drawable/bg_loop_a_field"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:inputType="number"
@@ -147,9 +152,9 @@
         <EditText
             android:id="@+id/xTimesPerYDaysYTextView"
             android:layout_width="50dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:gravity="center"
-            android:background="@drawable/bg_input_box"
+            android:background="@drawable/bg_loop_a_field"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:inputType="number"

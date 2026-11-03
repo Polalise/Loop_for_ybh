@@ -79,7 +79,7 @@ public class AmPmCirclesView extends View {
         Resources res = context.getResources();
         mSelectedAlpha = SELECTED_ALPHA;
         String typefaceFamily = res.getString(R.string.sans_serif);
-        Typeface tf = Typeface.create(typefaceFamily, Typeface.NORMAL);
+        Typeface tf = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.font(context, 400);
         mPaint.setTypeface(tf);
         mPaint.setAntiAlias(true);
         mPaint.setTextAlign(Align.CENTER);
@@ -114,21 +114,11 @@ public class AmPmCirclesView extends View {
             return -1;
         }
 
-        int squaredYDistance = (int) ((yCoord - mAmPmYCenter)*(yCoord - mAmPmYCenter));
-
-        int distanceToAmCenter =
-                (int) Math.sqrt((xCoord - mAmXCenter)*(xCoord - mAmXCenter) + squaredYDistance);
-        if (distanceToAmCenter <= mAmPmCircleRadius) {
-            return AM;
+        float scale = getResources().getDisplayMetrics().density;
+        if (Math.abs(yCoord - mAmPmYCenter) <= 24 * scale) {
+            if (Math.abs(xCoord - mAmXCenter) <= 39 * scale) return AM;
+            if (Math.abs(xCoord - mPmXCenter) <= 39 * scale) return PM;
         }
-
-        int distanceToPmCenter =
-                (int) Math.sqrt((xCoord - mPmXCenter)*(xCoord - mPmXCenter) + squaredYDistance);
-        if (distanceToPmCenter <= mAmPmCircleRadius) {
-            return PM;
-        }
-
-        // Neither was close enough.
         return -1;
     }
 
@@ -140,57 +130,30 @@ public class AmPmCirclesView extends View {
         }
 
         if (!mDrawValuesReady) {
-            int layoutXCenter = getWidth() / 2;
-            int layoutYCenter = getHeight() / 2;
-            int circleRadius =
-                    (int) (Math.min(layoutXCenter, layoutYCenter) * mCircleRadiusMultiplier);
-            mAmPmCircleRadius = (int) (circleRadius * mAmPmCircleRadiusMultiplier);
-            int textSize = mAmPmCircleRadius * 3 / 4;
-            mPaint.setTextSize(textSize);
-
-            // Line up the vertical center of the AM/PM circles with the bottom of the main circle.
-            mAmPmYCenter = layoutYCenter - mAmPmCircleRadius / 2 + circleRadius;
-            // Line up the horizontal edges of the AM/PM circles with the horizontal edges
-            // of the main circle.
-            mAmXCenter = layoutXCenter - circleRadius + mAmPmCircleRadius;
-            mPmXCenter = layoutXCenter + circleRadius - mAmPmCircleRadius;
+            float scale = getResources().getDisplayMetrics().density;
+            mAmPmCircleRadius = (int) (22 * scale);
+            mPaint.setTextSize(15 * getResources().getDisplayMetrics().scaledDensity);
+            mAmPmYCenter = (int) (288 * scale);
+            mAmXCenter = getWidth() / 2 - (int) (45 * scale);
+            mPmXCenter = getWidth() / 2 + (int) (45 * scale);
 
             mDrawValuesReady = true;
         }
 
-        // We'll need to draw either a lighter blue (for selection), a darker blue (for touching)
-        // or white (for not selected).
-        int amColor = mUnselectedColor;
-        int amAlpha = 255;
-        int pmColor = mUnselectedColor;
-        int pmAlpha = 255;
-        if (mAmOrPm == AM) {
-            amColor = mSelectedColor;
-            amAlpha = mSelectedAlpha;
-        } else if (mAmOrPm == PM) {
-            pmColor = mSelectedColor;
-            pmAlpha = mSelectedAlpha;
+        float scale = getResources().getDisplayMetrics().density;
+        int soft = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routineCompleted);
+        int muted = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routineMuted);
+        int active = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routinePrimary);
+        int[] centers = {mAmXCenter, mPmXCenter};
+        String[] labels = {mAmText, mPmText};
+        for (int index = 0; index < 2; index++) {
+            boolean selected = mAmOrPm == index || mAmOrPmPressed == index;
+            mPaint.setAlpha(255); mPaint.setColor(selected ? soft : android.graphics.Color.TRANSPARENT);
+            canvas.drawRoundRect(centers[index] - 39 * scale, mAmPmYCenter - 22 * scale, centers[index] + 39 * scale, mAmPmYCenter + 22 * scale, 10 * scale, 10 * scale, mPaint);
+            mPaint.setColor(selected ? active : muted);
+            mPaint.setTypeface(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.font(getContext(), selected ? 600 : 400));
+            int baseline = mAmPmYCenter - (int) (mPaint.descent() + mPaint.ascent()) / 2;
+            canvas.drawText(labels[index], centers[index], baseline, mPaint);
         }
-        if (mAmOrPmPressed == AM) {
-            amColor = mSelectedColor;
-            amAlpha = mSelectedAlpha;
-        } else if (mAmOrPmPressed == PM) {
-            pmColor = mSelectedColor;
-            pmAlpha = mSelectedAlpha;
-        }
-
-        // Draw the two circles.
-        mPaint.setColor(amColor);
-        mPaint.setAlpha(amAlpha);
-        canvas.drawCircle(mAmXCenter, mAmPmYCenter, mAmPmCircleRadius, mPaint);
-        mPaint.setColor(pmColor);
-        mPaint.setAlpha(pmAlpha);
-        canvas.drawCircle(mPmXCenter, mAmPmYCenter, mAmPmCircleRadius, mPaint);
-
-        // Draw the AM/PM texts on top.
-        mPaint.setColor(mAmPmTextColor);
-        int textYCenter = mAmPmYCenter - (int) (mPaint.descent() + mPaint.ascent()) / 2;
-        canvas.drawText(mAmText, mAmXCenter, textYCenter, mPaint);
-        canvas.drawText(mPmText, mPmXCenter, textYCenter, mPaint);
     }
 }

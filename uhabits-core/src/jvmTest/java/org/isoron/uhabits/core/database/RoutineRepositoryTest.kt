@@ -37,6 +37,23 @@ class RoutineRepositoryTest {
     }
 
     @Test
+    fun projectCategoryIsIdempotentAndPreservesRecords() = runTest {
+        val db = TestDatabaseHelper.createEmptyDatabase()
+        val factory = SQLModelFactory(db)
+        val habits = factory.buildHabitList()
+        val habit = factory.buildHabit().apply { name = "Existing project" }
+        habits.add(habit)
+        habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "Keep note"))
+        val repo = RoutineRepository(db)
+        repo.ensureProjectCategory(); repo.ensureProjectCategory()
+        repo.assign(habit.uuid!!, "project")
+        assertEquals(1, repo.categories().count { it.id == "project" })
+        assertEquals("project", repo.categoryFor(habit.uuid!!))
+        assertEquals("Keep note", habit.originalEntries.get(getToday()).notes)
+        db.close()
+    }
+
+    @Test
     fun migrationPreservesOldRecords() = runTest {
         val db = TestDatabaseHelper.createEmptyDatabase()
         val factory = SQLModelFactory(db)

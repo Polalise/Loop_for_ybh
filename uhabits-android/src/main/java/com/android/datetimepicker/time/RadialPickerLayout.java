@@ -141,18 +141,11 @@ public class RadialPickerLayout extends FrameLayout implements OnTouchListener {
     }
 
     /**
-     * Measure the view to end up as a square, based on the minimum of the height and width.
+     * The face is square; the 12-hour picker also owns a row below it for AM/PM.
      */
     @Override
     public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int measuredWidth = MeasureSpec.getSize(widthMeasureSpec);
-        int widthMode = MeasureSpec.getMode(widthMeasureSpec);
-        int measuredHeight = MeasureSpec.getSize(heightMeasureSpec);
-        int heightMode = MeasureSpec.getMode(heightMeasureSpec);
-        int minDimension = Math.min(measuredWidth, measuredHeight);
-
-        super.onMeasure(MeasureSpec.makeMeasureSpec(minDimension, widthMode),
-                MeasureSpec.makeMeasureSpec(minDimension, heightMode));
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
     public void setOnValueSelectedListener(OnValueSelectedListener listener) {
@@ -296,6 +289,8 @@ public class RadialPickerLayout extends FrameLayout implements OnTouchListener {
                 mCurrentHoursOfDay = (mCurrentHoursOfDay % 12) + 12;
             }
         }
+        mHourRadialTextsView.setSelectedValue(mIs24HourMode ? mCurrentHoursOfDay : (mCurrentHoursOfDay % 12 == 0 ? 12 : mCurrentHoursOfDay % 12));
+        mMinuteRadialTextsView.setSelectedValue(mCurrentMinutes);
     }
 
     /**

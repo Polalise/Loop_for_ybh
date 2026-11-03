@@ -18,7 +18,7 @@
  */
 package org.isoron.uhabits.notifications
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.content.ContentUris
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -39,7 +39,7 @@ import org.isoron.uhabits.receivers.ReminderController
 import org.isoron.uhabits.utils.SystemUtils
 import java.util.Calendar
 
-class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
+class SnoozeDelayPickerActivity : FragmentActivity(), org.isoron.uhabits.activities.common.views.LoopAScreen, OnItemClickListener {
     private var habit: Habit? = null
     private var reminderController: ReminderController? = null
     private var dialog: AlertDialog? = null
@@ -52,7 +52,10 @@ class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
         val app = applicationContext as HabitsApplication
         val appComponent = app.component
         val themeSwitcher = AndroidThemeSwitcher(this, appComponent.preferences)
-        themeSwitcher.setTheme()
+        themeSwitcher.apply()
+        org.isoron.uhabits.activities.common.views.LoopA.theme(this, themeSwitcher.isNightMode)
+        org.isoron.uhabits.activities.common.views.LoopAPopup.register(this)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
 
         val data = intent.data
         if (data == null) {
@@ -63,12 +66,13 @@ class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
         if (habit == null) finish()
         androidColor = themeSwitcher.currentTheme.color(habit!!.color).toInt()
         reminderController = appComponent.reminderController
-        dialog = AlertDialog.Builder(this)
+        dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
             .setTitle(R.string.select_snooze_delay)
             .setItems(R.array.snooze_picker_names, null)
             .create()
         dialog!!.listView.onItemClickListener = this
         dialog!!.setOnDismissListener { finish() }
+        org.isoron.uhabits.activities.common.views.LoopAPopup.install(dialog!!)
         dialog!!.show()
         SystemUtils.unlockScreen(this)
     }
@@ -93,7 +97,7 @@ class SnoozeDelayPickerActivity : FragmentActivity(), OnItemClickListener {
             calendar[Calendar.HOUR_OF_DAY],
             calendar[Calendar.MINUTE],
             DateFormat.is24HourFormat(this),
-            androidColor
+            org.isoron.uhabits.activities.common.views.LoopA.color(this, R.attr.routinePrimary)
         )
         dialog.show(supportFragmentManager, "timePicker")
     }

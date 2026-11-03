@@ -1,0 +1,63 @@
+{
+  "renderer": "same SwiftShader software renderer for all four measurements",
+  "workload": "same cloned12-routine fixture;8actual check taps;no video/hierarchy queries between taps;debuggablefalse/coveragefalse owned QA package",
+  "results": {
+    "software-before": [
+      {
+        "phase": "software-before",
+        "mode": "off",
+        "apkSha256": "ddaec0b3fd38c3159d0c28503ec83b12fb78996300720da549cd387f091a620e",
+        "package": "org.isoron.uhabits.ybh.motionbenchmark",
+        "flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE ]",
+        "debuggable": false,
+        "workload": "same cloned12-routine data;8real check taps;no recording/no hierarchy reads between taps",
+        "coordinateBackend": "verified AndroidX cross-app reader in separate main-app process; idle during taps; QA package never instrumented",
+        "totalFrames": "48",
+        "janky": "48 (100.00%)",
+        "p95": "500ms"
+      },
+      {
+        "phase": "software-before",
+        "mode": "on",
+        "apkSha256": "ddaec0b3fd38c3159d0c28503ec83b12fb78996300720da549cd387f091a620e",
+        "package": "org.isoron.uhabits.ybh.motionbenchmark",
+        "flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE ]",
+        "debuggable": false,
+        "workload": "same cloned12-routine data;8real check taps;no recording/no hierarchy reads between taps",
+        "coordinateBackend": "verified AndroidX cross-app reader in separate main-app process; idle during taps; QA package never instrumented",
+        "totalFrames": "54",
+        "janky": "54 (100.00%)",
+        "p95": "500ms"
+      }
+    ],
+    "software-after": [
+      {
+        "phase": "software-after",
+        "mode": "off",
+        "apkSha256": "b14e7d10fcb9d563b22e77b73cf8e74ef10f2a8c5f84bf4b43d3bb00b46e09e7",
+        "package": "org.isoron.uhabits.ybh.motionbenchmark",
+        "flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE ]",
+        "debuggable": false,
+        "workload": "same cloned12-routine data;8real check taps;no recording/no hierarchy reads between taps",
+        "coordinateBackend": "verified AndroidX cross-app reader in separate main-app process; idle during taps; QA package never instrumented",
+        "totalFrames": "48",
+        "janky": "48 (100.00%)",
+        "p95": "450ms"
+      },
+      {
+        "phase": "software-after",
+        "mode": "on",
+        "apkSha256": "b14e7d10fcb9d563b22e77b73cf8e74ef10f2a8c5f84bf4b43d3bb00b46e09e7",
+        "package": "org.isoron.uhabits.ybh.motionbenchmark",
+        "flags": "flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP KILL_AFTER_RESTORE ]",
+        "debuggable": false,
+        "workload": "same cloned12-routine data;8real check taps;no recording/no hierarchy reads between taps",
+        "coordinateBackend": "verified AndroidX cross-app reader in separate main-app process; idle during taps; QA package never instrumented",
+        "totalFrames": "70",
+        "janky": "70 (100.00%)",
+        "p95": "400ms"
+      }
+    ]
+  },
+  "certifiesPhysicalFramePerformance": false
+}

@@ -28,6 +28,8 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import org.isoron.uhabits.activities.common.views.LoopARecordTable
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat.checkSelfPermission
 import kotlinx.coroutines.CoroutineScope
@@ -48,7 +50,7 @@ import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.dismissCurrentDialog
 import org.isoron.uhabits.utils.restartWithFade
 
-class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
+class ListHabitsActivity : AppCompatActivity(), LoopARecordTable, org.isoron.uhabits.activities.common.views.RecordPopupHost, Preferences.Listener {
 
     var pureBlack: Boolean = false
     lateinit var appComponent: HabitsApplicationComponent
@@ -78,6 +80,8 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         menu.behavior.onPreferencesChanged()
     }
 
+    override fun prepareRecordPopup(habit: org.isoron.uhabits.core.models.Habit, date: LocalDate) { screen.prepareRecordPopup(habit, date) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -93,6 +97,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         pureBlack = prefs.isPureBlackEnabled
         midnightTimer = appComponent.midnightTimer
         rootView = component.listHabitsRootView
+        rootView.onManageSelected = { component.listHabitsSelectionMenu.showManagementMenu() }
         screen = component.listHabitsScreen
         adapter = component.habitCardListAdapter
         taskRunner = appComponent.taskRunner
@@ -101,6 +106,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         component.listHabitsBehavior.onStartup()
         rootView.applyRootViewInsets()
         setContentView(rootView)
+        org.isoron.uhabits.activities.common.views.LoopA.window(this)
     }
 
     override fun onPause() {
@@ -157,6 +163,11 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
 
     override fun onCreateOptionsMenu(m: Menu): Boolean {
         menu.onCreate(menuInflater, m)
+        // A moves Add to its persistent footer; Filter remains available through More.
+        m.findItem(org.isoron.uhabits.R.id.actionCreateHabit)?.isVisible = false
+        m.findItem(org.isoron.uhabits.R.id.action_filter)?.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        for (index in 0 until m.size()) m.getItem(index).icon?.mutate()?.setTint(LoopA.color(this, org.isoron.uhabits.R.attr.routineText))
+        findViewById<androidx.appcompat.widget.Toolbar>(org.isoron.uhabits.R.id.toolbar)?.let { toolbar -> toolbar.post { LoopA.menu(toolbar) } }
         return true
     }
 
@@ -179,6 +190,7 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
             if (habitId != null && timestampMillis != null) {
                 val habit = appComponent.habitList.getById(habitId)!!
                 val date = LocalDate.fromUnixTime(timestampMillis)
+                prepareRecordPopup(habit, date)
                 component.listHabitsBehavior.onEdit(habit, date, 0f, 0f)
             }
         }
@@ -194,3 +206,4 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         const val ACTION_EDIT = "org.isoron.uhabits.ACTION_EDIT"
     }
 }
+

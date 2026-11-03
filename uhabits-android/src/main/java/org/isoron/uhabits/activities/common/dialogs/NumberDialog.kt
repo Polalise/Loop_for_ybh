@@ -38,26 +38,20 @@ class NumberDialog : AppCompatDialogFragment() {
         val appComponent = (requireActivity().application as HabitsApplication).component
         val prefs = appComponent.preferences
         view = CheckmarkPopupBinding.inflate(LayoutInflater.from(context))
-        arrayOf(view.yesBtn).forEach {
-            it.setTextColor(requireArguments().getInt("color"))
-        }
-        arrayOf(view.noBtn, view.unknownBtnNumber).forEach {
-            it.setTextColor(view.root.sres.getColor(R.attr.contrast60))
-        }
-        arrayOf(view.yesBtn, view.noBtn, view.unknownBtnNumber).forEach {
-            it.typeface = InterfaceUtils.getFontAwesome(requireContext())
-        }
         if (!prefs.isSkipEnabled) view.skipBtnNumber.visibility = View.GONE
         if (!prefs.areQuestionMarksEnabled) view.unknownBtnNumber.visibility = View.GONE
         view.numberButtons.visibility = View.VISIBLE
+        view.numberStatus.visibility = View.VISIBLE
+        val unit = requireArguments().getString("unit").orEmpty()
+        view.valueLabel.text = (requireArguments().getString("habitName")?.takeIf { it.isNotBlank() } ?: getString(R.string.loop_a_popup_record_value)) + if (unit.isBlank()) "" else " ($unit)"
         fixDecimalSeparator(view)
         originalNotes = requireArguments().getString("notes")!!
         originalValue = requireArguments().getDouble("value")
         view.notes.setText(originalNotes)
         view.value.setText(
             when {
-                originalValue < 0.01 -> "0"
-                else -> DecimalFormat("#.##").format(originalValue)
+                originalValue < 0 || originalValue == Entry.SKIP.toDouble() / 1000 -> "0"
+                else -> DecimalFormat("#.###").format(originalValue)
             }
         )
         view.value.setOnKeyListener { _, keyCode, event ->
@@ -66,9 +60,6 @@ class NumberDialog : AppCompatDialogFragment() {
                 return@setOnKeyListener true
             }
             return@setOnKeyListener false
-        }
-        view.saveBtn.setOnClickListener {
-            save()
         }
         view.skipBtnNumber.setOnClickListener {
             view.value.setText(DecimalFormat("#.###").format((Entry.SKIP.toDouble() / 1000)))
@@ -85,11 +76,13 @@ class NumberDialog : AppCompatDialogFragment() {
             true
         }
         view.value.requestFocusWithKeyboard()
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(view.root)
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-        }
+        val dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireContext())
+            .setTitle(requireArguments().getString("recordTitle") ?: getString(R.string.loop_a_popup_record_title))
+            .setMessage(requireArguments().getString("habitName"))
+            .setView(android.widget.ScrollView(requireContext()).apply { addView(view.root) })
+            .setNegativeButton(R.string.loop_a_popup_close, null)
+            .setPositiveButton(R.string.save) { _, _ -> save() }.create()
+        dialog.setOnShowListener { dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).id = R.id.saveBtn }
         return dialog
     }
 
@@ -135,7 +128,6 @@ class NumberDialog : AppCompatDialogFragment() {
             // NOP
         }
         val notes = view.notes.text.toString().trim()
-        val location = view.saveBtn.getCenter()
         onToggle(value, notes)
         requireDialog().dismiss()
     }

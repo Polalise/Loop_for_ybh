@@ -12,7 +12,17 @@ import org.isoron.uhabits.utils.sres
 
 /** One stroke vocabulary for controls and historical states; no color-only meanings. */
 class RoutineIcon(context: Context, var kind: String) : View(context) {
+    var ink: Int? = null
+    private var checkProgress = 0f
+    private var fillProgress = 0f
     var value = Entry.UNKNOWN
+        set(value) {
+            if (field == value) return
+            field = value
+            val target = if (value == Entry.YES_MANUAL) 1f else 0f
+            org.isoron.uhabits.activities.common.views.LoopMotion.value(this, "check", checkProgress, target, if (target > checkProgress) 140L else 180L, { checkProgress = it; invalidate() })
+            org.isoron.uhabits.activities.common.views.LoopMotion.value(this, "check-fill", fillProgress, target, 180L, { fillProgress = it; invalidate() })
+        }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
@@ -24,9 +34,13 @@ class RoutineIcon(context: Context, var kind: String) : View(context) {
         super.onDraw(canvas)
         val scale = resources.displayMetrics.density
         canvas.save(); canvas.translate(width / 2f - 12 * scale, height / 2f - 12 * scale); canvas.scale(scale, scale)
-        paint.color = sres.getColor(R.attr.routineMuted); paint.style = Paint.Style.STROKE
+        paint.color = ink ?: sres.getColor(R.attr.routineMuted); paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1.8f; paint.strokeCap = Paint.Cap.ROUND; paint.strokeJoin = Paint.Join.ROUND
         when (kind) {
+            "back" -> {
+                canvas.drawLine(15f, 5f, 8f, 12f, paint)
+                canvas.drawLine(8f, 12f, 15f, 19f, paint)
+            }
             "expand" -> {
                 canvas.drawLine(6f, 9f, 12f, 15f, paint)
                 canvas.drawLine(12f, 15f, 18f, 9f, paint)
@@ -43,11 +57,25 @@ class RoutineIcon(context: Context, var kind: String) : View(context) {
             }
             else -> {
                 val complete = value == Entry.YES_MANUAL
-                paint.color = sres.getColor(if (complete) R.attr.routinePrimary else R.attr.routineMuted)
-                paint.style = if (complete) Paint.Style.FILL else Paint.Style.STROKE
-                canvas.drawRoundRect(1f, 1f, 23f, 23f, 8f, 8f, paint)
+                val primary = sres.getColor(R.attr.routinePrimary)
+                val muted = sres.getColor(R.attr.routineMuted)
+                paint.color = androidx.core.graphics.ColorUtils.blendARGB(muted, primary, fillProgress)
                 paint.style = Paint.Style.STROKE
-                if (complete) { paint.color = sres.getColor(R.attr.routineOnPrimary); check(canvas, paint, 1f) } else {
+                canvas.drawRoundRect(1f, 1f, 23f, 23f, 6f, 6f, paint)
+                if (fillProgress > 0f) {
+                    paint.style = Paint.Style.FILL; paint.color = androidx.core.graphics.ColorUtils.setAlphaComponent(primary, (255 * fillProgress).toInt())
+                    canvas.drawRoundRect(1f, 1f, 23f, 23f, 6f, 6f, paint)
+                }
+                paint.style = Paint.Style.STROKE
+                if (checkProgress > 0f) { paint.color = sres.getColor(R.attr.routineOnPrimary); run {
+                    val path = Path().apply { moveTo(6f, 12f); lineTo(10f, 16f); lineTo(18f, 8f) }
+                    val measure = android.graphics.PathMeasure(path, false)
+                    val segment = Path()
+                    measure.getSegment(0f, measure.length * checkProgress, segment, true)
+                    canvas.drawPath(segment, paint)
+                } }
+                if (!complete) {
+                    paint.color = androidx.core.graphics.ColorUtils.setAlphaComponent(muted, (255 * (1-fillProgress)).toInt())
                     when {
                         value == Entry.SKIP -> canvas.drawLine(7f, 12f, 17f, 12f, paint)
                         kind == "number" -> { canvas.drawLine(7f, 12f, 17f, 12f, paint); canvas.drawLine(12f, 7f, 12f, 17f, paint) }
@@ -64,9 +92,18 @@ private fun check(canvas: Canvas, paint: Paint, scale: Float) {
 }
 
 class RoutineHistory(context: Context) : View(context) {
+    var cellSizeDp = 10
+    var gapDp = 7
+    private var changed = emptySet<Int>()
+    private var changeProgress = 1f
     var values = emptyList<Int>()
         set(value) {
+            val previous = field
             field = value
+            if (previous.isNotEmpty() && previous != value) {
+                changed = value.indices.filter { previous.getOrNull(it) != value[it] }.toSet()
+                org.isoron.uhabits.activities.common.views.LoopMotion.value(this, "history", 0f, 1f, 180L, { changeProgress = it; invalidate() }, { changed = emptySet() })
+            }
             contentDescription = "최근 7일, 오래된 날짜부터: " + value.joinToString(", ") {
                 when (it) { Entry.YES_MANUAL -> "완료"; Entry.NO -> "미완료"; Entry.SKIP -> "건너뜀"; Entry.YES_AUTO -> "예정 없음"; TodayActivity.FUTURE -> "미래"; else -> "미기록" }
             }
@@ -74,9 +111,10 @@ class RoutineHistory(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(canvas: Canvas) {
         val density = resources.displayMetrics.density
-        val size = minOf(height * 0.75f, 22 * density)
-        val gap = 4 * density
+        val size = minOf(height * 0.75f, cellSizeDp * density)
+        val gap = gapDp * density
         values.forEachIndexed { i, value ->
+            paint.alpha = if (i in changed) (130 + 125 * changeProgress).toInt() else 255
             val x = i * (size + gap); val y = (height - size) / 2f
             paint.strokeWidth = density; paint.strokeCap = Paint.Cap.ROUND
             paint.color = sres.getColor(if (value == Entry.YES_MANUAL) R.attr.routinePrimary else R.attr.routineHistoryOutline)

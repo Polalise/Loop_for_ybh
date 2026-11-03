@@ -83,6 +83,7 @@ class HabitCardListView(
     }
 
     private fun applyBottomInset() {
+        if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) return // Root footer owns the safe bottom area.
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             if (insetDecorationsAdded) return@setOnApplyWindowInsetsListener insets
             insetDecorationsAdded = true

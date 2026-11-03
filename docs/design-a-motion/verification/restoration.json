@@ -1,0 +1,23 @@
+{
+  "checkpoint": "motion-correction-before",
+  "habits": 14,
+  "temporaryTriggers": 0,
+  "installedApkSha256": "47de2c8c839a3bb2fd19a9342f815f2de86f734f9a94f310c2bf3a9bf490d04d",
+  "animationSettingsOriginal": {
+    "animator_duration_scale": "0.0",
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0"
+  },
+  "animationSettingsActual": {
+    "animator_duration_scale": "0.0",
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0"
+  },
+  "systemSettingsActual": {
+    "font_scale": "1.0",
+    "accelerometer_rotation": "1",
+    "user_rotation": "0"
+  },
+  "ownedBenchmarkPackageUninstalled": true,
+  "boundary": "Restored the current running read-only Loop_A_Compare overlay. Does not claim the persistent AVD base disk was modified/restored. Software renderer left running after the single host-renderer failure fallback; physical/user devices untouched."
+}

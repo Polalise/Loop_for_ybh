@@ -32,10 +32,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.preference.ListPreference
+import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
+import org.isoron.uhabits.activities.common.views.LoopA
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.HabitsApplication
@@ -97,6 +99,18 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         setResultOnPreferenceClick("bugReport", RESULT_BUG_REPORT)
     }
 
+    @Suppress("DEPRECATION")
+    override fun onDisplayPreferenceDialog(preference: Preference) {
+        if (preference is EditTextPreference && preference.key in listOf("pref_sync_base_url", "pref_sync_key", "pref_encryption_key")) {
+            val tag = "androidx.preference.PreferenceFragment.DIALOG"
+            if (parentFragmentManager.findFragmentByTag(tag) != null) return
+            LoopAEditTextPreferenceDialog().apply {
+                arguments = Bundle().apply { putString("key", preference.key) }
+                setTargetFragment(this@SettingsFragment, 0)
+            }.show(parentFragmentManager, tag)
+        } else super.onDisplayPreferenceDialog(preference)
+    }
+
     override fun onCreatePreferences(bundle: Bundle?, s: String?) {
         // NOP
     }
@@ -107,9 +121,68 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val sr = StyledResources(context!!)
+        val sr = StyledResources(requireContext())
         view.setBackgroundColor(sr.getColor(R.attr.contrast0))
         super.onViewCreated(view, savedInstanceState)
+        fun releaseIconSpace(group: androidx.preference.PreferenceGroup) {
+            for (index in 0 until group.preferenceCount) {
+                val item = group.getPreference(index); item.isIconSpaceReserved = false
+                if (item is androidx.preference.PreferenceGroup) releaseIconSpace(item)
+            }
+        }
+        releaseIconSpace(preferenceScreen)
+        setDivider(android.graphics.drawable.ColorDrawable(sr.getColor(R.attr.routineOutline)))
+        setDividerHeight(LoopA.dp(requireContext(), 1))
+        val recycler = listView
+        fun preferenceAtPosition(group: androidx.preference.PreferenceGroup, position: Int): androidx.preference.Preference? {
+            val positions = recycler.adapter as? androidx.preference.PreferenceGroup.PreferencePositionCallback ?: return null
+            for (index in 0 until group.preferenceCount) {
+                val item = group.getPreference(index)
+                if (positions.getPreferenceAdapterPosition(item) == position) return item
+                if (item is androidx.preference.PreferenceGroup) preferenceAtPosition(item, position)?.let { return it }
+            }
+            return null
+        }
+        recycler.clipToPadding = false
+        recycler.setPadding(LoopA.dp(requireContext(), 24), LoopA.dp(requireContext(), 12), LoopA.dp(requireContext(), 24), 0)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(recycler) { target, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            target.setPadding(LoopA.dp(requireContext(), 24), LoopA.dp(requireContext(), 12), LoopA.dp(requireContext(), 24), bars.bottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(recycler)
+        recycler.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(row: View) {
+                val position = recycler.getChildAdapterPosition(row)
+                if (position == RecyclerView.NO_POSITION) return
+                val item = preferenceAtPosition(preferenceScreen, position)
+                val section = item is PreferenceCategory
+                row.setPadding(0, LoopA.dp(requireContext(), if (section) 26 else 16), 0, LoopA.dp(requireContext(), if (section) 12 else 16))
+                row.minimumHeight = LoopA.dp(requireContext(), if (section) 48 else 64)
+                LoopA.rules(row, sr.getColor(R.attr.routineOutline), bottom = !section)
+                val titleView = if (section && row is android.widget.TextView) row else row.findViewById<android.widget.TextView>(android.R.id.title)
+                titleView?.let { title ->
+                    // The preference template pads its text container as well as its root.
+                    if (!section) (title.parent as? View)?.setPadding(0, 0, 0, 0)
+                    title.textSize = if (section) 20f else 15f; LoopA.text(title, 600)
+                    title.setTextColor(sr.getColor(R.attr.routineText))
+                }
+                row.findViewById<androidx.appcompat.widget.SwitchCompat>(androidx.preference.R.id.switchWidget)?.let { toggle ->
+                    toggle.thumbDrawable = androidx.appcompat.content.res.AppCompatResources.getDrawable(requireContext(), R.drawable.loop_a_switch_thumb)
+                    toggle.trackDrawable = androidx.appcompat.content.res.AppCompatResources.getDrawable(requireContext(), R.drawable.loop_a_switch_track)
+                    toggle.thumbTintList = null; toggle.trackTintList = null
+                    toggle.switchMinWidth = LoopA.dp(requireContext(), 44); toggle.splitTrack = false
+                    toggle.minimumHeight = LoopA.dp(requireContext(), 48)
+                }
+                row.findViewById<android.widget.TextView>(android.R.id.summary)?.let { summary ->
+                    summary.textSize = 12f; LoopA.text(summary); LoopA.lineHeight(summary, 1.7f)
+                    (summary.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params -> params.topMargin = LoopA.dp(requireContext(), 5); summary.layoutParams = params }
+                    summary.setTextColor(sr.getColor(R.attr.routineMuted))
+                }
+            }
+            override fun onChildViewDetachedFromWindow(row: View) = Unit
+        })
+        LoopA.surface(view)
     }
 
     override fun onCreateRecyclerView(

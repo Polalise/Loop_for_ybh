@@ -167,7 +167,7 @@
         <item name="dialogFormLabelColor">@color/grey_800</item>
     </style>
 
-    <style name="BaseDialog" parent="Theme.AppCompat.Light.Dialog">
+    <style name="BaseDialog" parent="Theme.AppCompat.Light.Dialog"><item name="android:windowNoTitle">true</item><item name="windowActionBar">false</item>
         <item name="contrast0">@color/white</item>
         <item name="contrast20">@color/grey_300</item>
         <item name="contrast40">@color/grey_350</item>
@@ -178,7 +178,7 @@
         <item name="dialogFormLabelColor">@color/white</item>
     </style>
 
-    <style name="BaseDialogDark" parent="Theme.AppCompat.Dialog">
+    <style name="BaseDialogDark" parent="Theme.AppCompat.Dialog"><item name="android:windowNoTitle">true</item><item name="windowActionBar">false</item>
         <item name="contrast0">@color/grey_900</item>
         <item name="contrast20">@color/grey_800</item>
         <item name="contrast40">@color/grey_750</item>

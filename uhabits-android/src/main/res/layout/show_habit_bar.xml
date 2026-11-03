@@ -23,29 +23,29 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.appcompat.widget.AppCompatSpinner
+        <org.isoron.uhabits.activities.common.views.LoopASelectSpinner
             android:id="@+id/numericalSpinner"
             android:layout_width="wrap_content"
-            android:layout_height="22dp"
+            android:layout_height="48dp"
             android:layout_alignParentEnd="true"
             android:layout_alignParentRight="true"
             android:layout_alignParentTop="true"
             android:entries="@array/strengthIntervalNames"
-            android:theme="@style/SmallSpinner" />
+            android:theme="@style/SmallSpinner" android:contentDescription="@string/loop_a_popup_period" />
 
-        <androidx.appcompat.widget.AppCompatSpinner
+        <org.isoron.uhabits.activities.common.views.LoopASelectSpinner
             android:id="@+id/boolSpinner"
             android:layout_width="wrap_content"
-            android:layout_height="22dp"
+            android:layout_height="48dp"
             android:layout_alignParentEnd="true"
             android:layout_alignParentRight="true"
             android:layout_alignParentTop="true"
             android:entries="@array/strengthIntervalNamesWithoutDay"
-            android:theme="@style/SmallSpinner" />
+            android:theme="@style/SmallSpinner" android:contentDescription="@string/loop_a_completion_period" />
 
 
         <TextView
-            android:id="@+id/title"
+            android:id="@+id/title" android:minHeight="48dp" android:gravity="center_vertical"
             style="@style/CardHeader"
             android:layout_alignParentLeft="true"
             android:layout_alignParentStart="true"

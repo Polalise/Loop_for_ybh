@@ -39,14 +39,38 @@ class TodayFlowTest {
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
         app.habitList.removeAll()
     }
+    private fun visible(selector: androidx.test.uiautomator.BySelector): androidx.test.uiautomator.UiObject2 {
+        device.waitForIdle()
+        device.wait(Until.findObject(selector), 5000)?.let { return it }
+        // A keeps the main summary above the routine list; reach its real scroll content.
+        androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().className("android.widget.ScrollView").scrollable(true))
+            .setAsVerticalList().scrollToBeginning(8)
+        repeat(8) {
+            device.findObject(selector)?.let { return it }
+            val scroller = androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().className("android.widget.ScrollView").scrollable(true)).setAsVerticalList()
+            if (!scroller.scrollForward()) return@repeat
+        }
+        return requireNotNull(device.wait(Until.findObject(selector), 5000)) { "Missing $selector" }
+    }
     private fun tap(label: String) {
-        requireNotNull(device.wait(Until.findObject(By.text(label).enabled(true)), 5000)) { "Missing $label" }.click()
+        visible(By.text(label).enabled(true)).click()
         device.waitForIdle()
     }
-    private fun waitState(name: String, state: String) {
-        assertTrue(device.wait(Until.hasObject(By.descStartsWith("$name, 오늘 $state,")), 5000))
-        // Wait until the actual database write, rather than only its immediate optimistic feedback.
-        assertTrue(device.wait(Until.gone(By.desc(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("$name, 오늘 $state,") + ".*저장 중.*"))), 5000))
+    private fun awaitViews(scenario: ActivityScenario<TodayActivity>, condition: (List<View>) -> Boolean) {
+        val end = android.os.SystemClock.uptimeMillis() + 6000
+        do {
+            var ready = false
+            scenario.onActivity { ready = condition(descendants(it.findViewById(android.R.id.content))) }
+            if (ready) return
+            android.os.SystemClock.sleep(60)
+        } while (android.os.SystemClock.uptimeMillis() < end)
+        org.junit.Assert.fail("Home did not reach expected model-backed state")
+    }
+    private fun waitState(scenario: ActivityScenario<TodayActivity>, name: String, state: String) {
+        awaitViews(scenario) { all -> all.any { view ->
+            view.contentDescription?.startsWith("$name, 오늘 $state,") == true &&
+                !view.contentDescription.toString().contains("저장 중")
+        } }
     }
 
     @Test fun themeChangeIsAppliedOnReturn() {
@@ -70,28 +94,28 @@ class TodayFlowTest {
     @Test fun templateCheckStatesCategoryAndRecreation() {
         ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
             tap("기본 루틴 추가"); tap("추가")
-            assertTrue(device.wait(Until.hasObject(By.text("월 · 상체 A")), 5000))
+            visible(By.text("월 · 상체 A"))
             assertEquals(4, app.habitList.count())
             tap("설정"); tap("기본 루틴"); tap("추가")
             assertEquals(4, app.habitList.count())
             val name = "월 · 상체 A"
             val selector = By.descStartsWith("$name, 오늘")
-            requireNotNull(device.wait(Until.findObject(selector), 5000)).click(); waitState(name, "완료")
+            visible(selector).click(); waitState(scenario, name, "완료")
             val habit = app.habitList.first { it.name == name }
             assertEquals(Entry.YES_MANUAL, habit.originalEntries.get(getToday()).value)
-            scenario.recreate(); waitState(name, "완료")
-            requireNotNull(device.wait(Until.findObject(selector), 5000)).click(); waitState(name, "미기록")
+            scenario.recreate(); waitState(scenario, name, "완료")
+            visible(selector).click(); waitState(scenario, name, "미기록")
             assertEquals(Entry.UNKNOWN, habit.originalEntries.get(getToday()).value)
             for ((label, value) in listOf("미완료" to Entry.NO, "건너뜀" to Entry.SKIP, "완료" to Entry.YES_MANUAL, "미기록" to Entry.UNKNOWN)) {
-                requireNotNull(device.wait(Until.findObject(By.desc("$name, 기록과 분류 메뉴")), 5000)).click()
-                tap(label); waitState(name, label)
+                visible(By.desc("$name, 기록과 분류 메뉴")).click()
+                tap(label); waitState(scenario, name, label)
                 assertEquals(value, habit.originalEntries.get(getToday()).value)
             }
-            requireNotNull(device.wait(Until.findObject(By.desc("$name, 기록과 분류 메뉴")), 5000)).click()
+            visible(By.desc("$name, 기록과 분류 메뉴")).click()
             tap("분류 변경"); tap("생활")
             tap("생활")
-            assertTrue(device.wait(Until.hasObject(By.text(name)), 5000))
-            assertFalse(device.hasObject(By.text("화 · 하체 A")))
+            visible(By.text(name))
+            scenario.onActivity { activity -> assertFalse(descendants(activity.findViewById(android.R.id.content)).any { it is android.widget.TextView && it.text.toString() == "화 · 하체 A" }) }
             assertEquals("life", repo.categoryFor(habit.uuid!!))
         }
     }
@@ -102,7 +126,7 @@ class TodayFlowTest {
         habit.originalEntries.add(Entry(getToday(), Entry.UNKNOWN, "메모 유지")); habit.recompute()
         repeat(20) { i -> app.modelFactory.buildHabit().apply { name = "긴 루틴 이름 $i 운동과 식단을 차분하게 기록하는 하루의 생활 습관"; app.habitList.add(this) } }
         ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-            waitState(habit.name, "미기록")
+            waitState(scenario, habit.name, "미기록")
             lateinit var check: View
             lateinit var scroll: ScrollView
             scenario.onActivity { activity ->
@@ -112,7 +136,7 @@ class TodayFlowTest {
                 scroll.scrollTo(0, 20)
                 repeat(9) { check.performClick() }
             }
-            waitState(habit.name, "완료")
+            waitState(scenario, habit.name, "완료")
             device.takeScreenshot(java.io.File(ApplicationProvider.getApplicationContext<HabitsApplication>().getExternalFilesDir(null), "redesign-many.png"))
             assertEquals(Entry.YES_MANUAL, habit.originalEntries.get(getToday()).value)
             assertEquals("메모 유지", habit.originalEntries.get(getToday()).notes)
@@ -121,7 +145,7 @@ class TodayFlowTest {
                 assertEquals(20, scroll.scrollY)
                 check.performClick()
             }
-            waitState(habit.name, "미기록")
+            waitState(scenario, habit.name, "미기록")
             assertEquals(Entry.UNKNOWN, habit.originalEntries.get(getToday()).value)
         }
     }
@@ -129,7 +153,7 @@ class TodayFlowTest {
     @Test fun selectedDateDoesNotChangeTodaysRecord() {
         val h = app.modelFactory.buildHabit().apply { name = "날짜 기록"; app.habitList.add(this) }
         ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-            waitState(h.name, "미기록")
+            waitState(scenario, h.name, "미기록")
             val day = if (getToday().dayOfWeek == org.isoron.platform.time.DayOfWeek.MONDAY) getToday().plus(1) else getToday().minus(1)
             scenario.onActivity { activity ->
                 descendants(activity.findViewById(android.R.id.content)).first { it.tag == day.daysSince2000 }.performClick()
@@ -146,7 +170,7 @@ class TodayFlowTest {
                 assertTrue(device.wait(Until.gone(By.descContains("저장 중")), 5000))
                 assertEquals(Entry.YES_MANUAL, h.originalEntries.get(day).value)
             }
-            tap("오늘"); waitState(h.name, "미기록")
+            tap("오늘"); waitState(scenario, h.name, "미기록")
         }
     }
 
@@ -159,21 +183,21 @@ class TodayFlowTest {
         }
         try {
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
-            ActivityScenario.launch(TodayActivity::class.java).use {
-                assertTrue(device.wait(Until.hasObject(By.text("기본 루틴 추가")), 5000)); shot("redesign-empty")
+            ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "기본 루틴 추가" } }; shot("redesign-empty")
             }
             repo.installStarter(app.modelFactory, app.habitList)
             app.modelFactory.buildHabit().apply { name = "저녁 식사 뒤 가볍게 걸으며 오늘 하루의 몸과 마음을 돌아보는 긴 이름의 생활 루틴"; app.habitList.add(this) }
-            val h = app.habitList.first { it.name == "식후 10분 걷기" }
+            val h = app.habitList.first { it.name == "월 · 상체 A" }
             h.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL)); h.recompute()
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                assertTrue(device.wait(Until.hasObject(By.text("식후 10분 걷기")), 5000))
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "월 · 상체 A" } }
                 scenario.onActivity { activity ->
                     val all = descendants(activity.findViewById(android.R.id.content))
                     val days = all.filter { it.tag is Int }
                     assertEquals(7, days.size)
                     days.forEach { assertTrue("Date target >= 48dp", it.width / activity.resources.displayMetrics.density >= 48f) }
-                    val check = all.first { it.contentDescription?.startsWith("식후 10분 걷기, 오늘") == true }
+                    val check = all.first { it.contentDescription?.startsWith("월 · 상체 A, 오늘") == true }
                     val node = check.createAccessibilityNodeInfo()
                     assertEquals("android.widget.CheckBox", node.className.toString())
                     assertTrue(node.isCheckable); assertTrue(node.isChecked)
@@ -182,8 +206,8 @@ class TodayFlowTest {
                 device.swipe(500, 1500, 500, 700, 30); device.swipe(500, 1500, 500, 700, 30); shot("redesign-long-name")
             }
             app.preferences.theme = ThemeSwitcher.THEME_DARK
-            ActivityScenario.launch(TodayActivity::class.java).use {
-                assertTrue(device.wait(Until.hasObject(By.text("식후 10분 걷기")), 5000)); shot("redesign-dark")
+            ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+                awaitViews(scenario) { all -> all.any { it is android.widget.TextView && it.text.toString() == "월 · 상체 A" } }; shot("redesign-dark")
             }
         } finally { app.preferences.theme = originalTheme }
     }
@@ -196,12 +220,15 @@ class TodayFlowTest {
             unit = "g"
             app.habitList.add(this)
         }
+        repo.assign(h.uuid!!, "exercise")
         for ((value, label, done) in listOf(Triple(Entry.SKIP, "건너뜀", 0), Triple(50000, "50.0 / 100.0 g", 0), Triple(120000, "120.0 / 100.0 g · 달성", 1))) {
             h.originalEntries.add(Entry(getToday(), value, "수치 메모"))
             h.recompute()
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
-                assertTrue(device.wait(Until.hasObject(By.descStartsWith("수치 상태, 오늘 $label,")), 5000))
-                assertTrue(device.hasObject(By.text("오늘 $done/1 완료")))
+                awaitViews(scenario) { all -> all.any { it.contentDescription?.startsWith("수치 상태, 오늘 $label,") == true } }
+                scenario.onActivity { activity -> assertTrue(descendants(activity.findViewById(android.R.id.content)).any {
+                    it is org.isoron.uhabits.activities.today.ShowcaseAreaCard && it.contentDescription.toString().contains("오늘 예정 $done / 1 완료")
+                }) }
                 scenario.onActivity { activity ->
                     val view = descendants(activity.findViewById(android.R.id.content)).first { it.contentDescription?.startsWith("수치 상태, 오늘") == true }
                     val node = view.createAccessibilityNodeInfo()
@@ -215,3 +242,5 @@ class TodayFlowTest {
         }
     }
 }
+
+

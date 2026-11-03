@@ -49,26 +49,22 @@ class CheckmarkDialog : AppCompatDialogFragment() {
         val appComponent = (requireActivity().application as HabitsApplication).component
         val prefs = appComponent.preferences
         view = CheckmarkPopupBinding.inflate(LayoutInflater.from(context))
-        val color = requireArguments().getInt("color")
-        arrayOf(view.yesBtn, view.skipBtn).forEach {
-            it.setTextColor(color)
-        }
-        arrayOf(view.noBtn, view.unknownBtn).forEach {
-            it.setTextColor(view.root.sres.getColor(R.attr.contrast60))
-        }
-        arrayOf(view.yesBtn, view.noBtn, view.skipBtn, view.unknownBtn).forEach {
-            it.typeface = getFontAwesome(requireContext())
-        }
         originalNotes = requireArguments().getString("notes")!!
         originalValue = requireArguments().getInt("value")
         view.notes.setText(originalNotes)
         if (!prefs.isSkipEnabled) view.skipBtn.visibility = GONE
         if (!prefs.areQuestionMarksEnabled) view.unknownBtn.visibility = GONE
         view.booleanButtons.visibility = VISIBLE
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(view.root)
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
+        val body = android.widget.ScrollView(requireContext()).apply { addView(view.root) }
+        val dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireContext())
+            .setTitle(requireArguments().getString("recordTitle") ?: getString(R.string.loop_a_popup_record_title))
+            .setMessage(requireArguments().getString("habitName"))
+            .setView(body).setNegativeButton(R.string.loop_a_popup_close, null).create()
+        val states = listOf(view.yesBtn to YES_MANUAL, view.skipBtn to SKIP, view.noBtn to NO, view.unknownBtn to UNKNOWN).filter { it.first.visibility != GONE }
+        states.forEachIndexed { index, (button, value) ->
+            button.isChecked = value == originalValue
+            org.isoron.uhabits.activities.common.views.LoopA.text(button, if (button.isChecked) 600 else 400)
+            org.isoron.uhabits.activities.common.views.LoopA.rules(button, org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routineOutline), bottom = index != states.lastIndex)
         }
         fun onClick(v: Int) {
             dismissedViaSaveAction = true

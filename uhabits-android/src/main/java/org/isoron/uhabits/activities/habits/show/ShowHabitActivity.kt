@@ -24,6 +24,8 @@ import android.view.HapticFeedbackConstants
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import org.isoron.uhabits.activities.common.views.LoopAScreen
+import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +60,7 @@ import org.isoron.uhabits.utils.showMessage
 import org.isoron.uhabits.utils.showSendFileScreen
 import org.isoron.uhabits.widgets.WidgetUpdater
 
-class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
+class ShowHabitActivity : AppCompatActivity(), LoopAScreen, org.isoron.uhabits.activities.common.views.RecordPopupHost, CommandRunner.Listener {
 
     private lateinit var commandRunner: CommandRunner
     private lateinit var menu: ShowHabitMenu
@@ -71,6 +73,13 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
     private val scope = CoroutineScope(Dispatchers.Main)
     private lateinit var presenter: ShowHabitPresenter
     private val screen = Screen()
+
+    private var popupData: org.isoron.uhabits.activities.common.views.RecordPopupData? = null
+    override fun prepareRecordPopup(habit: Habit, date: org.isoron.platform.time.LocalDate) { popupData = org.isoron.uhabits.activities.common.views.RecordPopupData(habit, date) }
+    private fun recordListener(listener: OnDateClickedListener) = object : OnDateClickedListener {
+        override fun onDateShortPress(date: org.isoron.platform.time.LocalDate) { prepareRecordPopup(habit, date); listener.onDateShortPress(date) }
+        override fun onDateLongPress(date: org.isoron.platform.time.LocalDate) { prepareRecordPopup(habit, date); listener.onDateLongPress(date) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,10 +122,14 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
         view.setListener(presenter)
         view.applyRootViewInsets()
         setContentView(view)
+        org.isoron.uhabits.activities.common.views.LoopA.window(this)
     }
 
     override fun onCreateOptionsMenu(m: Menu): Boolean {
-        return menu.onCreateOptionsMenu(m)
+        val created = menu.onCreateOptionsMenu(m)
+        for (index in 0 until m.size()) m.getItem(index).icon?.mutate()?.setTint(LoopA.color(this, org.isoron.uhabits.R.attr.routineText))
+        findViewById<androidx.appcompat.widget.Toolbar>(org.isoron.uhabits.R.id.toolbar)?.let { toolbar -> toolbar.post { LoopA.menu(toolbar) } }
+        return created
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -127,7 +140,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
         super.onResume()
         commandRunner.addListener(this)
         supportFragmentManager.findFragmentByTag("historyEditor")?.let {
-            (it as HistoryEditorDialog).setOnDateClickedListener(presenter.historyCardPresenter)
+            (it as HistoryEditorDialog).setOnDateClickedListener(recordListener(presenter.historyCardPresenter))
         }
         screen.refresh()
     }
@@ -164,7 +177,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
             dialog.arguments = Bundle().apply {
                 putLong("habit", habit.id!!)
             }
-            dialog.setOnDateClickedListener(listener)
+            dialog.setOnDateClickedListener(recordListener(listener))
             dialog.show(supportFragmentManager, "historyEditor")
         }
 
@@ -181,6 +194,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
             dialog.arguments = Bundle().apply {
                 putDouble("value", value)
                 putString("notes", notes)
+                popupData?.put(this, this@ShowHabitActivity)
             }
             dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "numberDialog")
@@ -198,6 +212,7 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
                 putInt("color", theme.color(color).toInt())
                 putInt("value", selectedValue)
                 putString("notes", notes)
+                popupData?.put(this, this@ShowHabitActivity)
             }
             dialog.onToggle = { v, n -> callback.onNotesSaved(v, n) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "checkmarkDialog")

@@ -87,7 +87,7 @@ class NumberPanelView(
             val date = today.minus(index + dataOffset)
             button.value = when {
                 index + dataOffset < values.size -> values[index + dataOffset]
-                else -> 0.0
+                else -> if (context is org.isoron.uhabits.activities.common.views.LoopAScreen) org.isoron.uhabits.core.models.Entry.UNKNOWN / 1000.0 else 0.0
             }
             button.notes = when {
                 index + dataOffset < notes.size -> notes[index + dataOffset]
@@ -99,6 +99,11 @@ class NumberPanelView(
                 else -> false
             }
             button.units = units
+            button.contentDescription = "$date, " + when {
+                button.value == org.isoron.uhabits.core.models.Entry.SKIP / 1000.0 -> "건너뜀"
+                button.value < 0 -> "미기록"
+                else -> "${button.value} $units"
+            } + if (button.notes.isNotBlank()) ", 메모 있음" else ""
             button.onEdit = { onEdit(date) }
         }
     }

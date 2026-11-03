@@ -26,6 +26,7 @@ import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Build.VERSION.SDK_INT
 import androidx.core.content.ContextCompat
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.common.views.LoopA
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.core.ui.views.DarkTheme
@@ -55,32 +56,32 @@ constructor(
     }
 
     override fun applyDarkTheme() {
-        currentTheme = DarkTheme()
         context.setTheme(R.style.AppBaseThemeDark)
+        LoopA.theme(context, true)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, DarkTheme()) else DarkTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
         (context as Activity).window.navigationBarColor =
             ContextCompat.getColor(context, R.color.grey_900)
     }
 
     override fun applyLightTheme() {
-        currentTheme = LightTheme()
         context.setTheme(R.style.AppBaseTheme)
+        LoopA.theme(context, false)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, LightTheme()) else LightTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
     }
 
     override fun applyPureBlackTheme() {
-        currentTheme = PureBlackTheme()
         context.setTheme(R.style.AppBaseThemeDark_PureBlack)
+        LoopA.theme(context, true, true)
+        currentTheme = if (LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopAChartTheme(context, PureBlackTheme()) else PureBlackTheme()
+        (context as? androidx.fragment.app.FragmentActivity)?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.register(it) }
         (context as Activity).window.navigationBarColor =
             ContextCompat.getColor(context, R.color.black)
     }
 
     fun applyDialog() {
-        if (isNightMode) {
-            context.setTheme(R.style.BaseDialogDark)
-            (context as Activity).window.decorView.setBackgroundColor(
-                ContextCompat.getColor(context, R.color.grey_900)
-            )
-        } else {
-            context.setTheme(R.style.BaseDialog)
-        }
+        context.setTheme(R.style.LoopAWidgetSheet)
+        LoopA.theme(context, isNightMode)
     }
 }

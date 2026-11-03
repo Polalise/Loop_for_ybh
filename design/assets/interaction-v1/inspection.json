@@ -1,0 +1,59 @@
+{
+  "svg_count": 12,
+  "png_count": 60,
+  "android_xml_count": 22,
+  "xml_svg_parse": "passed",
+  "rgba_dimensions_alpha": "passed",
+  "contrast_ratios": {
+    "light": {
+      "Text/Background": 14.1,
+      "Text/Surface": 14.87,
+      "Muted/Surface": 5.02,
+      "OnPrimary/Primary": 4.89,
+      "OnError/Error": 6.47,
+      "OnErrorContainer/ErrorContainer": 9.27,
+      "OnInfoContainer/InfoContainer": 8.91
+    },
+    "dark": {
+      "Text/Background": 15.86,
+      "Text/Surface": 13.73,
+      "Muted/Surface": 8.17,
+      "OnPrimary/Primary": 7.52,
+      "OnError/Error": 8.23,
+      "OnErrorContainer/ErrorContainer": 11.38,
+      "OnInfoContainer/InfoContainer": 9.22
+    }
+  },
+  "aapt2": [
+    {
+      "command": [
+        "F:\\DevSpace\\Loop_for_ybh\\work\\tools\\android-sdk\\build-tools\\35.0.0\\aapt2.exe",
+        "compile",
+        "--dir",
+        "F:\\DevSpace\\Loop_for_ybh\\design\\assets\\interaction-v1\\android\\res",
+        "-o",
+        "F:\\DevSpace\\Loop_for_ybh\\work\\interaction-assets-check\\compiled.zip"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "F:\\DevSpace\\Loop_for_ybh\\work\\tools\\android-sdk\\build-tools\\35.0.0\\aapt2.exe",
+        "link",
+        "-o",
+        "F:\\DevSpace\\Loop_for_ybh\\work\\interaction-assets-check\\assetcheck.apk",
+        "--manifest",
+        "F:\\DevSpace\\Loop_for_ybh\\work\\interaction-assets-check\\AndroidManifest.xml",
+        "-I",
+        "F:\\DevSpace\\Loop_for_ybh\\work\\tools\\android-sdk\\platforms\\android-36\\android.jar",
+        "F:\\DevSpace\\Loop_for_ybh\\work\\interaction-assets-check\\compiled.zip"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "app_integration": false
+}

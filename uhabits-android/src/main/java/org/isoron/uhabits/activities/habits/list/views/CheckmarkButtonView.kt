@@ -67,7 +67,9 @@ class CheckmarkButtonView(
 
     var value: Int = 0
         set(value) {
+            val previous = field
             field = value
+            if (previous != value && isAttachedToWindow) org.isoron.uhabits.activities.common.views.LoopMotion.contentChanged(this, value)
             invalidate()
         }
 
@@ -80,6 +82,11 @@ class CheckmarkButtonView(
     var onToggle: (Int, String) -> Unit = { _, _ -> }
 
     var onEdit: () -> Unit = { }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        org.isoron.uhabits.activities.common.views.LoopMotion.contentChanged(this, value)
+    }
 
     private var drawer = Drawer()
 
@@ -116,14 +123,24 @@ class CheckmarkButtonView(
         return true
     }
 
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (context is org.isoron.uhabits.activities.common.views.LoopAScreen) {
+            info.className = "android.widget.CheckBox"; info.isCheckable = true
+            info.isChecked = value == YES_MANUAL
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        drawer.draw(canvas)
+        if (context is org.isoron.uhabits.activities.common.views.LoopAScreen) {
+            org.isoron.uhabits.activities.common.views.LoopA.recordMark(canvas, context, width / 2f, height / 2f, value, color, notes)
+        } else drawer.draw(canvas)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val height = resources.getDimensionPixelSize(R.dimen.checkmarkHeight)
-        val width = resources.getDimensionPixelSize(R.dimen.checkmarkWidth)
+        val height = org.isoron.uhabits.activities.common.views.LoopA.recordRowHeight(context)
+        val width = org.isoron.uhabits.activities.common.views.LoopA.cellWidth(context).toInt()
         super.onMeasure(
             width.toMeasureSpec(EXACTLY),
             height.toMeasureSpec(EXACTLY)

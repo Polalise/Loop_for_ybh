@@ -23,6 +23,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import org.isoron.uhabits.BuildConfig
+import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.utils.sres
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.databinding.AboutBinding
@@ -56,7 +58,66 @@ class AboutView(
         binding.tvTranslate.setOnClickListener { screen.showTranslationWebsite() }
         binding.tvVersion.setOnClickListener { screen.onPressDeveloperCountdown() }
         binding.tvVersion.text = String.format(version, BuildConfig.VERSION_NAME)
-        binding.outerLinearLayout.applyBottomInset()
+        val outer = binding.outerLinearLayout
+        val gap = LoopA.dp(context, 24)
+        outer.setPadding(gap, LoopA.dp(context, 12), gap, LoopA.dp(context, 32))
+        for (index in 0 until outer.childCount) {
+            val group = outer.getChildAt(index)
+            group.background = null; group.elevation = 0f
+            group.setPadding(0, LoopA.dp(context, 26), 0, 0)
+            (group.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params -> params.setMargins(0, 0, 0, 0); group.layoutParams = params }
+            if (group is android.widget.LinearLayout) group.gravity = android.view.Gravity.START
+        }
+        val hero = android.widget.LinearLayout(context).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(LoopA.dp(context, 20), LoopA.dp(context, 18), LoopA.dp(context, 20), LoopA.dp(context, 18))
+            minimumHeight = LoopA.dp(context, 112); background = LoopA.shape(context, sres.getColor(R.attr.routineCompleted))
+            addView(android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                addView(android.widget.TextView(context).apply { text = "Loop"; textSize = 21f; LoopA.text(this, 600); setTextColor(sres.getColor(R.attr.routineText)) })
+                addView(android.widget.TextView(context).apply { setText(R.string.loop_a_about_tagline); textSize = 13f; LoopA.text(this); setTextColor(sres.getColor(R.attr.routineMuted)); setPadding(0, LoopA.dp(context, 5), 0, 0) })
+            }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+            addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_showcase_project); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }, android.widget.LinearLayout.LayoutParams(LoopA.dp(context, 58), LoopA.dp(context, 58)).apply { marginStart = LoopA.dp(context, 16) })
+        }
+        outer.addView(hero, 0, android.widget.LinearLayout.LayoutParams(-1, -2))
+        val developerGroup = binding.tvContributors.parent as android.view.ViewGroup
+        val translatorGroup = outer.getChildAt(outer.childCount - 1) as android.view.ViewGroup
+        fun isCreditRow(node: android.widget.TextView): Boolean =
+            (node.parent === developerGroup || node.parent === translatorGroup) &&
+                !node.isClickable && node.text != resources.getString(R.string.developers) &&
+                node.text != resources.getString(R.string.translators)
+        fun style(node: android.view.View) {
+            if (node is android.widget.ImageView && node.parent !== hero) node.visibility = GONE
+            if (node is android.widget.TextView) {
+                node.gravity = android.view.Gravity.START
+                (node.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params -> params.setMargins(0, 0, 0, 0); node.layoutParams = params }
+                val heading = !node.isClickable && (node.typeface?.isBold == true || node.text == resources.getString(R.string.links) || node.text == resources.getString(R.string.developers))
+                when {
+                    isCreditRow(node) -> {
+                        node.background = null
+                        node.textSize = 19f; LoopA.text(node, 600)
+                        node.setPadding(0, 0, 0, 0)
+                        (node.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params ->
+                            params.topMargin = LoopA.dp(context, 24)
+                            params.bottomMargin = LoopA.dp(context, 12)
+                            node.layoutParams = params
+                        }
+                    }
+                    node === binding.tvVersion -> { node.textSize = 14f; node.minimumHeight = LoopA.dp(context, 48); LoopA.text(node) }
+                    node.isClickable || heading -> { node.textSize = 20f; LoopA.text(node, 600); if (node.isClickable) node.minimumHeight = LoopA.dp(context, 48) }
+                    else -> { node.textSize = 15f; LoopA.text(node) }
+                }
+                if (heading && !isCreditRow(node)) {
+                    node.setPadding(0, 0, 0, 0)
+                    (node.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params -> params.bottomMargin = LoopA.dp(context, 12); node.layoutParams = params }
+                }
+                LoopA.lineHeight(node, if (isCreditRow(node)) 1.5f else if (heading || node.isClickable) 1.4f else 1.7f)
+                node.setTextColor(sres.getColor(if (node === binding.tvVersion) R.attr.routineMuted else R.attr.routineText))
+            }
+            if (node is android.view.ViewGroup) for (index in 0 until node.childCount) style(node.getChildAt(index))
+        }
+        for (index in 1 until outer.childCount) style(outer.getChildAt(index))
+        LoopA.surface(binding.root)
         applyRootViewInsets()
     }
 }

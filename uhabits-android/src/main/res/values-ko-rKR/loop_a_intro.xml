@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loop_a_intro_next">다음</string>
+    <string name="loop_a_intro_start">시작하기</string>
+    <string name="loop_a_intro_back">이전 안내</string>
+</resources>

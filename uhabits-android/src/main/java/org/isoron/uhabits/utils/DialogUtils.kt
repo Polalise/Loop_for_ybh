@@ -18,6 +18,7 @@ fun dismissCurrentDialog() {
 fun Dialog.dismissCurrentAndShow() {
     dismissCurrentDialog()
     currentDialog = WeakReference(this)
+    org.isoron.uhabits.activities.common.views.LoopAPopup.install(this)
     show()
 }
 
@@ -26,4 +27,5 @@ fun DialogFragment.dismissCurrentAndShow(fragmentManager: FragmentManager, tag: 
     currentDialogFragment = WeakReference(this)
     show(fragmentManager, tag)
     fragmentManager.executePendingTransactions()
+    dialog?.let { org.isoron.uhabits.activities.common.views.LoopAPopup.install(it) }
 }

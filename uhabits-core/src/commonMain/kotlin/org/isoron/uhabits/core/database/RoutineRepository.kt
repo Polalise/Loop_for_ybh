@@ -30,6 +30,11 @@ class RoutineRepository(private val db: Database) {
         db.run("INSERT OR IGNORE INTO RoutineProgramState VALUES ('home4-v1')")
     }
 
+    /** Data-only category creation; viewing the dashboard never seeds routines. */
+    fun ensureProjectCategory() {
+        db.run("INSERT OR IGNORE INTO RoutineCategories(id, name, position) SELECT 'project', '프로젝트', COALESCE(MAX(position), -1) + 1 FROM RoutineCategories")
+    }
+
     fun categories(): List<RoutineCategory> {
         val result = mutableListOf<RoutineCategory>()
         db.query("SELECT id, name FROM RoutineCategories ORDER BY position, id") {

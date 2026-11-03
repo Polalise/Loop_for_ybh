@@ -92,9 +92,9 @@ public class RadialTextsView extends View {
         int numbersTextColor = styledResources.getColor(R.attr.contrast80);
         mPaint.setColor(numbersTextColor);
         String typefaceFamily = res.getString(R.string.radial_numbers_typeface);
-        mTypefaceLight = Typeface.create(typefaceFamily, Typeface.NORMAL);
+        mTypefaceLight = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.font(getContext(), 400);
         String typefaceFamilyRegular = res.getString(R.string.sans_serif);
-        mTypefaceRegular = Typeface.create(typefaceFamilyRegular, Typeface.NORMAL);
+        mTypefaceRegular = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.font(getContext(), 400);
         mPaint.setAntiAlias(true);
         mPaint.setTextAlign(Align.CENTER);
 
@@ -170,19 +170,12 @@ public class RadialTextsView extends View {
 
         if (!mDrawValuesReady) {
             mXCenter = getWidth() / 2;
-            mYCenter = getHeight() / 2;
-            mCircleRadius = Math.min(mXCenter, mYCenter) * mCircleRadiusMultiplier;
-            if (!mIs24HourMode) {
-                // We'll need to draw the AM/PM circles, so the main circle will need to have
-                // a slightly higher center. To keep the entire view centered vertically, we'll
-                // have to push it up by half the radius of the AM/PM circles.
-                float amPmCircleRadius = mCircleRadius * mAmPmCircleRadiusMultiplier;
-                mYCenter -= amPmCircleRadius / 2;
-            }
+            mCircleRadius = (int) (125 * getResources().getDisplayMetrics().density);
+            mYCenter = (int) (125 * getResources().getDisplayMetrics().density);
 
-            mTextSize = mCircleRadius * mTextSizeMultiplier;
+            mTextSize = mCircleRadius * mTextSizeMultiplier * getResources().getConfiguration().fontScale;
             if (mHasInnerCircle) {
-                mInnerTextSize = mCircleRadius * mInnerTextSizeMultiplier;
+                mInnerTextSize = mCircleRadius * mInnerTextSizeMultiplier * getResources().getConfiguration().fontScale;
             }
 
             // Because the text positions will be static, pre-render the animations.
@@ -256,22 +249,22 @@ public class RadialTextsView extends View {
     /**
      * Draw the 12 text values at the positions specified by the textGrid parameters.
      */
+    private int mSelectedValue = -1;
+    public void setSelectedValue(int value) { mSelectedValue = value; invalidate(); }
     private void drawTexts(Canvas canvas, float textSize, Typeface typeface, String[] texts,
             float[] textGridWidths, float[] textGridHeights) {
         mPaint.setTextSize(textSize);
-        mPaint.setTypeface(typeface);
-        canvas.drawText(texts[0], textGridWidths[3], textGridHeights[0], mPaint);
-        canvas.drawText(texts[1], textGridWidths[4], textGridHeights[1], mPaint);
-        canvas.drawText(texts[2], textGridWidths[5], textGridHeights[2], mPaint);
-        canvas.drawText(texts[3], textGridWidths[6], textGridHeights[3], mPaint);
-        canvas.drawText(texts[4], textGridWidths[5], textGridHeights[4], mPaint);
-        canvas.drawText(texts[5], textGridWidths[4], textGridHeights[5], mPaint);
-        canvas.drawText(texts[6], textGridWidths[3], textGridHeights[6], mPaint);
-        canvas.drawText(texts[7], textGridWidths[2], textGridHeights[5], mPaint);
-        canvas.drawText(texts[8], textGridWidths[1], textGridHeights[4], mPaint);
-        canvas.drawText(texts[9], textGridWidths[0], textGridHeights[3], mPaint);
-        canvas.drawText(texts[10], textGridWidths[1], textGridHeights[2], mPaint);
-        canvas.drawText(texts[11], textGridWidths[2], textGridHeights[1], mPaint);
+        int[] xs = {3,4,5,6,5,4,3,2,1,0,1,2};
+        int[] ys = {0,1,2,3,4,5,6,5,4,3,2,1};
+        int normal = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routineText);
+        int active = org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routinePrimary);
+        for (int i = 0; i < texts.length; i++) {
+            boolean selected = false;
+            try { selected = Integer.parseInt(texts[i]) == mSelectedValue; } catch (NumberFormatException ignored) { }
+            mPaint.setColor(selected ? active : normal);
+            mPaint.setTypeface(selected ? org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.font(getContext(), 600) : typeface);
+            canvas.drawText(texts[i], textGridWidths[xs[i]], textGridHeights[ys[i]], mPaint);
+        }
     }
 
     /**

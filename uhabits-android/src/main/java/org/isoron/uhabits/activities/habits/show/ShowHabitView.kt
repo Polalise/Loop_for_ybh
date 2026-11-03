@@ -22,6 +22,8 @@ package org.isoron.uhabits.activities.habits.show
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.FrameLayout
+import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.R
 import org.isoron.uhabits.core.ui.screens.habits.show.ShowHabitPresenter
 import org.isoron.uhabits.core.ui.screens.habits.show.ShowHabitState
 import org.isoron.uhabits.databinding.ShowHabitBinding
@@ -58,7 +60,20 @@ class ShowHabitView(context: Context) : FrameLayout(context) {
         } else {
             binding.targetCard.visibility = GONE
         }
-        binding.linearLayout.applyBottomInset()
+        binding.linearLayout.setPadding(LoopA.dp(context, 24), LoopA.dp(context, 12), LoopA.dp(context, 24), LoopA.dp(context, 32))
+        for (index in 0 until binding.linearLayout.childCount) {
+            val card = binding.linearLayout.getChildAt(index)
+            card.elevation = 0f; card.background = null
+            card.setPadding(0, LoopA.dp(context, 26), 0, LoopA.dp(context, 12))
+            (card.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { params ->
+                params.setMargins(0, 0, 0, 0); card.layoutParams = params
+            }
+            card.findViewById<android.widget.TextView>(R.id.title)?.let { title ->
+                title.textSize = 20f; LoopA.text(title, 600)
+                title.setTextColor(LoopA.color(context, R.attr.routineText))
+            }
+        }
+        LoopA.surface(binding.root)
     }
 
     fun setListener(presenter: ShowHabitPresenter) {

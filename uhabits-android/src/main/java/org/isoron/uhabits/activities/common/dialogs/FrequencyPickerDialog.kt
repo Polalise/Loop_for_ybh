@@ -115,8 +115,21 @@ class FrequencyPickerDialog(
             if (hasFocus) check(binding.xTimesPerYDaysRadioButton)
         }
 
-        return AlertDialog.Builder(requireActivity())
-            .setView(binding.root)
+        org.isoron.uhabits.activities.common.views.LoopA.typography(binding.root)
+        fun style(view: android.view.View) {
+            if (view is RadioButton) {
+                view.minimumWidth = org.isoron.uhabits.activities.common.views.LoopA.dp(requireContext(), 48)
+                view.minimumHeight = org.isoron.uhabits.activities.common.views.LoopA.dp(requireContext(), 48)
+                view.buttonTintList = android.content.res.ColorStateList.valueOf(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routinePrimary))
+            } else if (view is EditText) { view.textSize = 15f; view.setPadding(0, 0, 0, 0); view.setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routineText)) }
+            else if (view is TextView) { view.textSize = 15f; view.setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(requireContext(), R.attr.routineText)) }
+            if (view is android.view.ViewGroup) repeat(view.childCount) { style(view.getChildAt(it)) }
+        }
+        style(binding.root)
+        return org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.loop_a_popup_frequency)
+            .setView(android.widget.ScrollView(requireContext()).apply { addView(binding.root) })
+            .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.save) { _, _ -> onSaveClicked() }
             .create()
     }
@@ -128,7 +141,7 @@ class FrequencyPickerDialog(
         val parts = str.split("%d")
         for (i in parts.indices) {
             container.addView(
-                TextView(activity).apply { text = parts[i].trim() },
+                TextView(activity).apply { text = parts[i].trim(); textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this); setTextColor(org.isoron.uhabits.activities.common.views.LoopA.color(context, R.attr.routineText)) },
                 2 * i + 1
             )
         }

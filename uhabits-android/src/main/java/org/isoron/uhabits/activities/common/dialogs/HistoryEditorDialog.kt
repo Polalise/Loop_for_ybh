@@ -66,7 +66,8 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
             series = emptyList(),
             defaultSquare = HistoryChart.Square.OFF,
             notesIndicators = emptyList(),
-            theme = themeSwitcher.currentTheme,
+            theme = if (org.isoron.uhabits.activities.common.views.LoopA.isScreenContext(requireContext()))
+                org.isoron.uhabits.activities.common.views.LoopAChartTheme(requireContext(), themeSwitcher.currentTheme, surface = true) else themeSwitcher.currentTheme,
             today = getToday(),
             onDateClickedListener = onDateClickedListener ?: object : OnDateClickedListener {},
             padding = 10.0
@@ -74,12 +75,12 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
         dataView = AndroidDataView(requireContext(), null)
         dataView.view = chart!!
 
-        val dialog = Dialog(requireContext()).apply {
-            val metrics = resources.displayMetrics
-            val maxHeight = resources.getDimensionPixelSize(R.dimen.history_editor_max_height)
-            setContentView(dataView)
-            window!!.setLayout(metrics.widthPixels, min(metrics.heightPixels, maxHeight))
+        val canvas = android.widget.FrameLayout(requireContext()).apply {
+            addView(dataView, android.widget.FrameLayout.LayoutParams(-1, resources.getDimensionPixelSize(R.dimen.history_editor_max_height)))
         }
+        val dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(requireContext())
+            .setTitle(R.string.loop_a_popup_history).setView(canvas)
+            .setPositiveButton(R.string.loop_a_popup_close, null).create()
 
         currentDialog = dialog
         return dialog
@@ -110,7 +111,7 @@ class HistoryEditorDialog : AppCompatDialogFragment(), CommandRunner.Listener {
         val model = HistoryCardPresenter.buildState(
             habit,
             preferences.firstWeekday,
-            theme = LightTheme()
+            theme = chart?.theme ?: LightTheme()
         )
         chart?.series = model.series
         chart?.defaultSquare = model.defaultSquare

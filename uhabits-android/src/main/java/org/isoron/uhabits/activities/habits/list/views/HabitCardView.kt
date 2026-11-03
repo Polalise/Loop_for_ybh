@@ -170,7 +170,10 @@ class HabitCardView(
             onEdit = { date ->
                 triggerRipple(date)
                 val location = getAbsoluteButtonLocation(date)
-                habit?.let { behavior.onEdit(it, date, location.x, location.y) }
+                habit?.let {
+                    (context as? org.isoron.uhabits.activities.common.views.RecordPopupHost)?.prepareRecordPopup(it, date)
+                    behavior.onEdit(it, date, location.x, location.y)
+                }
             }
         }
 
@@ -179,7 +182,10 @@ class HabitCardView(
             onEdit = { date ->
                 triggerRipple(date)
                 val location = getAbsoluteButtonLocation(date)
-                habit?.let { behavior.onEdit(it, date, location.x, location.y) }
+                habit?.let {
+                    (context as? org.isoron.uhabits.activities.common.views.RecordPopupHost)?.prepareRecordPopup(it, date)
+                    behavior.onEdit(it, date, location.x, location.y)
+                }
             }
         }
 
@@ -187,7 +193,7 @@ class HabitCardView(
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-            elevation = dp(1f)
+            elevation = 0f
 
             addView(scoreRing)
             addView(label)
@@ -202,8 +208,13 @@ class HabitCardView(
 
         clipToPadding = false
         layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        val margin = dp(3f).toInt()
+        val margin = 0
         setPadding(margin, 0, margin, margin)
+        scoreRing.visibility = GONE
+        label.textSize = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) 14f else 15f
+        if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) label.setPadding(dp(12f).toInt(), 0, dp(12f).toInt(), 0)
+        org.isoron.uhabits.activities.common.views.LoopA.text(label, 600)
+        org.isoron.uhabits.activities.common.views.LoopA.rules(this, sres.getColor(R.attr.routineOutline), bottom = true)
         addView(innerFrame)
     }
 
@@ -274,7 +285,7 @@ class HabitCardView(
         val c = getActiveColor(h)
         label.apply {
             text = h.name
-            setTextColor(c)
+            setTextColor(sres.getColor(R.attr.routineText))
         }
         scoreRing.apply {
             setColor(c)
@@ -311,7 +322,14 @@ class HabitCardView(
             true -> R.drawable.selected_box
             false -> R.drawable.ripple
         }
-        innerFrame.setBackgroundResource(background)
+        if (context is org.isoron.uhabits.activities.common.views.LoopAScreen && isSelected) {
+            innerFrame.setBackgroundColor(sres.getColor(R.attr.routineCompleted))
+            label.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_loop_a_check, 0, 0, 0)
+            label.compoundDrawablePadding = org.isoron.uhabits.activities.common.views.LoopA.dp(context, 4)
+        } else {
+            label.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+            innerFrame.setBackgroundResource(background)
+        }
     }
 
     companion object {

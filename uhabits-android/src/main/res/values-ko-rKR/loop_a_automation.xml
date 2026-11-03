@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loop_a_automation_title">자동화 설정</string>
+    <string name="loop_a_automation_heading">정해진 동작으로 기록하기</string>
+    <string name="loop_a_automation_lead">Tasker에서 실행할 대상과 동작을 선택해요.</string>
+    <string name="loop_a_about_tagline">꾸준한 기록을 위한 루틴 도구</string>
+</resources>

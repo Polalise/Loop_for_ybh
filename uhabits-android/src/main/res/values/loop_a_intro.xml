@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loop_a_intro_next">Next</string>
+    <string name="loop_a_intro_start">Get started</string>
+    <string name="loop_a_intro_back">Previous introduction</string>
+</resources>

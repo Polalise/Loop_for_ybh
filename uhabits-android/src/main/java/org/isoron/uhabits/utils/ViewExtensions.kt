@@ -194,6 +194,7 @@ fun View.setupToolbar(
     activity.window.statusBarColor = toolbarColor
     activity.setSupportActionBar(toolbar)
     activity.supportActionBar?.setDisplayHomeAsUpEnabled(displayHomeAsUpEnabled)
+    if (context is org.isoron.uhabits.activities.common.views.LoopAScreen) org.isoron.uhabits.activities.common.views.LoopA.toolbar(toolbar)
 }
 
 fun View.currentTheme(): Theme {

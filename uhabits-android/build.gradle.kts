@@ -83,6 +83,17 @@ android {
             applicationIdSuffix = ".ybh"
             enableUnitTestCoverage = true
         }
+
+        // Isolated, non-debuggable measurement target. Never replaces the user's app.
+        create("motionBenchmark") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".ybh.motionbenchmark"
+            isDebuggable = false
+            enableUnitTestCoverage = false
+            enableAndroidTestCoverage = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+        }
     }
 
     compileOptions {
@@ -123,6 +134,7 @@ dependencies {
     implementation(libs.legacy.preference.v14)
     implementation(libs.legacy.support.v4)
     implementation(libs.material)
+    implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
     implementation(libs.documentfile)
     implementation(libs.opencsv)
     implementation(libs.konfetti.xml)

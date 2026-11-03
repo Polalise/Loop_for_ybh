@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LoopAWidgetSheet" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowIsFloating">false</item><item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item><item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item><item name="windowActionBar">false</item><item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <item type="id" name="loop_a_popup_registered"/><item type="id" name="loop_a_popup_installed"/><item type="id" name="loop_a_popup_handle"/>
+    <style name="LoopAPopupLight" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog"><item name="android:windowIsFloating">false</item><item name="android:windowNoTitle">true</item><item name="windowActionBar">false</item><item name="android:windowElevation">0dp</item>
+        <item name="alertDialogStyle">@style/LoopAPopupAlertWidget</item>
+        <item name="colorSurface">#FFFFFF</item><item name="colorOnSurface">#192538</item><item name="colorPrimary">?attr/routinePrimary</item><item name="colorAccent">?attr/routinePrimary</item><item name="android:colorAccent">?attr/routinePrimary</item><item name="colorControlActivated">?attr/routinePrimary</item><item name="colorControlNormal">#637086</item>
+        <item name="android:textColorPrimary">#192538</item><item name="android:textColorSecondary">#637086</item><item name="android:fontFamily">@font/loop_a_regular</item><item name="fontFamily">@font/loop_a_regular</item><item name="android:windowMinWidthMajor">100%</item><item name="android:windowMinWidthMinor">100%</item><item name="android:windowSoftInputMode">adjustResize</item><item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="LoopAPopupDark" parent="LoopAPopupLight">
+        <item name="colorSurface">#202B3C</item><item name="colorOnSurface">#EDF2FA</item><item name="android:textColorPrimary">#EDF2FA</item><item name="android:textColorSecondary">#B4C0D1</item><item name="colorControlNormal">#B4C0D1</item><item name="android:windowLightStatusBar">false</item>
+    </style>
+<item type="id" name="saveBtn"/>    <style name="LoopAPopupAlertWidget" parent="MaterialAlertDialog.MaterialComponents"><item name="listItemLayout">@layout/loop_a_popup_list_item</item><item name="singleChoiceItemLayout">@layout/loop_a_popup_radio_item</item><item name="multiChoiceItemLayout">@layout/loop_a_popup_check_item</item></style>
+</resources>

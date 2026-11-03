@@ -34,6 +34,9 @@ class NotesCardView(context: Context, attrs: AttributeSet) : LinearLayout(contex
         } else {
             visibility = VISIBLE
             binding.habitNotes.text = state.description
+            binding.habitNotes.textSize = if (state.description.length > 120 || state.description.contains('\n')) 14f else 15f
+            org.isoron.uhabits.activities.common.views.LoopA.text(binding.habitNotes)
+            org.isoron.uhabits.activities.common.views.LoopA.lineHeight(binding.habitNotes, 1.9f)
         }
         invalidate()
     }

@@ -263,18 +263,10 @@ public class RadialSelectorView extends View {
 
         if (!mDrawValuesReady) {
             mXCenter = getWidth() / 2;
-            mYCenter = getHeight() / 2;
-            mCircleRadius = (int) (Math.min(mXCenter, mYCenter) * mCircleRadiusMultiplier);
+            mCircleRadius = (int) (125 * getResources().getDisplayMetrics().density);
+            mYCenter = (int) (125 * getResources().getDisplayMetrics().density);
 
-            if (!mIs24HourMode) {
-                // We'll need to draw the AM/PM circles, so the main circle will need to have
-                // a slightly higher center. To keep the entire view centered vertically, we'll
-                // have to push it up by half the radius of the AM/PM circles.
-                int amPmCircleRadius = (int) (mCircleRadius * mAmPmCircleRadiusMultiplier);
-                mYCenter -= amPmCircleRadius / 2;
-            }
-
-            mSelectionRadius = (int) (mCircleRadius * mSelectionRadiusMultiplier);
+            mSelectionRadius = (int) (16 * getResources().getDisplayMetrics().density);
 
             mDrawValuesReady = true;
         }
@@ -285,8 +277,11 @@ public class RadialSelectorView extends View {
         int pointY = mYCenter - (int) (mLineLength * Math.cos(mSelectionRadians));
 
         // Draw the selection circle.
-        mPaint.setAlpha(mSelectionAlpha);
+        int activeColor = mPaint.getColor();
+        mPaint.setColor(org.isoron.uhabits.activities.common.views.LoopA.INSTANCE.color(getContext(), R.attr.routineCompleted));
+        mPaint.setAlpha(255);
         canvas.drawCircle(pointX, pointY, mSelectionRadius, mPaint);
+        mPaint.setColor(activeColor);
 
         if (mForceDrawDot | mSelectionDegrees % 30 != 0) {
             // We're not on a direct tick (or we've been told to draw the dot anyway).
@@ -303,7 +298,7 @@ public class RadialSelectorView extends View {
 
         // Draw the line from the center of the circle.
         mPaint.setAlpha(255);
-        mPaint.setStrokeWidth(1);
+        mPaint.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
         canvas.drawLine(mXCenter, mYCenter, pointX, pointY, mPaint);
     }
 

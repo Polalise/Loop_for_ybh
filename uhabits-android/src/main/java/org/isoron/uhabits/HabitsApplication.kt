@@ -46,6 +46,7 @@ class HabitsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         context = this
+        org.isoron.uhabits.activities.common.views.LoopMotion.register(this)
 
         if (isTestMode()) {
             val db = DatabaseUtils.getDatabaseFile(context)

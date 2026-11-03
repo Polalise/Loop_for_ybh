@@ -36,6 +36,7 @@ open class AndroidView<T : View>(
         this.canvas.innerWidth = width
         this.canvas.innerHeight = height
         this.canvas.innerDensity = resources.displayMetrics.density.toDouble()
+        if (org.isoron.uhabits.activities.common.views.LoopA.isScreenContext(context)) this.canvas.setFont(Font.REGULAR)
         view?.draw(this.canvas)
     }
 }

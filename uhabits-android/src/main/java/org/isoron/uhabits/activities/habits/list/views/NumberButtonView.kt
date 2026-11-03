@@ -124,8 +124,8 @@ class NumberButtonView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = getDimension(context, R.dimen.checkmarkWidth).toInt()
-        val height = getDimension(context, R.dimen.checkmarkHeight).toInt()
+        val width = org.isoron.uhabits.activities.common.views.LoopA.cellWidth(context).toInt()
+        val height = org.isoron.uhabits.activities.common.views.LoopA.recordRowHeight(context)
         setMeasuredDimension(width, height)
     }
 
@@ -146,15 +146,15 @@ class NumberButtonView(
         }
 
         private val pUnit: TextPaint = TextPaint().apply {
-            textSize = getDimension(context, R.dimen.smallerTextSize)
-            typeface = NORMAL_TYPEFACE
+            textSize = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) 10f * resources.displayMetrics.scaledDensity else getDimension(context, R.dimen.smallerTextSize)
+            typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context)
             isAntiAlias = true
             textAlign = Paint.Align.CENTER
         }
 
         private val pNumber: TextPaint = TextPaint().apply {
             textSize = dim(R.dimen.smallTextSize)
-            typeface = BOLD_TYPEFACE
+            typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context, 600)
             isAntiAlias = true
             textAlign = Paint.Align.CENTER
         }
@@ -184,11 +184,18 @@ class NumberButtonView(
                 }
 
                 value >= 0 -> {
-                    label = value.toShortString()
-                    typeface = BOLD_TYPEFACE
+                    label = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable)
+                        java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault()).apply { maximumFractionDigits = 3; minimumFractionDigits = 0 }.format(value)
+                    else value.toShortString()
+                    typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context, 600)
                     textSize = dim(R.dimen.smallTextSize)
                 }
 
+                context is org.isoron.uhabits.activities.common.views.LoopAScreen -> {
+                    label = "–"
+                    typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context)
+                    textSize = 15f * resources.displayMetrics.scaledDensity
+                }
                 preferences.areQuestionMarksEnabled -> {
                     label = resources.getString(R.string.fa_question)
                     typeface = getFontAwesome()
@@ -197,17 +204,21 @@ class NumberButtonView(
 
                 else -> {
                     label = "0"
-                    typeface = BOLD_TYPEFACE
+                    typeface = org.isoron.uhabits.activities.common.views.LoopA.font(context, 600)
                     textSize = dim(R.dimen.smallTextSize)
                 }
             }
 
-            pNumber.textSize = textSize
+            pNumber.textSize = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable && value != Entry.SKIP.toDouble() / 1000) 12f * resources.displayMetrics.scaledDensity else textSize
+            if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) {
+                val measured = pNumber.measureText(label)
+                if (measured > width * .9f) pNumber.textSize *= width * .9f / measured
+            }
             pNumber.color = activeColor
-            pNumber.typeface = typeface
+            pNumber.typeface = if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable && value >= 0) org.isoron.uhabits.activities.common.views.LoopA.font(context) else typeface
             pUnit.color = activeColor
 
-            if (units.isBlank()) {
+            if (units.isBlank() || (context is org.isoron.uhabits.activities.common.views.LoopAScreen && value < 0)) {
                 // Draw number without units
                 rect.set(0f, 0f, width.toFloat(), height.toFloat())
                 rect.offset(0f, 0.5f * em)
@@ -227,7 +238,13 @@ class NumberButtonView(
                 canvas.drawText(trimmedUnits, rect.centerX(), rect.centerY(), pUnit)
             }
 
-            drawNotesIndicator(
+            if (context is org.isoron.uhabits.activities.common.views.LoopARecordTable) {
+                if (notes.isNotBlank()) {
+                    pNotesIndicator.color = color
+                    val density = resources.displayMetrics.density
+                    canvas.drawCircle(width / 2f + 11 * density, 10 * density, 2 * density, pNotesIndicator)
+                }
+            } else drawNotesIndicator(
                 pNotesIndicator = pNotesIndicator,
                 canvas = canvas,
                 color = color,

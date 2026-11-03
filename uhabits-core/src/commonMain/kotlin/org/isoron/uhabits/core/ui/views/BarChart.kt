@@ -49,6 +49,8 @@ class BarChart(
     var barMargin = 3.0
     var barWidth = 12.0
     var nGridlines = 6
+    /** Presentation only: scale bars while keeping real values, axes and labels fixed. */
+    var plotProgress = 1.0
 
     override val dataColumnWidth: Double
         get() = barWidth + barMargin * 2
@@ -85,7 +87,8 @@ class BarChart(
             }
             if (value <= 0) return
             val perc = value / maxValue
-            val barHeight = round(maxBarHeight * perc)
+            val finalHeight = round(maxBarHeight * perc)
+            val barHeight = round(finalHeight * plotProgress.coerceIn(0.0, 1.0))
             val x = barOffset(c, s)
             val y = height - footerHeight - barHeight
             canvas.setColor(colors[s])
@@ -104,7 +107,7 @@ class BarChart(
             canvas.drawText(
                 value.toShortString(),
                 x + barWidth / 2,
-                y - theme.smallTextSize * 0.80
+                height - footerHeight - finalHeight - theme.smallTextSize * 0.80
             )
         }
 

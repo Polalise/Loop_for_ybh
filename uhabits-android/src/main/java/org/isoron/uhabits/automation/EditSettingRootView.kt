@@ -51,11 +51,17 @@ class EditSettingRootView(
         addView(binding.root)
         setupToolbar(
             toolbar = binding.toolbar,
-            title = resources.getString(R.string.app_name),
+            title = resources.getString(R.string.loop_a_automation_title),
             color = PaletteColor(11),
-            displayHomeAsUpEnabled = false,
+            displayHomeAsUpEnabled = true,
             theme = currentTheme()
         )
+        org.isoron.uhabits.activities.common.views.LoopA.surface(binding.root)
+        binding.toolbar.setNavigationOnClickListener { (context as? android.app.Activity)?.finish() }
+        binding.buttonSave.stateListAnimator = null; binding.buttonSave.elevation = 0f
+        org.isoron.uhabits.activities.common.views.LoopA.text(binding.buttonSave, 600)
+        binding.buttonSave.textSize = 15f
+        binding.buttonSave.isEnabled = habitList.count() > 0
         populateHabitSpinner()
         binding.habitSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) {
@@ -108,14 +114,14 @@ class EditSettingRootView(
 
     private fun populateHabitSpinner() {
         val names = habitList.mapTo(LinkedList()) { it.name }
-        val adapter = ArrayAdapter(context, simple_spinner_item, names)
+        val adapter = ArrayAdapter(context, R.layout.loop_a_spinner_item, names)
         adapter.setDropDownViewResource(simple_spinner_dropdown_item)
         binding.habitSpinner.adapter = adapter
     }
 
     private fun populateActionSpinner(isNumerical: Boolean) {
         val entries = (if (isNumerical) R.array.actions_numerical else R.array.actions_yes_no)
-        val adapter = ArrayAdapter.createFromResource(context, entries, simple_spinner_item)
+        val adapter = ArrayAdapter.createFromResource(context, entries, R.layout.loop_a_spinner_item)
         adapter.setDropDownViewResource(simple_spinner_dropdown_item)
         binding.actionSpinner.adapter = adapter
     }

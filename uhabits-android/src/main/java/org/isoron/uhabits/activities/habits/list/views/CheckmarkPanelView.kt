@@ -88,6 +88,13 @@ class CheckmarkPanelView(
                 index + dataOffset < notes.size -> notes[index + dataOffset]
                 else -> ""
             }
+            button.contentDescription = "$date, " + when (button.value) {
+                org.isoron.uhabits.core.models.Entry.YES_MANUAL -> "완료"
+                org.isoron.uhabits.core.models.Entry.YES_AUTO -> "예정 없음"
+                org.isoron.uhabits.core.models.Entry.SKIP -> "건너뜀"
+                org.isoron.uhabits.core.models.Entry.NO -> "미완료"
+                else -> "미기록"
+            } + if (button.notes.isNotBlank()) ", 메모 있음" else ""
             button.color = color
             button.onToggle = { value, notes -> onToggle(date, value, notes) }
             button.onEdit = { onEdit(date) }

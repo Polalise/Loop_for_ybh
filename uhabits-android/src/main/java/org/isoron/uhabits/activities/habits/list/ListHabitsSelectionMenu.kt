@@ -52,6 +52,13 @@ class ListHabitsSelectionMenu(
 
     var activeActionMode: ActionMode? = null
 
+    fun showManagementMenu() {
+        val mode = activeActionMode ?: return
+        org.isoron.uhabits.activities.common.views.LoopAPopup.showMenu(
+            activity, mode.menu, activity.getString(R.string.loop_a_popup_selection_more)
+        ) { item -> onActionItemClicked(mode, item) }
+    }
+
     fun onSelectionStart() {
         activity.startSupportActionMode(this)
     }
@@ -82,7 +89,11 @@ class ListHabitsSelectionMenu(
         itemArchive.isVisible = behavior.canArchive()
         itemUnarchive.isVisible = behavior.canUnarchive()
         itemNotify.isVisible = prefs.isDeveloper
-        activeActionMode?.title = listAdapter.selected.size.toString()
+        activeActionMode?.title = activity.getString(R.string.loop_a_selection_count, listAdapter.selected.size)
+        for (index in 0 until menu.size()) menu.getItem(index).icon?.mutate()?.setTint(org.isoron.uhabits.activities.common.views.LoopA.color(activity, R.attr.routineText))
+        activity.window.decorView.post {
+            activity.findViewById<android.view.View>(androidx.appcompat.R.id.action_mode_bar)?.let { root -> org.isoron.uhabits.activities.common.views.LoopAPopup.bindMenu(root, menu, activity.getString(R.string.loop_a_popup_selection_more)) }
+        }
         return true
     }
     override fun onDestroyActionMode(mode: ActionMode?) {

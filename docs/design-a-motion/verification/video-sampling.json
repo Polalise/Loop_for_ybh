@@ -1,0 +1,107 @@
+{
+  "note": "Actual encoder timestamps are not display jank or physical60/120Hz proof. Frame PNGs are actual native decoded frames, never synthesized.",
+  "videos": [
+    {
+      "file": "meal-pc-transitions.mp4",
+      "sha256": "e25ff24d4439c1f9199a64f2bc3caf98f1014ef82270872909a6519f2c555055",
+      "decodedFrames": 110,
+      "lastFrameSeconds": 29.791722222222223,
+      "encodedGapMedianMs": 32.89999999999971,
+      "encodedGapMaxMs": 18084.955555555553,
+      "actualExtractedFrames": [
+        {
+          "frameTimeSeconds": 0.0,
+          "file": "meal-pc-transitions-actual-0.png"
+        },
+        {
+          "frameTimeSeconds": 1.0183666666666666,
+          "file": "meal-pc-transitions-actual-1.png"
+        },
+        {
+          "frameTimeSeconds": 2.354477777777778,
+          "file": "meal-pc-transitions-actual-2.png"
+        },
+        {
+          "frameTimeSeconds": 3.3357111111111113,
+          "file": "meal-pc-transitions-actual-3.png"
+        },
+        {
+          "frameTimeSeconds": 5.276711111111111,
+          "file": "meal-pc-transitions-actual-4.png"
+        },
+        {
+          "frameTimeSeconds": 7.7015666666666664,
+          "file": "meal-pc-transitions-actual-5.png"
+        }
+      ]
+    },
+    {
+      "file": "native-interactions.mp4",
+      "sha256": "a37728f2c775a0f5ce72fffb8b82e84dd75673c6d8d4f42f5e339972a2179cb6",
+      "decodedFrames": 108,
+      "lastFrameSeconds": 9.152966666666666,
+      "encodedGapMedianMs": 34.01111111111099,
+      "encodedGapMaxMs": 1235.4666666666667,
+      "actualExtractedFrames": [
+        {
+          "frameTimeSeconds": 0.0,
+          "file": "native-interactions-actual-0.png"
+        },
+        {
+          "frameTimeSeconds": 1.2354666666666667,
+          "file": "native-interactions-actual-1.png"
+        },
+        {
+          "frameTimeSeconds": 2.1137444444444444,
+          "file": "native-interactions-actual-2.png"
+        },
+        {
+          "frameTimeSeconds": 3.4760444444444443,
+          "file": "native-interactions-actual-3.png"
+        },
+        {
+          "frameTimeSeconds": 5.005977777777778,
+          "file": "native-interactions-actual-4.png"
+        },
+        {
+          "frameTimeSeconds": 7.0072,
+          "file": "native-interactions-actual-5.png"
+        }
+      ]
+    },
+    {
+      "file": "report-intro-transitions.mp4",
+      "sha256": "445bbb83c21bd74f0fc4ae6b4df501cf3f637ce4b1be8f7119d94c3b14988fc1",
+      "decodedFrames": 142,
+      "lastFrameSeconds": 24.803955555555557,
+      "encodedGapMedianMs": 45.07777777777733,
+      "encodedGapMaxMs": 9942.3,
+      "actualExtractedFrames": [
+        {
+          "frameTimeSeconds": 0.0,
+          "file": "report-intro-transitions-actual-0.png"
+        },
+        {
+          "frameTimeSeconds": 1.1237777777777778,
+          "file": "report-intro-transitions-actual-1.png"
+        },
+        {
+          "frameTimeSeconds": 2.049722222222222,
+          "file": "report-intro-transitions-actual-2.png"
+        },
+        {
+          "frameTimeSeconds": 3.0826444444444445,
+          "file": "report-intro-transitions-actual-3.png"
+        },
+        {
+          "frameTimeSeconds": 5.588888888888889,
+          "file": "report-intro-transitions-actual-4.png"
+        },
+        {
+          "frameTimeSeconds": 7.018488888888889,
+          "file": "report-intro-transitions-actual-5.png"
+        }
+      ]
+    }
+  ]
+}

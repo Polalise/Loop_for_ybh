@@ -44,7 +44,7 @@ class NumericalHabitPickerDialog : HabitPickerDialog() {
     override fun getEmptyMessage() = R.string.no_numerical_habits
 }
 
-open class HabitPickerDialog : Activity() {
+open class HabitPickerDialog : Activity(), org.isoron.uhabits.activities.common.views.LoopAScreen {
 
     private var widgetId = 0
     private lateinit var widgetPreferences: WidgetPreferences
@@ -73,27 +73,41 @@ open class HabitPickerDialog : Activity() {
             habitNames.add(h.name)
         }
 
+        val body = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(24), 0, dp(24), dp(20)) }
+        body.addView(android.view.View(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO; background = org.isoron.uhabits.activities.common.views.LoopA.shape(context, if (component.preferences.theme == org.isoron.uhabits.core.ui.ThemeSwitcher.THEME_DARK) 0xFF75839B.toInt() else 0xFFCAD2DF.toInt(), 3) }, android.widget.LinearLayout.LayoutParams(dp(32), dp(4)).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; topMargin = dp(10); bottomMargin = dp(12) })
+        body.addView(android.widget.LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(TextView(context).apply { setText(R.string.loop_a_popup_widget_title); textSize = 22f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); setTextColor(color(R.attr.routineText)) }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+            addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_loop_a_close); contentDescription = getString(R.string.loop_a_popup_close); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true; isFocusable = true; setOnClickListener { finish() } }, android.widget.LinearLayout.LayoutParams(dp(48), dp(48)))
+        })
         if (habitNames.isEmpty()) {
-            setContentView(R.layout.widget_empty_activity)
-            findViewById<TextView>(R.id.message).setText(getEmptyMessage())
-            return
+            body.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_showcase_project); importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, android.widget.LinearLayout.LayoutParams(dp(52), dp(52)).apply { topMargin = dp(10); bottomMargin = dp(16) })
+            body.addView(TextView(this).apply { id = R.id.message; setText(getEmptyMessage()); textSize = 20f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); setTextColor(color(R.attr.routineText)) })
+            body.addView(androidx.appcompat.widget.AppCompatButton(this).apply { setText(R.string.loop_a_popup_open_loop); isAllCaps = false; textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); minHeight = dp(50); stateListAnimator = null; elevation = 0f; backgroundTintList = null; background = org.isoron.uhabits.activities.common.views.LoopA.shape(context, color(R.attr.routinePrimary), 12); setTextColor(color(R.attr.routineOnPrimary)); setOnClickListener { startActivity(Intent(this@HabitPickerDialog, org.isoron.uhabits.activities.today.TodayActivity::class.java)); finish() } }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+            body.addView(androidx.appcompat.widget.AppCompatButton(this).apply { setText(android.R.string.cancel); isAllCaps = false; textSize = 15f; org.isoron.uhabits.activities.common.views.LoopA.text(this, 600); minimumHeight = dp(50); stateListAnimator = null; backgroundTintList = null; background = org.isoron.uhabits.activities.common.views.LoopA.shape(context, color(R.attr.routineCompleted), 12); setTextColor(color(R.attr.routinePrimary)); setOnClickListener { finish() } }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        } else {
+            val search = android.widget.EditText(this).apply { hint = getString(R.string.search); contentDescription = getString(R.string.search); textSize = 15f; minimumHeight = dp(48); setSingleLine(); setPadding(dp(14), dp(12), dp(14), dp(12)); setBackgroundResource(R.drawable.bg_loop_a_field); setTextColor(color(R.attr.routineText)); setHintTextColor(color(R.attr.routineMuted)); org.isoron.uhabits.activities.common.views.LoopA.text(this) }
+            body.addView(search, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(12) })
+            val filtered = habitNames.indices.toMutableList()
+            val adapter = ArrayAdapter(this, R.layout.loop_a_popup_choice_row, habitNames.toMutableList())
+            val listView = ListView(this).apply { id = R.id.listView; this.adapter = adapter; divider = android.graphics.drawable.ColorDrawable(color(R.attr.routineOutline)); dividerHeight = dp(1); setOnItemClickListener { _, _, position, _ -> confirm(mutableListOf(habitIds[filtered[position]])) } }
+            body.addView(listView, android.widget.LinearLayout.LayoutParams(-1, -2, 1f))
+            val empty = TextView(this).apply { setText(R.string.loop_a_popup_no_results); textSize = 15f; setTextColor(color(R.attr.routineMuted)); visibility = android.view.View.GONE; setPadding(0, dp(24), 0, dp(24)) }
+            body.addView(empty)
+            search.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    filtered.clear(); filtered.addAll(habitNames.indices.filter { habitNames[it].contains(s?.toString().orEmpty(), ignoreCase = true) })
+                    adapter.clear(); adapter.addAll(filtered.map { habitNames[it] }); adapter.notifyDataSetChanged()
+                    empty.visibility = if (filtered.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                }
+            })
         }
-
-        setContentView(R.layout.widget_configure_activity)
-        val listView = findViewById<ListView>(R.id.listView)
-        val saveButton = findViewById<Button>(R.id.buttonSave)
-
-        with(listView) {
-            adapter = ArrayAdapter(
-                context,
-                android.R.layout.simple_list_item_1,
-                habitNames
-            )
-            setOnItemClickListener { parent, view, position, id ->
-                confirm(mutableListOf(habitIds[position]))
-            }
-        }
+        org.isoron.uhabits.activities.common.views.LoopAPopup.activitySheet(this, body)
     }
+    private fun dp(value: Int) = org.isoron.uhabits.activities.common.views.LoopA.dp(this, value)
+    private fun color(attr: Int) = org.isoron.uhabits.activities.common.views.LoopA.color(this, attr)
 
     fun confirm(selectedIds: List<Long>) {
         widgetPreferences.addWidget(widgetId, selectedIds.toLongArray())

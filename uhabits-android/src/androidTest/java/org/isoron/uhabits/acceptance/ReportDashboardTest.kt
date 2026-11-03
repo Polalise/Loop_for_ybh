@@ -1,0 +1,170 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+package org.isoron.uhabits.acceptance
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import org.hamcrest.Matchers.*
+import org.isoron.platform.time.getToday
+import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.activities.today.ReportActivity
+import org.isoron.uhabits.activities.today.TodayActivity
+import org.isoron.uhabits.core.database.RoutineRepository
+import org.isoron.uhabits.core.models.Entry
+import org.isoron.uhabits.core.models.Habit
+import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
+import org.isoron.uhabits.core.ui.ThemeSwitcher
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+class ReportDashboardTest {
+    private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
+    private val app = context.component
+    private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
+    private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    private fun all(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else emptyList()
+    private fun ready(scenario: ActivityScenario<ReportActivity>) {
+        val end = SystemClock.uptimeMillis() + 10000
+        do {
+            var loaded = false
+            scenario.onActivity { loaded = all(it.findViewById(android.R.id.content)).filterIsInstance<TextView>().any { view -> view.text == "기간 요약" } }
+            if (loaded) return
+            SystemClock.sleep(50)
+        } while (SystemClock.uptimeMillis() < end)
+        fail("Report did not load")
+    }
+    private fun assertDayGridGeometry(scenario: ActivityScenario<ReportActivity>) {
+        scenario.onActivity { activity ->
+            val cells = all(activity.findViewById(android.R.id.content)).filter {
+                it.javaClass.simpleName == "DayCell" && it.contentDescription?.startsWith("운동,") == true
+            }
+            assertEquals("Seven actual day columns", 7, cells.size)
+            val density = activity.resources.displayMetrics.density
+            cells.forEach { cell ->
+                assertTrue("Day fractions must have readable width", cell.width >= 30 * density)
+                assertEquals("A day row height", (27 * density).toInt(), cell.height)
+            }
+            val bounds = cells.map { cell -> IntArray(2).also { cell.getLocationOnScreen(it) }.let { it[0] to (it[0] + cell.width) } }
+            bounds.zipWithNext().forEach { (left, right) ->
+                assertEquals("Equal five dp column gaps", (5 * density).toInt(), right.first - left.second)
+            }
+            assertTrue("Balanced columns", cells.maxOf { it.width } - cells.minOf { it.width } <= 1)
+        }
+    }
+    private fun launch(day: Int = getToday().minus(1).daysSince2000): ActivityScenario<ReportActivity> =
+        ActivityScenario.launch<ReportActivity>(Intent(context, ReportActivity::class.java).putExtra("day", day))
+    private fun shot(name: String) {
+        SystemClock.sleep(1200)
+        assertTrue(device.takeScreenshot(File(context.getExternalFilesDir(null), "report-$name.png")))
+    }
+    private fun seed(name: String, category: String, archived: Boolean = false, numerical: Boolean = false): Habit = app.modelFactory.buildHabit().apply {
+        this.name = name; isArchived = archived
+        if (numerical) { type = HabitType.NUMERICAL; unit = "걸음"; targetValue = 9000.0 }
+        app.habitList.add(this); repo.assign(uuid!!, category)
+    }
+
+    @Test fun reportReadsRealRecordsAndPreservesThemAcrossPeriods() {
+        require(android.os.Build.FINGERPRINT.contains("generic"))
+        repo.ensureProjectCategory()
+        val theme = app.preferences.theme
+        val scale = device.executeShellCommand("settings get system font_scale").trim()
+        val exercise = seed("검증용 운동 기록", "exercise")
+        val food = seed("검증용 식단 기록", "nutrition")
+        val steps = seed("검증용 걸음 기록", "life", numerical = true)
+        val project = seed("검증용 프로젝트 기록", "project")
+        val archived = seed("검증용 보관 프로젝트", "project", archived = true)
+        val fixtures = listOf(exercise, food, steps, project, archived)
+        // A full past week makes the fixture independent of the weekday the suite runs on.
+        val today = getToday().startOfWeek(org.isoron.platform.time.DayOfWeek.MONDAY).minus(1)
+        exercise.originalEntries.add(Entry(today.minus(4), Entry.YES_MANUAL, "보존할 메모"))
+        exercise.originalEntries.add(Entry(today.minus(3), Entry.NO))
+        food.originalEntries.add(Entry(today.minus(2), Entry.YES_MANUAL)); food.originalEntries.add(Entry(today.minus(1), Entry.SKIP))
+        steps.originalEntries.add(Entry(today.minus(2), 6420000))
+        project.originalEntries.add(Entry(today.minus(4), Entry.YES_MANUAL))
+        archived.originalEntries.add(Entry(today.minus(5), Entry.YES_MANUAL))
+        fixtures.forEach { it.recompute() }
+        try {
+            app.preferences.theme = ThemeSwitcher.THEME_LIGHT
+            launch(today.daysSince2000).use { scenario ->
+                ready(scenario)
+                onView(withContentDescription(startsWith("프로젝트, 기록 달성률 100 퍼센트, 완료 2건, 판정 기록 2건"))).check(matches(isDisplayed()))
+                shot("light")
+                onView(withText(startsWith("달성/판정:"))).perform(scrollTo())
+                assertDayGridGeometry(scenario)
+                shot("grid")
+                onView(withText("기간 요약")).perform(scrollTo())
+                onView(withContentDescription("보관된 루틴 포함")).perform(click())
+                onView(withContentDescription(startsWith("프로젝트, 기록 달성률 100 퍼센트, 완료 1건, 판정 기록 1건"))).check(matches(isDisplayed()))
+                onView(withContentDescription("보관된 루틴 포함")).perform(click())
+                onView(withContentDescription("이전 기간")).perform(click())
+                onView(withContentDescription(startsWith("프로젝트, 판정 기록 없음"))).check(matches(isDisplayed()))
+                onView(withContentDescription("다음 기간")).perform(click())
+                onView(withText("월간")).perform(click())
+                shot("month")
+                onView(withText("전체")).perform(click())
+                onView(withContentDescription("다음 기간")).check(matches(not(isEnabled())))
+                onView(withText(startsWith("검증용 운동 기록\n완료 1 / 판정 2건"))).perform(scrollTo()).check(matches(isDisplayed()))
+                shot("routines")
+                onView(withText(startsWith("검증용 운동 기록\n완료 1 / 판정 2건"))).perform(click())
+                onView(withText("검증용 운동 기록")).check(matches(isDisplayed()))
+                device.pressBack()
+            }
+            assertEquals("보존할 메모", exercise.originalEntries.get(today.minus(4)).notes)
+            assertEquals(Entry.NO, exercise.originalEntries.get(today.minus(3)).value)
+            assertEquals(Entry.SKIP, food.originalEntries.get(today.minus(1)).value)
+            assertEquals(6420000, steps.originalEntries.get(today.minus(2)).value)
+            app.preferences.theme = ThemeSwitcher.THEME_DARK
+            launch(today.daysSince2000).use { ready(it); shot("dark") }
+            device.executeShellCommand("settings put system font_scale 1.3")
+            launch(today.daysSince2000).use { scenario ->
+                ready(scenario); shot("large")
+                onView(withText(startsWith("달성/판정:"))).perform(scrollTo())
+                assertDayGridGeometry(scenario)
+                shot("large-grid")
+                onView(withText("전체 기록·루틴 관리")).perform(scrollTo()).check(matches(isDisplayed()))
+                shot("large-routines")
+            }
+        } finally {
+            device.executeShellCommand("settings put system font_scale ${scale.toFloatOrNull() ?: 1.0f}")
+            app.preferences.theme = theme
+            fixtures.forEach { repo.assign(it.uuid!!, null); app.habitList.remove(it) }
+        }
+    }
+
+    @Test fun homeRecordNavigationAndEmptyPeriod() {
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            val end = SystemClock.uptimeMillis() + 15000
+            var action: View? = null
+            do {
+                scenario.onActivity { activity -> action = all(activity.findViewById(android.R.id.content)).firstOrNull { it.contentDescription == "기록" } }
+                if (action != null) break
+                SystemClock.sleep(50)
+            } while (SystemClock.uptimeMillis() < end)
+            scenario.onActivity { action!!.performClick() }
+            onView(withText("리포트")).check(matches(isDisplayed()))
+            onView(withText("주간")).check(matches(isDisplayed()))
+            device.pressBack()
+        }
+        launch(0).use { scenario ->
+            ready(scenario)
+            onView(withText("이 기간에 남긴 기록이 없어요.")).check(matches(isDisplayed()))
+            onView(withContentDescription(startsWith("프로젝트, 판정 기록 없음"))).check(matches(isDisplayed()))
+            shot("empty")
+            scenario.recreate(); ready(scenario)
+            onView(withText("이 기간에 남긴 기록이 없어요.")).check(matches(isDisplayed()))
+        }
+    }
+}

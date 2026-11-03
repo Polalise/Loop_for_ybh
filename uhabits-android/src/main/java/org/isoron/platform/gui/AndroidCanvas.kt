@@ -122,8 +122,8 @@ class AndroidCanvas : Canvas {
 
     override fun setFont(font: Font) {
         textPaint.typeface = when (font) {
-            Font.REGULAR -> Typeface.DEFAULT
-            Font.BOLD -> Typeface.DEFAULT_BOLD
+            Font.REGULAR -> if (org.isoron.uhabits.activities.common.views.LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopA.font(context) else Typeface.DEFAULT
+            Font.BOLD -> if (org.isoron.uhabits.activities.common.views.LoopA.isScreenContext(context)) org.isoron.uhabits.activities.common.views.LoopA.font(context, 600) else Typeface.DEFAULT_BOLD
             Font.FONT_AWESOME -> getFontAwesome(context)
         }
         updateMHeight()

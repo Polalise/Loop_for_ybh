@@ -29,7 +29,14 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 enum class ConflictChoice { APP, PC }
-class SyncConflict(val labels: List<String>) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
+data class SyncConflictItem(
+    val key: String,
+    val label: String,
+    val appRecord: JSONObject?,
+    val pcRecord: JSONObject?,
+    val habit: JSONObject?
+)
+class SyncConflict(val labels: List<String>, val items: List<SyncConflictItem> = emptyList()) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
 
 /** Three-way record merge. Absence is a deletion, never a blanket snapshot overwrite. */
 object SyncMerge {
@@ -70,12 +77,18 @@ object SyncMerge {
                 source.filterKeys { it == "habit:$uuid" || it.startsWith("entry:$uuid:") }.forEach { (key, value) -> result[key] = value }
             }
         }
-        if (conflicts.isNotEmpty()) throw SyncConflict(conflicts.sorted().map { key ->
-            val uuid = key.split(':')[1]
-            val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
-            val title = habit?.optString("name") ?: uuid
-            if (key.startsWith("entry:")) "$title · ${key.substringAfterLast(':').toLong().let { LocalDate.fromUnixTime(it) }}" else title
-        })
+        if (conflicts.isNotEmpty()) {
+            val items = conflicts.sorted().map { key ->
+                val uuid = key.split(':')[1]
+                val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
+                val title = habit?.optString("name") ?: uuid
+                val date = if (key.startsWith("entry:")) LocalDate.fromUnixTime(key.substringAfterLast(':').toLong()) else null
+                val label = if (date != null) "$title · ${date.year}년 ${date.month}월 ${date.day}일" else title
+                fun copy(record: JSONObject?) = record?.let { JSONObject(it.toString()) }
+                SyncConflictItem(key, label, copy(local[key]), copy(remote[key]), copy(habit))
+            }
+            throw SyncConflict(items.map { it.label }, items)
+        }
         return result
     }
 }
@@ -91,6 +104,7 @@ class PcSync private constructor(private val context: Context) {
     } catch (_: java.io.FileNotFoundException) { JSONObject() }
 
     val isConfigured get() = state.has("connection")
+    val serverId get() = state.optJSONObject("connection")?.optString("server_id") ?: ""
     val endpoint get() = state.optJSONObject("connection")?.optString("url") ?: ""
     var status: String = if (isConfigured) "PC 동기화 준비" else "PC 연결 안 됨"
         private set
@@ -165,6 +179,7 @@ class PcSync private constructor(private val context: Context) {
                 habit.copyFrom(data)
                 app.habitList.update(listOf(habit))
                 val json = records.getValue(key)
+                if (json.optString("category") == "project") routine.ensureProjectCategory()
                 routine.assign(uuid, if (json.isNull("category")) null else json.getString("category"))
                 val desired = records.filterKeys { it.startsWith("entry:$uuid:") }.mapKeys { LocalDate.fromUnixTime(it.key.substringAfterLast(':').toLong()) }
                 habit.originalEntries.getKnown().filter { it.date !in desired }.forEach { habit.originalEntries.add(Entry(it.date, Entry.UNKNOWN, "")) }
@@ -179,6 +194,12 @@ class PcSync private constructor(private val context: Context) {
         app.habitList.resort()
         app.reminderScheduler.scheduleAll()
         app.widgetUpdater.updateWidgets()
+    }
+
+    suspend fun mealRequest(path: String, body: JSONObject): JSONObject = mutex.withLock {
+        require(isConfigured) { "사진 분석에는 PC 연결이 필요합니다. 오늘 화면에서 PC 연결을 설정해 주세요." }
+        require(path in listOf("/v1/meals/sync", "/v1/meals/analyze"))
+        withContext(Dispatchers.IO) { request(path, body) }
     }
 
     internal fun request(path: String, body: JSONObject? = null): JSONObject {
@@ -203,7 +224,7 @@ class PcSync private constructor(private val context: Context) {
                 val cert = session.peerCertificates.first() as X509Certificate
                 MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) } == pin
             }
-            connection.connectTimeout = 4000; connection.readTimeout = 12000
+            connection.connectTimeout = 4000; connection.readTimeout = if (path == "/v1/meals/analyze") 240000 else 12000
             connection.instanceFollowRedirects = false
             connection.setRequestProperty("Authorization", "Bearer ${config.getString("token")}")
             if (body != null) {
@@ -214,7 +235,24 @@ class PcSync private constructor(private val context: Context) {
                 connection.setFixedLengthStreamingMode(bytes.size)
                 connection.outputStream.use { it.write(bytes) }
             }
-            when (connection.responseCode) {
+            val code = connection.responseCode
+            if (code != 200 && path.startsWith("/v1/meals/")) {
+                val errorCode = try {
+                    JSONObject(connection.errorStream?.use { it.readBytesLimited(8192).toString(Charsets.UTF_8) } ?: "{}").optString("error")
+                } catch (_: Exception) { "" }
+                throw IOException(when (errorCode) {
+                    "analysis_key_missing" -> "PC 서버의 OpenAI API 키가 설정되지 않았습니다."
+                    "analysis_key_invalid" -> "PC 서버의 OpenAI API 키가 올바르지 않습니다."
+                    "analysis_quota_or_rate_limit" -> "분석 API 사용량 또는 호출 한도에 도달했습니다. 사진은 앱에 보관됩니다."
+                    "analysis_in_progress" -> "이 분석은 처리 중이거나 중단되었습니다. 기록을 확인한 뒤 새 분석을 요청해 주세요."
+                    "analysis_invalid_response" -> "분석 결과를 읽지 못했습니다. 수동으로 입력하거나 다시 분석해 주세요."
+                    "image_empty" -> "사진이 비어 있거나 너무 단순합니다. 음식이 선명하게 보이는 사진을 선택해 주세요."
+                    "unauthorized" -> "PC 연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요."
+                    "not_found" -> "PC 서버를 식사 분석 기능이 포함된 버전으로 재시작해 주세요."
+                    else -> "PC 분석 서버에 연결하지 못했습니다 ($code). 사진은 앱에 보관됩니다."
+                })
+            }
+            when (code) {
                 401 -> throw IOException("연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요.")
                 409 -> throw RevisionChanged()
                 200 -> Unit

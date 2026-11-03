@@ -60,7 +60,7 @@ class WeekdayPickerDialog :
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val builder = AlertDialog.Builder(
+        val builder = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(
             requireActivity()
         )
         builder
