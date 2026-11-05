@@ -126,6 +126,12 @@ android {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
+    testOptions.unitTests.all {
+        // LoopFontCoverageTest reads these files directly; re-run it when they change.
+        it.inputs.dir("src/main/res/font")
+        it.inputs.dir("src/main/res/values")
+        it.inputs.dir("src/main/res/values-ko-rKR")
+    }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
 }
