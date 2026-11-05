@@ -73,7 +73,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.txt")
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.txt")
             if (signingConfigs.findByName("release") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -94,6 +95,24 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")
         }
+
+        // Shrunk release build that updates the installed debug-signed .ybh app in place.
+        create("localRelease") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".ybh"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+
+    sourceSets {
+        // Same "Loop YBH 테스트" app label as the debug build.
+        getByName("localRelease") { manifest.srcFile("src/debug/AndroidManifest.xml") }
+    }
+
+    androidResources {
+        // Default pattern plus "!fonts": the app never reads the core fonts directory (JVM-only).
+        ignoreAssetsPattern = "!fonts:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 
     compileOptions {
