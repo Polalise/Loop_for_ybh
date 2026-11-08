@@ -21,9 +21,9 @@
 | Android SDK | compile / target 36, 최소 API 28 (Android 9) |
 | Gradle | 저장소의 Wrapper 사용 |
 | PC 서버 | Python 3.10 이상, `server/requirements.txt` |
-| 앱 ID | debug: `org.isoron.uhabits.ybh` |
+| 앱 ID | debug·localRelease: `org.isoron.uhabits.ybh` |
 
-현재 YBH 앱은 **debug 빌드**를 사용합니다. release 빌드의 앱 ID는 원본 `org.isoron.uhabits`이므로 공식 앱과 함께 사용할 때는 debug 빌드를 설치하세요.
+YBH 앱은 debug 빌드와 같은 앱 ID·서명을 쓰는 **localRelease 빌드**(R8·리소스 축소, 약 11MB)로 설치하는 것을 권장합니다. debug 빌드로 설치한 앱 위에 데이터를 유지한 채 업데이트됩니다. 서명은 PC의 `~/.android/debug.keystore`이므로 `ANDROID_USER_HOME`을 바꾸지 말고, 다른 PC의 키로 빌드하면 업데이트가 거부됩니다. release 빌드의 앱 ID는 원본 `org.isoron.uhabits`이므로 공식 앱과 함께 사용할 때는 쓰지 마세요.
 
 ## 앱 빌드
 
@@ -36,6 +36,8 @@ cd Loop_for_ybh
 Android Studio에서 저장소 루트를 열어 JDK 17과 SDK 경로를 설정할 수 있습니다. 로컬 SDK 경로가 담긴 `local.properties`는 Git에 포함하지 않습니다.
 
 빌드 결과: `uhabits-android/build/outputs/apk/debug/uhabits-android-debug.apk`
+
+설치용 축소 빌드는 `.\gradlew.bat :uhabits-android:assembleLocalRelease`로 만들고, 결과는 `uhabits-android/build/outputs/apk/localRelease/uhabits-android-localRelease.apk`입니다.
 
 Linux/macOS에서는 `./gradlew :uhabits-android:assembleDebug`를 사용합니다. 자세한 환경 설정은 [빌드 안내](docs/BUILD.md)를 참고하세요.
 
