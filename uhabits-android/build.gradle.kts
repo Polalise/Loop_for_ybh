@@ -112,6 +112,7 @@ android {
 
     androidResources {
         // Default pattern plus "!fonts": the app never reads the core fonts directory (JVM-only).
+        // It drops every "fonts" asset directory in all variants, so app-read fonts must live elsewhere.
         ignoreAssetsPattern = "!fonts:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 
@@ -156,9 +157,11 @@ dependencies {
         // espresso-contrib's accessibility framework asks for guava 28.2 / checker-qual 2.5.5, which are not cached offline.
         androidTestImplementation("com.google.guava:guava:33.2.1-android")
         androidTestImplementation("org.checkerframework:checker-qual:3.42.0")
-        // Guava used to lift these transitive versions; pin them to the cached ones so offline resolution keeps working.
+        // Guava used to lift this transitive version; pin it to the cached one so offline resolution keeps working.
         implementation("com.google.errorprone:error_prone_annotations:2.26.1")
-        implementation("com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava")
+        // Guava used to provide ListenableFuture. androidx.concurrent's ResolvableFuture (used by
+        // profileinstaller at startup) implements it, so ship the real 1.0 jar, not the empty stub.
+        implementation("com.google.guava:listenablefuture:1.0")
     }
     implementation(libs.material)
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
