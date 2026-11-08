@@ -144,24 +144,25 @@ mokkery {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    implementation(libs.appIntro)
-    implementation(libs.jsr305)
     implementation(libs.kotlin.inject.runtime)
-    implementation(libs.guava)
-    implementation(libs.ktor.client.android)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.jackson)
-    implementation(libs.ktor.client.json)
     implementation(libs.kotlin.stdlib.jdk8)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.appcompat)
-    implementation(libs.legacy.preference.v14)
-    implementation(libs.legacy.support.v4)
+    implementation(libs.preference)
+    // material requires constraintlayout 2.0.1; keep the 2.1.4 that AppIntro used to pull in.
+    implementation(libs.constraintlayout)
+    constraints {
+        // espresso-contrib's accessibility framework asks for guava 28.2 / checker-qual 2.5.5, which are not cached offline.
+        androidTestImplementation("com.google.guava:guava:33.2.1-android")
+        androidTestImplementation("org.checkerframework:checker-qual:3.42.0")
+        // Guava used to lift these transitive versions; pin them to the cached ones so offline resolution keeps working.
+        implementation("com.google.errorprone:error_prone_annotations:2.26.1")
+        implementation("com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava")
+    }
     implementation(libs.material)
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
     implementation(libs.documentfile)
-    implementation(libs.opencsv)
     implementation(libs.konfetti.xml)
     implementation(project(":uhabits-core"))
     ksp(libs.kotlin.inject.compiler)
@@ -171,8 +172,6 @@ dependencies {
     androidTestImplementation(libs.espresso.contrib)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.ktor.client.mock)
-    androidTestImplementation(libs.ktor.jackson)
     androidTestImplementation(libs.rules)
     androidTestImplementation(libs.uiautomator)
 

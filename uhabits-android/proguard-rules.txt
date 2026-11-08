@@ -2,7 +2,5 @@
 
 -dontwarn java.**
 -dontwarn javax.**
--dontwarn org.apache.commons.beanutils.*
--dontwarn org.codehaus.mojo.**
 
 -keep class org.isoron.** { *; }
