@@ -73,6 +73,17 @@ class MealTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             service.sync(request)
 
+    def test_cursor_ahead_of_restored_pc_is_a_conflict_without_writes(self):
+        self.sync(self.change(payload()))
+        for since in (2, 50):
+            with self.subTest(since=since), self.assertRaises(MealError) as error:
+                self.sync(self.change(payload(), meal_id=str(uuid.uuid4())), since=since)
+            self.assertEqual((409, "cursor_ahead"), (error.exception.status, error.exception.code))
+        with self.store.connect() as db:
+            self.assertEqual("1", db.execute("SELECT value FROM meta WHERE key='meal_revision'").fetchone()[0])
+            self.assertEqual(1, db.execute("SELECT count(*) FROM meals").fetchone()[0])
+        self.assertEqual([], self.sync(since=1)["changes"])
+
     def test_validation_and_atomicity(self):
         for bad in (float("nan"), float("inf"), -1, 10001, True):
             value = payload(); value["items"][0]["grams"] = bad
@@ -209,6 +220,7 @@ class MealTest(unittest.TestCase):
             self.assertEqual(200, status); self.assertEqual(1, result["protocol"])
             self.assertEqual(self.store.snapshot()["server_id"], result["server_id"])
             self.assertEqual(400, request("/v1/meals/sync", dict(server_id=self.store.snapshot()["server_id"], since=-1, changes=[]))[0])
+            self.assertEqual((409, {"error": "cursor_ahead"}), request("/v1/meals/sync", dict(server_id=self.store.snapshot()["server_id"], since=99, changes=[])))
             with patch("meals.settings", return_value={}):
                 status, result = request("/v1/meals/analyze", dict(request_id=str(uuid.uuid4()), photo=PHOTO))
                 self.assertEqual(503, status); self.assertEqual({"error": "analysis_key_missing"}, result)

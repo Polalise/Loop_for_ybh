@@ -8,16 +8,57 @@ import tempfile
 import threading
 import unittest
 
-from loop_server import Store, encode, make_server, prepare_identity
+from loop_server import Store, bulk_loss, encode, is_bulk, make_server, prepare_identity
 
 UUID = "5b424800000040008000000000000001"
 HABIT = "habit:" + UUID
 ENTRY = "entry:" + UUID + ":1792540800000"
+DAY = 86_400_000
 
 
 def habit():
     return dict(name="근력운동", description="", question="", freqNum=2, freqDen=7, color=11,
                 position=0, archived=False, type=0, targetType=0, targetValue=0.0, unit="", reminder=None, category="exercise")
+
+
+def uid(index):
+    return f"5b4248000000400080000000000001{index:02d}"
+
+
+def hk(index):
+    return "habit:" + uid(index)
+
+
+def ek(index, day):
+    return f"entry:{uid(index)}:{1792540800000 + day * DAY}"
+
+
+def keys(habits=(), entries=()):
+    """habits: indexes; entries: (habit index, day count) pairs -> entries on days 0..count-1."""
+    return {hk(i) for i in habits} | {ek(i, d) for i, count in entries for d in range(count)}
+
+
+def records(habits=(), entries=()):
+    return {key: (habit() if key.startswith("habit:") else dict(value=2, notes="")) for key in keys(habits, entries)}
+
+
+# Shared with uhabits-android SyncGuardTest: (old, new, removed habits, removed entries, bulk).
+BULK_VECTORS = [
+    (keys(), keys(), 0, 0, False),
+    (keys(), keys([1]), 0, 0, False),
+    (keys([1]), keys(), 1, 0, True),
+    (keys([1]), keys([2]), 1, 0, True),
+    (keys([1, 2]), keys([1]), 1, 0, False),
+    (keys([1, 2, 3]), keys([1]), 2, 0, True),
+    (keys([1, 2, 3, 4]), keys([1, 2]), 2, 0, True),
+    (keys([1, 2, 3, 4, 5]), keys([1, 2, 3]), 2, 0, False),
+    (keys([1, 2], [(1, 10), (2, 2)]), keys([2], [(2, 2)]), 1, 0, False),
+    (keys([1], [(1, 10)]), keys([1], [(1, 6)]), 0, 4, False),
+    (keys([1], [(1, 10)]), keys([1], [(1, 5)]), 0, 5, True),
+    (keys([1], [(1, 11)]), keys([1], [(1, 6)]), 0, 5, False),
+    (keys([1, 2, 3], [(1, 10)]), keys([1, 2], [(1, 4)]), 1, 6, True),
+    (keys([1], [(1, 2)]), keys([1, 2], [(1, 2)]), 0, 0, False),
+]
 
 
 class ServerTest(unittest.TestCase):
@@ -29,8 +70,75 @@ class ServerTest(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
-    def request(self, records, request_id="first", revision=0):
-        return dict(request_id=request_id, server_id=self.store.snapshot()["server_id"], base_revision=revision, records=records)
+    def request(self, records, request_id="first", revision=0, confirm=False):
+        request = dict(request_id=request_id, server_id=self.store.snapshot()["server_id"], base_revision=revision, records=records)
+        if confirm:
+            request["confirm_bulk_delete"] = True
+        return request
+
+    def cached(self, request_id):
+        with self.store.connect() as db:
+            return db.execute("SELECT count(*) FROM requests WHERE id=?", (request_id,)).fetchone()[0]
+
+    def test_bulk_rule_matches_shared_boundary_vectors(self):
+        for old, new, habits, entries, bulk in BULK_VECTORS:
+            with self.subTest(old=len(old), new=len(new), habits=habits, entries=entries):
+                self.assertEqual((habits, entries), bulk_loss(old, new))
+                self.assertEqual(bulk, is_bulk(old, new))
+
+    def test_bulk_delete_without_confirmation_is_rejected_without_changes(self):
+        self.store.commit(self.request(records([1, 2, 3], [(1, 3)])))
+        before = self.store.snapshot()
+        status, body = self.store.commit(self.request(records([1], [(1, 3)]), "bulk", 1))
+        self.assertEqual((409, {"error": "bulk_delete_blocked", "habits": 2, "entries": 0}), (status, body))
+        self.assertEqual(before, self.store.snapshot())
+        self.assertEqual(0, self.cached("bulk"))
+        with self.store.connect() as db:
+            self.assertEqual(6, db.execute("SELECT count(*) FROM history").fetchone()[0])
+
+    def test_confirmed_bulk_delete_is_saved_and_retry_is_idempotent(self):
+        self.store.commit(self.request(records([1, 2, 3])))
+        rejected = self.request(records([1]), "bulk", 1)
+        self.assertEqual(409, self.store.commit(rejected)[0])
+        confirmed = self.request(records([1]), "bulk", 1, confirm=True)
+        status, first = self.store.commit(confirmed)
+        self.assertEqual((200, 2), (status, first["revision"]))
+        self.assertEqual({hk(1)}, set(first["records"]))
+        self.assertEqual((200, first), self.store.commit(confirmed))
+        self.assertEqual(2, self.store.snapshot()["revision"])
+        with self.assertRaises(ValueError):
+            self.store.commit(rejected)
+
+    def test_deleting_one_habit_with_its_entries_is_not_bulk(self):
+        self.store.commit(self.request(records([1, 2], [(1, 10), (2, 2)])))
+        status, snapshot = self.store.commit(self.request(records([2], [(2, 2)]), "one", 1))
+        self.assertEqual(200, status)
+        self.assertEqual(keys([2], [(2, 2)]), set(snapshot["records"]))
+
+    def test_many_entries_of_a_remaining_habit_are_blocked(self):
+        self.store.commit(self.request(records([1], [(1, 10)])))
+        status, body = self.store.commit(self.request(records([1], [(1, 5)]), "five", 1))
+        self.assertEqual((409, "bulk_delete_blocked", 5), (status, body["error"], body["entries"]))
+        self.assertEqual(200, self.store.commit(self.request(records([1], [(1, 6)]), "four", 1))[0])
+
+    def test_confirmation_must_be_exactly_true(self):
+        self.store.commit(self.request(records([1, 2, 3])))
+        for value in (False, "true", 1, None, [True]):
+            request = self.request(records([1]), "bad", 1)
+            request["confirm_bulk_delete"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.store.commit(request)
+        extra = self.request(records([1]), "extra", 1, confirm=True)
+        extra["force"] = True
+        with self.assertRaises(ValueError):
+            self.store.commit(extra)
+        self.assertEqual(1, self.store.snapshot()["revision"])
+
+    def test_server_and_revision_checks_come_before_bulk_check(self):
+        self.store.commit(self.request(records([1, 2, 3])))
+        other_server = dict(self.request({}, "server", 1), server_id="00000000-0000-4000-8000-000000000000")
+        self.assertEqual((409, {"error": "server_changed"}), self.store.commit(other_server))
+        self.assertEqual((409, {"error": "revision_changed"}), self.store.commit(self.request({}, "stale", 0)))
 
     def test_retry_after_response_loss_is_idempotent_and_restart_persists(self):
         request = self.request({HABIT: habit(), ENTRY: dict(value=2, notes="보존")})
@@ -69,7 +177,8 @@ class ServerTest(unittest.TestCase):
 
     def test_delete_records_and_keep_auditable_history(self):
         self.store.commit(self.request({HABIT: habit(), ENTRY: dict(value=2, notes="old")}))
-        self.assertEqual(200, self.store.commit(self.request({}, "delete", 1))[0])
+        self.assertEqual(409, self.store.commit(self.request({}, "delete", 1))[0])
+        self.assertEqual(200, self.store.commit(self.request({}, "delete", 1, confirm=True))[0])
         self.assertEqual({}, self.store.snapshot()["records"])
         with self.store.connect() as db:
             self.assertEqual(2, db.execute("SELECT count(*) FROM history WHERE current IS NULL").fetchone()[0])
@@ -101,6 +210,13 @@ class ServerTest(unittest.TestCase):
             response = client.getresponse(); self.assertEqual(200, response.status)
             self.assertEqual("근력운동", json.loads(response.read())["records"][HABIT]["name"])
             client.close()
+            client = http.client.HTTPSConnection("127.0.0.1", server.server_port, context=context, timeout=5)
+            client.request("POST", "/v1/commit", encode(self.request({}, "wipe", 1)).encode(),
+                           {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+            response = client.getresponse(); self.assertEqual(409, response.status)
+            self.assertEqual({"error": "bulk_delete_blocked", "habits": 1, "entries": 0}, json.loads(response.read()))
+            client.close()
+            self.assertEqual(1, len(self.store.snapshot()["records"]))
         finally:
             server.shutdown(); server.server_close(); worker.join()
 

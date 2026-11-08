@@ -2,6 +2,7 @@
 package org.isoron.uhabits.acceptance
 
 import android.content.Context
+import android.content.Intent
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.core.app.ActivityScenario
@@ -13,12 +14,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.activities.today.PcConnectionActivity
 import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.sync.*
+import org.isoron.uhabits.utils.DatabaseUtils
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
@@ -42,15 +45,27 @@ class PcSyncTest {
         app.habitList.removeAll()
         sync.configure(pairing)
         val remote = sync.request("/v1/snapshot")
-        commit(remote, JSONObject())
+        commit(remote, JSONObject(), confirmBulk = true)
         Unit
     }
 
-    private fun commit(snapshot: JSONObject, records: JSONObject): JSONObject = sync.request("/v1/commit", JSONObject()
+    private fun commit(snapshot: JSONObject, records: JSONObject, confirmBulk: Boolean = false): JSONObject = sync.request("/v1/commit", JSONObject()
         .put("request_id", UUID.randomUUID().toString()).put("server_id", snapshot.getString("server_id"))
-        .put("base_revision", snapshot.getLong("revision")).put("records", records))
+        .put("base_revision", snapshot.getLong("revision")).put("records", records)
+        .apply { if (confirmBulk) put("confirm_bulk_delete", true) })
 
-    private fun habit() = app.modelFactory.buildHabit().apply { name = "PC 왕복 검증"; app.habitList.add(this) }
+    private fun habit(name: String = "PC 왕복 검증") = app.modelFactory.buildHabit().apply { this.name = name; app.habitList.add(this) }
+
+    private fun pcRecords() = sync.request("/v1/snapshot").getJSONObject("records")
+
+    private fun pcHabits() = pcRecords().keys().asSequence().filter { it.startsWith("habit:") }.map { it.substringAfter(':') }.toSet()
+
+    private fun stateOf(target: PcSync) = PcSync::class.java.getDeclaredField("state").apply { isAccessible = true }.get(target) as JSONObject
+
+    private suspend fun stop(): SyncBlocked {
+        try { sync.synchronize() } catch (e: SyncBlocked) { return e }
+        throw AssertionError("Sync must stop to protect records")
+    }
 
     @After
     fun cleanup() = runBlocking(Dispatchers.IO) { sync.disconnect() }
@@ -109,16 +124,122 @@ class PcSyncTest {
         sync.synchronize(ConflictChoice.APP)
         assertEquals("앱 수정", sync.request("/v1/snapshot").getJSONObject("records").getJSONObject(key).getString("notes"))
         app.habitList.remove(h)
-        sync.synchronize()
+        // Removing the only habit is a bulk deletion: the PC keeps it until the user confirms.
+        val deletion = stop()
+        assertEquals(SyncBlockReason.BULK_DELETE, deletion.reason)
+        assertEquals(SyncLoss(1, 0), deletion.pcLoss)
+        assertTrue(pcRecords().has("habit:${h.uuid}"))
+        sync.synchronize(deletion.choice, SyncRecovery.APPLY_DELETIONS)
         assertEquals(0, sync.request("/v1/snapshot").getJSONObject("records").length())
         val empty = sync.request("/v1/snapshot")
         commit(empty, again.getJSONObject("records"))
         sync.synchronize()
         assertNotNull(app.habitList.getByUUID(h.uuid))
         val restored = sync.request("/v1/snapshot")
-        commit(restored, JSONObject())
-        sync.synchronize()
+        commit(restored, JSONObject(), confirmBulk = true)
+        val pcDeletion = stop()
+        assertEquals(SyncLoss(1, 0), pcDeletion.appLoss)
+        assertNotNull(app.habitList.getByUUID(h.uuid))
+        sync.synchronize(pcDeletion.choice, SyncRecovery.APPLY_DELETIONS)
         assertNull(app.habitList.getByUUID(h.uuid))
+        assertNull(sync.blocked)
+    }
+
+    @Test
+    fun replacedAppDatabaseStopsInsteadOfDeletingPcRecords() = runBlocking(Dispatchers.IO) {
+        val h = habit()
+        h.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "PC에 보존"))
+        sync.synchronize()
+        val before = pcRecords().length()
+        // A recreated DB has neither the identity row nor the habits that pc-sync.json still remembers.
+        DatabaseUtils.openDatabase().execSQL("DELETE FROM PcSyncIdentity")
+        app.habitList.removeAll()
+        val stopped = stop()
+        assertEquals(SyncBlockReason.APP_DB_REPLACED, stopped.reason)
+        assertSame(stopped, sync.blocked)
+        assertEquals(PcSync.BLOCKED_STATUS, sync.status)
+        assertEquals(before, pcRecords().length())
+        assertEquals(0, app.habitList.size())
+        sync.synchronize(null, SyncRecovery.MERGE_ALL)
+        val restored = requireNotNull(app.habitList.getByUUID(h.uuid))
+        assertEquals("PC에 보존", restored.originalEntries.get(getToday()).notes)
+        assertEquals(before, pcRecords().length())
+        assertNull(sync.blocked)
+        // The new DB ID was adopted with the merge, so later syncs no longer stop.
+        assertEquals("PC 동기화 완료", sync.synchronize())
+    }
+
+    @Test
+    fun pcRestoredToOlderRevisionStopsInsteadOfDeletingAppRecords() = runBlocking(Dispatchers.IO) {
+        val kept = habit()
+        sync.synchronize()
+        val recent = habit("PC 복원 뒤에도 남을 기록")
+        recent.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "앱 최근 기록"))
+        sync.synchronize()
+        // The PC returns to a copy without the recent habit, behind the revision the app last agreed on.
+        val remote = sync.request("/v1/snapshot")
+        commit(remote, JSONObject().put("habit:${kept.uuid}", remote.getJSONObject("records").getJSONObject("habit:${kept.uuid}")))
+        val base = stateOf(sync).getJSONObject("base")
+        base.put("revision", sync.request("/v1/snapshot").getLong("revision") + 5)
+        val stopped = stop()
+        assertEquals(SyncBlockReason.PC_RESTORED, stopped.reason)
+        assertEquals("앱 최근 기록", requireNotNull(app.habitList.getByUUID(recent.uuid)).originalEntries.get(getToday()).notes)
+        assertEquals(setOf(kept.uuid), pcHabits())
+        sync.synchronize(null, SyncRecovery.MERGE_ALL)
+        assertEquals(setOf(kept.uuid, recent.uuid), pcHabits())
+        assertEquals("앱 최근 기록", pcRecords().getJSONObject("entry:${recent.uuid}:${getToday().unixTime}").getString("notes"))
+        assertNotNull(app.habitList.getByUUID(kept.uuid))
+        assertNotNull(app.habitList.getByUUID(recent.uuid))
+    }
+
+    @Test
+    fun bulkDeletionNeedsConfirmationAndMergingBringsHabitsBack() = runBlocking(Dispatchers.IO) {
+        val uuids = (1..3).map { requireNotNull(habit("대량 삭제 검증 $it").uuid) }
+        sync.synchronize()
+        fun removeFirstTwo() = uuids.take(2).forEach { app.habitList.remove(requireNotNull(app.habitList.getByUUID(it))) }
+        removeFirstTwo()
+        val stopped = stop()
+        assertEquals(SyncBlockReason.BULK_DELETE, stopped.reason)
+        assertEquals(SyncLoss(2, 0), stopped.pcLoss)
+        assertEquals(SyncLoss(0, 0), stopped.appLoss)
+        assertEquals(uuids.toSet(), pcHabits())
+        // The PC screen answers a stop from a background sync with the safety sheet.
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        ActivityScenario.launch<PcConnectionActivity>(Intent(context, PcConnectionActivity::class.java)).use {
+            assertTrue(device.wait(Until.hasObject(By.text("한 번에 많은 기록이 지워져요")), 5000))
+            assertTrue(device.hasObject(By.text("PC에서 습관 2개가 지워집니다.")))
+            assertTrue(device.hasObject(By.text("삭제 그대로 반영")))
+            requireNotNull(device.findObject(By.text("양쪽 기록 합치기"))).click()
+            assertTrue(device.wait(Until.hasObject(By.textContains("PC 동기화 완료")), 10000))
+        }
+        assertEquals(3, app.habitList.size())
+        assertEquals(uuids.toSet(), pcHabits())
+        removeFirstTwo()
+        val again = stop()
+        sync.synchronize(again.choice, SyncRecovery.APPLY_DELETIONS)
+        assertEquals(setOf(uuids[2]), pcHabits())
+        assertEquals(1, app.habitList.size())
+        assertNull(sync.blocked)
+    }
+
+    @Test
+    fun pendingBulkDeletionRejectedByPcBecomesASafetyStop() = runBlocking(Dispatchers.IO) {
+        val h = habit()
+        sync.synchronize()
+        // A journal written by an earlier app version: an unconfirmed request that empties the PC.
+        val remote = sync.request("/v1/snapshot")
+        val request = JSONObject().put("request_id", UUID.randomUUID().toString()).put("server_id", remote.getString("server_id"))
+            .put("base_revision", remote.getLong("revision")).put("records", JSONObject())
+        val state = stateOf(sync)
+        state.put("pending", JSONObject().put("capture", remote.getJSONObject("records")).put("request", request))
+        val stopped = stop()
+        assertEquals(SyncBlockReason.BULK_DELETE, stopped.reason)
+        assertEquals(SyncLoss(1, 0), stopped.pcLoss)
+        assertFalse(state.has("pending"))
+        assertEquals(setOf(h.uuid), pcHabits())
+        assertNotNull(app.habitList.getByUUID(h.uuid))
+        sync.synchronize()
+        assertEquals(setOf(h.uuid), pcHabits())
     }
 
     @Test
