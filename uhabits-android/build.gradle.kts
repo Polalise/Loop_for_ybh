@@ -86,7 +86,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.txt")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.txt")
             if (signingConfigs.findByName("release") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -107,6 +107,19 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")
         }
+
+        // Shrunk release build that updates the installed debug-signed .ybh app in place.
+        create("localRelease") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".ybh"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+
+    sourceSets {
+        // Same "Loop YBH 테스트" app label as the debug build.
+        getByName("localRelease") { manifest.srcFile("src/debug/AndroidManifest.xml") }
     }
 
     compileOptions {
@@ -132,24 +145,27 @@ mokkery {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    implementation(libs.appIntro)
-    implementation(libs.jsr305)
     implementation(libs.kotlin.inject.runtime)
-    implementation(libs.guava)
-    implementation(libs.ktor.client.android)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.jackson)
-    implementation(libs.ktor.client.json)
     implementation(libs.kotlin.stdlib.jdk8)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.appcompat)
-    implementation(libs.legacy.preference.v14)
-    implementation(libs.legacy.support.v4)
+    implementation(libs.preference)
+    // material requires constraintlayout 2.0.1; keep the 2.1.4 that AppIntro used to pull in.
+    implementation(libs.constraintlayout)
+    constraints {
+        // espresso-contrib's accessibility framework asks for guava 28.2 / checker-qual 2.5.5, which are not cached offline.
+        androidTestImplementation("com.google.guava:guava:33.2.1-android")
+        androidTestImplementation("org.checkerframework:checker-qual:3.42.0")
+        // Guava used to lift this transitive version; pin it to the cached one so offline resolution keeps working.
+        implementation("com.google.errorprone:error_prone_annotations:2.26.1")
+        // Guava used to provide ListenableFuture. androidx.concurrent's ResolvableFuture (used by
+        // profileinstaller at startup) implements it, so ship the real 1.0 jar, not the empty stub.
+        implementation("com.google.guava:listenablefuture:1.0")
+    }
     implementation(libs.material)
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
     implementation(libs.documentfile)
-    implementation(libs.opencsv)
     implementation(libs.konfetti.xml)
     implementation(project(":uhabits-core"))
     ksp(libs.kotlin.inject.compiler)
@@ -159,8 +175,6 @@ dependencies {
     androidTestImplementation(libs.espresso.contrib)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.ktor.client.mock)
-    androidTestImplementation(libs.ktor.jackson)
     androidTestImplementation(libs.rules)
     androidTestImplementation(libs.uiautomator)
 
