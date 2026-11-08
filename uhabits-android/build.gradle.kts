@@ -50,6 +50,18 @@ android {
         }
     }
 
+    androidResources {
+        // Trades APK size for memory: a compressed font is inflated into native memory for each
+        // family that loads it, while a stored font is memory-mapped.
+        noCompress += "ttf"
+        // Setting this replaces AGP's default patterns, so they are repeated here.
+        // uhabits-core's fonts directory serves only its JVM and JS canvases.
+        ignoreAssetsPatterns += listOf(
+            "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
+            "<dir>fonts",
+        )
+    }
+
     defaultConfig {
         versionCode = 20302
         versionName = "2.3.2"
@@ -73,6 +85,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.txt")
             if (signingConfigs.findByName("release") != null) {
                 signingConfig = signingConfigs.getByName("release")
