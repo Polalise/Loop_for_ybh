@@ -82,6 +82,26 @@ python .\server\manage.py entry <UUID> 2026-10-21 2 --notes '수행 메모'
 
 DB를 분석할 때는 `habits`, `entries` 뷰로 이름·분류·값·메모를 조회할 수 있다. `entries.timestamp`는 UTC 자정의 밀리초이며 사용자의 기록 날짜를 나타낸다. 수정은 API/관리 도구를 사용한다. 중앙 DB는 Loop의 기본 DB 백업 형식과 다르므로 Loop의 DB 가져오기에 직접 넣지 않는다. 기존 앱 DB 백업 기능도 유지된다.
 
+## 복원
+
+PC 기록을 예전 상태로 되돌릴 때 `server/data/central.db`를 백업 파일로 직접 덮어쓰지 않는다. 덮어쓰면 revision이 뒤로 가고, 앱은 그 뒤에 남긴 기록을 PC에서 지운 것으로 볼 수 있다. 대신 `manage.py restore`를 쓴다. 이 도구는 목표 상태를 새 revision으로 저장하므로 revision이 항상 앞으로 가고 변경 이력도 남는다.
+
+```powershell
+python .\server\manage.py history
+python .\server\manage.py restore --revision <N>
+python .\server\manage.py restore --backup <백업 파일>
+python .\server\manage.py restore --revision <N> --apply
+```
+
+1. `history`로 되돌릴 revision을 고른다. revision별 시각·변경 수·삭제 수만 보여 주고 기록 내용은 출력하지 않는다. `--limit`으로 개수를 바꾼다(기본 20).
+2. `--apply` 없이 실행해 미리보기를 본다. `--revision <N>`은 N번 revision을 저장한 직후 상태, `--backup`은 `server/data/backups/`의 백업 파일 상태가 목표다. 추가·변경·삭제 수만 출력한다. 중앙 DB와 백업을 읽기 전용으로 열며, 서버가 꺼져 있어도 된다.
+3. 같은 명령에 `--apply`를 붙인다. 이때는 서버가 실행 중이어야 한다. 먼저 `server/data/backups/`에 온라인 백업을 만들고, 인증된 API로 대량 삭제 확인과 함께 저장한다. 미리보기 뒤 PC 기록이 바뀌었으면 저장하지 않으므로 미리보기부터 다시 한다.
+4. 앱은 다음 동기화에서 이를 평소의 PC 변경으로 받는다. 복원으로 앱 기록이 많이 지워지면 앱에서도 한 번 더 확인한다.
+
+한계: 식사 기록(사진·음식·칼로리)은 변경 이력이 없어 복원 대상이 아니다. 습관과 날짜별 기록만 되돌린다. PC DB가 예전 파일로 바뀌어 식사 revision이 낮아지면 앱은 식사 기록을 처음부터 다시 보내고, 서로 다른 식사는 기존 식사 충돌 선택으로 정한다.
+
+**대량 삭제 보호.** 동기화는 한쪽에 없는 기록을 삭제로 합치므로, 앱 DB가 새로 만들어지거나 PC DB가 예전 파일로 바뀌면 반대쪽 기록이 한꺼번에 지워질 수 있다. 앱은 앱 DB가 바뀐 경우, PC revision이 마지막 동기화보다 낮아진 경우, 한 번에 많은 기록이 지워지는 경우 아무것도 쓰지 않고 멈춘 뒤 오늘 화면에 "PC 확인 필요"를 표시한다. PC 연결 화면에서 **양쪽 기록 합치기**(아무것도 지우지 않음)를 고르거나, 대량 삭제일 때만 **삭제 그대로 반영**을 고른다. 많이 지워진다고 보는 기준은 원래 있던 습관이 하나도 남지 않을 때, 습관이 2개 이상이면서 절반 이상 지워질 때, 남은 습관의 날짜별 기록이 5개 이상이면서 절반 이상 지워질 때다(지운 습관에 딸린 기록은 세지 않는다). 서버도 같은 기준으로 확인 없는 저장을 `409 bulk_delete_blocked`로 거절하고 아무것도 쓰지 않는다. 앱을 이 버전으로 올리기 전에 PC 서버를 먼저 업데이트한다. 이전 서버는 확인 필드를 모르는 요청으로 거절한다.
+
 ## 검증 및 남은 운영 사항
 
 - 서버 자동 테스트는 `python -m unittest discover -s server -v`.
