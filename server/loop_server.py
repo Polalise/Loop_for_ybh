@@ -20,10 +20,41 @@ from pathlib import Path
 
 MAX_BODY = 16 * 1024 * 1024
 CATEGORIES = {None, "exercise", "nutrition", "life", "project"}
+COMMIT_FIELDS = {"request_id", "server_id", "base_revision", "records"}
+CONFIRM_FIELD = "confirm_bulk_delete"
+# Same limits as the app's SyncGuard; both test suites share these boundary values.
+BULK_MIN_HABITS = 2
+BULK_MIN_ENTRIES = 5
 
 
 def encode(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _habit_of(key):
+    return "habit:" + key.split(":")[1]
+
+
+def bulk_loss(old_keys, new_keys):
+    """Return (removed habits, removed entries); entries of a removed habit are counted with that habit."""
+    old_keys, new_keys = set(old_keys), set(new_keys)
+    removed_habits = sum(1 for key in old_keys if key.startswith("habit:") and key not in new_keys)
+    removed_entries = sum(1 for key in old_keys
+                          if key.startswith("entry:") and key not in new_keys and _habit_of(key) in new_keys)
+    return removed_habits, removed_entries
+
+
+def is_bulk(old_keys, new_keys):
+    """True when one save would remove a large share of the records, as after a replaced or restored DB."""
+    old_keys, new_keys = set(old_keys), set(new_keys)
+    old_habits = {key for key in old_keys if key.startswith("habit:")}
+    if old_habits and not old_habits & new_keys:
+        return True
+    removed_habits, removed_entries = bulk_loss(old_keys, new_keys)
+    if removed_habits >= BULK_MIN_HABITS and removed_habits * 2 >= len(old_habits):
+        return True
+    kept_entries = sum(1 for key in old_keys if key.startswith("entry:") and _habit_of(key) in new_keys)
+    return removed_entries >= BULK_MIN_ENTRIES and removed_entries * 2 >= kept_entries
 
 
 def validate(records):
@@ -118,8 +149,10 @@ class Store:
             return self._snapshot(db)
 
     def commit(self, request):
-        if not isinstance(request, dict) or set(request) != {"request_id", "server_id", "base_revision", "records"}:
+        if not isinstance(request, dict) or set(request) not in (COMMIT_FIELDS, COMMIT_FIELDS | {CONFIRM_FIELD}):
             raise ValueError("Invalid request fields")
+        if CONFIRM_FIELD in request and request[CONFIRM_FIELD] is not True:
+            raise ValueError("Invalid bulk delete confirmation")
         request_id = request["request_id"]
         if not isinstance(request_id, str) or len(request_id) > 80 or not request_id:
             raise ValueError("Invalid request ID")
@@ -140,6 +173,10 @@ class Store:
             if request["base_revision"] != before["revision"]:
                 return 409, {"error": "revision_changed"}
             old, new = before["records"], request["records"]
+            if CONFIRM_FIELD not in request and is_bulk(old, new):
+                # Not cached: the same request ID may come back with an explicit confirmation.
+                habits, entries = bulk_loss(old, new)
+                return 409, {"error": "bulk_delete_blocked", "habits": habits, "entries": entries}
             changed = [key for key in old.keys() | new.keys() if old.get(key) != new.get(key)]
             if changed:
                 revision = before["revision"] + 1
