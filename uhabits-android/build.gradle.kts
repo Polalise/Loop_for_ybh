@@ -50,6 +50,18 @@ android {
         }
     }
 
+    androidResources {
+        // Trades APK size for memory: a compressed font is inflated into native memory for each
+        // family that loads it, while a stored font is memory-mapped.
+        noCompress += "ttf"
+        // Setting this replaces AGP's default patterns, so they are repeated here.
+        // uhabits-core's fonts directory serves only its JVM and JS canvases.
+        ignoreAssetsPatterns += listOf(
+            "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
+            "<dir>fonts",
+        )
+    }
+
     defaultConfig {
         versionCode = 20302
         versionName = "2.3.2"
@@ -110,12 +122,6 @@ android {
         getByName("localRelease") { manifest.srcFile("src/debug/AndroidManifest.xml") }
     }
 
-    androidResources {
-        // Default pattern plus "!fonts": the app never reads the core fonts directory (JVM-only).
-        // It drops every "fonts" asset directory in all variants, so app-read fonts must live elsewhere.
-        ignoreAssetsPattern = "!fonts:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         targetCompatibility(JavaVersion.VERSION_17)
@@ -126,12 +132,6 @@ android {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
-    }
-    testOptions.unitTests.all {
-        // LoopFontCoverageTest reads these files directly; re-run it when they change.
-        it.inputs.dir("src/main/res/font")
-        it.inputs.dir("src/main/res/values")
-        it.inputs.dir("src/main/res/values-ko-rKR")
     }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
