@@ -25,7 +25,9 @@ import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.sync.ConflictChoice
 import org.isoron.uhabits.sync.PcSync
+import org.isoron.uhabits.sync.SyncBlocked
 import org.isoron.uhabits.sync.SyncConflict
+import org.isoron.uhabits.sync.SyncRecovery
 import org.isoron.uhabits.utils.sres
 
 class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
@@ -113,6 +115,17 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
         outer.addView(ScrollView(this).apply { addView(root) }, LinearLayout.LayoutParams(-1, 0, 1f))
         LoopA.surface(outer); setContentView(outer); LoopA.window(this)
         update(savedInstanceState?.getString("pcMessage") ?: sync.status, savedInstanceState?.getBoolean("pcFailed") ?: false)
+        // A stop from a background sync (e.g. on the today screen) is answered here.
+        sync.blocked?.let { stop -> root.post { if (!isFinishing && !isDestroyed && !busy) showSafety(stop) } }
+    }
+
+    private fun showSafety(stop: SyncBlocked) {
+        SyncSafetySheet.show(this, stop) { recovery ->
+            // The earlier conflict choice only confirms this same deletion. Merging all records compares
+            // every record again, so differing values go back to the conflict sheet instead of a blanket choice.
+            val choice = if (recovery == SyncRecovery.APPLY_DELETIONS) stop.choice else null
+            runTask { sync.synchronize(choice, recovery) }
+        }
     }
 
     private fun update(message: String = sync.status, failed: Boolean = lastFailed) {
@@ -141,7 +154,9 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
             var message: String? = null
             try { withContext(Dispatchers.IO) { operation() } }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: SyncConflict) {
+            catch (e: SyncBlocked) {
+                if (!isFinishing && !isDestroyed) showSafety(e)
+            } catch (e: SyncConflict) {
                 if (!isFinishing && !isDestroyed) SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
             } catch (e: Exception) {
                 lastFailed = true
