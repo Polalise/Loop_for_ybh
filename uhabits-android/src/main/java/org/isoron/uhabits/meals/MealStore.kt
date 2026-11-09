@@ -22,33 +22,43 @@ data class Meal(val id: String, val version: Long, val payload: JSONObject?, val
 class MealConflict(val mealId: String, val remote: JSONObject) : IOException("같은 식사를 앱과 PC에서 다르게 수정했습니다.")
 
 /** Separate DB: existing habit migrations/imports cannot discard meal records. */
-class MealStore private constructor(context: Context) : SQLiteOpenHelper(context, "meals.db", null, 1) {
+class MealStore private constructor(context: Context) : SQLiteOpenHelper(context, "meals.db", null, 2) {
     private val syncMutex = Mutex()
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE meals (id TEXT PRIMARY KEY, version INTEGER NOT NULL DEFAULT 0, payload TEXT, dirty INTEGER NOT NULL DEFAULT 1, analysis_id TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE meals (id TEXT PRIMARY KEY, version INTEGER NOT NULL DEFAULT 0, payload TEXT, dirty INTEGER NOT NULL DEFAULT 1, analysis_id TEXT NOT NULL, day TEXT)")
+        db.execSQL("CREATE INDEX meals_day ON meals(day)")
         db.execSQL("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
-
-    @Synchronized fun all(): List<Meal> = readableDatabase.rawQuery("SELECT id,version,payload,dirty,analysis_id FROM meals", null).use { cursor ->
-        buildList {
-            while (cursor.moveToNext()) add(Meal(cursor.getString(0), cursor.getLong(1), if (cursor.isNull(2)) null else JSONObject(cursor.getString(2)), cursor.getInt(3) != 0, cursor.getString(4)))
-        }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) addDayColumn(db)
     }
-    @Synchronized fun get(id: String): Meal? = readableDatabase.rawQuery("SELECT id,version,payload,dirty,analysis_id FROM meals WHERE id=?", arrayOf(id)).use {
-        if (it.moveToFirst()) Meal(it.getString(0), it.getLong(1), if (it.isNull(2)) null else JSONObject(it.getString(2)), it.getInt(3) != 0, it.getString(4)) else null
+
+    private fun query(where: String, args: Array<String>?): List<Meal> =
+        readableDatabase.rawQuery("SELECT id,version,payload,dirty,analysis_id FROM meals$where", args).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(Meal(cursor.getString(0), cursor.getLong(1), if (cursor.isNull(2)) null else JSONObject(cursor.getString(2)), cursor.getInt(3) != 0, cursor.getString(4)))
+            }
+        }
+
+    /** Every stored photo at once: only for tests and small backups, never for a screen. */
+    @Synchronized fun all(): List<Meal> = query("", null)
+    /** One day's meals through the indexed day column; other days' photos are never read. */
+    @Synchronized fun forDay(day: String): List<Meal> = query(" WHERE day=?", arrayOf(day))
+    @Synchronized fun get(id: String): Meal? = query(" WHERE id=?", arrayOf(id)).firstOrNull()
+    @Synchronized private fun dirtyIds(): List<String> = readableDatabase.rawQuery("SELECT id FROM meals WHERE dirty=1", null).use { cursor ->
+        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
     }
     @Synchronized fun create(day: String): String {
         val id = UUID.randomUUID().toString()
         writableDatabase.insertOrThrow("meals", null, ContentValues().apply {
             put("id", id); put("analysis_id", UUID.randomUUID().toString())
-            put("payload", JSONObject().put("date", day).put("title", "식사").put("photo", "").put("items", JSONArray()).put("note", "").put("confirmed", false).toString())
+            putPayload(JSONObject().put("date", day).put("title", "식사").put("photo", "").put("items", JSONArray()).put("note", "").put("confirmed", false))
         })
         return id
     }
     @Synchronized fun save(id: String, payload: JSONObject?, newPhoto: Boolean = false) {
         writableDatabase.update("meals", ContentValues().apply {
-            put("payload", payload?.toString()); put("dirty", 1)
+            putPayload(payload); put("dirty", 1)
             if (newPhoto) put("analysis_id", UUID.randomUUID().toString())
         }, "id=?", arrayOf(id))
     }
@@ -64,7 +74,7 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
             put("version", conflict.remote.getLong("version")); put("dirty", if (keepLocal) 1 else 0)
             if (!keepLocal) {
                 val payload = conflict.remote.optJSONObject("payload")
-                put("payload", payload?.toString())
+                putPayload(payload)
                 if (this@MealStore.get(conflict.mealId)?.payload?.optString("photo") != payload?.optString("photo"))
                     put("analysis_id", UUID.randomUUID().toString())
             }
@@ -91,7 +101,7 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
                 val analysisId = local?.analysisId?.takeIf { local.payload?.optString("photo") == payload?.optString("photo") }
                     ?: UUID.randomUUID().toString()
                 db.insertWithOnConflict("meals", null, ContentValues().apply {
-                    put("id", id); put("version", remote.getLong("version")); put("payload", payload?.toString())
+                    put("id", id); put("version", remote.getLong("version")); putPayload(payload)
                     put("dirty", 0); put("analysis_id", analysisId)
                 }, SQLiteDatabase.CONFLICT_REPLACE)
             }
@@ -141,7 +151,7 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
                                 validate(payload)
                                 db.insertWithOnConflict("meals", null, ContentValues().apply {
                                     put("id", id); put("version", this@MealStore.get(id)?.version ?: 0)
-                                    put("payload", payload.toString()); put("dirty", 1)
+                                    putPayload(payload); put("dirty", 1)
                                     put("analysis_id", UUID.randomUUID().toString())
                                 }, SQLiteDatabase.CONFLICT_REPLACE)
                             }
@@ -204,7 +214,7 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
                 val row = rows.getJSONObject(index); val id = row.getString("id")
                 val version = get(id)?.version ?: 0
                 db.insertWithOnConflict("meals", null, ContentValues().apply {
-                    put("id", id); put("version", version); put("payload", row.getJSONObject("payload").toString())
+                    put("id", id); put("version", version); putPayload(row.getJSONObject("payload"))
                     put("dirty", 1); put("analysis_id", UUID.randomUUID().toString())
                 }, SQLiteDatabase.CONFLICT_REPLACE)
             }
@@ -237,7 +247,9 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
     private fun cursor() = meta("cursor")?.toLong() ?: 0
 
     private suspend fun push(sync: PcSync) {
-        for (meal in all().filter { it.dirty }) {
+        // One meal (and photo) in memory at a time, even when a fresh merge marks every meal dirty.
+        for (id in dirtyIds()) {
+            val meal = get(id)?.takeIf { it.dirty } ?: continue
             val change = JSONObject().put("id", meal.id).put("base_version", meal.version).put("payload", meal.payload ?: JSONObject.NULL)
             // Sending the cursor lets the PC refuse a push after it went back to an older DB, before any write.
             val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", cursor()).put("changes", JSONArray().put(change)))
@@ -258,6 +270,29 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
         @Volatile private var instance: MealStore? = null
         fun get(context: Context): MealStore = instance ?: synchronized(this) {
             instance ?: MealStore(context.applicationContext).also { instance = it }
+        }
+
+        private fun dayOf(payload: JSONObject?): String? = payload?.optString("date")?.takeIf { it.isNotEmpty() }
+
+        /** Every write keeps the indexed day in step with the payload; deletions (null payload) have no day. */
+        private fun ContentValues.putPayload(payload: JSONObject?) {
+            put("payload", payload?.toString())
+            put("day", dayOf(payload))
+        }
+
+        /** v1 → v2: fill the day column one row at a time, so the upgrade never holds every photo in memory. */
+        internal fun addDayColumn(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE meals ADD COLUMN day TEXT")
+            val days = mutableListOf<Pair<String, String>>()
+            db.rawQuery("SELECT id, payload FROM meals WHERE payload IS NOT NULL", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    // A payload this app cannot parse keeps no day: it stays stored and syncable, only unlisted.
+                    val day = try { dayOf(JSONObject(cursor.getString(1))) } catch (_: org.json.JSONException) { null }
+                    if (day != null) days.add(cursor.getString(0) to day)
+                }
+            }
+            days.forEach { (id, day) -> db.execSQL("UPDATE meals SET day=? WHERE id=?", arrayOf<Any>(day, id)) }
+            db.execSQL("CREATE INDEX meals_day ON meals(day)")
         }
         fun total(payload: JSONObject): Double {
             val items = payload.getJSONArray("items")
