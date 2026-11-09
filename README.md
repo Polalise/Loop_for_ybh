@@ -68,11 +68,13 @@ Android JVM 테스트:
 .\gradlew.bat :uhabits-android:testDebugUnitTest :uhabits-core:jvmTest
 ```
 
-에뮬레이터/기기를 연결한 Android 계측 테스트:
+에뮬레이터를 연결한 Android 계측 테스트(테스트 전용 `.quality` 앱 ID):
 
 ```powershell
-.\gradlew.bat :uhabits-android:connectedDebugAndroidTest
+.\gradlew.bat -I tools/interaction-quality.init.gradle :uhabits-android:connectedDebugAndroidTest
 ```
+
+계측 테스트는 끝나면 대상 앱을 제거하고 일부 테스트는 PC 연결을 해제합니다. 실사용 `.ybh` 앱이 대상이면 Gradle이 실행을 막습니다. 실사용 앱이 설치된 휴대폰이 아니라 격리 에뮬레이터에서 실행하세요.
 
 기존 개발 문서에는 API 28 에뮬레이터 검증 결과가 기록되어 있습니다. 실제 휴대폰의 PC 연결 검증과 건강 데이터 연동은 남아 있습니다. 개발 기록과 현재 상태는 아래 문서를 참고하세요.
 

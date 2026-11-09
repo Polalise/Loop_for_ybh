@@ -19,6 +19,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MAX_BODY = 16 * 1024 * 1024
+HANDSHAKE_TIMEOUT = 10
+REQUEST_TIMEOUT = 30
 CATEGORIES = {None, "exercise", "nutrition", "life", "project"}
 COMMIT_FIELDS = {"request_id", "server_id", "base_revision", "records"}
 CONFIRM_FIELD = "confirm_bulk_delete"
@@ -238,12 +240,37 @@ def prepare_identity(data: Path, port: int):
     return token, cert_path, key_path
 
 
+class TLSThreadingServer(ThreadingHTTPServer):
+    """Runs the TLS handshake in each request thread, so a silent client cannot stop accept() for everyone."""
+    daemon_threads = True
+
+    def __init__(self, address, handler, context=None):
+        self.tls = context
+        super().__init__(address, handler)
+
+    def finish_request(self, request, client_address):
+        if self.tls is None:
+            super().finish_request(request, client_address)
+            return
+        request.settimeout(HANDSHAKE_TIMEOUT)
+        try:
+            secure = self.tls.wrap_socket(request, server_side=True)
+        except (ssl.SSLError, OSError):
+            return  # The handshake failed or timed out; the plain socket is closed by the caller.
+        try:
+            super().finish_request(secure, client_address)
+        finally:
+            self.shutdown_request(secure)
+
+
 def make_server(store: Store, token: str, address, cert=None, key=None):
     from meals import MealError, MealService
     meals = MealService(store)
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        # Idle keep-alive or a stalled request line releases its thread instead of waiting forever.
+        timeout = REQUEST_TIMEOUT
 
         def log_message(self, fmt, *args):
             # Never log headers, connection keys, request bodies, or personal records.
@@ -300,19 +327,18 @@ def make_server(store: Store, token: str, address, cert=None, key=None):
                 self.reply(status, result)
             except MealError as error:
                 self.reply(error.status, {"error": error.code})
-            except (ValueError, TypeError, KeyError, OverflowError):
-                self.reply(400, {"error": "invalid_request"})
+            except (ValueError, TypeError, KeyError, OverflowError) as error:
+                # Validation messages name the rule that failed (no record contents), so the app can show why.
+                self.reply(400, {"error": "invalid_request", "detail": str(error)[:200]})
             except sqlite3.Error:
                 self.reply(503, {"error": "database_unavailable"})
 
-    server = ThreadingHTTPServer(address, Handler)
-    server.daemon_threads = True
+    context = None
     if cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
-        server.socket = context.wrap_socket(server.socket, server_side=True)
-    return server
+    return TLSThreadingServer(address, Handler, context)
 
 
 def main():

@@ -2,10 +2,12 @@ import copy
 import http.client
 import json
 from pathlib import Path
+import socket
 import sqlite3
 import ssl
 import tempfile
 import threading
+import time
 import unittest
 
 from loop_server import Store, bulk_loss, encode, is_bulk, make_server, prepare_identity
@@ -217,6 +219,41 @@ class ServerTest(unittest.TestCase):
             self.assertEqual({"error": "bulk_delete_blocked", "habits": 1, "entries": 0}, json.loads(response.read()))
             client.close()
             self.assertEqual(1, len(self.store.snapshot()["records"]))
+        finally:
+            server.shutdown(); server.server_close(); worker.join()
+
+    def https(self, port, cert, method, path, token, body=None):
+        context = ssl.create_default_context(cafile=str(cert))
+        client = http.client.HTTPSConnection("127.0.0.1", port, context=context, timeout=3)
+        try:
+            client.request(method, path, None if body is None else encode(body).encode(),
+                           {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+            response = client.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            client.close()
+
+    def test_silent_tcp_client_does_not_block_other_requests(self):
+        token, cert, key = prepare_identity(self.data, 0)
+        server = make_server(self.store, token, ("127.0.0.1", 0), cert, key)
+        worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
+        silent = socket.create_connection(("127.0.0.1", server.server_port))  # never sends a ClientHello
+        try:
+            time.sleep(0.3)
+            self.assertEqual(200, self.https(server.server_port, cert, "GET", "/v1/snapshot", token)[0])
+        finally:
+            silent.close()
+            server.shutdown(); server.server_close(); worker.join()
+
+    def test_rejected_commit_explains_the_rule_without_record_contents(self):
+        token, cert, key = prepare_identity(self.data, 0)
+        server = make_server(self.store, token, ("127.0.0.1", 0), cert, key)
+        worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
+        try:
+            unnamed = habit(); unnamed.update(name=" ", description="비공개 메모")
+            status, body = self.https(server.server_port, cert, "POST", "/v1/commit", token, self.request({HABIT: unnamed}))
+            self.assertEqual((400, "invalid_request", "Invalid habit/category"), (status, body["error"], body["detail"]))
+            self.assertNotIn("비공개", json.dumps(body, ensure_ascii=False))
         finally:
             server.shutdown(); server.server_close(); worker.join()
 

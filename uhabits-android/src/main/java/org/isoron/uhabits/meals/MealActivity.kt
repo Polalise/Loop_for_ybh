@@ -263,7 +263,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         dates.addView(makeAction(dateName(day)) { chooseDate() }.apply { backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT); setTextColor(color(R.attr.routineText)); textSize = 18f; minHeight = dp(48); minimumHeight = dp(48); contentDescription = "식사 날짜 선택, $day" }, LinearLayout.LayoutParams(0, -2, 1f))
         dates.addView(control("next", "다음 식사 날짜") { if (!busy) { day = LocalDate.parse(day).plusDays(1).toString(); message = ""; render() } })
         body.addView(dates)
-        val meals = store.all().filter { it.payload?.optString("date") == day }
+        val meals = store.forDay(day)
         val total = meals.filter { it.payload!!.optBoolean("confirmed") }.sumOf { MealStore.total(it.payload!!) }
         if (meals.isNotEmpty()) body.addView(text("확인한 식사", 20f).apply {
             LoopA.text(this, 600); ViewCompat.setAccessibilityHeading(this, true)

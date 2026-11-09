@@ -14,6 +14,7 @@ import org.isoron.uhabits.core.models.*
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.models.sqlite.SQLiteHabitList
 import org.isoron.uhabits.utils.DatabaseUtils
+import org.isoron.uhabits.utils.ModelAccess
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -293,6 +294,7 @@ class PcSync private constructor(private val context: Context) {
             code == 401 -> IOException("연결키가 맞지 않습니다. 연결 파일을 다시 가져오세요.")
             code == 409 && errorCode == "bulk_delete_blocked" -> BulkDeleteRejected(SyncLoss(error.optInt("habits"), error.optInt("entries")))
             code == 409 -> RevisionChanged()
+            code == 400 || code == 413 -> RequestRejected(error.optString("detail").take(200))
             else -> IOException("PC 서버 오류 ($code)")
         }
     }
@@ -312,12 +314,22 @@ class PcSync private constructor(private val context: Context) {
 
     private class RevisionChanged : IOException("PC 기록이 바뀌었습니다. 다시 동기화해 주세요.")
     private class BulkDeleteRejected(val loss: SyncLoss) : IOException("PC가 대량 삭제 확인을 요청했습니다.")
+    /** The PC refused this exact request; resending it can never succeed, so it is dropped and recomputed next time. */
+    private class RequestRejected(detail: String) : IOException(
+        "PC가 이 변경을 받지 않았어요" + (if (detail.isNotBlank()) " ($detail)" else "") + ". 앱 기록은 그대로이며, 기록을 고친 뒤 다시 동기화하면 새로 비교합니다."
+    )
 
     private fun keysOf(json: JSONObject) = json.keys().asSequence().toSet()
+
+    /** Model reads and writes run on the main thread under the app-wide model lock; network waits never hold it. */
+    private suspend fun <T> withModels(block: () -> T): T = ModelAccess.lock.withLock { withContext(Dispatchers.Main) { block() } }
 
     private fun commitPending(pending: JSONObject, choice: ConflictChoice?): JSONObject = try {
         request("/v1/commit", pending.getJSONObject("request")).also { pending.put("response", it); save() }
     } catch (e: RevisionChanged) {
+        state.remove("pending"); save(); throw e
+    } catch (e: RequestRejected) {
+        // Nothing was written on either side; keeping the journal would resend the same refused body forever.
         state.remove("pending"); save(); throw e
     } catch (e: BulkDeleteRejected) {
         // Nothing reached the PC or the app; drop the request and ask the user like a local bulk stop.
@@ -332,7 +344,7 @@ class PcSync private constructor(private val context: Context) {
     private suspend fun finishPending(choice: ConflictChoice?) {
         val pending = state.getJSONObject("pending")
         val response = pending.optJSONObject("response") ?: commitPending(pending, choice)
-        withContext(Dispatchers.Main) {
+        withModels {
             val latest = exportRecords()
             val final = SyncMerge.merge(SyncMerge.records(pending.getJSONObject("capture")), latest, SyncMerge.records(response.getJSONObject("records")), choice)
             if (SyncMerge.canonical(SyncMerge.json(latest)) != SyncMerge.canonical(SyncMerge.json(final))) applyRecords(final)
@@ -348,7 +360,7 @@ class PcSync private constructor(private val context: Context) {
         if (!isConfigured) return@withLock status
         try {
             if (state.has("pending")) finishPending(choice)
-            val (captured, dbId) = withContext(Dispatchers.Main) { exportRecords() to databaseId() }
+            val (captured, dbId) = withModels { exportRecords() to databaseId() }
             val remote = request("/v1/snapshot")
             if (recovery == SyncRecovery.MERGE_ALL) {
                 state.remove("base"); state.put("db_id", dbId); save()
@@ -363,6 +375,7 @@ class PcSync private constructor(private val context: Context) {
             status = "PC 동기화 완료"
             status
         } catch (e: SyncBlocked) { blocked = e; status = BLOCKED_STATUS; throw e }
+        catch (e: RequestRejected) { status = "PC가 변경을 받지 않음 · 확인 필요"; throw e }
         catch (e: SyncConflict) { blocked = null; status = "수정 충돌 · 선택 필요"; throw e }
         catch (e: Exception) { status = "PC 동기화 대기 · 앱 기록 유지"; throw e }
     }
