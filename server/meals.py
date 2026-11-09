@@ -244,7 +244,8 @@ class MealService:
                 raise MealError(409, "server_changed")
             revision = int(db.execute("SELECT value FROM meta WHERE key='meal_revision'").fetchone()[0])
             if since > revision:
-                raise ValueError("Invalid cursor")
+                # The PC DB went back to an older copy; the app resends its meals from cursor 0.
+                raise MealError(409, "cursor_ahead")
             accepted, conflicts = [], []
             for change in changes:
                 row = db.execute("SELECT version,payload FROM meals WHERE id=?", (change["id"],)).fetchone()

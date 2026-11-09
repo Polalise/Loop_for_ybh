@@ -1,11 +1,144 @@
 """Manage personal records through the authenticated local API, keeping sync history."""
 import argparse
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sqlite3
 import ssl
+import urllib.error
 import urllib.request
 import uuid
+
+
+def client(data, port):
+    token = (data / "token.txt").read_text().strip()
+    context = ssl.create_default_context(cafile=str(data / "server.crt"))
+
+    def call(path, body=None):
+        request = urllib.request.Request(f"https://127.0.0.1:{port}{path}",
+            data=json.dumps(body, ensure_ascii=False).encode() if body is not None else None,
+            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+        with urllib.request.urlopen(request, context=context, timeout=15) as response:
+            return json.load(response)
+    return call
+
+
+def read_only(path):
+    """Open a SQLite file that this process cannot change."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Database not found: {path}")
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    # A backup file is untrusted input: no writes and no functions from its schema (views, triggers).
+    db.execute("PRAGMA query_only=ON")
+    db.execute("PRAGMA trusted_schema=OFF")
+    return db
+
+
+def history(db, limit):
+    """(revision, time, changes, deletions) for the newest revisions. Record contents are not read."""
+    return db.execute("SELECT revision, MIN(changed_at), COUNT(*), SUM(current IS NULL) FROM history "
+                      "GROUP BY revision ORDER BY revision DESC LIMIT ?", (limit,)).fetchall()
+
+
+def current_state(db):
+    """Server ID, revision and records from one read transaction of the central DB."""
+    db.execute("BEGIN")
+    meta = dict(db.execute("SELECT key, value FROM meta WHERE key IN ('server_id', 'revision')"))
+    records = {key: json.loads(payload) for key, payload in db.execute("SELECT key, payload FROM records")}
+    return meta["server_id"], int(meta["revision"]), records
+
+
+def rewind(records, changes):
+    """Undo history rows given newest first. A NULL previous value means the key did not exist yet."""
+    target = dict(records)
+    for key, previous in changes:
+        if previous is None:
+            target.pop(key, None)
+        else:
+            target[key] = json.loads(previous)
+    return target
+
+
+def history_target(db, revision, current, records):
+    if not 0 <= revision <= current:
+        raise ValueError(f"Revision must be between 0 and {current}")
+    rows = db.execute("SELECT key, previous FROM history WHERE revision > ? ORDER BY revision DESC, rowid DESC", (revision,))
+    return rewind(records, rows)
+
+
+def backup_records(path, server_id):
+    """Records of a backup of this same central DB; another PC's DB would replace every record."""
+    with closing(read_only(path)) as db:
+        tables = dict(db.execute("SELECT name, type FROM sqlite_master WHERE name IN ('records', 'meta')"))
+        owner = db.execute("SELECT value FROM meta WHERE key='server_id'").fetchone() if tables.get("meta") == "table" else None
+        if tables.get("records") != "table" or not owner or owner[0] != server_id:
+            raise ValueError("Not a backup of this PC's central DB")
+        return {key: json.loads(payload) for key, payload in db.execute("SELECT key, payload FROM records")}
+
+
+def diff_counts(current, target):
+    added = sum(1 for key in target if key not in current)
+    changed = sum(1 for key in target if key in current and current[key] != target[key])
+    deleted = sum(1 for key in current if key not in target)
+    return added, changed, deleted
+
+
+def restore_plan(data, revision=None, backup=None):
+    """Compute the restore target without writing anything: (server_id, revision, current, target)."""
+    from loop_server import validate
+    with closing(read_only(data / "central.db")) as db:
+        server_id, current_revision, records = current_state(db)
+        target = history_target(db, revision, current_revision, records) if backup is None else backup_records(backup, server_id)
+    validate(target)
+    return server_id, current_revision, records, target
+
+
+def show_history(data, limit):
+    with closing(read_only(data / "central.db")) as db:
+        rows = history(db, limit)
+    print("Revision  Time (UTC)                        Changes  Deletions")
+    for revision, stamp, changes, deletions in rows:
+        print(f"{revision:>8}  {stamp:<32}  {changes:>7}  {deletions:>9}")
+    if not rows:
+        print("No history yet.")
+
+
+def restore_records(data, port, revision=None, backup=None, apply=False, expect_revision=None):
+    """Preview by default. --apply saves only the previewed revision: backup online, then a new forward revision."""
+    server_id, current_revision, current, target = restore_plan(data, revision, backup)
+    added, changed, deleted = diff_counts(current, target)
+    print("Current revision:", current_revision)
+    print("Target:", f"revision {revision}" if backup is None else f"backup {Path(backup).name}")
+    print(f"Changes: add {added}, change {changed}, delete {deleted}")
+    if not added + changed + deleted:
+        print("Already matches the target. Nothing to restore.")
+        return None
+    if not apply:
+        print(f"Preview only. Re-run with --apply --expect-revision {current_revision} to save this as a new revision.")
+        return None
+    if expect_revision != current_revision:
+        # The counts above may differ from the preview the user approved; never apply an unseen plan.
+        raise SystemExit(f"PC records are at revision {current_revision}, not the previewed {expect_revision}. "
+                         "Nothing was saved; review the counts above and run with the new --expect-revision.")
+    from loop_server import Store
+    # SQLite's online backup API gives a consistent copy while the server is running.
+    print("Backup:", Store(data / "central.db").backup())
+    body = dict(request_id=str(uuid.uuid4()), server_id=server_id, base_revision=current_revision,
+                records=target, confirm_bulk_delete=True)
+    try:
+        result = client(data, port)("/v1/commit", body)
+    except urllib.error.HTTPError as error:
+        try:
+            code = json.loads(error.read(8192) or b"{}").get("error", error.code)
+        except ValueError:
+            code = error.code
+        raise SystemExit(f"Restore was not saved ({code}). PC records changed or the server is outdated; run the preview again.") from None
+    except urllib.error.URLError:
+        raise SystemExit("Restore was not saved: start the PC server first, then run the preview again.") from None
+    print("Saved revision:", result["revision"])
+    return result
 
 
 def main():
@@ -18,17 +151,29 @@ def main():
     entry = sub.add_parser("entry"); entry.add_argument("uuid"); entry.add_argument("date", help="YYYY-MM-DD")
     entry.add_argument("value", type=int, help="yes/no: -1 unknown, 0 no, 2 done, 3 skip; numerical: amount * 1000")
     entry.add_argument("--notes", default="")
+    log = sub.add_parser("history", help="list recent revisions with change and deletion counts (read-only)")
+    log.add_argument("--limit", type=int, default=20)
+    restore = sub.add_parser("restore", help="preview or apply a restore as a new revision")
+    source = restore.add_mutually_exclusive_group(required=True)
+    source.add_argument("--revision", type=int, help="state right after this revision")
+    source.add_argument("--backup", type=Path, help="central DB backup file")
+    restore.add_argument("--apply", action="store_true", help="back up, then save through the API")
+    restore.add_argument("--expect-revision", type=int, help="current revision shown by the preview (required with --apply)")
     args = parser.parse_args()
-    token = (args.data / "token.txt").read_text().strip()
-    context = ssl.create_default_context(cafile=str(args.data / "server.crt"))
-
-    def call(path, body=None):
-        request = urllib.request.Request(f"https://127.0.0.1:{args.port}{path}",
-            data=json.dumps(body, ensure_ascii=False).encode() if body is not None else None,
-            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
-        with urllib.request.urlopen(request, context=context, timeout=15) as response:
-            return json.load(response)
-
+    if args.action == "history":
+        if args.limit < 1:
+            parser.error("--limit must be at least 1")
+        show_history(args.data, args.limit)
+        return
+    if args.action == "restore":
+        if args.apply and args.expect_revision is None:
+            parser.error("--apply needs --expect-revision with the revision shown by the preview")
+        try:
+            restore_records(args.data, args.port, args.revision, args.backup, args.apply, args.expect_revision)
+        except (ValueError, FileNotFoundError, sqlite3.Error) as error:
+            parser.error(str(error))
+        return
+    call = client(args.data, args.port)
     snapshot = call("/v1/snapshot")
     if args.action == "list":
         for key, value in snapshot["records"].items():

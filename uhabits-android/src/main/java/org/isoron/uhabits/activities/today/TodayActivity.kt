@@ -453,6 +453,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         syncLabel.text = when {
             !pcSync.isConfigured -> "PC 연결 안 됨"
             saving.isNotEmpty() -> "앱에 저장 중"
+            pcSync.status.contains("확인 필요") -> "PC 확인 필요"
             pcSync.status.contains("대기") -> "PC 전송 대기"
             pcSync.status.contains("충돌") -> "PC 충돌 확인"
             else -> pcSync.status

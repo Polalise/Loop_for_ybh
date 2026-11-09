@@ -1,0 +1,137 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import threading
+import unittest
+
+from loop_server import Store, make_server, prepare_identity
+from manage import backup_records, current_state, diff_counts, history, history_target, read_only, restore_plan, restore_records, rewind
+from test_server import hk, keys, records
+
+
+class ManageTest(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.data = Path(self.folder.name)
+        self.store = Store(self.data / "central.db")
+        self.states = [self.store.snapshot()["records"]]
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def commit(self, values, confirm=False):
+        snapshot = self.store.snapshot()
+        request = dict(request_id=f"r{len(self.states)}", server_id=snapshot["server_id"],
+                       base_revision=snapshot["revision"], records=values)
+        if confirm:
+            request["confirm_bulk_delete"] = True
+        status, result = self.store.commit(request)
+        self.assertEqual(200, status)
+        self.states.append(result["records"])
+        return result
+
+    def build_history(self):
+        renamed = records([1], [(1, 3)])
+        renamed[hk(1)]["name"] = "이름 변경"
+        self.commit(records([1]))
+        self.commit(renamed)
+        self.commit(records([2, 3], [(2, 2)]), confirm=True)
+        self.commit(records([2, 3, 4], [(2, 1)]))
+
+    def test_rewind_undoes_newest_rows_first(self):
+        current = {"a": {"v": 3}, "c": {"v": 1}}
+        rows = [("a", json.dumps({"v": 2})), ("c", None), ("a", json.dumps({"v": 1})), ("b", json.dumps({"v": 9}))]
+        self.assertEqual({"a": {"v": 1}, "b": {"v": 9}}, rewind(current, rows))
+        self.assertEqual({"a": {"v": 3}, "c": {"v": 1}}, current)
+
+    def test_every_past_revision_is_reconstructed_read_only(self):
+        self.build_history()
+        with contextlib.closing(read_only(self.store.path)) as db:
+            server_id, revision, current = current_state(db)
+            self.assertEqual((self.store.snapshot()["server_id"], 4), (server_id, revision))
+            for target in range(revision + 1):
+                with self.subTest(revision=target):
+                    self.assertEqual(self.states[target], history_target(db, target, revision, current))
+            for invalid in (-1, revision + 1):
+                with self.assertRaises(ValueError):
+                    history_target(db, invalid, revision, current)
+            with self.assertRaises(sqlite3.OperationalError):
+                db.execute("DELETE FROM records")
+
+    def test_history_lists_counts_without_record_contents(self):
+        self.build_history()
+        with contextlib.closing(read_only(self.store.path)) as db:
+            rows = history(db, 2)
+        self.assertEqual([4, 3], [row[0] for row in rows])
+        # Revision 3 removes habit 1 and its three entries, adds habits 2 and 3 and two entries.
+        self.assertEqual((8, 4), rows[1][2:])
+        self.assertEqual((2, 1), rows[0][2:])
+        self.assertFalse(any("이름 변경" in str(value) for row in rows for value in row))
+
+    def test_backup_target_and_preview_change_counts(self):
+        self.commit(records([1, 2], [(1, 4)]))
+        backup = self.store.backup()
+        self.commit(records([3]), confirm=True)
+        self.assertEqual(self.states[1], backup_records(backup, self.store.snapshot()["server_id"]))
+        _, revision, current, target = restore_plan(self.data, backup=backup)
+        self.assertEqual((2, self.states[1]), (revision, target))
+        self.assertEqual((6, 0, 1), diff_counts(current, target))
+        self.assertEqual(2, self.store.snapshot()["revision"])
+
+    def test_preview_writes_nothing_and_apply_commits_a_forward_revision(self):
+        self.build_history()
+        token, cert, key = prepare_identity(self.data, 0)
+        server = make_server(self.store, token, ("127.0.0.1", 0), cert, key)
+        worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertIsNone(restore_records(self.data, server.server_port, revision=2))
+            self.assertIn("Changes: add 4, change 0, delete 4", output.getvalue())
+            self.assertIn("Preview only", output.getvalue())
+            self.assertEqual(4, self.store.snapshot()["revision"])
+            self.assertFalse((self.data / "backups").exists())
+            self.assertIn("--expect-revision 4", output.getvalue())
+            # Applying needs the previewed revision; a different one means the counts changed unseen.
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=3)
+            self.assertEqual(4, self.store.snapshot()["revision"])
+            self.assertFalse((self.data / "backups").exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=4)
+            self.assertEqual(5, result["revision"])
+            self.assertEqual(self.states[2], self.store.snapshot()["records"])
+            self.assertEqual(1, len(list((self.data / "backups").glob("central-*.db"))))
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=5)
+            self.assertIn("Nothing to restore", output.getvalue())
+            self.assertEqual(5, self.store.snapshot()["revision"])
+        finally:
+            server.shutdown(); server.server_close(); worker.join()
+
+    def test_invalid_restore_target_is_rejected_before_any_write(self):
+        self.commit(records([1]))
+        with sqlite3.connect(self.data / "broken.db") as db:
+            db.execute("CREATE TABLE records (key TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            db.execute("INSERT INTO records VALUES (?, ?)", (next(iter(keys([], [(5, 1)]))), json.dumps(dict(value=2, notes=""))))
+        with self.assertRaises(ValueError):
+            restore_plan(self.data, backup=self.data / "broken.db")
+        with self.assertRaises(FileNotFoundError):
+            restore_plan(self.data, backup=self.data / "missing.db")
+        # Another PC's DB, or a file whose records are a view, would silently replace every record.
+        other = Store(self.data / "other" / "central.db")
+        other.commit(dict(request_id="o", server_id=other.snapshot()["server_id"], base_revision=0, records=records([2])))
+        with contextlib.closing(sqlite3.connect(self.data / "view.db")) as db, db:
+            db.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            db.execute("INSERT INTO meta VALUES ('server_id', ?)", (self.store.snapshot()["server_id"],))
+            db.execute("CREATE VIEW records AS SELECT 'k' AS key, '{}' AS payload")
+        for foreign in (other.backup(), self.data / "view.db"):
+            with self.subTest(backup=foreign.name), self.assertRaises(ValueError):
+                restore_plan(self.data, backup=foreign)
+        self.assertEqual(1, self.store.snapshot()["revision"])
+
+
+if __name__ == "__main__":
+    unittest.main()
