@@ -11,7 +11,11 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.activities.today.PcConnectionActivity
@@ -22,6 +26,7 @@ import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.sync.*
 import org.isoron.uhabits.utils.DatabaseUtils
+import org.isoron.uhabits.utils.ModelAccess
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
@@ -247,6 +252,42 @@ class PcSyncTest {
         assertNotNull(app.habitList.getByUUID(h.uuid))
         sync.synchronize()
         assertEquals(setOf(h.uuid), pcHabits())
+    }
+
+    @Test
+    fun refusedPendingRequestIsDroppedInsteadOfResentForever() = runBlocking(Dispatchers.IO) {
+        val h = habit()
+        sync.synchronize()
+        // A journal whose request the PC refuses (400): resending the same body could never succeed.
+        val remote = sync.request("/v1/snapshot")
+        val invalid = JSONObject(remote.getJSONObject("records").toString())
+        invalid.getJSONObject("habit:${h.uuid}").put("name", " ")
+        val request = JSONObject().put("request_id", UUID.randomUUID().toString()).put("server_id", remote.getString("server_id"))
+            .put("base_revision", remote.getLong("revision")).put("records", invalid)
+        val state = stateOf(sync)
+        state.put("pending", JSONObject().put("capture", remote.getJSONObject("records")).put("request", request))
+        val refused = try { sync.synchronize(); null } catch (e: java.io.IOException) { e }
+        assertTrue(requireNotNull(refused?.message).contains("Invalid habit/category"))
+        assertFalse(state.has("pending"))
+        assertTrue(sync.status.contains("확인 필요"))
+        assertEquals("PC 동기화 완료", sync.synchronize())
+        assertEquals(h.name, pcRecords().getJSONObject("habit:${h.uuid}").getString("name"))
+    }
+
+    @Test
+    fun slowPcNeverHoldsTheModelLock() = runBlocking(Dispatchers.IO) {
+        habit()
+        // A PC that accepts TCP but never answers TLS keeps the sync waiting on the network.
+        val silent = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))
+        sync.configure(JSONObject(pairing).put("url", "https://127.0.0.1:${silent.localPort}").toString())
+        val waiting = async { try { sync.synchronize(); "synced" } catch (_: java.io.IOException) { "offline" } }
+        delay(1500)
+        assertTrue("Sync must still be waiting on the silent PC", waiting.isActive)
+        assertFalse("A check must be savable while the PC is slow", ModelAccess.lock.isLocked)
+        withTimeout(1000) { ModelAccess.lock.withLock { } }
+        silent.close()
+        assertEquals("offline", waiting.await())
+        sync.configure(pairing)
     }
 
     @Test
