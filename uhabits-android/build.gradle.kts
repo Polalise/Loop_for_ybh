@@ -137,6 +137,19 @@ android {
     lint.abortOnError = false
 }
 
+// Connected tests uninstall the app under test and reset its data. They must never target the personal
+// `.ybh` install; tools/interaction-quality.init.gradle switches the debug app to the disposable `.quality` ID.
+tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
+    doFirst {
+        if (android.buildTypes.getByName("debug").applicationIdSuffix == ".ybh") {
+            throw GradleException(
+                "계측 테스트는 실사용 앱(.ybh)을 지웁니다. " +
+                    "-I tools/interaction-quality.init.gradle 을 붙여 .quality 앱으로 실행하세요."
+            )
+        }
+    }
+}
+
 mokkery {
     defaultMockMode.set(dev.mokkery.MockMode.autofill)
     stubs.allowClassInheritance.set(true)
