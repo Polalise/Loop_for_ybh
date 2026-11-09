@@ -38,10 +38,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.isoron.platform.time.DayOfWeek
@@ -65,6 +65,7 @@ import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.tasks.ExportDBTask
+import org.isoron.uhabits.utils.ModelAccess
 import org.isoron.uhabits.utils.showSendFileScreen
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -74,7 +75,7 @@ import java.util.TimeZone
 /** Daily workspace. Views survive record writes; the existing command/model owns all calculations. */
 class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.dialogs.NumberDialog.RestoredRecordOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val modelLock = Mutex()
+    private val modelLock get() = ModelAccess.lock
     private val app by lazy { (application as HabitsApplication).component }
     private val repository by lazy { RoutineRepository((app.modelFactory as SQLModelFactory).database) }
     private val pcSync by lazy { PcSync.get(this) }
@@ -586,23 +587,35 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             history
         )
     }
+    /**
+     * Receive PC-created program UUIDs before seeding locally, so the first installation cannot race with the
+     * same program added on the PC. A failed or stopped sync defers the upgrade to a later visit.
+     */
+    private suspend fun workoutUpgradeReady(): Boolean {
+        if (!repository.needsWorkoutUpgrade()) return false
+        if (!pcSync.isConfigured) return true
+        return try { pcSync.synchronize(); true } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            android.util.Log.i("TodayActivity", "Workout upgrade awaits PC sync: ${e.javaClass.simpleName}")
+            false
+        }
+    }
+
     private fun load(maintenance: Boolean = false) {
         refreshJob?.cancel()
         val day = selectedDay
         refreshJob = scope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
+                    // Synced before taking the model lock: the sync takes it itself, only around model access.
+                    val upgradeReady = maintenance && workoutUpgradeReady()
                     modelLock.withLock {
                         if (maintenance) {
                             setToday(computeToday(app.preferences.midnightDelayHours, 0))
-                            if (repository.needsWorkoutUpgrade()) {
+                            if (upgradeReady && repository.needsWorkoutUpgrade()) {
                                 try {
-                                    // Receive PC-created program UUIDs before seeding locally, so first
-                                    // installation cannot race with the same program added on the PC.
-                                    if (pcSync.isConfigured) pcSync.synchronize()
                                     repository.upgradeWorkoutProgram(app.modelFactory, app.habitList)
                                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                                    android.util.Log.i("TodayActivity", "Workout upgrade awaits PC sync: ${e.javaClass.simpleName}")
+                                    android.util.Log.i("TodayActivity", "Workout upgrade deferred: ${e.javaClass.simpleName}")
                                 }
                             }
                             app.reminderScheduler.scheduleAll()
@@ -1177,15 +1190,17 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             try {
                 while (pending.containsKey(key)) {
                     val desired = pending.getValue(key)
-                    val refreshed = withContext(Dispatchers.IO) {
+                    // The write outlives this screen: rotating or closing it while the write waits for the
+                    // model lock must not drop a check the screen already shows as done.
+                    ModelAccess.writes.async {
                         modelLock.withLock {
                             val command = CreateRepetitionCommand(app.habitList, habit, key.day, desired.value, desired.notes ?: habit.originalEntries.get(key.day).notes)
                             command.run()
                             withContext(Dispatchers.Main) { app.commandRunner.notifyListeners(command) }
                             try { app.widgetUpdater.updateWidgets() } catch (e: Exception) { android.util.Log.e("TodayActivity", "Widget update deferred", e) }
-                            selectedDay.let { it to readRows(it) }
                         }
-                    }
+                    }.await()
+                    val refreshed = withContext(Dispatchers.IO) { modelLock.withLock { selectedDay.let { it to readRows(it) } } }
                     if (pending[key] == desired) {
                         pending.remove(key)
                         desired.onSaved?.invoke()
@@ -1221,7 +1236,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                 delay(500)
                 if (saving.isNotEmpty()) continue
                 syncRequested = false
-                try { withContext(Dispatchers.IO) { modelLock.withLock { pcSync.synchronize() } } } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.i("TodayActivity", "PC sync deferred: ${e.javaClass.simpleName}") }
+                // No model lock here: the sync locks only around model access, never during the network wait.
+                try { withContext(Dispatchers.IO) { pcSync.synchronize() } } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.i("TodayActivity", "PC sync deferred: ${e.javaClass.simpleName}") }
             }
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) load()
         }
