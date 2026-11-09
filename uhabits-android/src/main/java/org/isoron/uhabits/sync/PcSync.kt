@@ -46,7 +46,9 @@ class SyncBlocked(
     val reason: SyncBlockReason,
     val pcLoss: SyncLoss? = null,
     val appLoss: SyncLoss? = null,
-    val choice: ConflictChoice? = null
+    val choice: ConflictChoice? = null,
+    /** Keys this stop would remove on either side; "apply deletions" approves exactly these and nothing else. */
+    val deletions: Set<String> = emptySet()
 ) : IOException("기록 보호를 위해 동기화를 멈췄습니다 ($reason)")
 
 /** The PC's meal revision is behind this app's cursor, as after restoring an older PC DB. */
@@ -319,9 +321,12 @@ class PcSync private constructor(private val context: Context) {
         state.remove("pending"); save(); throw e
     } catch (e: BulkDeleteRejected) {
         // Nothing reached the PC or the app; drop the request and ask the user like a local bulk stop.
-        val appLoss = SyncGuard.loss(keysOf(pending.getJSONObject("capture")), keysOf(pending.getJSONObject("request").getJSONObject("records")))
         state.remove("pending"); save()
-        throw SyncBlocked(SyncBlockReason.BULK_DELETE, e.loss, appLoss, choice)
+        val captured = keysOf(pending.getJSONObject("capture"))
+        val requested = keysOf(pending.getJSONObject("request").getJSONObject("records"))
+        val remote = keysOf(request("/v1/snapshot").getJSONObject("records"))
+        throw SyncBlocked(SyncBlockReason.BULK_DELETE, e.loss, SyncGuard.loss(captured, requested), choice,
+            (remote - requested) + (captured - requested))
     }
 
     private suspend fun finishPending(choice: ConflictChoice?) {
@@ -337,9 +342,9 @@ class PcSync private constructor(private val context: Context) {
 
     /**
      * [recovery] answers a [SyncBlocked] stop: MERGE_ALL forgets the last agreed base, so the merge becomes a
-     * union that deletes nothing; APPLY_DELETIONS proceeds with a bulk deletion the user confirmed.
+     * union that deletes nothing; APPLY_DELETIONS proceeds only with the [approved] deletions the user was shown.
      */
-    suspend fun synchronize(choice: ConflictChoice? = null, recovery: SyncRecovery? = null): String = mutex.withLock {
+    suspend fun synchronize(choice: ConflictChoice? = null, recovery: SyncRecovery? = null, approved: Set<String> = emptySet()): String = mutex.withLock {
         if (!isConfigured) return@withLock status
         try {
             if (state.has("pending")) finishPending(choice)
@@ -351,7 +356,7 @@ class PcSync private constructor(private val context: Context) {
             val remoteRecords = SyncMerge.records(remote.getJSONObject("records"))
             val base = state.optJSONObject("base")?.optJSONObject("records") ?: JSONObject()
             val merged = SyncMerge.merge(SyncMerge.records(base), captured, remoteRecords, choice)
-            val confirm = guardDeletions(remoteRecords.keys, captured.keys, merged.keys, choice, recovery)
+            val confirm = guardDeletions(remoteRecords.keys, captured.keys, merged.keys, choice, recovery, approved)
             state.put("pending", stage(captured, merged, remote, confirm)); save()
             finishPending(choice)
             blocked = null
@@ -373,14 +378,19 @@ class PcSync private constructor(private val context: Context) {
     }
 
     /** Throws unless the deletion is small or confirmed; returns whether the PC must be told it was confirmed. */
-    private fun guardDeletions(remote: Set<String>, captured: Set<String>, merged: Set<String>, choice: ConflictChoice?, recovery: SyncRecovery?): Boolean {
-        val pcBulk = SyncGuard.isBulk(remote, merged)
-        val appBulk = SyncGuard.isBulk(captured, merged)
-        if ((pcBulk || appBulk) && recovery != SyncRecovery.APPLY_DELETIONS) {
-            throw SyncBlocked(SyncBlockReason.BULK_DELETE, SyncGuard.loss(remote, merged), SyncGuard.loss(captured, merged), choice)
+    private fun guardDeletions(
+        remote: Set<String>, captured: Set<String>, merged: Set<String>,
+        choice: ConflictChoice?, recovery: SyncRecovery?, approved: Set<String>
+    ): Boolean {
+        val pcDeletions = remote - merged
+        val deletions = pcDeletions + (captured - merged)
+        // A confirmation covers only what the stop showed; anything removed beyond it asks again.
+        val confirmed = recovery == SyncRecovery.APPLY_DELETIONS && approved.containsAll(deletions)
+        if ((SyncGuard.isBulk(remote, merged) || SyncGuard.isBulk(captured, merged)) && !confirmed) {
+            throw SyncBlocked(SyncBlockReason.BULK_DELETE, SyncGuard.loss(remote, merged), SyncGuard.loss(captured, merged), choice, deletions)
         }
-        // Only send the field when the PC needs it, so an older server is not given an unknown field.
-        return recovery == SyncRecovery.APPLY_DELETIONS && pcBulk
+        // Send the field only when the PC loses records, so an older server is not given it for app-only deletions.
+        return confirmed && pcDeletions.isNotEmpty()
     }
 
     private fun stage(captured: Map<String, JSONObject>, merged: Map<String, JSONObject>, remote: JSONObject, confirm: Boolean): JSONObject {

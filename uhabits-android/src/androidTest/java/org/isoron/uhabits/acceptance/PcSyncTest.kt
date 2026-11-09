@@ -129,7 +129,7 @@ class PcSyncTest {
         assertEquals(SyncBlockReason.BULK_DELETE, deletion.reason)
         assertEquals(SyncLoss(1, 0), deletion.pcLoss)
         assertTrue(pcRecords().has("habit:${h.uuid}"))
-        sync.synchronize(deletion.choice, SyncRecovery.APPLY_DELETIONS)
+        sync.synchronize(deletion.choice, SyncRecovery.APPLY_DELETIONS, deletion.deletions)
         assertEquals(0, sync.request("/v1/snapshot").getJSONObject("records").length())
         val empty = sync.request("/v1/snapshot")
         commit(empty, again.getJSONObject("records"))
@@ -140,7 +140,7 @@ class PcSyncTest {
         val pcDeletion = stop()
         assertEquals(SyncLoss(1, 0), pcDeletion.appLoss)
         assertNotNull(app.habitList.getByUUID(h.uuid))
-        sync.synchronize(pcDeletion.choice, SyncRecovery.APPLY_DELETIONS)
+        sync.synchronize(pcDeletion.choice, SyncRecovery.APPLY_DELETIONS, pcDeletion.deletions)
         assertNull(app.habitList.getByUUID(h.uuid))
         assertNull(sync.blocked)
     }
@@ -216,9 +216,15 @@ class PcSyncTest {
         assertEquals(uuids.toSet(), pcHabits())
         removeFirstTwo()
         val again = stop()
-        sync.synchronize(again.choice, SyncRecovery.APPLY_DELETIONS)
-        assertEquals(setOf(uuids[2]), pcHabits())
-        assertEquals(1, app.habitList.size())
+        assertEquals(uuids.take(2).map { "habit:$it" }.toSet(), again.deletions)
+        // The confirmation covers only what the sheet showed: one more deletion since then asks again.
+        app.habitList.remove(requireNotNull(app.habitList.getByUUID(uuids[2])))
+        val wider = try { sync.synchronize(again.choice, SyncRecovery.APPLY_DELETIONS, again.deletions); null } catch (e: SyncBlocked) { e }
+        assertEquals(SyncLoss(3, 0), requireNotNull(wider).pcLoss)
+        assertEquals(uuids.toSet(), pcHabits())
+        sync.synchronize(wider.choice, SyncRecovery.APPLY_DELETIONS, wider.deletions)
+        assertEquals(emptySet<String>(), pcHabits())
+        assertEquals(0, app.habitList.size())
         assertNull(sync.blocked)
     }
 
@@ -235,6 +241,7 @@ class PcSyncTest {
         val stopped = stop()
         assertEquals(SyncBlockReason.BULK_DELETE, stopped.reason)
         assertEquals(SyncLoss(1, 0), stopped.pcLoss)
+        assertTrue("habit:${h.uuid}" in stopped.deletions)
         assertFalse(state.has("pending"))
         assertEquals(setOf(h.uuid), pcHabits())
         assertNotNull(app.habitList.getByUUID(h.uuid))

@@ -75,7 +75,7 @@ class ManageTest(unittest.TestCase):
         self.commit(records([1, 2], [(1, 4)]))
         backup = self.store.backup()
         self.commit(records([3]), confirm=True)
-        self.assertEqual(self.states[1], backup_records(backup))
+        self.assertEqual(self.states[1], backup_records(backup, self.store.snapshot()["server_id"]))
         _, revision, current, target = restore_plan(self.data, backup=backup)
         self.assertEqual((2, self.states[1]), (revision, target))
         self.assertEqual((6, 0, 1), diff_counts(current, target))
@@ -93,13 +93,19 @@ class ManageTest(unittest.TestCase):
             self.assertIn("Preview only", output.getvalue())
             self.assertEqual(4, self.store.snapshot()["revision"])
             self.assertFalse((self.data / "backups").exists())
+            self.assertIn("--expect-revision 4", output.getvalue())
+            # Applying needs the previewed revision; a different one means the counts changed unseen.
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=3)
+            self.assertEqual(4, self.store.snapshot()["revision"])
+            self.assertFalse((self.data / "backups").exists())
             with contextlib.redirect_stdout(io.StringIO()):
-                result = restore_records(self.data, server.server_port, revision=2, apply=True)
+                result = restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=4)
             self.assertEqual(5, result["revision"])
             self.assertEqual(self.states[2], self.store.snapshot()["records"])
             self.assertEqual(1, len(list((self.data / "backups").glob("central-*.db"))))
             with contextlib.redirect_stdout(io.StringIO()) as output:
-                restore_records(self.data, server.server_port, revision=2, apply=True)
+                restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=5)
             self.assertIn("Nothing to restore", output.getvalue())
             self.assertEqual(5, self.store.snapshot()["revision"])
         finally:
@@ -114,6 +120,16 @@ class ManageTest(unittest.TestCase):
             restore_plan(self.data, backup=self.data / "broken.db")
         with self.assertRaises(FileNotFoundError):
             restore_plan(self.data, backup=self.data / "missing.db")
+        # Another PC's DB, or a file whose records are a view, would silently replace every record.
+        other = Store(self.data / "other" / "central.db")
+        other.commit(dict(request_id="o", server_id=other.snapshot()["server_id"], base_revision=0, records=records([2])))
+        with contextlib.closing(sqlite3.connect(self.data / "view.db")) as db, db:
+            db.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            db.execute("INSERT INTO meta VALUES ('server_id', ?)", (self.store.snapshot()["server_id"],))
+            db.execute("CREATE VIEW records AS SELECT 'k' AS key, '{}' AS payload")
+        for foreign in (other.backup(), self.data / "view.db"):
+            with self.subTest(backup=foreign.name), self.assertRaises(ValueError):
+                restore_plan(self.data, backup=foreign)
         self.assertEqual(1, self.store.snapshot()["revision"])
 
 

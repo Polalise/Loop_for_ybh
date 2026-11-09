@@ -124,7 +124,7 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
             // The earlier conflict choice only confirms this same deletion. Merging all records compares
             // every record again, so differing values go back to the conflict sheet instead of a blanket choice.
             val choice = if (recovery == SyncRecovery.APPLY_DELETIONS) stop.choice else null
-            runTask { sync.synchronize(choice, recovery) }
+            runTask { sync.synchronize(choice, recovery, stop.deletions) }
         }
     }
 

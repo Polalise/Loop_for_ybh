@@ -90,12 +90,12 @@ PC 기록을 예전 상태로 되돌릴 때 `server/data/central.db`를 백업 �
 python .\server\manage.py history
 python .\server\manage.py restore --revision <N>
 python .\server\manage.py restore --backup <백업 파일>
-python .\server\manage.py restore --revision <N> --apply
+python .\server\manage.py restore --revision <N> --apply --expect-revision <미리보기의 Current revision>
 ```
 
 1. `history`로 되돌릴 revision을 고른다. revision별 시각·변경 수·삭제 수만 보여 주고 기록 내용은 출력하지 않는다. `--limit`으로 개수를 바꾼다(기본 20).
-2. `--apply` 없이 실행해 미리보기를 본다. `--revision <N>`은 N번 revision을 저장한 직후 상태, `--backup`은 `server/data/backups/`의 백업 파일 상태가 목표다. 추가·변경·삭제 수만 출력한다. 중앙 DB와 백업을 읽기 전용으로 열며, 서버가 꺼져 있어도 된다.
-3. 같은 명령에 `--apply`를 붙인다. 이때는 서버가 실행 중이어야 한다. 먼저 `server/data/backups/`에 온라인 백업을 만들고, 인증된 API로 대량 삭제 확인과 함께 저장한다. 미리보기 뒤 PC 기록이 바뀌었으면 저장하지 않으므로 미리보기부터 다시 한다.
+2. `--apply` 없이 실행해 미리보기를 본다. `--revision <N>`은 N번 revision을 저장한 직후 상태, `--backup`은 `server/data/backups/`의 백업 파일 상태가 목표다. 백업은 같은 PC 중앙 DB(같은 server_id)의 것만 받는다. 추가·변경·삭제 수와 현재 revision만 출력한다. 중앙 DB와 백업을 읽기 전용으로 열며, 서버가 꺼져 있어도 된다.
+3. 같은 명령에 `--apply --expect-revision <미리보기의 Current revision>`을 붙인다. 이때는 서버가 실행 중이어야 한다. 현재 revision이 미리보기 때와 다르면(그사이 앱이 동기화하는 등) 아무것도 저장하지 않고 새 숫자를 보여 주므로, 숫자를 다시 확인한 뒤 새 revision으로 실행한다. 같으면 먼저 `server/data/backups/`에 온라인 백업을 만들고, 인증된 API로 대량 삭제 확인과 함께 저장한다. 저장 직전에 PC 기록이 바뀌어도 서버가 revision 검사로 거절한다.
 4. 앱은 다음 동기화에서 이를 평소의 PC 변경으로 받는다. 복원으로 앱 기록이 많이 지워지면 앱에서도 한 번 더 확인한다.
 
 한계: 식사 기록(사진·음식·칼로리)은 변경 이력이 없어 복원 대상이 아니다. 습관과 날짜별 기록만 되돌린다. PC DB가 예전 파일로 바뀌어 식사 revision이 낮아지면 앱은 식사 기록을 처음부터 다시 보내고, 서로 다른 식사는 기존 식사 충돌 선택으로 정한다.

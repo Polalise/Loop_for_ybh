@@ -29,7 +29,11 @@ def read_only(path):
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Database not found: {path}")
-    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    # A backup file is untrusted input: no writes and no functions from its schema (views, triggers).
+    db.execute("PRAGMA query_only=ON")
+    db.execute("PRAGMA trusted_schema=OFF")
+    return db
 
 
 def history(db, limit):
@@ -64,8 +68,13 @@ def history_target(db, revision, current, records):
     return rewind(records, rows)
 
 
-def backup_records(path):
+def backup_records(path, server_id):
+    """Records of a backup of this same central DB; another PC's DB would replace every record."""
     with closing(read_only(path)) as db:
+        tables = dict(db.execute("SELECT name, type FROM sqlite_master WHERE name IN ('records', 'meta')"))
+        owner = db.execute("SELECT value FROM meta WHERE key='server_id'").fetchone() if tables.get("meta") == "table" else None
+        if tables.get("records") != "table" or not owner or owner[0] != server_id:
+            raise ValueError("Not a backup of this PC's central DB")
         return {key: json.loads(payload) for key, payload in db.execute("SELECT key, payload FROM records")}
 
 
@@ -81,7 +90,7 @@ def restore_plan(data, revision=None, backup=None):
     from loop_server import validate
     with closing(read_only(data / "central.db")) as db:
         server_id, current_revision, records = current_state(db)
-        target = history_target(db, revision, current_revision, records) if backup is None else backup_records(backup)
+        target = history_target(db, revision, current_revision, records) if backup is None else backup_records(backup, server_id)
     validate(target)
     return server_id, current_revision, records, target
 
@@ -96,8 +105,8 @@ def show_history(data, limit):
         print("No history yet.")
 
 
-def restore_records(data, port, revision=None, backup=None, apply=False):
-    """Preview by default. --apply backs up online, then commits the target as a new forward revision."""
+def restore_records(data, port, revision=None, backup=None, apply=False, expect_revision=None):
+    """Preview by default. --apply saves only the previewed revision: backup online, then a new forward revision."""
     server_id, current_revision, current, target = restore_plan(data, revision, backup)
     added, changed, deleted = diff_counts(current, target)
     print("Current revision:", current_revision)
@@ -107,8 +116,12 @@ def restore_records(data, port, revision=None, backup=None, apply=False):
         print("Already matches the target. Nothing to restore.")
         return None
     if not apply:
-        print("Preview only. Re-run with --apply to save this as a new revision.")
+        print(f"Preview only. Re-run with --apply --expect-revision {current_revision} to save this as a new revision.")
         return None
+    if expect_revision != current_revision:
+        # The counts above may differ from the preview the user approved; never apply an unseen plan.
+        raise SystemExit(f"PC records are at revision {current_revision}, not the previewed {expect_revision}. "
+                         "Nothing was saved; review the counts above and run with the new --expect-revision.")
     from loop_server import Store
     # SQLite's online backup API gives a consistent copy while the server is running.
     print("Backup:", Store(data / "central.db").backup())
@@ -145,6 +158,7 @@ def main():
     source.add_argument("--revision", type=int, help="state right after this revision")
     source.add_argument("--backup", type=Path, help="central DB backup file")
     restore.add_argument("--apply", action="store_true", help="back up, then save through the API")
+    restore.add_argument("--expect-revision", type=int, help="current revision shown by the preview (required with --apply)")
     args = parser.parse_args()
     if args.action == "history":
         if args.limit < 1:
@@ -152,8 +166,10 @@ def main():
         show_history(args.data, args.limit)
         return
     if args.action == "restore":
+        if args.apply and args.expect_revision is None:
+            parser.error("--apply needs --expect-revision with the revision shown by the preview")
         try:
-            restore_records(args.data, args.port, args.revision, args.backup, args.apply)
+            restore_records(args.data, args.port, args.revision, args.backup, args.apply, args.expect_revision)
         except (ValueError, FileNotFoundError, sqlite3.Error) as error:
             parser.error(str(error))
         return

@@ -222,8 +222,8 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
         require(sync.isConfigured) { "PC 연결을 먼저 설정해 주세요. 앱 기록은 보관됩니다." }
         // Re-pairing to a different PC keeps local records but starts a fresh merge.
         synchronized(this) { if (meta("server_id") != sync.serverId) startFreshMerge(sync.serverId) }
-        push(sync)
         try {
+            push(sync)
             pull(sync)
         } catch (e: MealCursorAhead) {
             // The PC DB went back to an older copy: same fresh merge as a different PC, retried once.
@@ -234,10 +234,13 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
         "식사 기록 PC 동기화 완료"
     }
 
+    private fun cursor() = meta("cursor")?.toLong() ?: 0
+
     private suspend fun push(sync: PcSync) {
         for (meal in all().filter { it.dirty }) {
             val change = JSONObject().put("id", meal.id).put("base_version", meal.version).put("payload", meal.payload ?: JSONObject.NULL)
-            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", 0).put("changes", JSONArray().put(change)))
+            // Sending the cursor lets the PC refuse a push after it went back to an older DB, before any write.
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", cursor()).put("changes", JSONArray().put(change)))
             val conflicts = response.getJSONArray("conflicts")
             if (conflicts.length() > 0) throw MealConflict(meal.id, conflicts.getJSONObject(0))
             acknowledge(meal, response.getJSONArray("accepted").getJSONObject(0).getLong("version"))
@@ -246,7 +249,7 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
 
     private suspend fun pull(sync: PcSync) {
         do {
-            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", meta("cursor")?.toLong() ?: 0).put("changes", JSONArray()))
+            val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", cursor()).put("changes", JSONArray()))
             applyPage(response)
         } while (response.getBoolean("has_more"))
     }
