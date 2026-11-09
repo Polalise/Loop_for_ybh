@@ -19,38 +19,59 @@
 package org.isoron.uhabits.tasks
 
 import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.io.begin
 import org.isoron.platform.io.commit
-import org.isoron.uhabits.core.io.GenericImporter
+import org.isoron.platform.io.rollback
+import org.isoron.uhabits.core.io.AbstractImporter
+import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.ModelFactory
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
+import org.isoron.uhabits.core.models.sqlite.SQLiteHabitList
 import org.isoron.uhabits.core.tasks.Task
+import org.isoron.uhabits.utils.ModelAccess
 
 class ImportDataTask(
-    private val importer: GenericImporter,
+    private val importer: AbstractImporter,
     modelFactory: ModelFactory,
+    private val habitList: HabitList,
     private val file: UserFile,
     private val listener: Listener
 ) : Task {
     private var result = 0
     private val modelFactory: SQLModelFactory = modelFactory as SQLModelFactory
-    override suspend fun doInBackground() {
-        modelFactory.database.begin()
+
+    /** All or nothing: a half-imported file would otherwise stay and reach the PC on the next sync. */
+    override suspend fun doInBackground() = ModelAccess.lock.withLock {
+        val database = modelFactory.database
+        database.begin()
         try {
-            if (importer.canHandle(file)) {
+            result = if (importer.canHandle(file)) {
                 importer.importHabitsFromFile(file)
-                result = SUCCESS
-                modelFactory.database.commit()
+                SUCCESS
             } else {
-                result = NOT_RECOGNIZED
-                modelFactory.database.commit()
+                NOT_RECOGNIZED
             }
+            database.commit()
         } catch (e: Exception) {
             result = FAILED
-            Log.e("ImportDataTask", "Import failed", e)
-            // On failure, commit anyway to close the transaction
-            try { modelFactory.database.commit() } catch (_: Exception) {}
+            Log.e("ImportDataTask", "Import failed; rolling back", e)
+            try { database.rollback() } catch (rollbackError: Exception) { Log.e("ImportDataTask", "Rollback failed", rollbackError) }
+            reloadModels()
+            if (e is CancellationException) throw e
+        }
+    }
+
+    /** The importer already changed cached habits and entries; rebuild them from the rolled-back database. */
+    private fun reloadModels() {
+        try {
+            (habitList as? SQLiteHabitList)?.reload()
+            habitList.forEach { it.recompute() }
+            habitList.resort()
+        } catch (e: Exception) {
+            Log.e("ImportDataTask", "Reloading habits after rollback failed", e)
         }
     }
 
