@@ -23,7 +23,12 @@
 | PC 서버 | Python 3.10 이상, `server/requirements.txt` |
 | 앱 ID | debug·localRelease: `org.isoron.uhabits.ybh` |
 
-YBH 앱은 debug 빌드와 같은 앱 ID·서명을 쓰는 **localRelease 빌드**(R8·리소스 축소, 약 11MB)로 설치하는 것을 권장합니다. debug 빌드로 설치한 앱 위에 데이터를 유지한 채 업데이트됩니다. 서명은 PC의 `~/.android/debug.keystore`이므로 `ANDROID_USER_HOME`을 바꾸지 말고, 다른 PC의 키로 빌드하면 업데이트가 거부됩니다. release 빌드의 앱 ID는 원본 `org.isoron.uhabits`이므로 공식 앱과 함께 사용할 때는 쓰지 마세요.
+YBH 앱은 debug 빌드와 같은 앱 ID·서명을 쓰는 **localRelease 빌드**(R8·리소스 축소, 약 11MB)로 설치하는 것을 권장합니다. debug 빌드로 설치한 앱 위에 데이터를 유지한 채 업데이트됩니다. release 빌드의 앱 ID는 원본 `org.isoron.uhabits`이므로 공식 앱과 함께 사용할 때는 쓰지 마세요.
+
+**서명 키.** 휴대폰 앱은 이 PC의 `~/.android/debug.keystore`로 서명되어 있습니다. 다른 키로 서명한 APK는 업데이트로 설치되지 않고, 앱을 지우고 다시 설치하면 앱 기록이 사라집니다.
+- debug·localRelease 빌드는 `ANDROID_USER_HOME`과 상관없이 이 파일로 서명합니다. 다른 위치의 키는 `LOOP_YBH_KEYSTORE` 환경변수로 지정합니다.
+- `assembleLocalRelease`는 키 파일이 없거나, 인증서가 설치된 앱의 지문(`gradle.properties`의 `loop.ybh.signerSha256`)과 다르면 빌드를 멈춥니다.
+- 이 키 파일은 앱의 신원입니다. 다른 디스크에 따로 백업해 두세요. 다른 PC에서 빌드할 때는 이 파일을 복사해 씁니다.
 
 ## 앱 빌드
 
@@ -52,6 +57,8 @@ python -m pip install -r server/requirements.txt
 
 같은 네트워크의 휴대폰에서 연결하려면 `-Lan` 옵션으로 시작합니다. 연결 파일 가져오기, 방화벽 설정, 백업과 중지는 [서버 안내](server/README.md)에 정리했습니다. 앱을 단독으로 사용할 때는 서버가 필요하지 않습니다.
 
+식사 기록(`meals.db`)은 사진 때문에 Android 자동 백업(앱당 5MB)에 넣지 않습니다. 넣으면 한도를 넘겨 습관 백업까지 실패합니다. 식사의 백업은 PC 서버입니다. PC로 못 간 식사는 오늘 화면이 동기화할 때마다 다시 보냅니다.
+
 `server/data/`의 실제 DB·백업·연결 파일·서버 개인키는 Git에 올리지 않습니다. `work/`, `outputs/`, 로컬 설정과 빌드 결과물도 제외합니다. 테스트용 DB fixture는 소스에 포함됩니다.
 
 ## 검증
@@ -73,6 +80,8 @@ Android JVM 테스트:
 ```powershell
 .\gradlew.bat -I tools/interaction-quality.init.gradle :uhabits-android:connectedDebugAndroidTest
 ```
+
+GitHub Actions(`.github/workflows/ci.yml`)는 `dev` 대상 PR과 `dev` push마다 서버 테스트, 위 JVM 테스트, `assembleDebug`를 실행합니다. 에뮬레이터 계측 테스트는 CI에서 돌리지 않으므로 로컬에서 실행합니다.
 
 계측 테스트는 끝나면 대상 앱을 제거하고 일부 테스트는 PC 연결을 해제합니다. 실사용 `.ybh` 앱이 대상이면 Gradle이 실행을 막습니다. 실사용 앱이 설치된 휴대폰이 아니라 격리 에뮬레이터에서 실행하세요.
 
