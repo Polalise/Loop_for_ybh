@@ -107,6 +107,8 @@ class AndroidPreparedStatement(
         }
     }
 
+    fun executeInsert(): Long = requireNotNull(compiledStmt) { "Not an INSERT: $sql" }.executeInsert()
+
     override fun reset() {
         cursor?.close()
         cursor = null
@@ -132,6 +134,17 @@ class AndroidDatabase(
 
     override fun prepareStatement(sql: String): PreparedStatement =
         AndroidPreparedStatement(db, sql)
+
+    /** executeInsert returns this statement's own row ID; a separate last_insert_rowid() query could see another thread's. */
+    override fun insert(sql: String, bind: (PreparedStatement) -> Unit): Long {
+        val stmt = AndroidPreparedStatement(db, sql)
+        try {
+            bind(stmt)
+            return stmt.executeInsert()
+        } finally {
+            stmt.finalize()
+        }
+    }
 
     override fun close() = db.close()
 }

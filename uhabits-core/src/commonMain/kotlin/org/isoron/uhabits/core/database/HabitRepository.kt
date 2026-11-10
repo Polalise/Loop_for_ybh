@@ -3,8 +3,8 @@ package org.isoron.uhabits.core.database
 import org.isoron.platform.io.Database
 import org.isoron.platform.io.PreparedStatement
 import org.isoron.platform.io.StepResult
-import org.isoron.platform.io.queryLong
 import org.isoron.platform.io.run
+import org.isoron.platform.io.withStatement
 
 data class HabitData(
     var id: Long? = null,
@@ -27,81 +27,43 @@ data class HabitData(
     var uuid: String? = null
 )
 
+/** Every call uses its own statement, so a background task and the main thread never share bindings. */
 class HabitRepository(private val db: Database) {
-    private val findAllStmt by lazy {
-        db.prepareStatement(
-            """SELECT id, name, description, question, freq_num, freq_den, color,
-               position, reminder_hour, reminder_min, reminder_days, highlight,
-               archived, type, target_value, target_type, unit, uuid
-               FROM Habits ORDER BY position"""
-        )
-    }
-
-    private val insertStmt by lazy {
-        db.prepareStatement(
-            """INSERT INTO Habits(name, description, question, freq_num, freq_den,
-               color, position, reminder_hour, reminder_min, reminder_days,
-               highlight, archived, type, target_value, target_type, unit, uuid)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
-        )
-    }
-
-    private val insertWithIdStmt by lazy {
-        db.prepareStatement(
-            """INSERT INTO Habits(id, name, description, question, freq_num, freq_den,
-               color, position, reminder_hour, reminder_min, reminder_days,
-               highlight, archived, type, target_value, target_type, unit, uuid)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
-        )
-    }
-
-    private val updateStmt by lazy {
-        db.prepareStatement(
-            """UPDATE Habits SET name=?, description=?, question=?, freq_num=?,
-               freq_den=?, color=?, position=?, reminder_hour=?, reminder_min=?,
-               reminder_days=?, highlight=?, archived=?, type=?, target_value=?,
-               target_type=?, unit=?, uuid=? WHERE id=?"""
-        )
-    }
-
-    private val deleteStmt by lazy {
-        db.prepareStatement("DELETE FROM Habits WHERE id = ?")
-    }
-
-    fun findAll(): List<HabitData> {
-        findAllStmt.reset()
+    fun findAll(): List<HabitData> = db.withStatement(FIND_ALL) { stmt ->
         val results = mutableListOf<HabitData>()
-        while (findAllStmt.step() == StepResult.ROW) {
-            results.add(readRow(findAllStmt))
+        while (stmt.step() == StepResult.ROW) {
+            results.add(readRow(stmt))
         }
-        return results
+        results
     }
 
     fun insert(data: HabitData): Long {
-        if (data.id != null) {
-            insertWithIdStmt.reset()
-            insertWithIdStmt.bindLong(1, data.id!!)
-            bindForInsert(insertWithIdStmt, data, offset = 1)
-            insertWithIdStmt.step()
-            return data.id!!
+        val id = data.id
+        if (id != null) {
+            db.withStatement(INSERT_WITH_ID) { stmt ->
+                stmt.bindLong(1, id)
+                bindForInsert(stmt, data, offset = 1)
+                stmt.step()
+            }
+            return id
         }
-        insertStmt.reset()
-        bindForInsert(insertStmt, data)
-        insertStmt.step()
-        return db.queryLong("SELECT last_insert_rowid()")
+        return db.insert(INSERT) { stmt -> bindForInsert(stmt, data) }
     }
 
     fun update(data: HabitData) {
-        updateStmt.reset()
-        bindForInsert(updateStmt, data)
-        updateStmt.bindLong(18, data.id!!)
-        updateStmt.step()
+        val id = requireNotNull(data.id) { "Habit has no id" }
+        db.withStatement(UPDATE) { stmt ->
+            bindForInsert(stmt, data)
+            stmt.bindLong(18, id)
+            stmt.step()
+        }
     }
 
     fun delete(id: Long) {
-        deleteStmt.reset()
-        deleteStmt.bindLong(1, id)
-        deleteStmt.step()
+        db.withStatement(DELETE) { stmt ->
+            stmt.bindLong(1, id)
+            stmt.step()
+        }
     }
 
     fun execSQL(sql: String) = db.run(sql)
@@ -150,5 +112,25 @@ class HabitRepository(private val db: Database) {
             unit = stmt.getText(16),
             uuid = stmt.getTextOrNull(17)
         )
+    }
+
+    private companion object {
+        const val FIND_ALL = """SELECT id, name, description, question, freq_num, freq_den, color,
+               position, reminder_hour, reminder_min, reminder_days, highlight,
+               archived, type, target_value, target_type, unit, uuid
+               FROM Habits ORDER BY position"""
+        const val INSERT = """INSERT INTO Habits(name, description, question, freq_num, freq_den,
+               color, position, reminder_hour, reminder_min, reminder_days,
+               highlight, archived, type, target_value, target_type, unit, uuid)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+        const val INSERT_WITH_ID = """INSERT INTO Habits(id, name, description, question, freq_num, freq_den,
+               color, position, reminder_hour, reminder_min, reminder_days,
+               highlight, archived, type, target_value, target_type, unit, uuid)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+        const val UPDATE = """UPDATE Habits SET name=?, description=?, question=?, freq_num=?,
+               freq_den=?, color=?, position=?, reminder_hour=?, reminder_min=?,
+               reminder_days=?, highlight=?, archived=?, type=?, target_value=?,
+               target_type=?, unit=?, uuid=? WHERE id=?"""
+        const val DELETE = "DELETE FROM Habits WHERE id = ?"
     }
 }

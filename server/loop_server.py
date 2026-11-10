@@ -9,11 +9,13 @@ import json
 import math
 import os
 import secrets
+import shutil
 import socket
 import sqlite3
 import ssl
 import sys
 import uuid
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +29,13 @@ CONFIRM_FIELD = "confirm_bulk_delete"
 # Same limits as the app's SyncGuard; both test suites share these boundary values.
 BULK_MIN_HABITS = 2
 BULK_MIN_ENTRIES = 5
+# Request IDs remembered for retries. An older retry falls through to the revision check and gets 409,
+# so the app recomputes instead of applying the same change twice.
+REQUEST_KEEP = 1000
+# Startup backups kept per folder; meal photos live in the same DB, so each copy can be large.
+# Manual and pre-restore backups use other names and are never deleted automatically.
+BACKUP_KEEP = 14
+STARTUP_BACKUP = "central"
 
 
 def encode(value):
@@ -57,6 +66,17 @@ def is_bulk(old_keys, new_keys):
         return True
     kept_entries = sum(1 for key in old_keys if key.startswith("entry:") and _habit_of(key) in new_keys)
     return removed_entries >= BULK_MIN_ENTRIES and removed_entries * 2 >= kept_entries
+
+
+def rewind(records, changes):
+    """Undo history rows given newest first. A NULL previous value means the key did not exist yet."""
+    target = dict(records)
+    for key, previous in changes:
+        if previous is None:
+            target.pop(key, None)
+        else:
+            target[key] = json.loads(previous)
+    return target
 
 
 def validate(records):
@@ -132,6 +152,18 @@ class Store:
             """)
             db.execute("INSERT OR IGNORE INTO meta VALUES ('server_id', ?)", (str(uuid.uuid4()),))
             db.execute("INSERT OR IGNORE INTO meta VALUES ('revision', '0')")
+            # Older servers cached a full snapshot per request (about 400MB a year); keep only its revision.
+            compacted = db.execute("UPDATE requests SET response=json_object('revision', json_extract(response, '$.revision')) "
+                                   "WHERE json_valid(response) AND json_type(response, '$.records') IS NOT NULL").rowcount
+        if compacted:
+            self.vacuum()
+
+    def vacuum(self):
+        db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
+        try:
+            db.execute("VACUUM")
+        finally:
+            db.close()
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=15)
@@ -149,6 +181,18 @@ class Store:
         with self.connect() as db:
             db.execute("BEGIN")
             return self._snapshot(db)
+
+    @classmethod
+    def _snapshot_at(cls, db, revision):
+        """The snapshot right after `revision` was saved, rebuilt from the current records and history."""
+        snapshot = cls._snapshot(db)
+        if type(revision) is not int or not 0 <= revision <= snapshot["revision"]:
+            raise ValueError("Cached revision is no longer available")
+        if revision < snapshot["revision"]:
+            rows = db.execute("SELECT key, previous FROM history WHERE revision > ? ORDER BY revision DESC, rowid DESC", (revision,))
+            snapshot["records"] = dict(sorted(rewind(snapshot["records"], rows).items()))
+            snapshot["revision"] = revision
+        return snapshot
 
     def commit(self, request):
         if not isinstance(request, dict) or set(request) not in (COMMIT_FIELDS, COMMIT_FIELDS | {CONFIRM_FIELD}):
@@ -168,7 +212,8 @@ class Store:
             if cached:
                 if not hmac.compare_digest(cached[0], digest):
                     raise ValueError("Request ID reused with different content")
-                return 200, json.loads(cached[1])
+                # The retry gets the same snapshot as the first answer, even if other saves came after it.
+                return 200, self._snapshot_at(db, json.loads(cached[1])["revision"])
             before = self._snapshot(db)
             if request["server_id"] != before["server_id"]:
                 return 409, {"error": "server_changed"}
@@ -193,16 +238,32 @@ class Store:
                         db.execute("INSERT OR REPLACE INTO records VALUES (?,?)", (key, current))
                 db.execute("UPDATE meta SET value=? WHERE key='revision'", (str(revision),))
             response = self._snapshot(db)
-            db.execute("INSERT INTO requests VALUES (?,?,?)", (request_id, digest, encode(response)))
+            db.execute("INSERT INTO requests VALUES (?,?,?)", (request_id, digest, encode({"revision": response["revision"]})))
+            db.execute("DELETE FROM requests WHERE rowid <= (SELECT MAX(rowid) FROM requests) - ?", (REQUEST_KEEP,))
             return 200, response
 
-    def backup(self):
+    def backup(self, label=STARTUP_BACKUP, keep=None, copy_to=None):
+        """Online SQLite backup to data/backups/<label>-<UTC time>.db. With `keep`, only that many of <label> stay."""
         folder = self.path.parent / "backups"
         folder.mkdir(exist_ok=True)
-        target = folder / (datetime.now(timezone.utc).strftime("central-%Y%m%dT%H%M%S-%f.db"))
-        with self.connect() as source, sqlite3.connect(target) as destination:
+        target = folder / (datetime.now(timezone.utc).strftime(f"{label}-%Y%m%dT%H%M%S-%f.db"))
+        with self.connect() as source, closing(sqlite3.connect(target)) as destination:
             source.backup(destination)
+        if copy_to is not None:
+            # Another disk or a synced folder, so one disk failure does not take every copy.
+            copy_to.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, copy_to / target.name)
+            if keep:
+                prune_backups(copy_to, label, keep)
+        if keep:
+            prune_backups(folder, label, keep)
         return target
+
+
+def prune_backups(folder: Path, label: str, keep: int):
+    """Delete the oldest <label>-*.db files beyond `keep`. Names sort by their UTC time stamp."""
+    for old in sorted(folder.glob(f"{label}-*.db"))[:-keep]:
+        old.unlink()
 
 
 def prepare_identity(data: Path, port: int):
@@ -346,18 +407,21 @@ def main():
     parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parent / "data")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--backup", action="store_true")
+    parser.add_argument("--backup", action="store_true", help="make a manual backup (never deleted automatically) and exit")
+    parser.add_argument("--backup-copy", type=Path, default=os.environ.get("LOOP_BACKUP_COPY") or None,
+                        help="also copy each backup to this folder, e.g. on another disk (env LOOP_BACKUP_COPY)")
     parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()
     token, cert, key = prepare_identity(args.data, args.port)
     store = Store(args.data / "central.db")
+    copy_to = Path(args.backup_copy) if args.backup_copy else None
     if args.backup:
-        print(store.backup())
+        print(store.backup("manual", copy_to=copy_to))
         return
     if args.prepare:
         print("Connection files prepared in", args.data)
         return
-    store.backup()
+    store.backup(keep=BACKUP_KEEP, copy_to=copy_to)
     server = make_server(store, token, (args.host, args.port), cert, key)
     pid_file = args.data / "server.pid"
     pid_file.write_text(str(os.getpid()))

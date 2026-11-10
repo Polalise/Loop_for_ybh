@@ -103,7 +103,7 @@ class ManageTest(unittest.TestCase):
                 result = restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=4)
             self.assertEqual(5, result["revision"])
             self.assertEqual(self.states[2], self.store.snapshot()["records"])
-            self.assertEqual(1, len(list((self.data / "backups").glob("central-*.db"))))
+            self.assertEqual(1, len(list((self.data / "backups").glob("pre-restore-*.db"))))
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 restore_records(self.data, server.server_port, revision=2, apply=True, expect_revision=5)
             self.assertIn("Nothing to restore", output.getvalue())

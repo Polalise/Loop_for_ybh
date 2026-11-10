@@ -11,7 +11,6 @@ import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.hasErrorText
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
@@ -69,6 +68,35 @@ class MealEditorRecreationTest {
             )
         )
         store.writableDatabase.update("meals", ContentValues().apply { put("dirty", 0) }, "id=?", arrayOf(id))
+    }
+
+    /** LoopA shows a field error as a visible caption under the field (LoopA.fieldError), not EditText.setError. */
+    private fun hasFieldError(message: String) = object : org.hamcrest.TypeSafeMatcher<android.view.View>() {
+        override fun describeTo(description: org.hamcrest.Description) {
+            description.appendText("a visible field error caption \"$message\"")
+        }
+        override fun matchesSafely(view: android.view.View): Boolean {
+            val caption = (view.parent as? android.view.ViewGroup)?.findViewWithTag<android.widget.TextView>("loop-a-field-error")
+            return caption != null && caption.visibility == android.view.View.VISIBLE && caption.text.toString() == message
+        }
+    }
+
+    /**
+     * A dialog restored by recreation can still be animating in when Espresso looks at it; clicks need the
+     * button at least 90% on screen. Waits for that instead of turning animations off on the device.
+     */
+    private fun awaitFullyShown(text: String) {
+        val end = android.os.SystemClock.uptimeMillis() + 3000
+        while (true) {
+            try {
+                onView(withText(text)).check(matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast(90)))
+                return
+            } catch (e: Throwable) {
+                if (e !is AssertionError && e !is androidx.test.espresso.NoMatchingViewException) throw e
+                if (android.os.SystemClock.uptimeMillis() > end) throw e
+                android.os.SystemClock.sleep(50)
+            }
+        }
     }
 
     private fun launch() = ActivityScenario.launch<MealActivity>(Intent(context, MealActivity::class.java).putExtra("date", day))
@@ -189,6 +217,7 @@ class MealEditorRecreationTest {
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("150.250"))
             scenario.recreate()
             onView(withContentDescription("먹은 양 (g)")).check(matches(withText("150.250")))
+            awaitFullyShown("반영")
             onView(withText("반영")).perform(click())
             val meal = store.get(id)!!
             val food = meal.payload!!.getJSONArray("items").getJSONObject(0)
@@ -204,20 +233,20 @@ class MealEditorRecreationTest {
         val id = seed()
         launch().use { scenario ->
             openMeal()
-            onView(withText("음식 직접 추가")).perform(scrollTo(), click())
+            onView(withText("음식 직접 입력")).perform(scrollTo(), click())
             onView(withContentDescription("음식 이름")).perform(replaceText("새로 추가할 음식"))
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("10001"))
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("150.750"))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("먹은 양 (g)")).check(matches(hasErrorText("0~10000g으로 입력해 주세요.")))
+            onView(withContentDescription("먹은 양 (g)")).check(matches(hasFieldError("0~10000g으로 입력해 주세요.")))
             scenario.recreate()
             onView(withContentDescription("먹은 양 (g)")).check(matches(withText("10001")))
-            onView(withContentDescription("먹은 양 (g)")).check(matches(hasErrorText("0~10000g으로 입력해 주세요.")))
+            onView(withContentDescription("먹은 양 (g)")).check(matches(hasFieldError("0~10000g으로 입력해 주세요.")))
             assertEquals(1, store.get(id)!!.payload!!.getJSONArray("items").length())
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("80.50"))
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("1001"))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("100g당 칼로리 (kcal)")).check(matches(hasErrorText("0~1000 kcal로 입력해 주세요.")))
+            onView(withContentDescription("100g당 칼로리 (kcal)")).check(matches(hasFieldError("0~1000 kcal로 입력해 주세요.")))
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("150.750"))
             onView(withContentDescription("음식 이름")).check(matches(withText("새로 추가할 음식")))
             onView(withContentDescription("먹은 양 (g)")).check(matches(withText("80.50")))
@@ -298,7 +327,7 @@ class MealEditorRecreationTest {
         val id = seed()
         launch().use {
             openMeal()
-            onView(withText("음식 직접 추가")).perform(scrollTo(), click())
+            onView(withText("음식 직접 입력")).perform(scrollTo(), click())
             onView(withContentDescription("음식 이름")).perform(replaceText("중복 반영 검증"))
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("50.125"))
             onView(withText("반영")).perform(object : androidx.test.espresso.ViewAction {
@@ -356,13 +385,13 @@ class MealEditorRecreationTest {
             assertInputTouchSize("식사 이름")
             onView(withContentDescription("식사 이름")).perform(replaceText(""))
             onView(withText("저장")).perform(click())
-            onView(withContentDescription("식사 이름")).check(matches(hasErrorText("1~100자로 입력해 주세요.")))
+            onView(withContentDescription("식사 이름")).check(matches(hasFieldError("1~100자로 입력해 주세요.")))
             scenario.recreate()
             onView(withContentDescription("식사 이름")).check(matches(withText("")))
-            onView(withContentDescription("식사 이름")).check(matches(hasErrorText("1~100자로 입력해 주세요.")))
+            onView(withContentDescription("식사 이름")).check(matches(hasFieldError("1~100자로 입력해 주세요.")))
             onView(withContentDescription("식사 이름")).perform(replaceText("가".repeat(101)))
             onView(withText("저장")).perform(click())
-            onView(withContentDescription("식사 이름")).check(matches(hasErrorText("1~100자로 입력해 주세요.")))
+            onView(withContentDescription("식사 이름")).check(matches(hasFieldError("1~100자로 입력해 주세요.")))
             onView(withContentDescription("식사 이름")).perform(replaceText("저장할 새 식사 이름"))
             onView(withText("저장")).perform(click())
             assertEquals("저장할 새 식사 이름", store.get(id)!!.payload!!.getString("title"))
@@ -475,19 +504,19 @@ class MealEditorRecreationTest {
         val id = seed()
         launch().use {
             openMeal()
-            onView(withText("음식 직접 추가")).perform(scrollTo(), click())
+            onView(withText("음식 직접 입력")).perform(scrollTo(), click())
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("음식 이름")).check(matches(hasErrorText("1~100자로 입력해 주세요.")))
+            onView(withContentDescription("음식 이름")).check(matches(hasFieldError("1~100자로 입력해 주세요.")))
             onView(withContentDescription("음식 이름")).perform(replaceText("가".repeat(101)))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("음식 이름")).check(matches(hasErrorText("1~100자로 입력해 주세요.")))
+            onView(withContentDescription("음식 이름")).check(matches(hasFieldError("1~100자로 입력해 주세요.")))
             onView(withContentDescription("음식 이름")).perform(replaceText("0 경계값 검증"))
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText(""))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("먹은 양 (g)")).check(matches(hasErrorText("0~10000g으로 입력해 주세요.")))
+            onView(withContentDescription("먹은 양 (g)")).check(matches(hasFieldError("0~10000g으로 입력해 주세요.")))
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("0"))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("100g당 칼로리 (kcal)")).check(matches(hasErrorText("0~1000 kcal로 입력해 주세요.")))
+            onView(withContentDescription("100g당 칼로리 (kcal)")).check(matches(hasFieldError("0~1000 kcal로 입력해 주세요.")))
             assertEquals(1, store.get(id)!!.payload!!.getJSONArray("items").length())
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("0"))
             onView(withText("반영")).perform(click())
@@ -510,7 +539,7 @@ class MealEditorRecreationTest {
         val original = store.get(id)!!
         launch().use {
             openMeal()
-            onView(withText("음식 직접 추가")).perform(scrollTo(), click())
+            onView(withText("음식 직접 입력")).perform(scrollTo(), click())
             onView(withContentDescription("음식 이름")).check(doesNotExist())
             onView(withText("음식은 한 끼에 최대 30개까지 기록할 수 있어요.")).check(matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()))
             assertEquals(original.payload.toString(), store.get(id)!!.payload.toString())
@@ -530,9 +559,10 @@ class MealEditorRecreationTest {
             openMeal(); openFood()
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("10001"))
             onView(withText("반영")).perform(click())
-            onView(withContentDescription("먹은 양 (g)")).check(matches(hasErrorText("0~10000g으로 입력해 주세요.")))
+            onView(withContentDescription("먹은 양 (g)")).check(matches(hasFieldError("0~10000g으로 입력해 주세요.")))
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("150.250"))
             scenario.recreate()
+            awaitFullyShown("반영")
             onView(withText("반영")).perform(androidx.test.espresso.action.ViewActions.doubleClick())
             val items = store.get(id)!!.payload!!.getJSONArray("items")
             assertEquals(2, items.length())

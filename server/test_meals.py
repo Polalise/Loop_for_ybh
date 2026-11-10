@@ -54,8 +54,9 @@ class MealTest(unittest.TestCase):
         accepted = self.sync(self.change(changed, 1))
         self.assertEqual(2, accepted["accepted"][0]["version"])
         deleted = self.sync(self.change(None, 2), since=2)
-        self.assertIsNone(deleted["changes"][0]["payload"])
+        self.assertEqual(([], 2, True), (deleted["changes"], deleted["cursor"], deleted["has_more"]))
         self.assertEqual(deleted, self.sync(self.change(None, 2), since=2))
+        self.assertIsNone(self.sync(since=2)["changes"][0]["payload"])
         self.assertEqual({}, self.store.snapshot()["records"])
 
     def test_changed_server_rejects_writes_without_mutation(self):
@@ -72,6 +73,15 @@ class MealTest(unittest.TestCase):
         request.pop("server_id")
         with self.assertRaises(ValueError):
             service.sync(request)
+
+    def test_upload_answer_has_no_photos_but_says_newer_meals_exist(self):
+        for _ in range(3):
+            self.sync(self.change(payload(), meal_id=str(uuid.uuid4())))
+        upload = self.sync(self.change(payload(), meal_id=str(uuid.uuid4())), since=1)
+        self.assertEqual(([], 1, True), (upload["changes"], upload["cursor"], upload["has_more"]))
+        self.assertEqual(4, upload["accepted"][0]["version"])
+        self.assertNotIn(PHOTO, json.dumps(upload))
+        self.assertEqual(3, len(self.sync(since=1)["changes"]))
 
     def test_cursor_ahead_of_restored_pc_is_a_conflict_without_writes(self):
         self.sync(self.change(payload()))
@@ -243,7 +253,8 @@ class MealTest(unittest.TestCase):
                 self.assertEqual(200, response.status)
                 self.assertEqual("keep-alive", response.getheader("Connection"))
                 result = json.loads(response.read())
-                self.assertEqual(value["photo"], result["changes"][0]["payload"]["photo"])
+                # The upload answer stays small; the photo comes back only when pulling.
+                self.assertEqual([] if changes else [value["photo"]], [c["payload"]["photo"] for c in result["changes"]])
         finally:
             client.close(); server.shutdown(); server.server_close(); worker.join()
 

@@ -261,6 +261,10 @@ class MealService:
                 db.execute("INSERT OR REPLACE INTO meals VALUES (?,?,?)", (change["id"], revision, new))
                 accepted.append({"id": change["id"], "version": revision})
             db.execute("UPDATE meta SET value=? WHERE key='meal_revision'", (str(revision),))
+            if changes:
+                # An upload answer never carries photos (it would echo the one just sent); the app pulls afterwards.
+                newer = db.execute("SELECT 1 FROM meals WHERE version>? LIMIT 1", (since,)).fetchone() is not None
+                return {"accepted": accepted, "conflicts": conflicts, "changes": [], "cursor": since, "has_more": newer}
             rows = db.execute("SELECT id,version,payload FROM meals WHERE version>? ORDER BY version LIMIT 11", (since,)).fetchall()
             return {"accepted": accepted, "conflicts": conflicts, "changes": [{"id": i, "version": v, "payload": json.loads(p) if p else None} for i, v, p in rows[:10]], "cursor": rows[min(9, len(rows) - 1)][1] if rows else since, "has_more": len(rows) > 10}
 

@@ -537,9 +537,13 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         val density = field("100g당 칼로리 (kcal)", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
         val builder = LoopAAlertDialogBuilder(this).setTitle(if (old == null) "음식 추가" else "음식 수정")
             .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
-        if (index != null) builder.setNeutralButton("삭제") { _, _ -> items.remove(index); store.save(id, p.put("confirmed", false)); render(true) }
+        // Wired after show like "반영": a builder listener runs once per queued click, so a double tap removed two foods.
+        if (index != null) builder.setNeutralButton("삭제", null)
         val dialog = builder.create()
-        dialog.setOnShowListener { dialog.getButton(-1).setOnClickListener {
+        dialog.setOnShowListener { if (index != null) dialog.getButton(-3)?.setOnClickListener {
+            if (!dialog.isShowing) return@setOnClickListener
+            items.remove(index); store.save(id, p.put("confirmed", false)); dialog.dismiss(); render(true)
+        }; dialog.getButton(-1).setOnClickListener {
             if (!dialog.isShowing) return@setOnClickListener
             val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
             if (n.isEmpty() || n.length > 100) { LoopA.fieldError(name, "1~100자로 입력해 주세요."); return@setOnClickListener }

@@ -2,8 +2,8 @@ package org.isoron.uhabits.core.database
 
 import org.isoron.platform.io.Database
 import org.isoron.platform.io.StepResult
-import org.isoron.platform.io.queryLong
 import org.isoron.platform.io.run
+import org.isoron.platform.io.withStatement
 
 data class EntryData(
     var id: Long? = null,
@@ -13,67 +13,56 @@ data class EntryData(
     var notes: String = ""
 )
 
+/** Every call uses its own statement, so a background task and the main thread never share bindings. */
 class EntryRepository(private val db: Database) {
-    private val findAllByHabitStmt by lazy {
-        db.prepareStatement(
-            "SELECT id, habit, timestamp, value, notes FROM Repetitions WHERE habit = ? ORDER BY timestamp DESC"
-        )
-    }
-
-    private val insertStmt by lazy {
-        db.prepareStatement(
-            "INSERT INTO Repetitions(habit, timestamp, value, notes) VALUES (?, ?, ?, ?)"
-        )
-    }
-
-    private val deleteByHabitAndTimestampStmt by lazy {
-        db.prepareStatement("DELETE FROM Repetitions WHERE habit = ? AND timestamp = ?")
-    }
-
-    private val deleteByHabitStmt by lazy {
-        db.prepareStatement("DELETE FROM Repetitions WHERE habit = ?")
-    }
-
-    fun findAllByHabitId(habitId: Long): List<EntryData> {
-        findAllByHabitStmt.reset()
-        findAllByHabitStmt.bindLong(1, habitId)
+    fun findAllByHabitId(habitId: Long): List<EntryData> = db.withStatement(FIND_ALL_BY_HABIT) { stmt ->
+        stmt.bindLong(1, habitId)
         val results = mutableListOf<EntryData>()
-        while (findAllByHabitStmt.step() == StepResult.ROW) {
+        while (stmt.step() == StepResult.ROW) {
             results.add(
                 EntryData(
-                    id = findAllByHabitStmt.getLong(0),
-                    habitId = findAllByHabitStmt.getLong(1),
-                    timestamp = findAllByHabitStmt.getLong(2),
-                    value = findAllByHabitStmt.getInt(3),
-                    notes = findAllByHabitStmt.getTextOrNull(4) ?: ""
+                    id = stmt.getLong(0),
+                    habitId = stmt.getLong(1),
+                    timestamp = stmt.getLong(2),
+                    value = stmt.getInt(3),
+                    notes = stmt.getTextOrNull(4) ?: ""
                 )
             )
         }
-        return results
+        results
     }
 
     fun insert(data: EntryData): Long {
-        insertStmt.reset()
-        insertStmt.bindLong(1, data.habitId!!)
-        insertStmt.bindLong(2, data.timestamp)
-        insertStmt.bindInt(3, data.value)
-        insertStmt.bindText(4, data.notes)
-        insertStmt.step()
-        return db.queryLong("SELECT last_insert_rowid()")
+        val habitId = requireNotNull(data.habitId) { "Entry has no habit" }
+        return db.insert(INSERT) { stmt ->
+            stmt.bindLong(1, habitId)
+            stmt.bindLong(2, data.timestamp)
+            stmt.bindInt(3, data.value)
+            stmt.bindText(4, data.notes)
+        }
     }
 
     fun deleteByHabitIdAndTimestamp(habitId: Long, timestamp: Long) {
-        deleteByHabitAndTimestampStmt.reset()
-        deleteByHabitAndTimestampStmt.bindLong(1, habitId)
-        deleteByHabitAndTimestampStmt.bindLong(2, timestamp)
-        deleteByHabitAndTimestampStmt.step()
+        db.withStatement(DELETE_BY_HABIT_AND_TIMESTAMP) { stmt ->
+            stmt.bindLong(1, habitId)
+            stmt.bindLong(2, timestamp)
+            stmt.step()
+        }
     }
 
     fun deleteByHabitId(habitId: Long) {
-        deleteByHabitStmt.reset()
-        deleteByHabitStmt.bindLong(1, habitId)
-        deleteByHabitStmt.step()
+        db.withStatement(DELETE_BY_HABIT) { stmt ->
+            stmt.bindLong(1, habitId)
+            stmt.step()
+        }
     }
 
     fun execSQL(sql: String) = db.run(sql)
+
+    private companion object {
+        const val FIND_ALL_BY_HABIT = "SELECT id, habit, timestamp, value, notes FROM Repetitions WHERE habit = ? ORDER BY timestamp DESC"
+        const val INSERT = "INSERT INTO Repetitions(habit, timestamp, value, notes) VALUES (?, ?, ?, ?)"
+        const val DELETE_BY_HABIT_AND_TIMESTAMP = "DELETE FROM Repetitions WHERE habit = ? AND timestamp = ?"
+        const val DELETE_BY_HABIT = "DELETE FROM Repetitions WHERE habit = ?"
+    }
 }

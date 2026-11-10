@@ -25,6 +25,10 @@ import android.app.backup.SharedPreferencesBackupHelper
 
 /**
  * An Android BackupAgentHelper customized for this application.
+ *
+ * meals.db is deliberately not added: key/value backup has a 5MB quota per app, and meal photos would pass
+ * it and make the whole backup fail, habits included. The PC server is the meal backup; meals that have not
+ * reached it yet are retried on every Today-screen sync (MealStore.retryUnsent).
  */
 class HabitsBackupAgent : BackupAgentHelper() {
     override fun onCreate() {

@@ -67,6 +67,11 @@ object SyncMerge {
     }
 
     fun records(json: JSONObject): Map<String, JSONObject> = json.keys().asSequence().associateWith { json.getJSONObject(it) }
+
+    /** Keys whose record differs between [current] and [target], including keys present on one side only. */
+    fun changedKeys(current: Map<String, JSONObject>, target: Map<String, JSONObject>): Set<String> =
+        (current.keys + target.keys).filterTo(sortedSetOf()) { canonical(current[it]) != canonical(target[it]) }
+
     fun json(records: Map<String, JSONObject>) = JSONObject().apply { records.toSortedMap().forEach { (key, value) -> put(key, value) } }
 
     fun merge(base: Map<String, JSONObject>, local: Map<String, JSONObject>, remote: Map<String, JSONObject>, choice: ConflictChoice? = null): Map<String, JSONObject> {
@@ -188,9 +193,15 @@ class PcSync private constructor(private val context: Context) {
         return records
     }
 
-    private fun applyRecords(records: Map<String, JSONObject>) {
+    /**
+     * Makes the app hold [records], touching only what differs from [current] (the app's own export).
+     * One remote check rewrites one entry and recomputes one habit instead of every habit and entry.
+     */
+    private fun applyRecords(records: Map<String, JSONObject>, current: Map<String, JSONObject>) {
+        val changed = SyncMerge.changedKeys(current, records)
+        if (changed.isEmpty()) return
         // Decode before opening the transaction: malformed remote input must not mutate models.
-        val decoded = records.filterKeys { it.startsWith("habit:") }.mapValues { (_, json) ->
+        val decoded = records.filterKeys { it.startsWith("habit:") && it in changed }.mapValues { (_, json) ->
             app.modelFactory.buildHabit().apply {
                 name = json.getString("name"); description = json.getString("description"); question = json.getString("question")
                 frequency = Frequency(json.getInt("freqNum"), json.getInt("freqDen"))
@@ -200,26 +211,37 @@ class PcSync private constructor(private val context: Context) {
                 reminder = json.optJSONObject("reminder")?.let { Reminder(it.getInt("hour"), it.getInt("minute"), WeekdayList(it.getInt("days"))) }
             }
         }
+        // A key missing from [records] is a deletion: the entry becomes unknown, the habit is removed.
+        val entries = changed.filter { it.startsWith("entry:") }.groupBy({ it.split(':')[1] }) { key ->
+            val date = LocalDate.fromUnixTime(key.substringAfterLast(':').toLong())
+            records[key]?.let { Entry(date, it.getInt("value"), it.getString("notes")) } ?: Entry(date, Entry.UNKNOWN, "")
+        }
+        val touched = changed.map { it.split(':')[1] }.toSet()
         val db = DatabaseUtils.openDatabase()
         db.beginTransaction()
         try {
-            app.habitList.toList().filter { "habit:${it.uuid}" !in records }.forEach { h ->
-                routine.assign(h.uuid!!, null)
+            app.habitList.toList().filter { "habit:${it.uuid}" in changed && "habit:${it.uuid}" !in records }.forEach { h ->
+                routine.assign(requireNotNull(h.uuid), null)
                 app.habitList.remove(h)
             }
-            decoded.entries.sortedBy { it.value.position }.forEach { (key, data) ->
-                val uuid = key.substringAfter(':')
-                data.uuid = uuid
-                val habit = app.habitList.getByUUID(uuid) ?: app.modelFactory.buildHabit().apply { copyFrom(data); app.habitList.add(this) }
-                habit.copyFrom(data)
-                app.habitList.update(listOf(habit))
-                val json = records.getValue(key)
-                if (json.optString("category") == "project") routine.ensureProjectCategory()
-                routine.assign(uuid, if (json.isNull("category")) null else json.getString("category"))
-                val desired = records.filterKeys { it.startsWith("entry:$uuid:") }.mapKeys { LocalDate.fromUnixTime(it.key.substringAfterLast(':').toLong()) }
-                habit.originalEntries.getKnown().filter { it.date !in desired }.forEach { habit.originalEntries.add(Entry(it.date, Entry.UNKNOWN, "")) }
-                desired.forEach { (date, entry) -> habit.originalEntries.add(Entry(date, entry.getInt("value"), entry.getString("notes"))) }
-                habit.recompute()
+            touched.filter { "habit:$it" in records }.sortedBy { records.getValue("habit:$it").getInt("position") }.forEach { uuid ->
+                val key = "habit:$uuid"
+                var habit = app.habitList.getByUUID(uuid)
+                val data = decoded[key]
+                if (data != null) {
+                    data.uuid = uuid
+                    val target = habit ?: app.modelFactory.buildHabit().apply { copyFrom(data); app.habitList.add(this) }
+                    target.copyFrom(data)
+                    app.habitList.update(listOf(target))
+                    val json = records.getValue(key)
+                    if (json.optString("category") == "project") routine.ensureProjectCategory()
+                    routine.assign(uuid, if (json.isNull("category")) null else json.getString("category"))
+                    habit = target
+                }
+                // Only an existing, unchanged habit can lack decoded data, so a habit is always found here.
+                val model = requireNotNull(habit) { "Habit $uuid is missing" }
+                entries[uuid]?.forEach { model.originalEntries.add(it) }
+                model.recompute()
             }
             db.setTransactionSuccessful()
         } catch (e: Exception) {
@@ -347,7 +369,7 @@ class PcSync private constructor(private val context: Context) {
         withModels {
             val latest = exportRecords()
             val final = SyncMerge.merge(SyncMerge.records(pending.getJSONObject("capture")), latest, SyncMerge.records(response.getJSONObject("records")), choice)
-            if (SyncMerge.canonical(SyncMerge.json(latest)) != SyncMerge.canonical(SyncMerge.json(final))) applyRecords(final)
+            applyRecords(final, latest)
         }
         state.put("base", response); state.remove("pending"); save()
     }
