@@ -17,6 +17,9 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import java.security.KeyStore
+import java.security.MessageDigest
+
 plugins {
     alias(libs.plugins.agp)
     alias(libs.plugins.kotlin.android)
@@ -39,6 +42,12 @@ If this doesn't produce any warning, try to remove it.
 kotlin {
     jvmToolchain(17)
 }
+
+// The phone's .ybh app was first installed from this PC's ~/.android/debug.keystore. Name that file
+// explicitly instead of trusting ANDROID_USER_HOME, which work/env.ps1 points at a different key.
+val ybhKeystore: File = file(System.getenv("LOOP_YBH_KEYSTORE") ?: "${System.getProperty("user.home")}/.android/debug.keystore")
+val ybhKeyAlias = "androiddebugkey"
+val ybhStorePassword = "android"
 
 android {
     namespace = "org.isoron.uhabits"
@@ -72,6 +81,15 @@ android {
     }
 
     signingConfigs {
+        if (ybhKeystore.isFile) {
+            // The personal .ybh app's key. These are AGP's published debug-keystore defaults, not secrets.
+            create("ybh") {
+                storeFile = ybhKeystore
+                storePassword = ybhStorePassword
+                keyAlias = ybhKeyAlias
+                keyPassword = ybhStorePassword
+            }
+        }
         if (System.getenv("LOOP_KEY_ALIAS") != null) {
             create("release") {
                 keyAlias = System.getenv("LOOP_KEY_ALIAS")
@@ -95,6 +113,8 @@ android {
         debug {
             applicationIdSuffix = ".ybh"
             enableUnitTestCoverage = true
+            // Same key as the installed app wherever it exists; CI and other machines keep AGP's debug key.
+            signingConfigs.findByName("ybh")?.let { signingConfig = it }
         }
 
         // Isolated, non-debuggable measurement target. Never replaces the user's app.
@@ -109,10 +129,11 @@ android {
         }
 
         // Shrunk release build that updates the installed debug-signed .ybh app in place.
+        // verifyYbhSigner stops the build when the key is missing or is not the installed app's key.
         create("localRelease") {
             initWith(getByName("release"))
             applicationIdSuffix = ".ybh"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("ybh") ?: signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
     }
@@ -135,6 +156,37 @@ android {
     }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
+}
+
+// A localRelease signed with another key cannot update the phone's app, and reinstalling it erases the app's data.
+// AGP silently creates a new debug key when none is found (another PC, or work/env.ps1's ANDROID_USER_HOME),
+// so the key file and its certificate are checked before anything is packaged.
+val verifyYbhSigner by tasks.registering {
+    description = "Checks that localRelease is signed with the installed .ybh app's key."
+    val keystore = ybhKeystore
+    val expected = providers.gradleProperty("loop.ybh.signerSha256").orNull?.replace(":", "")?.lowercase()
+    doLast {
+        if (!keystore.isFile) {
+            throw GradleException(
+                "서명 키가 없습니다: $keystore\n" +
+                    "휴대폰 앱을 설치한 PC의 ~/.android/debug.keystore를 이 위치에 복사하거나 LOOP_YBH_KEYSTORE로 지정하세요. " +
+                    "다른 키로 서명하면 업데이트가 거부되고, 앱을 지우고 다시 설치하면 앱 기록이 사라집니다."
+            )
+        }
+        val store = KeyStore.getInstance(keystore, ybhStorePassword.toCharArray())
+        val certificate = store.getCertificate(ybhKeyAlias) ?: throw GradleException("$keystore 에 $ybhKeyAlias 키가 없습니다.")
+        val actual = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+        if (expected != null && actual != expected) {
+            throw GradleException(
+                "$keystore 는 휴대폰에 설치된 앱의 서명 키가 아닙니다.\n" +
+                    "  설치된 앱: $expected\n  이 키:     $actual\n" +
+                    "이 APK는 업데이트로 설치되지 않습니다. 앱을 지우지 말고, 원래 PC의 debug.keystore를 LOOP_YBH_KEYSTORE로 지정하세요."
+            )
+        }
+    }
+}
+tasks.matching { it.name == "validateSigningLocalRelease" || it.name == "packageLocalRelease" }.configureEach {
+    dependsOn(verifyYbhSigner)
 }
 
 // Connected tests uninstall the app under test and reset its data. They must never target the personal
@@ -194,4 +246,6 @@ dependencies {
     testImplementation(libs.kotlin.inject.runtime)
     testImplementation(libs.junit.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Real org.json for JVM tests of SyncMerge; android.jar only has stubs. Never packaged into the APK.
+    testImplementation("org.json:json:20240303")
 }

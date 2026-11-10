@@ -48,6 +48,8 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
     @Synchronized private fun dirtyIds(): List<String> = readableDatabase.rawQuery("SELECT id FROM meals WHERE dirty=1", null).use { cursor ->
         buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
     }
+    /** True while some meal has not reached the PC yet (offline when saved, or a failed send). */
+    @Synchronized fun hasUnsent(): Boolean = readableDatabase.rawQuery("SELECT 1 FROM meals WHERE dirty=1 LIMIT 1", null).use { it.moveToFirst() }
     @Synchronized fun create(day: String): String {
         val id = UUID.randomUUID().toString()
         writableDatabase.insertOrThrow("meals", null, ContentValues().apply {
@@ -244,7 +246,20 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
         "식사 기록 PC 동기화 완료"
     }
 
+    /**
+     * Retries meals that earlier failed to reach the PC, so they do not wait for the next meal edit.
+     * Called from the Today screen's PC sync; does nothing when every meal is already on the PC.
+     */
+    suspend fun retryUnsent(sync: PcSync) {
+        if (sync.isConfigured && hasUnsent()) synchronize(sync)
+    }
+
     private fun cursor() = meta("cursor")?.toLong() ?: 0
+
+    /** The PC numbers each accepted change; when ours is the very next one, nothing in between needs pulling. */
+    @Synchronized private fun skipOwnVersion(version: Long) {
+        if (version == cursor() + 1) setMeta("cursor", version.toString())
+    }
 
     private suspend fun push(sync: PcSync) {
         // One meal (and photo) in memory at a time, even when a fresh merge marks every meal dirty.
@@ -255,7 +270,10 @@ class MealStore private constructor(context: Context) : SQLiteOpenHelper(context
             val response = sync.mealRequest("/v1/meals/sync", JSONObject().put("server_id", sync.serverId).put("since", cursor()).put("changes", JSONArray().put(change)))
             val conflicts = response.getJSONArray("conflicts")
             if (conflicts.length() > 0) throw MealConflict(meal.id, conflicts.getJSONObject(0))
-            acknowledge(meal, response.getJSONArray("accepted").getJSONObject(0).getLong("version"))
+            val version = response.getJSONArray("accepted").getJSONObject(0).getLong("version")
+            acknowledge(meal, version)
+            // Without this the next pull would download the photo that was just uploaded.
+            skipOwnVersion(version)
         }
     }
 

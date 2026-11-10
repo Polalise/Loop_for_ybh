@@ -63,6 +63,7 @@ import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.database.AutoBackup
 import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.create
+import org.isoron.uhabits.meals.MealStore
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.tasks.ExportDBTask
 import org.isoron.uhabits.utils.ModelAccess
@@ -1238,6 +1239,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                 syncRequested = false
                 // No model lock here: the sync locks only around model access, never during the network wait.
                 try { withContext(Dispatchers.IO) { pcSync.synchronize() } } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.i("TodayActivity", "PC sync deferred: ${e.javaClass.simpleName}") }
+                // Meals that failed to reach the PC are retried here too, instead of waiting for the next meal edit.
+                try { withContext(Dispatchers.IO) { MealStore.get(this@TodayActivity).retryUnsent(pcSync) } } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.i("TodayActivity", "Meal sync deferred: ${e.javaClass.simpleName}") }
             }
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) load()
         }
