@@ -40,7 +40,16 @@ Python 3.10과 cryptography 50.0.1이 설치된 이 환경에서 검증했다. �
 python .\server\loop_server.py --backup
 ```
 
-시작할 때도 일관된 SQLite 백업을 `server/data/backups/`에 만든다. 모든 변경·삭제의 전후 값은 중앙 DB의 `history`에 남긴다. 백업과 변경 이력은 같은 F드라이브에 있으므로 디스크 고장에 대비한 별도 매체 백업은 별도로 필요하다.
+서버는 시작할 때마다 일관된 SQLite 백업을 `server/data/backups/central-<UTC 시각>.db`로 만든다. 식사 사진도 같은 DB에 있어 백업 하나가 클 수 있으므로, 시작 백업은 최근 14개만 남기고 오래된 것부터 지운다. `--backup`으로 만든 수동 백업(`manual-*.db`)과 복원 직전 백업(`pre-restore-*.db`)은 자동으로 지우지 않는다. 모든 변경·삭제의 전후 값은 중앙 DB의 `history`에 남는다.
+
+백업과 변경 이력은 기본적으로 같은 F드라이브에 있다. 디스크 고장에 대비하려면 다른 디스크나 클라우드 동기화 폴더를 지정한다. 지정하면 매 백업을 그 폴더에도 복사하고, 그 폴더의 시작 백업도 최근 14개만 남긴다.
+
+```powershell
+$env:LOOP_BACKUP_COPY = 'D:\LoopBackup'   # 또는 loop_server.py --backup-copy D:\LoopBackup
+.\server\start.ps1
+```
+
+동기화 요청 ID는 재전송 중복 방지에 필요한 revision만 최근 1,000개까지 보관한다. 이전 버전 서버는 요청마다 전체 기록을 저장해 1년에 약 400MB까지 커졌다. 새 버전은 처음 시작할 때 이 행들을 revision만 남기고 줄인 뒤 DB를 압축(VACUUM)한다. 1,000개보다 오래된 요청이 다시 오면 revision 검사로 거절되고, 앱은 처음부터 다시 비교한다.
 
 ## 휴대폰에서 연결
 
@@ -95,7 +104,7 @@ python .\server\manage.py restore --revision <N> --apply --expect-revision <미�
 
 1. `history`로 되돌릴 revision을 고른다. revision별 시각·변경 수·삭제 수만 보여 주고 기록 내용은 출력하지 않는다. `--limit`으로 개수를 바꾼다(기본 20).
 2. `--apply` 없이 실행해 미리보기를 본다. `--revision <N>`은 N번 revision을 저장한 직후 상태, `--backup`은 `server/data/backups/`의 백업 파일 상태가 목표다. 백업은 같은 PC 중앙 DB(같은 server_id)의 것만 받는다. 추가·변경·삭제 수와 현재 revision만 출력한다. 중앙 DB와 백업을 읽기 전용으로 열며, 서버가 꺼져 있어도 된다.
-3. 같은 명령에 `--apply --expect-revision <미리보기의 Current revision>`을 붙인다. 이때는 서버가 실행 중이어야 한다. 현재 revision이 미리보기 때와 다르면(그사이 앱이 동기화하는 등) 아무것도 저장하지 않고 새 숫자를 보여 주므로, 숫자를 다시 확인한 뒤 새 revision으로 실행한다. 같으면 먼저 `server/data/backups/`에 온라인 백업을 만들고, 인증된 API로 대량 삭제 확인과 함께 저장한다. 저장 직전에 PC 기록이 바뀌어도 서버가 revision 검사로 거절한다.
+3. 같은 명령에 `--apply --expect-revision <미리보기의 Current revision>`을 붙인다. 이때는 서버가 실행 중이어야 한다. 현재 revision이 미리보기 때와 다르면(그사이 앱이 동기화하는 등) 아무것도 저장하지 않고 새 숫자를 보여 주므로, 숫자를 다시 확인한 뒤 새 revision으로 실행한다. 같으면 먼저 `server/data/backups/pre-restore-*.db`로 온라인 백업을 만들고(자동 삭제 없음), 인증된 API로 대량 삭제 확인과 함께 저장한다. 저장 직전에 PC 기록이 바뀌어도 서버가 revision 검사로 거절한다.
 4. 앱은 다음 동기화에서 이를 평소의 PC 변경으로 받는다. 복원으로 앱 기록이 많이 지워지면 앱에서도 한 번 더 확인한다.
 
 한계: 식사 기록(사진·음식·칼로리)은 변경 이력이 없어 복원 대상이 아니다. 습관과 날짜별 기록만 되돌린다. PC DB가 예전 파일로 바뀌어 식사 revision이 낮아지면 앱은 식사 기록을 처음부터 다시 보내고, 서로 다른 식사는 기존 식사 충돌 선택으로 정한다.

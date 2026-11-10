@@ -1,3 +1,4 @@
+from contextlib import closing
 import copy
 import http.client
 import json
@@ -9,6 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 from loop_server import Store, bulk_loss, encode, is_bulk, make_server, prepare_identity
 
@@ -193,9 +195,56 @@ class ServerTest(unittest.TestCase):
         self.store.commit(self.request({HABIT: habit()}))
         a, b = self.store.backup(), self.store.backup()
         self.assertNotEqual(a, b)
-        with sqlite3.connect(a) as db:
+        with closing(sqlite3.connect(a)) as db:
             self.assertEqual("ok", db.execute("PRAGMA integrity_check").fetchone()[0])
             self.assertEqual(1, db.execute("SELECT count(*) FROM records").fetchone()[0])
+
+    def cached_response(self, request_id):
+        with closing(self.store.connect()) as db:
+            return db.execute("SELECT response FROM requests WHERE id=?", (request_id,)).fetchone()[0]
+
+    def test_request_cache_keeps_only_the_revision(self):
+        self.store.commit(self.request(records([1, 2], [(1, 30)])))
+        self.assertEqual('{"revision":1}', self.cached_response("first"))
+
+    def test_retry_after_later_saves_gets_the_original_snapshot(self):
+        first_request = self.request(records([1], [(1, 3)]))
+        _, first = self.store.commit(first_request)
+        changed = records([1, 2], [(1, 2), (2, 1)]); changed[hk(1)]["name"] = "바뀐 이름"
+        self.assertEqual(200, self.store.commit(self.request(changed, "second", 1))[0])
+        self.assertEqual(2, self.store.snapshot()["revision"])
+        self.assertEqual((200, first), self.store.commit(first_request))
+
+    def test_old_full_snapshot_cache_is_compacted_on_start(self):
+        request = self.request(records([1], [(1, 3)]))
+        _, first = self.store.commit(request)
+        with closing(self.store.connect()) as db, db:
+            db.execute("UPDATE requests SET response=? WHERE id='first'", (encode(first),))
+        restarted = Store(self.store.path)
+        self.assertEqual('{"revision":1}', self.cached_response("first"))
+        self.assertEqual((200, first), restarted.commit(request))
+
+    def test_old_request_ids_are_pruned_and_an_old_retry_is_refused(self):
+        with mock.patch("loop_server.REQUEST_KEEP", 2):
+            requests = []
+            for index in range(4):
+                requests.append(self.request(records([1], [(1, index + 1)]), f"r{index}", index))
+                self.assertEqual(200, self.store.commit(requests[-1])[0])
+            with closing(self.store.connect()) as db:
+                kept = [row[0] for row in db.execute("SELECT id FROM requests ORDER BY rowid")]
+            self.assertEqual(["r2", "r3"], kept)
+            # A forgotten retry meets the revision check instead of being applied a second time.
+            self.assertEqual((409, {"error": "revision_changed"}), self.store.commit(requests[0]))
+            self.assertEqual(4, self.store.snapshot()["revision"])
+
+    def test_startup_backups_rotate_and_copy_but_manual_ones_stay(self):
+        manual = self.store.backup("manual")
+        copies = self.data / "other-disk"
+        made = [self.store.backup(keep=3, copy_to=copies) for _ in range(5)]
+        folder = self.data / "backups"
+        self.assertEqual([p.name for p in made[-3:]], sorted(p.name for p in folder.glob("central-*.db")))
+        self.assertEqual([p.name for p in made[-3:]], sorted(p.name for p in copies.glob("central-*.db")))
+        self.assertTrue(manual.exists())
 
     def test_real_https_authentication_and_commit(self):
         token, cert, key = prepare_identity(self.data, 0)

@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 import uuid
 
+from loop_server import rewind
+
 
 def client(data, port):
     token = (data / "token.txt").read_text().strip()
@@ -48,17 +50,6 @@ def current_state(db):
     meta = dict(db.execute("SELECT key, value FROM meta WHERE key IN ('server_id', 'revision')"))
     records = {key: json.loads(payload) for key, payload in db.execute("SELECT key, payload FROM records")}
     return meta["server_id"], int(meta["revision"]), records
-
-
-def rewind(records, changes):
-    """Undo history rows given newest first. A NULL previous value means the key did not exist yet."""
-    target = dict(records)
-    for key, previous in changes:
-        if previous is None:
-            target.pop(key, None)
-        else:
-            target[key] = json.loads(previous)
-    return target
 
 
 def history_target(db, revision, current, records):
@@ -124,7 +115,8 @@ def restore_records(data, port, revision=None, backup=None, apply=False, expect_
                          "Nothing was saved; review the counts above and run with the new --expect-revision.")
     from loop_server import Store
     # SQLite's online backup API gives a consistent copy while the server is running.
-    print("Backup:", Store(data / "central.db").backup())
+    # A pre-restore backup is never rotated away by later server starts.
+    print("Backup:", Store(data / "central.db").backup("pre-restore"))
     body = dict(request_id=str(uuid.uuid4()), server_id=server_id, base_revision=current_revision,
                 records=target, confirm_bulk_delete=True)
     try:

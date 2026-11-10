@@ -15,11 +15,13 @@ if (Test-Path -LiteralPath $pidFile) {
 }
 $listenAddress = if ($Lan) { '0.0.0.0' } else { '127.0.0.1' }
 $serverProcess = Start-Process -FilePath $pythonPath -ArgumentList @(('"' + $serverFile + '"'), '--host', $listenAddress, '--port', $Port) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $dataFolder 'server.log') -RedirectStandardError (Join-Path $dataFolder 'server-error.log')
-for ($attempt = 0; $attempt -lt 20; $attempt++) {
+# The startup backup (meal photos included) runs before listening, so allow up to about 30 seconds.
+$readyAttempts = 300
+for ($attempt = 0; $attempt -lt $readyAttempts; $attempt++) {
     if ($serverProcess.HasExited) { throw "Loop server failed. Check $dataFolder\server-error.log" }
     $probe = [Net.Sockets.TcpClient]::new()
     try { $probe.Connect('127.0.0.1', $Port); break } catch { Start-Sleep -Milliseconds 100 } finally { $probe.Dispose() }
 }
-if ($attempt -eq 20) { throw "Loop server did not become ready. Check $dataFolder\server-error.log" }
+if ($attempt -eq $readyAttempts) { throw "Loop server did not become ready. Check $dataFolder\server-error.log" }
 Set-Content -LiteralPath $pidFile -Value $serverProcess.Id
 Write-Output "Loop server started. Database: $dataFolder\central.db"
