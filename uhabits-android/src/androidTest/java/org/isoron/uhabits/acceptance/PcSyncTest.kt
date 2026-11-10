@@ -328,16 +328,39 @@ class PcSyncTest {
         assertTrue(file.exists())
     }
 
+    private fun descendants(view: android.view.View): List<android.view.View> = listOf(view) +
+        if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
+
+    /**
+     * The Today check of [name] once it meets [condition]. The home dashboard can keep the routine list below
+     * the fold, where UiAutomator does not see it, so this searches the view tree like ShowcaseHomeTest.
+     */
+    private fun awaitCheck(scenario: ActivityScenario<TodayActivity>, name: String, condition: (android.view.View) -> Boolean): android.view.View {
+        val end = android.os.SystemClock.uptimeMillis() + 8000
+        do {
+            var found: android.view.View? = null
+            scenario.onActivity { activity ->
+                found = descendants(activity.findViewById(android.R.id.content))
+                    .firstOrNull { it.contentDescription?.startsWith("$name, 오늘") == true && condition(it) }
+            }
+            found?.let { return it }
+            android.os.SystemClock.sleep(60)
+        } while (android.os.SystemClock.uptimeMillis() < end)
+        throw AssertionError("Today check for $name never reached the expected state")
+    }
+
     @Test
     fun todayCheckRemainsUsableWhenPcIsOffline() = runBlocking(Dispatchers.IO) {
         val h = habit()
         sync.configure(JSONObject(pairing).put("url", "https://10.0.2.2:1").toString())
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        ActivityScenario.launch(TodayActivity::class.java).use {
-            val button = requireNotNull(device.wait(Until.findObject(By.descStartsWith("${h.name}, 오늘").enabled(true)), 5000))
-            button.click()
-            assertTrue(device.wait(Until.hasObject(By.descContains("${h.name}, 오늘 완료,").enabled(true)), 3000))
-            assertTrue(device.wait(Until.gone(By.desc(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("${h.name}, 오늘 완료,") + ".*저장 중.*"))), 5000))
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            val check = awaitCheck(scenario, h.name) { it.isEnabled }
+            scenario.onActivity { check.performClick() }
+            // Saved locally and usable again without waiting for the unreachable PC.
+            awaitCheck(scenario, h.name) { view ->
+                val description = view.contentDescription.toString()
+                view.isEnabled && description.startsWith("${h.name}, 오늘 완료,") && !description.contains("저장 중")
+            }
             assertEquals(Entry.YES_MANUAL, h.originalEntries.get(getToday()).value)
         }
     }
