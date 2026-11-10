@@ -71,6 +71,7 @@ object SyncMerge {
     /** Keys whose record differs between [current] and [target], including keys present on one side only. */
     fun changedKeys(current: Map<String, JSONObject>, target: Map<String, JSONObject>): Set<String> =
         (current.keys + target.keys).filterTo(sortedSetOf()) { canonical(current[it]) != canonical(target[it]) }
+
     fun json(records: Map<String, JSONObject>) = JSONObject().apply { records.toSortedMap().forEach { (key, value) -> put(key, value) } }
 
     fun merge(base: Map<String, JSONObject>, local: Map<String, JSONObject>, remote: Map<String, JSONObject>, choice: ConflictChoice? = null): Map<String, JSONObject> {
