@@ -26,39 +26,54 @@ interface PreparedStatement {
 interface Database {
     fun prepareStatement(sql: String): PreparedStatement
     fun close()
+
+    /**
+     * Runs one INSERT and returns its row ID. A platform whose database is shared by several threads
+     * overrides this so another thread's insert can never be read back as this one's ID.
+     */
+    fun insert(sql: String, bind: (PreparedStatement) -> Unit): Long = withStatement(sql) { stmt ->
+        bind(stmt)
+        stmt.step()
+        queryLong("SELECT last_insert_rowid()")
+    }
 }
 
 interface DatabaseOpener {
     fun open(path: String): Database
 }
 
-fun Database.run(sql: String) {
+/**
+ * Runs [block] with a statement that belongs to this call only, and always finalizes it.
+ * Statements are never shared: background tasks and the main thread may use the same database.
+ */
+inline fun <T> Database.withStatement(sql: String, block: (PreparedStatement) -> T): T {
     val stmt = prepareStatement(sql)
-    stmt.step()
-    stmt.finalize()
+    try {
+        return block(stmt)
+    } finally {
+        stmt.finalize()
+    }
+}
+
+fun Database.run(sql: String) {
+    withStatement(sql) { it.step() }
 }
 
 fun Database.run(sql: String, bind: PreparedStatement.() -> Unit) {
-    val stmt = prepareStatement(sql)
-    stmt.bind()
-    stmt.step()
-    stmt.finalize()
+    withStatement(sql) { stmt ->
+        stmt.bind()
+        stmt.step()
+    }
 }
 
-fun Database.queryInt(sql: String): Int {
-    val stmt = prepareStatement(sql)
+fun Database.queryInt(sql: String): Int = withStatement(sql) { stmt ->
     stmt.step()
-    val value = stmt.getInt(0)
-    stmt.finalize()
-    return value
+    stmt.getInt(0)
 }
 
-fun Database.queryLong(sql: String): Long {
-    val stmt = prepareStatement(sql)
+fun Database.queryLong(sql: String): Long = withStatement(sql) { stmt ->
     stmt.step()
-    val value = stmt.getLong(0)
-    stmt.finalize()
-    return value
+    stmt.getLong(0)
 }
 
 fun Database.getVersion(): Int {
@@ -86,28 +101,25 @@ inline fun Database.query(
     vararg params: String,
     block: (PreparedStatement) -> Unit
 ) {
-    val stmt = prepareStatement(sql)
-    for (i in params.indices) {
-        stmt.bindText(i + 1, params[i])
+    withStatement(sql) { stmt ->
+        for (i in params.indices) {
+            stmt.bindText(i + 1, params[i])
+        }
+        while (stmt.step() == StepResult.ROW) {
+            block(stmt)
+        }
     }
-    while (stmt.step() == StepResult.ROW) {
-        block(stmt)
-    }
-    stmt.finalize()
 }
 
 inline fun <T> Database.querySingle(
     sql: String,
     vararg params: String,
     block: (PreparedStatement) -> T
-): T? {
-    val stmt = prepareStatement(sql)
+): T? = withStatement(sql) { stmt ->
     for (i in params.indices) {
         stmt.bindText(i + 1, params[i])
     }
-    val result = if (stmt.step() == StepResult.ROW) block(stmt) else null
-    stmt.finalize()
-    return result
+    if (stmt.step() == StepResult.ROW) block(stmt) else null
 }
 
 suspend fun Database.migrateTo(targetVersion: Int, loadMigrationSQL: suspend (Int) -> String) {
