@@ -18,12 +18,17 @@
  */
 package org.isoron.uhabits.acceptance
 
+import android.widget.TextView
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import org.isoron.uhabits.BaseUserInterfaceTest
+import org.isoron.uhabits.R
 import org.isoron.uhabits.acceptance.steps.CommonSteps.Screen.EDIT_HABIT
 import org.isoron.uhabits.acceptance.steps.CommonSteps.Screen.LIST_HABITS
-import org.isoron.uhabits.acceptance.steps.CommonSteps.Screen.SELECT_HABIT_TYPE
 import org.isoron.uhabits.acceptance.steps.CommonSteps.Screen.SHOW_HABIT
 import org.isoron.uhabits.acceptance.steps.CommonSteps.clickText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.launchApp
@@ -36,11 +41,9 @@ import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyDoesNotDisplayText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyShowsScreen
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.clickSave
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.pickColor
-import org.isoron.uhabits.acceptance.steps.EditHabitSteps.pickFrequency
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.typeDescription
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.typeName
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.typeQuestion
-import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.ADD
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.ARCHIVE
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.DELETE
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.EDIT
@@ -49,6 +52,7 @@ import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.TOGGLE_COMPL
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.UNARCHIVE
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.clickMenu
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.longPressCheckmarks
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -72,15 +76,15 @@ class HabitsTest : BaseUserInterfaceTest() {
     private fun shouldCreateHabit(description: String) {
         launchApp()
         verifyShowsScreen(LIST_HABITS)
-        clickMenu(ADD)
-        verifyShowsScreen(SELECT_HABIT_TYPE)
-        clickText("Yes or No")
+        clickText(R.string.loop_a_record_add)
+        onView(withId(R.id.buttonYesNo)).perform(click())
         verifyShowsScreen(EDIT_HABIT)
         val testName = "Hello world"
         typeName(testName)
         typeQuestion("Did you say hello to the world today?")
         typeDescription(description)
-        pickFrequency()
+        onView(withId(R.id.boolean_frequency_picker)).perform(scrollTo(), click())
+        onView(withId(android.R.id.button1)).perform(click())
         pickColor(5)
         clickSave()
         verifyShowsScreen(LIST_HABITS)
@@ -212,7 +216,16 @@ class HabitsTest : BaseUserInterfaceTest() {
         verifyShowsScreen(LIST_HABITS)
         verifyDisplaysText("Track time")
         longClickText("Wake up early")
-        longClickText("Track time")
-        verifyDisplaysText("2")
+        verifySelectionCount(1)
+        clickText("Track time")
+        verifySelectionCount(2)
+    }
+
+    private fun verifySelectionCount(count: Int) {
+        onView(withId(androidx.appcompat.R.id.action_bar_title)).check { view, error ->
+            if (error != null) throw error
+            val title = view as TextView
+            assertEquals(title.context.getString(R.string.loop_a_selection_count, count), title.text.toString())
+        }
     }
 }

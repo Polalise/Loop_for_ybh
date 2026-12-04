@@ -13,9 +13,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.*
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
@@ -29,6 +31,7 @@ import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.meals.*
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.widgets.activities.*
+import org.hamcrest.Matchers.not
 import org.junit.*
 import org.junit.Assert.*
 import org.json.JSONObject
@@ -158,8 +161,6 @@ class BacklogUiTest {
         }
         assertEquals(before,sync.exportRecords().mapValues {it.value.toString()})
     }
-    private fun set(activity:MealActivity,name:String,value:Any?) { MealActivity::class.java.getDeclaredField(name).apply {isAccessible=true}.set(activity,value) }
-    private fun render(activity:MealActivity) {MealActivity::class.java.getDeclaredMethod("render",Boolean::class.javaPrimitiveType).apply {isAccessible=true}.invoke(activity,false)}
     @Test fun mealAnalysisPresentationAndManualRecoveryPreserveDraft() {
         ActivityScenario.launch(MealActivity::class.java).use { shot("10-meal-pc-unconfigured") }
         val id=store.create(java.time.LocalDate.now().toString())
@@ -168,18 +169,41 @@ class BacklogUiTest {
         val preview=android.graphics.Bitmap.createScaledBitmap(bitmap,640,640,false)
         val bytes=java.io.ByteArrayOutputStream().use { out -> preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,85,out);out.toByteArray() }
         preview.recycle();bitmap.recycle()
-        val p=store.get(id)!!.payload!!.put("photo",android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP));store.save(id,p)
+        val photo = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        val title = "계측용 식사 초안"
+        val draft = store.get(id)!!.payload!!.put("photo", photo).put("title", title)
+        store.save(id, draft)
         val before=store.get(id)!!.payload!!.toString()
         ActivityScenario.launch(MealActivity::class.java).use { scenario ->
-            scenario.onActivity {set(it,"activeId",id);set(it,"busy",true);set(it,"analysisInProgressId",id);render(it)}
+            tap("$title · 확인 전 · 임시 저장")
+            val completion = CompletableDeferred<Unit>()
+            val progress = "메뉴와 섭취량을 분석하고 있어요…"
+            val noFood = "음식을 식별하지 못했어요. 사진을 바꾸거나 직접 입력해 주세요."
+            val analyze: suspend () -> String = {
+                completion.await()
+                error(noFood)
+            }
+            // Exercise the running task and error rendering with a suspended synthetic response.
+            scenario.onActivity {
+                MealActivity::class.java.getDeclaredMethod("task", String::class.java, Function1::class.java)
+                    .apply { isAccessible = true }.invoke(it, progress, analyze)
+            }
+            assertTrue(device.wait(Until.hasObject(By.text(progress)), 3000))
             shot("08-meal-analysis-progress")
-            onView(withText("음식 직접 입력")).check {v,e->if(e!=null)throw e;assertFalse(v.isEnabled)}
-            scenario.onActivity {set(it,"busy",false);set(it,"analysisInProgressId",null);set(it,"noFoodAnalysisId",id);render(it)}
-            shot("09-meal-no-food");scenario.recreate()
-            assertTrue(device.wait(Until.hasObject(By.text("음식을 찾지 못했어요")),3000))
-            tap("음식 직접 입력");onView(withId(android.R.id.button2)).perform(click())
+            onView(withText("음식 직접 입력")).check(matches(not(isEnabled())))
+            completion.complete(Unit)
+            assertTrue(device.wait(Until.hasObject(By.text(noFood)), 3000))
+            shot("09-meal-no-food")
+            assertEquals(before, store.get(id)!!.payload!!.toString())
+            scenario.recreate()
+            onView(withContentDescription("식사 이름 변경, $title")).check(matches(isDisplayed()))
+            assertEquals(before, store.get(id)!!.payload!!.toString())
+            tap("음식 직접 입력")
+            onView(withContentDescription("음식 이름")).perform(replaceText("취소할 음식"))
+            closeSoftKeyboard()
+            onView(withId(android.R.id.button2)).perform(click())
             assertEquals(before,store.get(id)!!.payload!!.toString())
-            tap("다시 분석 · 전송 확인")
+            tap("메뉴·칼로리 분석")
             assertTrue(device.wait(Until.hasObject(By.text("전송하고 분석")),3000));onView(withId(android.R.id.button2)).perform(click())
             assertEquals(before,store.get(id)!!.payload!!.toString())
             tap("음식 직접 입력")
@@ -187,8 +211,16 @@ class BacklogUiTest {
             onView(withContentDescription("먹은 양 (g)")).perform(replaceText("100"))
             onView(withContentDescription("100g당 칼로리 (kcal)")).perform(replaceText("130"))
             closeSoftKeyboard();onView(withId(android.R.id.button1)).perform(click())
-            assertEquals(1,store.get(id)!!.payload!!.getJSONArray("items").length())
-            assertFalse(device.hasObject(By.text("음식을 찾지 못했어요")))
+            val saved = store.get(id)!!.payload!!
+            val items = saved.getJSONArray("items")
+            assertEquals(1, items.length())
+            val food = items.getJSONObject(0)
+            assertEquals("밥", food.getString("name"))
+            assertEquals(100.0, food.getDouble("grams"), 0.0)
+            assertEquals(130.0, food.getDouble("kcal_per_100g"), 0.0)
+            assertEquals(photo, saved.getString("photo"))
+            assertFalse(saved.getBoolean("confirmed"))
+            assertFalse(device.hasObject(By.text(noFood)))
         }
     }
     @Test fun darkLargeTextSettingsAndPickerKeepActionsReachable() {

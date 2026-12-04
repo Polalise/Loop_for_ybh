@@ -374,17 +374,30 @@ class NumericRecordFlowTest {
     @Test fun typedSkipCollisionCannotTurnARecordIntoSkip() {
         for (text in listOf("0.003", "0.0026", "0.0034")) {
             val habit = seed(70125)
-            open(habit).use {
-                onView(withId(R.id.value)).perform(clearText(), typeText(text)).check(matches(withText(text)))
+            // The list activity clears the edit intent during resume, before ActivityScenario can match it.
+            val activity = instrumentation.startActivitySync(Intent(context, ListHabitsActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                action = ListHabitsActivity.ACTION_EDIT
+                putExtra("habit", habit.id!!)
+                putExtra("timestamp", getToday().unixTime)
+            })
+            try {
+                closeSoftKeyboard()
+                val amount = onView(withId(R.id.value))
+                amount.check(matches(withText("70.125")))
+                amount.perform(clearText(), typeText(text)).check(matches(withText(text)))
                 closeSoftKeyboard()
                 assertNoWrite(habit) { onView(withId(R.id.saveBtn)).perform(click()) }
                 assertInputError(true)
+                amount.check(matches(withText(text)))
                 assertStored(habit, 70125)
                 capture("reserved-error-${text.replace('.', '_')}", habit)
                 if (text == "0.0034") {
                     awaitWrite(habit) { onView(withId(R.id.skipBtnNumber)).perform(click()) }
                     assertStored(habit, Entry.SKIP)
                 }
+            } finally {
+                instrumentation.runOnMainSync { activity.finish() }
             }
         }
     }
