@@ -24,3 +24,16 @@
 - [ ] 현재 월·화·목·토는 기본 프로그램 UUID에 따른 일정 안내다. 사용자별 요일 편집과 주간 달력 기준 통계가 필요하면 일정 데이터 및 동기화 계약을 확장한다.
 
 현재 적용 범위: `docs/주 4일 홈트레이닝 운동 루틴.md`의 4개 운동 세션. 식단·생활·걸음 수 자동 수집은 아직 구현하지 않는다.
+
+## P2 · 계측 테스트 — 후속 작업
+
+- [ ] [리디자인 이전 계측 테스트 정리 및 전체 실행 복구](docs/STATUS.md#p2)
+  - [PR #30](https://github.com/Polalise/Loop_for_ybh/pull/30)의 격리 계측 기록은 337개 중 334개 실행, 기존 실패 134건이다. 11/25 통합 APK 쌍의 351개 결과(실패 127건, JUnit 실패 알림 129건)와 11/26 APK 쌍의 356개 결과(실패 88건)는 각각 별도 기록이다. 집중 실행과 별도 로캘 테스트 APK의 결과도 각 실행에만 귀속한다.
+  - 로컬 근거는 `work/p2-integrated-measurement-20261125T0210/FINAL_REPORT.md`, `work/p2-nov26-remediation/FINAL-REPORT.md` 및 같은 디렉터리의 `case-mapping.json`이다. 클래스·메서드와 APK 쌍으로 대조하고, 후속 APK에서 통과한 부분은 별도 수정 후보에서 제외한다. 식사 편집·오프라인 체크는 PR #30, 팝업 날짜·루틴 추가 경로는 `work/p2-popup-route-verification-20261125/result.json`, 폼 라벨은 `work/p2-final-snapshot-measurement-20261125/FOLLOW_UP_REPORT.md`를 확인한다. detached-dialog 재현, 카드 테마 인플레이션, PC 동기화·식사 저장소·합성 TLS의 통과 범위는 통합 및 11/26 보고서를 따른다.
+  - 후속 검증은 [`.quality` init 스크립트](tools/interaction-quality.init.gradle)를 사용한 격리 API 28 에뮬레이터에서 진행한다. 에뮬레이터와 Gradle 출력은 작업 간 공유하므로 실행을 직렬화하고, PC·상호작용 시나리오에는 각각 격리된 합성 TLS fixture를 사용한다. 1번에서 현행 `dev` 기준을 세우고, 2~5번 이후 같은 APK 쌍의 단일 전체 실행으로 크래시·미완료·미실행과 남은 실패를 확인한다. 전제 부족으로 인한 assumption과 ignore는 따로 기록한다.
+
+  1. [ ] **S · 전체 실행 중단 확인 및 검증된 수정 반영.** `NativeARecordListTest#numericalSelectsKeepSelectedValuesAndImmediateCallbacks` → `NativeARecordsTest#dayGridWritesTheTappedDatesAndPreservesBothNotes` → `#completeSkipNoUnknownCycleAndMultiSelectionPreserveRecords`를 같은 프로세스에서 실행한다. 현행 `dev`에서 중단이 재현되면 이 순서를 이미 통과한 보관 APK의 수정 중 누락된 부분만 반영한다. 세 메서드가 통과하고 전체 실행이 끝까지 진행되며 각 실패·미실행이 구분된 `dev` 비교표가 남으면 완료다. 격리 에뮬레이터를 먼저 사용하며 전체 실행에는 위 합성 fixture가 필요하다.
+  2. [ ] **M · 리디자인 이후 선택자·테스트 fixture 정리.** `ListHabitsRegressionTest`의 추가 유형·Filter 경로와 `HabitsTest`의 생성·다중 선택에서 현재 UI와 어긋난 영어 캡션·툴바 진입점을 확인한다. `BacklogUiTest#mealAnalysisPresentationAndManualRecoveryPreserveDraft`는 제거된 `analysisInProgressId`에 의존하는 fixture를 현재 상태 경로로 옮긴다. `NumericRecordFlowTest#typedSkipCollisionCannotTurnARecordIntoSkip`은 별도 로캘 APK가 `R.id.value` 조회에서 먼저 실패했으므로 입력부터 충돌 오류 검증까지 확인한다. 대상 메서드를 집중 실행해 콜백·초안 보존·저장값 검증까지 통과하면 완료다. 1번의 기준과 격리 에뮬레이터·합성 식사 데이터를 사용한다.
+  3. [ ] **S · 설정에서 About으로 이동하는 경로 복구.** `AboutTest#shouldDisplayAboutScreenFromSettings`와 `CommonSurfaceInteractionTest#settingsInternalLinksUseInstalledPackage`가 공통으로 막히는 `aboutApp` 경로를 별도 제품 변경으로 검토한다. 경로 변경 승인 후 두 메서드와 About 직접 진입을 격리 에뮬레이터에서 실행해 설치 패키지·화면·복귀를 확인하면 완료다. 1번 기준을 사용한다.
+  4. [ ] **M · 동작·데이터 의미와 런타임 예외 분리.** 2번 후에도 남는 `NativeARecordListTest` 정렬·선택, `ScreenRedesignTest` 통계·달력 기록 수, `RoutineManagementSheetTest` 반복 확인 시간 초과, 알람·백업 등의 첫 실패 지점을 확인한다. `NumericRecordFlowTest`의 밀도 540·글꼴 1.3에서 Skip/Unknown이 초기 화면에 들어와야 한다는 요구는 제품 판단 전까지 유지한다. 각 시나리오를 단독 및 원래 실행 순서에서 비교해 테스트 전제·제품 결함·환경 전제를 구분하고, 기존 기록·날짜·UUID 및 도달성 검증을 지켜 대상 테스트를 통과시키거나 별도 제품 결정으로 이관하면 완료다. 1~2번과 격리 에뮬레이터·합성 DB가 필요하며 PC 연결 케이스는 격리 PC fixture를 사용한다.
+  5. [ ] **M · 렌더 비교와 API 28 Ripple 예외 진단.** 통계 카드 7종의 독립 컴포넌트 계약과 실제 화면 테마 계약을 확인하고, `StreakCardViewTest`의 날짜·횟수, `HistoryWidgetTest`·`AndroidCanvasTest`의 이미지 차이, `HabitCardViewTest`의 Ripple 예외 3건을 각각 추적한다. 같은 API·밀도·로캘에서 집중 실행하여 실제·기대 이미지와 데이터 차이를 설명하고, 예외와 미해결 렌더 계약의 처리 근거를 남기면 완료다. 1번 기준을 사용하고 4번과 통계 의미를 대조한다. 기존 golden과 임계값을 유지하며 의도된 스타일 차이의 승인과 이미지 변경은 별도 작업으로 둔다.
