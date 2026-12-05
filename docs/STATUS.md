@@ -75,3 +75,20 @@
 - **HabitCard Ripple** — 11/26의 `testChangeModel`, `testRender`, `testRender_numerical`은 모두 `RippleDrawable.drawContent(RippleDrawable.java:818)`에서 non-mask 자식 drawable의 `draw()` 호출이 NPE로 끝났다. 미선택 분기는 `ripple.xml`의 `?attr/cardBgColor`를 내용 레이어에 쓰고, 선택 대조군은 `selected_box`를 써 이미지 단언까지 도달한다. 내용 레이어가 비어 있던 예외 위치는 확인됐고, 당시 테마가 레이어를 채우지 못한 구체적인 로딩 경로는 남아 있다. 현행에서는 세 케이스와 선택 대조군 모두 `BaseViewTest.kt:59`의 이미지 단언까지 도달했다. `testRender`와 `testChangeModel`의 실제 PNG가 동일해 모델 변경의 화면 반영 여부도 별도 검증이 필요하다. [Android 9 RippleDrawable 소스](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r1/graphics/java/android/graphics/drawable/RippleDrawable.java)
 
 필수 Gradle 명령은 성공했다. `jvmTest`·`testDebugUnitTest`는 `FROM-CACHE`, `assembleDebug`는 실행됐다. `work/p2-render-ripple/`에 APK 쌍과 설치 해시, 러너·logcat, 실제/기대 PNG, 픽셀 집계, manifest 비교와 Streak 모델 출력을 보관했다. 현행 위젯 렌더가 준비 단계에 막혀 5번 체크를 보류한다. 이미지와 비교 기준의 변경은 각 렌더 계약 확인 이후에 판단한다.
+
+### 후속 후보 2 위젯 부모 Activity와 이미지 비교
+
+`Polalise/Loop_for_ybh`의 `origin/dev`와 작업 시작점에서 PR #36 병합 커밋 `2e79eeea2729d3d1e77284f88c659522e7a0c1cf`를 확인했다. `tools/interaction-quality.init.gradle`로 `.quality` 디버그 빌드에 `src/quality/AndroidManifest.xml`을 추가했다. 병합 매니페스트와 APK의 `aapt dump xmltree`에서 `org.isoron.uhabits.activities.habits.show.ShowHabitActivity`의 `android.support.PARENT_ACTIVITY` 값이 `org.isoron.uhabits.activities.habits.list.ListHabitsActivity`이며 같은 전체 클래스명으로 등록된 Activity가 있음이 확인됐다.
+
+`adb devices -l`에서 일회용 `Loop_History_Widget_P2_API28`(`emulator-5570`)을 확인하고 해당 serial을 지정했다. API 28, 1080×1920, 420 dpi, en-US, 글꼴 1.0과 비행기 모드를 확인했다. IPv4 라우트와 adb reverse는 없었다. `HistoryWidgetTest`의 기존 합성 장기 습관 fixture를 사용했다. 빌드 APK와 설치 APK의 SHA-256은 패키지별로 일치했다.
+
+| 패키지 | SHA-256 |
+|---|---|
+| `org.isoron.uhabits.quality` | `33222c9e80ea451efec1aea902d22b78e6f94b8f789395efe3e7c62ff7908037` |
+| `org.isoron.uhabits.quality.test` | `1caec3f9a5ff69d7b0dadd1fe80dd3eba9c3ae71fb6f5802f5d5399e5c9d6cb1` |
+
+`org.isoron.uhabits.widgets.HistoryWidgetTest`의 두 메서드가 모두 `setUp`의 부모 Activity 조회를 통과했다. `testIsInstalled`는 위젯 등록 검사를 통과했다. `testRender`는 `HistoryWidgetTest.kt:52`에서 이미지 비교를 호출했고 `BaseViewTest.kt:59`의 이미지 단언에서 처음 실패했다. 실행 거리 `0.000209`가 기존 기준 `0.00018`을 넘었다. 러너는 2건을 완료했으며 통과 1건, 실패 1건, 크래시·미완료·미실행은 각각 0건이다.
+
+400×400 실제 `render.png`와 Android에서 저장한 기대 `render.expected.png`의 SHA-256은 각각 `8b040ad2ab76f0a7cdad6e379843a7cef2878b247015dd4f3261e7d37e297c76`, `e868a3a662bd713abef6b43fb2c8ac4bdc7e098b95938289e6242d3a47ab6836`으로 두 PNG 모두 11/26 보관본과 일치했다. 테스트 APK에 포함된 golden은 저장소의 `views/widgets/HistoryWidget/render.png`와 바이트가 일치했다. 날짜와 셀 배치는 같았고, 차이 7,269픽셀 중 6,974픽셀이 차트의 월·요일과 둥근 셀 경계·숫자 글리프에 있었다. 기존 표본식의 기댓값은 `0.000200381`이며 ±2 px 이동 비교에서 이동 0이 최소였다. 두 APK, 매니페스트, 실행 로그, PNG 쌍과 비교 수치는 로컬 `F:/tmp/loop-p2-history-widget-task82c59/quality/`에 보관했다.
+
+`./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`과 `git diff --check`가 통과했다. 코어 JVM 285건과 Android 단위 테스트 29건을 실행했다. 기본 `.ybh` 병합 매니페스트와 APK에서는 `ShowHabitActivity`의 기존 상대 부모 값이 확인됐다.

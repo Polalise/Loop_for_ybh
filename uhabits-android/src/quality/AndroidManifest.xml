@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="org.isoron.uhabits.activities.habits.show.ShowHabitActivity">
+            <!-- NavUtils resolves relative metadata against the disposable application ID. -->
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="org.isoron.uhabits.activities.habits.list.ListHabitsActivity"
+                tools:replace="android:value" />
+        </activity>
+    </application>
+</manifest>
