@@ -47,7 +47,7 @@
 
 ## 계측 후속 5번 렌더와 Ripple 진단
 
-`origin/dev` `0459181e`에 `tools/interaction-quality.init.gradle`을 적용해 `.quality` 쌍을 빌드했다. `adb devices`로 격리 `Loop_UI_API28`(`emulator-5558`) 한 대를 확인했다. API 28, 1080×1920, 420 dpi, en-US, 글꼴 1.0에서 비행기 모드를 사용했고 기본 네트워크 경로와 adb reverse는 없었다. `BaseAndroidTest`는 독립 렌더에 en-US, 밀도·글꼴 배율 2.0의 리소스 설정, 기준일 2015-01-25를 적용한다. 빌드·설치본의 SHA-256은 각각 일치했고 [PR #35](https://github.com/Polalise/Loop_for_ybh/pull/35)의 기준 쌍과도 같았다. 앱은 `9e514ae18a589a60f1914af376fdfee670175983868ad33a5f87e56bc6956dd2`, 테스트는 `4d2dd00ea3d48ea1eb464fcac0a4f8d49f9498a26a400eeaccffa749e84525d4`다.
+PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradle`을 적용해 `.quality` 쌍을 빌드했다. `adb devices`로 격리 `Loop_UI_API28`(`emulator-5558`) 한 대를 확인했다. API 28, 1080×1920, 420 dpi, en-US, 글꼴 1.0에서 비행기 모드를 사용했고 기본 네트워크 경로와 adb reverse는 없었다. `BaseAndroidTest`는 독립 렌더에 en-US, 밀도·글꼴 배율 2.0의 리소스 설정, 기준일 2015-01-25를 적용한다. 빌드·설치본의 SHA-256은 각각 일치했고 [PR #35](https://github.com/Polalise/Loop_for_ybh/pull/35)의 기준 쌍과도 같았다. 앱은 `9e514ae18a589a60f1914af376fdfee670175983868ad33a5f87e56bc6956dd2`, 테스트는 `4d2dd00ea3d48ea1eb464fcac0a4f8d49f9498a26a400eeaccffa749e84525d4`다.
 
 | 호출 | 결과 |
 |---|---|
@@ -70,8 +70,27 @@
 7종은 `AppBaseTheme`의 테스트 컨텍스트에서 `show_habit`을 펼쳐 개별 View에 상태를 넣고, 테마를 받는 상태는 `LightTheme()`를 쓴다. 7종의 실제 PNG는 각각 11/26 보관본과 SHA-256이 같았다. 실제 `ShowHabitActivity`는 `LoopAScreen`에서 사용자 테마와 차트 테마를 적용한다. `ShowHabitView`는 카드의 배경과 elevation을 제거하고 화면 여백·제목·표면을 다시 적용하며 수치형 여부에 따라 Overview·Target 표시를 결정한다. PR #35의 단독·집중 실행과 이번 별도 호출 모두 논리형·수치형 습관에서 점수 기간 변경과 달력 대화상자 재생성 후 원본 행의 동등성을 확인했다. 원본 행 보존 단언은 파생 Streak 값이나 고정 크기 카드 이미지를 검증하지 않는다.
 
 - **Streak 데이터** — 실제/기대 PNG의 4행 중 두 시작일이 `2014-12-28 → 2014-12-26`, `2014-10-22 → 2014-10-21`로 바뀌고 기간은 `29 → 31`, `50 → 51`일이 됐다. 종료일과 나머지 두 행의 `8`, `1`일은 같다. 동일한 3회/7일 fixture와 44개 직접 입력을 현행 JVM 모델로 계산하니 추가된 12/26·12/27·10/21은 원본에서 `UNKNOWN`, 계산 결과에서 `YES_AUTO`였다. `StreakList`는 연속된 완료 계산 행을 묶고 양 끝 날짜를 포함해 기간을 표시한다. 세 날짜 차이는 현재 계산값으로 설명되며 이전 golden 생성 당시의 계산 경로는 미확인이다.
-- **HistoryWidget** — 현행 APK는 `PendingIntentFactory.kt:87`의 `TaskStackBuilder.addNextIntentWithParentStack`에서 시작해 `NavUtils`의 부모 조회가 실패한다. 두 케이스가 `HistoryWidgetTest.kt:41`의 `setUp`에서 멈췄다. 현행 병합 manifest의 `.activities.habits.list.ListHabitsActivity`가 `.quality` 아래 클래스로 해석되며, 등록된 클래스는 `org.isoron.uhabits.activities.habits.list.ListHabitsActivity`다. 11/26 APK는 부모 이름에 등록된 전체 클래스명을 넣었다. 해당 보관 PNG 쌍에서는 같은 날짜·셀 배열이 보이고 400×400 중 7,269픽셀이 달랐다. 이 중 6,974픽셀은 차트 영역이다. 기존 무작위 표본식의 기댓값 `0.000200381`은 기준 `0.00018`을 넘고 ±2 px 이동 비교에서도 이동 0이 최소였다. 현행 이미지 생성은 부모 조회 해결 뒤 재개한다.
+- **HistoryWidget** — PR #36의 APK에서는 `PendingIntentFactory.kt:87`의 `TaskStackBuilder.addNextIntentWithParentStack` 호출 중 `NavUtils`의 부모 조회가 실패했다. 두 케이스가 `HistoryWidgetTest.kt:41`의 `setUp`에서 멈췄다. 당시 병합 매니페스트의 `.activities.habits.list.ListHabitsActivity`는 `.quality` 아래 클래스로 해석됐으며, 등록된 클래스는 `org.isoron.uhabits.activities.habits.list.ListHabitsActivity`였다. 11/26 APK는 부모 이름에 등록된 전체 클래스명을 넣었다. 해당 보관 PNG 쌍에서는 같은 날짜·셀 배열이 보이고 400×400 중 7,269픽셀이 달랐다. 이 중 6,974픽셀은 차트 영역이다. 기존 무작위 표본식의 기댓값 `0.000200381`은 기준 `0.00018`을 넘고 ±2 px 이동 비교에서도 이동 0이 최소였다. PR #36에서는 해당 빌드의 위젯 PNG를 확보하지 못했다.
 - **Canvas** — 현행 1000×800 PNG의 차이 678,545픽셀 중 649,371픽셀에서 알파가 달랐다. 배경 표본 실제 RGBA `(26,26,26,128)`, 기대 `(48,48,48,255)`, 실행 거리 `0.010399`, 기준 `0.0005`다. `Canvas.drawTestImage()`가 새 ARGB 비트맵에 반투명 배경을 칠하는 코드가 배경 차이를 설명한다. 빨간 선·노란 도형은 양쪽에서 식별되며 글리프 차이와 기존 불투명 PNG 생성 방식은 미확인이다.
 - **HabitCard Ripple** — 11/26의 `testChangeModel`, `testRender`, `testRender_numerical`은 모두 `RippleDrawable.drawContent(RippleDrawable.java:818)`에서 non-mask 자식 drawable의 `draw()` 호출이 NPE로 끝났다. 미선택 분기는 `ripple.xml`의 `?attr/cardBgColor`를 내용 레이어에 쓰고, 선택 대조군은 `selected_box`를 써 이미지 단언까지 도달한다. 내용 레이어가 비어 있던 예외 위치는 확인됐고, 당시 테마가 레이어를 채우지 못한 구체적인 로딩 경로는 남아 있다. 현행에서는 세 케이스와 선택 대조군 모두 `BaseViewTest.kt:59`의 이미지 단언까지 도달했다. `testRender`와 `testChangeModel`의 실제 PNG가 동일해 모델 변경의 화면 반영 여부도 별도 검증이 필요하다. [Android 9 RippleDrawable 소스](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r1/graphics/java/android/graphics/drawable/RippleDrawable.java)
 
-필수 Gradle 명령은 성공했다. `jvmTest`·`testDebugUnitTest`는 `FROM-CACHE`, `assembleDebug`는 실행됐다. `work/p2-render-ripple/`에 APK 쌍과 설치 해시, 러너·logcat, 실제/기대 PNG, 픽셀 집계, manifest 비교와 Streak 모델 출력을 보관했다. 현행 위젯 렌더가 준비 단계에 막혀 5번 체크를 보류한다. 이미지와 비교 기준의 변경은 각 렌더 계약 확인 이후에 판단한다.
+필수 Gradle 명령은 성공했다. `jvmTest`·`testDebugUnitTest`는 `FROM-CACHE`, `assembleDebug`는 실행됐다. `work/p2-render-ripple/`에 APK 쌍과 설치 해시, 러너·logcat, 실제/기대 PNG, 픽셀 집계, manifest 비교와 Streak 모델 출력을 보관했다. PR #36 당시에는 위젯 렌더가 준비 단계에서 막혀 5번 체크를 보류했다. 이미지와 비교 기준의 변경은 각 렌더 계약 확인 이후에 판단한다.
+
+### 후속 후보 2 위젯 부모 Activity와 이미지 비교
+
+`Polalise/Loop_for_ybh`의 `origin/dev`와 작업 시작점에서 PR #36 병합 커밋 `2e79eeea2729d3d1e77284f88c659522e7a0c1cf`를 확인했다. `tools/interaction-quality.init.gradle`로 `.quality` 디버그 빌드에 `src/quality/AndroidManifest.xml`을 추가했다. 병합 매니페스트와 APK의 `aapt dump xmltree`에서 `org.isoron.uhabits.activities.habits.show.ShowHabitActivity`의 `android.support.PARENT_ACTIVITY` 값이 `org.isoron.uhabits.activities.habits.list.ListHabitsActivity`이며 같은 전체 클래스명으로 등록된 Activity가 있음이 확인됐다.
+
+`adb devices -l`에서 일회용 `Loop_History_Widget_P2_API28`(`emulator-5570`)을 확인하고 해당 serial을 지정했다. API 28, 1080×1920, 420 dpi, en-US, 글꼴 1.0과 비행기 모드를 확인했다. IPv4 라우트와 adb reverse는 없었다. `HistoryWidgetTest`의 기존 합성 장기 습관 fixture를 사용했다. 빌드 APK와 설치 APK의 SHA-256은 패키지별로 일치했다.
+
+| 패키지 | SHA-256 |
+|---|---|
+| `org.isoron.uhabits.quality` | `33222c9e80ea451efec1aea902d22b78e6f94b8f789395efe3e7c62ff7908037` |
+| `org.isoron.uhabits.quality.test` | `1caec3f9a5ff69d7b0dadd1fe80dd3eba9c3ae71fb6f5802f5d5399e5c9d6cb1` |
+
+`org.isoron.uhabits.widgets.HistoryWidgetTest`의 두 메서드가 모두 `setUp`의 부모 Activity 조회를 통과했다. `testIsInstalled`는 위젯 등록 검사를 통과했다. `testRender`는 `HistoryWidgetTest.kt:52`에서 이미지 비교를 호출했고 `BaseViewTest.kt:59`의 이미지 단언에서 처음 실패했다. 실행 거리 `0.000209`가 기존 기준 `0.00018`을 넘었다. 러너는 2건을 완료했으며 통과 1건, 실패 1건, 크래시·미완료·미실행은 각각 0건이다.
+
+400×400 실제 `render.png`와 Android에서 저장한 기대 `render.expected.png`의 SHA-256은 각각 `8b040ad2ab76f0a7cdad6e379843a7cef2878b247015dd4f3261e7d37e297c76`, `e868a3a662bd713abef6b43fb2c8ac4bdc7e098b95938289e6242d3a47ab6836`으로 두 PNG 모두 11/26 보관본과 일치했다. 테스트 APK에 포함된 golden은 저장소의 `views/widgets/HistoryWidget/render.png`와 바이트가 일치했다. 날짜와 셀 배치는 같았고, 차이 7,269픽셀 중 6,974픽셀이 차트의 월·요일과 둥근 셀 경계·숫자 글리프에 있었다. 기존 표본식의 기댓값은 `0.000200381`이며 ±2 px 이동 비교에서 이동 0이 최소였다. 두 APK, 매니페스트, 실행 로그, PNG 쌍과 비교 수치는 로컬 `F:/tmp/loop-p2-history-widget-task82c59/quality/`에 보관했다.
+
+`./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`과 `git diff --check`가 통과했다. 코어 JVM 285건과 Android 단위 테스트 29건을 실행했다. 기본 `.ybh` 병합 매니페스트와 APK에서는 `ShowHabitActivity`의 기존 상대 부모 값이 확인됐다.
+
+후속 후보 2는 완료했다. 현재 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류한다.
