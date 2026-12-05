@@ -66,6 +66,7 @@ class NumericRecordFlowTest {
     private var originalLocale = Locale.getDefault()
     private var originalSkip = false
     private var originalQuestions = false
+    private var originalFirstRun = false
     private var guarded = false
 
     @Before fun setup() {
@@ -74,9 +75,11 @@ class NumericRecordFlowTest {
         originalLocale = Locale.getDefault()
         originalSkip = app.preferences.isSkipEnabled
         originalQuestions = app.preferences.areQuestionMarksEnabled
+        originalFirstRun = app.preferences.isFirstRun
         guarded = true
         Locale.setDefault(Locale.US)
         instrumentation.runOnMainSync {
+            app.preferences.isFirstRun = false
             app.preferences.isSkipEnabled = true
             app.preferences.areQuestionMarksEnabled = true
         }
@@ -90,6 +93,7 @@ class NumericRecordFlowTest {
             owned.forEach { repo.assign(it.uuid!!, null); app.habitList.remove(it) }
         } finally {
             instrumentation.runOnMainSync {
+                app.preferences.isFirstRun = originalFirstRun
                 app.preferences.isSkipEnabled = originalSkip
                 app.preferences.areQuestionMarksEnabled = originalQuestions
             }
@@ -180,6 +184,22 @@ class NumericRecordFlowTest {
         closeSoftKeyboard()
     }
 
+    private fun withRecordOpenedFromIntent(habit: Habit, checkRecord: () -> Unit) {
+        // ListHabitsActivity consumes this intent before ActivityScenario can match it.
+        val activity = instrumentation.startActivitySync(Intent(context, ListHabitsActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            action = ListHabitsActivity.ACTION_EDIT
+            putExtra("habit", habit.id!!)
+            putExtra("timestamp", getToday().unixTime)
+        })
+        try {
+            closeSoftKeyboard()
+            checkRecord()
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
     private fun awaitWrite(habit: Habit, action: () -> Unit) {
         val completed = CountDownLatch(1)
         val trace = File(context.getExternalFilesDir(null), "number-write-${habit.uuid}.jsonl")
@@ -250,12 +270,12 @@ class NumericRecordFlowTest {
 
     @Test fun unchangedSavePreservesThirdDecimalAndReopens() {
         val habit = seed(70125)
-        open(habit).use {
+        withRecordOpenedFromIntent(habit) {
             capture("unchanged-before", habit)
             awaitWrite(habit) { onView(withId(R.id.saveBtn)).perform(click()) }
             assertStored(habit, 70125)
         }
-        open(habit).use {
+        withRecordOpenedFromIntent(habit) {
             onView(withId(R.id.value)).check(matches(withText("70.125")))
             onView(withId(R.id.notes)).check(matches(withText("기존 메모")))
             capture("unchanged-reopened", habit)
@@ -320,7 +340,7 @@ class NumericRecordFlowTest {
     @Test fun explicitSkipAndUnknownWriteTheirReservedStates() {
         val habit = seed(70125)
         for ((button, value) in listOf(R.id.skipBtnNumber to Entry.SKIP, R.id.unknownBtnNumber to Entry.UNKNOWN)) {
-            open(habit).use {
+            withRecordOpenedFromIntent(habit) {
                 awaitWrite(habit) { onView(withId(button)).perform(click()) }
                 assertStored(habit, value)
             }
@@ -374,15 +394,7 @@ class NumericRecordFlowTest {
     @Test fun typedSkipCollisionCannotTurnARecordIntoSkip() {
         for (text in listOf("0.003", "0.0026", "0.0034")) {
             val habit = seed(70125)
-            // The list activity clears the edit intent during resume, before ActivityScenario can match it.
-            val activity = instrumentation.startActivitySync(Intent(context, ListHabitsActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                action = ListHabitsActivity.ACTION_EDIT
-                putExtra("habit", habit.id!!)
-                putExtra("timestamp", getToday().unixTime)
-            })
-            try {
-                closeSoftKeyboard()
+            withRecordOpenedFromIntent(habit) {
                 val amount = onView(withId(R.id.value))
                 amount.check(matches(withText("70.125")))
                 amount.perform(clearText(), typeText(text)).check(matches(withText(text)))
@@ -396,8 +408,6 @@ class NumericRecordFlowTest {
                     awaitWrite(habit) { onView(withId(R.id.skipBtnNumber)).perform(click()) }
                     assertStored(habit, Entry.SKIP)
                 }
-            } finally {
-                instrumentation.runOnMainSync { activity.finish() }
             }
         }
     }
@@ -570,9 +580,24 @@ class NumericRecordFlowTest {
         }
     }
 
+    private fun awaitDisplayConfiguration(densityDpi: Int, fontScale: Float) {
+        val deadline = SystemClock.uptimeMillis() + 10000
+        do {
+            var applied = false
+            instrumentation.runOnMainSync {
+                val configuration = context.resources.configuration
+                applied = configuration.densityDpi == densityDpi &&
+                    kotlin.math.abs(configuration.fontScale - fontScale) < 0.001f
+            }
+            if (applied) return
+            SystemClock.sleep(50)
+        } while (SystemClock.uptimeMillis() < deadline)
+        throw AssertionError("Expected display configuration density=$densityDpi, fontScale=$fontScale")
+    }
+
     @Test fun compactDarkLargeTypeKeepsValueAndActionsReadable() {
         val oldTheme = app.preferences.theme
-        val oldFont = device.executeShellCommand("settings get system font_scale").trim()
+        val oldFont = device.executeShellCommand("settings get system font_scale").trim().toFloatOrNull() ?: 1.0f
         val densityText = device.executeShellCommand("wm density")
         val oldDensity = Regex("Override density: (\\d+)").find(densityText)?.groupValues?.get(1)
         val expectedDensity = oldDensity?.toInt() ?: Regex("Physical density: (\\d+)").find(densityText)!!.groupValues[1].toInt()
@@ -580,8 +605,9 @@ class NumericRecordFlowTest {
             app.preferences.theme = ThemeSwitcher.THEME_DARK
             device.executeShellCommand("wm density 540")
             device.executeShellCommand("settings put system font_scale 1.3")
+            awaitDisplayConfiguration(540, 1.3f)
             val habit = seed(70125)
-            open(habit).use {
+            withRecordOpenedFromIntent(habit) {
                 val metrics = JSONObject()
                 val failures = mutableListOf<String>()
                 for (id in listOf(R.id.value, R.id.saveBtn, R.id.skipBtnNumber, R.id.unknownBtnNumber)) {
@@ -599,6 +625,10 @@ class NumericRecordFlowTest {
                         if (view.width / density < 48f || view.height / density < 48f) failures.add("$label must have48dp target")
                         if (!shown || visible.width() < view.width || visible.height() < view.height) failures.add("$label must be fully visible")
                         if (id == R.id.value) {
+                            val configuration = view.resources.configuration
+                            assertEquals(540, configuration.densityDpi)
+                            assertEquals(1.3f, configuration.fontScale, 0.001f)
+                            metrics.put("densityDpi", configuration.densityDpi).put("fontScale", configuration.fontScale)
                             val field = view as android.widget.TextView
                             val available = field.width - field.compoundPaddingLeft - field.compoundPaddingRight
                             if (field.paint.measureText(field.text.toString()) > available) failures.add("All three decimal places must fit")
@@ -650,20 +680,9 @@ class NumericRecordFlowTest {
             }
         } finally {
             device.executeShellCommand(if (oldDensity == null) "wm density reset" else "wm density $oldDensity")
-            device.executeShellCommand("settings put system font_scale ${oldFont.toFloatOrNull() ?: 1.0f}")
+            device.executeShellCommand("settings put system font_scale $oldFont")
             app.preferences.theme = oldTheme
-            val restoreEnd = SystemClock.uptimeMillis() + 10000
-            var restored = false
-            do {
-                instrumentation.runOnMainSync {
-                    val configuration = context.resources.configuration
-                    restored = configuration.densityDpi == expectedDensity &&
-                        kotlin.math.abs(configuration.fontScale - (oldFont.toFloatOrNull() ?: 1.0f)) < 0.001f
-                }
-                if (restored) break
-                SystemClock.sleep(50)
-            } while (SystemClock.uptimeMillis() < restoreEnd)
-            assertTrue("Original display configuration must finish restoring", restored)
+            awaitDisplayConfiguration(expectedDensity, oldFont)
         }
         // Reproduce the old mixed-profile ordering in the same instrumented process, once.
         unchangedSavePreservesThirdDecimalAndReopens()

@@ -20,6 +20,7 @@
 package org.isoron.uhabits.database
 
 import org.isoron.platform.time.DateUtils
+import org.isoron.platform.time.DateFormats.Companion.getBackupDateFormat
 import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.BaseAndroidTest
 import org.junit.Test
@@ -29,16 +30,25 @@ import java.io.FileOutputStream
 class AutoBackupTest : BaseAndroidTest() {
     @Test
     fun testRun() {
-        DateUtils.setFixedLocalTime(40 * DateUtils.DAY_LENGTH)
         val basedir = AndroidDirFinder(targetContext).getFilesDir("Backups")!!
         createTestFiles(basedir, 30)
 
         val autoBackup = AutoBackup(targetContext)
+        val startedAt = System.currentTimeMillis()
         autoBackup.run(keep = 5)
+        val finishedAt = System.currentTimeMillis()
 
         for (k in 1..25) assertDoesNotExist("${basedir.path}/test-$k.txt")
         for (k in 26..30) assertExists("${basedir.path}/test-$k.txt")
-        assertExists("${basedir.path}/Loop Habits Backup 1970-02-10 000000.db")
+        val backups = basedir.listFiles()!!.filter { it.isFile && it.name.startsWith("Loop Habits Backup ") && it.extension == "db" }
+        assertEquals("A stale set must produce one new database backup", 1, backups.size)
+        val backup = backups.single()
+        assertTrue("The new backup must contain database bytes", backup.length() > 0)
+        val timestamp = backup.nameWithoutExtension.removePrefix("Loop Habits Backup ")
+        val format = getBackupDateFormat().apply { isLenient = false }
+        val backupTime = format.parse(timestamp)!!
+        assertEquals(timestamp, format.format(backupTime))
+        assertTrue("Backup name must use the wall-clock time of the run", backupTime.time in (startedAt / 1000 * 1000)..finishedAt)
     }
 
     @Test

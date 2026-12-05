@@ -32,6 +32,24 @@
 - [ ] 언어 en/ko 제한 여부 결정(약 0.9MB, `locales_config.xml` 함께 수정)
 - [ ] `org.isoron.**` keep 축소·난독화 검토(약 2MB, `LoopAPopup` 이름 기반 id 조회 주의)
 - [ ] AGP/R8 업그레이드(Kotlin 2.3.20 메타데이터 경고 15건)
+
+**2026-12-05 · [계측 후속 4번](../TODO.md#p2--계측-테스트--후속-작업) 실행 기록**
+
+`origin/dev` `0459181e`를 기준으로 `tools/interaction-quality.init.gradle`의 `.quality` 앱만 사용했다. 격리 `Loop_UI_API28`(`emulator-5558`, API 28, en-US, 1080×1920, 시작 밀도 420·글꼴 1.0)에서 외부 네트워크와 adb reverse 없이 실행했다. 계측 호출 전 `.quality` 앱 데이터를 초기화하고 테스트가 합성 데이터를 만들도록 했다. 각 실행의 APK 쌍, 설치본과 대조한 해시, 러너 시작·종료 로그는 로컬 `work/p2-behavior-runtime/`에 있다.
+
+| 기록 경로 | 테스트 APK SHA-256 | 실행 결과 |
+|---|---|---|
+| `attempt-01/` | `4d2dd00ea3d48ea1eb464fcac0a4f8d49f9498a26a400eeaccffa749e84525d4` | 단독 16건과 11/26 상대 순서의 집중 16건이 각각 8건 통과·8건 실패. |
+| `attempt-02/` | `ae97d50d6ca7cdeda5f6e3aa2497b41c88614a431b37d6f4ef8a1d33e02dce84` | 수동 백업 수정 후보의 단독 1건을 중단했다. `BackupSteps.kt:77`에서 `UiDevice.executeShellCommand`의 파일 디스크립터 읽기가 막힌 것을 확인했다. 1건 미완료, 예정된 후속 단독 3건과 집중 15건 미실행. 후보 변경은 되돌렸고 진단 로그와 패치를 보관했다. |
+| `attempt-02-retained/` | `f5549ab34880b46474534b3a071e938c126bd1daf34a88811ba5be56bc6b687d` | 남긴 수치·자동 백업 수정의 단독 3건은 2건 통과·1건 실패. 기존 대상 11건의 상대 순서와 수치 대조군 2건을 포함한 집중 13건은 12건 통과·1건 실패. 수동 백업 2건과 알람 3건의 반복 실행은 제외했다. |
+
+세 쌍의 앱 APK SHA-256은 모두 `9e514ae18a589a60f1914af376fdfee670175983868ad33a5f87e56bc6956dd2`다. 정상 종료한 호출의 크래시·assumption·ignore·미완료·요청 후 미실행은 모두 0건이다. 필수 Gradle 명령은 성공했다. 코어 `jvmTest`와 Android `testDebugUnitTest`는 `FROM-CACHE`였고 `assembleDebug`는 실행됐다(`build-required.log`). 전체 스위트와 별도 렌더·PC 검증은 후속 범위다.
+
+- **정렬·선택·통계·루틴** — 11/25에서 통과했던 이름 오름차순, 통계 기간 설정값, 루틴 반복 확인은 11/26에서 각각 순서 역전, `expected 0 / actual 2`, `ActivityScenario.close()`의 75초 제한으로 실패했다. 두 보관 실행에서는 선택 버튼 탐색도 실패했다. 현행 단독과 집중 실행에서 이 실패들은 재현되지 않았고, 집중 실행에서 실제 정렬 순서와 선택 UUID, 통계·달력의 원본 행, 루틴 반복 전후의 DB 스냅샷 대조를 통과했다.
+- **수치 기록** — 기준 APK 두 건은 `ActivityScenario.launch()`의 `STARTED` 상태에서 시간 초과했다. 수정 APK의 밀도 540·글꼴 1.3에서는 초기 화면에서 `skipBtnNumber`와 `unknownBtnNumber`의 완전 표시 단언이 단독과 집중 실행에서 모두 실패했다. 두 실행에서 저장 전 값과 전날 기록을 캡처했고, 해당 크기의 IME·오류·저장 단계에는 도달하지 못했다. 기본 크기에서는 Skip과 Unknown의 예약값, 소수 셋째 자리·메모, 입력 충돌 방어와 동일 날짜·UUID를 확인했다.
+- **백업** — `shouldExportAndImportBackup`은 `BackupTest.kt:52`의 `Yes` 조회에서 먼저 실패했다. 실제 삭제 대화상자에는 `Delete`가 있어 가져오기 검증에는 도달하지 못했다. `shouldExportBackupToPublicFolder`는 `file://`를 주입한 Downloads에서 `DatabaseUtils.kt:82`의 파일 생성 `IOException` 뒤 파일 확인에 실패했다. 합성 DB로 실행한 루틴 내보내기와 복원 대조군은 통과했다. 자동 백업의 고정 `1970-02-10` 기대값은 이름에 실제 시스템 시각을 쓰는 동작에 맞췄고, 최신 5개 보존과 새 백업 파일 확인은 단독·집중에서 통과했다.
+- **알람** — 단독·집중 모두 `testSetSystemTime`에서 요청한 연도 2020 대신 기기 연도 2026을 읽었다. 리마인더와 위젯 알람은 예약 단계의 `OK` 기대값에서 `IGNORED`로 실패했다. 로그의 예약값 `1591155900000`은 실제 기기 시각보다 이전이었고, 수신 검증에는 도달하지 못했다.
+
 ### P3
 - [ ] `lint-baseline.xml`·`design/` 문서의 삭제된 drawable 경로 정리
 
