@@ -32,7 +32,6 @@
 - [ ] 언어 en/ko 제한 여부 결정(약 0.9MB, `locales_config.xml` 함께 수정)
 - [ ] `org.isoron.**` keep 축소·난독화 검토(약 2MB, `LoopAPopup` 이름 기반 id 조회 주의)
 - [ ] AGP/R8 업그레이드(Kotlin 2.3.20 메타데이터 경고 15건)
-
 ### P3
 - [ ] `lint-baseline.xml`·`design/` 문서의 삭제된 drawable 경로 정리
 
