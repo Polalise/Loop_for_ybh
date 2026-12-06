@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package org.isoron.uhabits.acceptance
 
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
@@ -26,12 +27,15 @@ import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
@@ -271,12 +275,7 @@ class CommonSurfaceInteractionTest {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             lateinit var aboutTitle: String
             scenario.onActivity { aboutTitle = it.getString(R.string.about) }
-            onView(withId(androidx.preference.R.id.recycler_view)).perform(
-                RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                    hasDescendant(withText(aboutTitle))
-                )
-            )
-            onView(withText(aboutTitle)).perform(click())
+            clickSettingsPreference(aboutTitle)
 
             val installedVersion = context.packageManager
                 .getPackageInfo(context.packageName, 0).versionName!!
@@ -285,8 +284,8 @@ class CommonSurfaceInteractionTest {
                 .check(matches(withText(containsString(installedVersion))))
             instrumentation.runOnMainSync {
                 assertTrue(
-                    androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
-                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(Stage.RESUMED)
                         .any { it is AboutActivity && it.packageName == context.packageName }
                 )
             }
@@ -298,27 +297,55 @@ class CommonSurfaceInteractionTest {
     }
 
     @Test fun settingsInternalLinksUseInstalledPackage() {
+        val sync = PcSync.get(context)
+        require(!sync.isConfigured) { "This test requires an unpaired quality app" }
         ActivityScenario.launch<SettingsActivity>(Intent(context, SettingsActivity::class.java)).use { scenario ->
+            lateinit var aboutTitle: String
+            lateinit var pcTitle: String
             scenario.onActivity { activity ->
-                val fragment = activity.supportFragmentManager.fragments.filterIsInstance<org.isoron.uhabits.activities.settings.SettingsFragment>().single()
-                fragment.onPreferenceTreeClick(fragment.findPreference("aboutApp"))
+                aboutTitle = activity.getString(R.string.about)
+                pcTitle = activity.getString(R.string.showcase_pc_connection)
             }
+            clickSettingsPreference(aboutTitle)
             assertTrue(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(".*:id/tvVersion"))), 5000))
             instrumentation.runOnMainSync {
                 assertTrue(
-                    androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
-                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).any { it is org.isoron.uhabits.activities.about.AboutActivity }
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                        .any { it is AboutActivity && it.packageName == context.packageName }
                 )
             }
             shot("settings-about-link")
             device.pressBack()
-            scenario.onActivity { activity ->
-                val fragment = activity.supportFragmentManager.fragments.filterIsInstance<org.isoron.uhabits.activities.settings.SettingsFragment>().single()
-                fragment.onPreferenceTreeClick(fragment.findPreference("pcConnection"))
+            onView(settingsPreferenceTitle(aboutTitle)).check(matches(isDisplayed()))
+            assertEquals(Lifecycle.State.RESUMED, scenario.state)
+
+            clickSettingsPreference(pcTitle)
+            assertTrue(
+                "The unpaired PC connection heading should appear after clicking the Settings row",
+                device.wait(Until.hasObject(By.pkg(context.packageName).text("아직 연결하지 않았어요")), 5000)
+            )
+            instrumentation.runOnMainSync {
+                val pcActivity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<PcConnectionActivity>().single()
+                assertEquals(ComponentName(context, PcConnectionActivity::class.java), pcActivity.intent.component)
             }
-            assertTrue(device.wait(Until.hasObject(By.text("아직 연결하지 않았어요")), 5000))
+            shot("settings-pc-unpaired")
             device.pressBack()
+            onView(settingsPreferenceTitle(pcTitle)).check(matches(isDisplayed()))
+            assertEquals(Lifecycle.State.RESUMED, scenario.state)
+            assertFalse(sync.isConfigured)
         }
+    }
+
+    private fun settingsPreferenceTitle(title: String) = allOf(withId(android.R.id.title), withText(title))
+
+    private fun clickSettingsPreference(title: String) {
+        onView(withId(androidx.preference.R.id.recycler_view)).perform(
+            RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
+                hasDescendant(settingsPreferenceTitle(title)),
+                click()
+            )
+        )
     }
 
     @Test fun frequencyOptionsFitWidthAndCustomSaveIsReachable() {

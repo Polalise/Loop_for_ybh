@@ -47,6 +47,7 @@ import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_DB
 import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.activities.habits.list.RESULT_REPAIR_DB
+import org.isoron.uhabits.activities.today.PcConnectionActivity
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.notifications.AndroidNotificationTray.Companion.createAndroidNotificationChannel
@@ -200,6 +201,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
             "aboutApp" -> {
                 val app = requireContext().applicationContext as HabitsApplication
                 startActivity(app.component.intentFactory.startAboutActivity(requireContext()))
+                return true
+            }
+            "pcConnection" -> {
+                startActivity(Intent(requireContext(), PcConnectionActivity::class.java))
                 return true
             }
             "reminderSound" -> {
