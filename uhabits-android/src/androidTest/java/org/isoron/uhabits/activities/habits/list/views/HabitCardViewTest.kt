@@ -19,16 +19,41 @@
 
 package org.isoron.uhabits.activities.habits.list.views
 
+import android.content.ContentUris
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.RippleDrawable
+import android.util.Log
+import android.util.TypedValue
+import android.view.ViewGroup
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.longClick
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import androidx.test.filters.SdkSuppress
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.BaseViewTest
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
+import org.isoron.uhabits.activities.habits.show.ShowHabitActivity
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.PaletteColor
+import org.isoron.uhabits.utils.StyledResources
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.util.concurrent.FutureTask
 
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -101,5 +126,134 @@ class HabitCardViewTest : BaseViewTest() {
         habit1.observable.notifyListeners()
         Thread.sleep(500)
         assertRenders(view, "$PATH/render_changed.png")
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 28, maxSdkVersion = 28)
+    fun testApi28RippleContentNeedsThemeAtLoad() {
+        val themed = (view.getChildAt(0) as ViewGroup).background as RippleDrawable
+        val child = themed.getDrawable(0) as ColorDrawable
+        val value = TypedValue()
+        assertTrue(view.context.theme.resolveAttribute(R.attr.cardBgColor, value, true))
+        assertEquals(value.data, child.color)
+
+        val unthemed = view.resources.getDrawable(R.drawable.ripple, null) as RippleDrawable
+        assertEquals(1, unthemed.numberOfLayers)
+        assertNull(unthemed.getDrawable(0))
+        val bitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
+        try {
+            unthemed.setBounds(0, 0, bitmap.width, bitmap.height)
+            val failure = runCatching { unthemed.draw(Canvas(bitmap)) }.exceptionOrNull()
+            assertTrue(failure is NullPointerException)
+            assertEquals("drawContent", failure!!.stackTrace.first().methodName)
+            Log.i(LOG_TAG, "target=${view.context.javaClass.name} child=${child.javaClass.simpleName} " +
+                "color=${child.color.toUInt().toString(16)}; no theme: ${failure.stackTrace.first()}")
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    @Test
+    fun testActivityUnselectedCardDrawsAndOpensHabit() {
+        withHabitList { activity, habit ->
+            onMain { assertActivityCardDraw(activity, habit, selected = false) }
+            onView(withText(habit.name)).perform(click())
+
+            onMain {
+                val shown = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).filterIsInstance<ShowHabitActivity>().single()
+                assertEquals(habit.id, ContentUris.parseId(shown.intent.data!!))
+                shown.finish()
+            }
+        }
+    }
+
+    @Test
+    fun testActivitySelectedCardDrawsAndClickClearsSelection() {
+        withHabitList { activity, habit ->
+            onView(withText(habit.name)).perform(longClick())
+            onMain {
+                assertEquals(listOf(habit.id), activity.component.habitCardListAdapter.getSelected().map { it.id })
+                assertActivityCardDraw(activity, habit, selected = true)
+            }
+            onView(withText(habit.name)).perform(click())
+            onMain {
+                assertTrue(activity.component.habitCardListAdapter.getSelected().isEmpty())
+                assertFalse(findCard(activity, habit).isSelected)
+            }
+        }
+    }
+
+    private fun withHabitList(action: (ListHabitsActivity, Habit) -> Unit) {
+        val habit = fixtures.createEmptyHabit().apply { name = "Ripple theme fixture" }
+        habitList.update(habit)
+        prefs.isFirstRun = false
+        StyledResources.setFixedTheme(null)
+        try {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val intent = Intent(targetContext, ListHabitsActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            // ListHabitsActivity consumes its launch intent during onResume.
+            val activity = instrumentation.startActivitySync(intent) as ListHabitsActivity
+            try {
+                val device = UiDevice.getInstance(instrumentation)
+                assertTrue("Fixture card is visible", device.wait(Until.hasObject(By.text(habit.name)), 8_000))
+                action(activity, habit)
+            } finally {
+                onMain { activity.finish() }
+                instrumentation.waitForIdleSync()
+            }
+        } finally {
+            StyledResources.setFixedTheme(R.style.AppBaseTheme)
+        }
+    }
+
+    private fun onMain(action: () -> Unit) {
+        val task = FutureTask(action, Unit)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(task)
+        task.get()
+    }
+
+    private fun findCard(activity: ListHabitsActivity, habit: Habit): HabitCardView {
+        val list = activity.component.listHabitsRootView.listView
+        return (0 until list.childCount).map { list.getChildAt(it) }
+            .filterIsInstance<HabitCardView>().single { it.habit?.id == habit.id }
+    }
+
+    private fun assertActivityCardDraw(activity: ListHabitsActivity, habit: Habit, selected: Boolean) {
+        val card = findCard(activity, habit)
+        assertSame(activity, card.context)
+        assertTrue(card.isAttachedToWindow)
+        assertEquals(selected, card.isSelected)
+        val frame = card.getChildAt(0)
+        val background = frame.background
+        val color = if (selected) {
+            (background as ColorDrawable).color
+        } else {
+            val ripple = background as RippleDrawable
+            assertEquals(1, ripple.numberOfLayers)
+            (ripple.getDrawable(0) as ColorDrawable).color
+        }
+        val attr = if (selected) R.attr.routineCompleted else R.attr.cardBgColor
+        val resolved = TypedValue()
+        assertTrue(activity.theme.resolveAttribute(attr, resolved, true))
+        assertEquals(resolved.data, color)
+
+        val bitmap = Bitmap.createBitmap(card.width, card.height, Bitmap.Config.ARGB_8888)
+        try {
+            card.draw(Canvas(bitmap))
+            assertEquals(color, bitmap.getPixel(frame.left + 1, frame.top + frame.height / 2))
+            val state = if (selected) "selected" else "unselected"
+            File(activity.filesDir, "habit-card-$state.png").outputStream().use {
+                assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            Log.i(LOG_TAG, "$state ${background.javaClass.simpleName} color=${color.toUInt().toString(16)}")
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private companion object {
+        const val LOG_TAG = "HabitCardRippleTest"
     }
 }
