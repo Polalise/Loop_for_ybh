@@ -197,6 +197,11 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         val key = preference.key ?: return false
         when (key) {
+            "aboutApp" -> {
+                val app = requireContext().applicationContext as HabitsApplication
+                startActivity(app.component.intentFactory.startAboutActivity(requireContext()))
+                return true
+            }
             "reminderSound" -> {
                 showRingtonePicker()
                 return true

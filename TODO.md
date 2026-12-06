@@ -30,6 +30,11 @@
      - [x] 후속 후보 2. `.quality` 위젯의 부모 Activity 조회를 복구했다. 같은 fixture에서 위젯 설치 검사가 통과했고 기존 이미지 비교에서 셀 경계·글리프 차이를 재현했다. [집중 검증 근거](docs/STATUS.md#후속-후보-2-위젯-부모-activity와-이미지-비교)를 참조한다.
      - 후속 후보 3. Ripple 자식 drawable의 실제 테마와 로딩 경로를 보관 재현 조합과 비교하고, 테마 적용 Activity의 선택·미선택 상태에서 그림 그리기와 클릭을 검증한다.
 
+  - [x] **3번 후속 후보 2 · About 라우팅 재적용과 진입·복귀 재검증.** `f865713b`에서 `aboutApp`의 XML 인텐트가 제거됐고 `origin/dev` `1a03e7fa`의 설정 클릭 처리에도 해당 키의 분기가 없었다. [PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)의 `tvVersion` 조회 실패와 [PR #38](https://github.com/Polalise/Loop_for_ybh/pull/38)의 새 설정 진입점에서 About을 눌러도 설정에 머문 결과가 일치한다. 11/25 보관 APK의 DEX에서 확인한 `IntentFactory.startAboutActivity` 호출을 복구했다. 변경한 `SettingsFragment.kt`의 SHA-256도 당시 변경 후 기록과 일치했다.
+    - 격리 `Loop_UI_API28`에서 `settingsAboutOpensInstalledActivityAndReturns`가 통과했다. 실제 설정 항목을 눌러 설치된 `AboutActivity`에서 버전 `2.3.2`를 확인했고 Android Back으로 기존 `SettingsActivity`에 돌아왔다.
+    - 같은 실행에서 기존 `settingsInternalLinksUseInstalledPackage`는 About 진입과 설정 복귀를 통과한 뒤 `CommonSurfaceInteractionTest.kt:319`의 기존 PC 미연결 문구 `아직 연결하지 않았어요` 단언에서 실패했다. PC 설정과 adb reverse가 없는 상태에서 11/25의 같은 실패를 재현했으며, PC 화면 시작 기록은 없었다. 집중 계측 2건 중 1건 통과, 기존 실패 1건, 크래시·미완료·미실행 각 0건이다.
+    - 빌드와 설치본의 SHA-256이 각각 일치했다. `org.isoron.uhabits.quality`는 `14b178aead8e70deface07829d61676de321f44036bb0eeba0a7047e79c3234a`, `org.isoron.uhabits.quality.test`는 `fef1ab89a3f4adaf908d25e6c134e125553cc0f8ebbb4990a76ff9ed817d2cfb`다. APK 쌍, 집중 실행과 Gradle 로그를 작업 트리의 `work/p2-about-routing/`에 보관했다.
+
 # 추후 적용할 루틴과 건강 데이터 연동
 
 ## 식단 — 보류
