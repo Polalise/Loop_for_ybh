@@ -76,6 +76,60 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 
 필수 Gradle 명령은 성공했다. `jvmTest`·`testDebugUnitTest`는 `FROM-CACHE`, `assembleDebug`는 실행됐다. `work/p2-render-ripple/`에 APK 쌍과 설치 해시, 러너·logcat, 실제/기대 PNG, 픽셀 집계, manifest 비교와 Streak 모델 출력을 보관했다. PR #36 당시에는 위젯 렌더가 준비 단계에서 막혀 5번 체크를 보류했다. 이미지와 비교 기준의 변경은 각 렌더 계약 확인 이후에 판단한다.
 
+### 후속 후보 1 통계 카드와 Canvas 렌더 계약
+
+`origin/dev`의 배정 기준 `5d7793b7bfdc93c68af0023b6f7424a61f1f47df`에서 [PR #36](https://github.com/Polalise/Loop_for_ybh/pull/36)과 11/25·11/26 보관 로그를 대조했다. `adb devices -l`에서 읽기 전용 `Loop_UI_API28`(`emulator-5558`) 한 대를 확인했다. API 28, 1080×1920, 420 dpi, 기기 en-US, GMT, 글꼴 1.0에서 네트워크 제한 및 비행기 모드를 적용했다. IPv4·IPv6 기본 경로와 adb reverse는 없었다. 독립 렌더는 `BaseAndroidTest`의 en-US·리소스 밀도와 scaled density 2.0·기준일 2015-01-25를 사용했다. 실제 화면 테스트는 같은 기기에서 앱 로캘 `ko`와 라이트 테마를 설정했다.
+
+`-I tools/interaction-quality.init.gradle :uhabits-android:assembleDebug :uhabits-android:assembleDebugAndroidTest`로 빌드했다. `adb -s emulator-5558 shell am instrument -w -r -e class … org.isoron.uhabits.quality.test/androidx.test.runner.AndroidJUnitRunner`로 독립 렌더·Streak 모델 확인과 실제 화면을 두 번의 별도 호출에 실행했다. 각 호출 전 `.quality` 앱 데이터를 초기화했다. 빌드와 설치본의 SHA-256이 각각 일치했다.
+
+| APK | SHA-256 |
+|---|---|
+| `org.isoron.uhabits.quality` | `1ae0fda0c7eb6022694997c5d07ad35c9f760aecd63ee8c7f013bf6af2d82cc5` |
+| `org.isoron.uhabits.quality.test` | `7b71ce7997a74f4de649f4ded288e13f4e745470315dfedfe261d4c8da86a992` |
+
+#### 독립 카드와 A 상세 화면
+
+독립 테스트는 `AppBaseTheme` 대상 컨텍스트에서 `show_habit` XML을 펼쳐 카드 한 개를 고정 픽셀 크기로 그린다. 테마를 받는 상태는 모두 `LightTheme()`를 받는다. XML과 카드 자체의 스타일은 이 경로에도 적용된다. 실제 `ShowHabitActivity`는 `LoopAScreen`이며 `AndroidThemeSwitcher`가 뷰 생성 전에 사용자 테마와 A 토큰을 적용한다. `ShowHabitPresenter`는 습관·설정과 `LoopAChartTheme`을 각 상태에 전달한다. 이 테마는 차트 배경·글자·윤곽·이력 대비를 제공하고 습관 팔레트 색상은 원래 테마에 위임한다. `ShowHabitView.setState`는 카드 배경·elevation·기존 마진을 제거하고 화면 여백·절 제목·바탕을 적용한다.
+
+| 카드 | 독립 fixture와 실제/기대 PNG 차이 | 실제 A 화면의 데이터·테마 책임 | 실행 거리 |
+|---|---|---|---:|
+| Subtitle | 800×200, 논리형 질문·3회/7일·08:30 알림. 문구가 같고 표면·여백이 다르다. | `SubtitleCardPresenter`가 실제 반복·알림·질문을 전달한다. 수치형은 목표·단위를 표시하며 Activity 테마와 화면 여백을 사용한다. | 0.002991 |
+| Overview | 800×300, `74%`, `+23%`, `+74%`, `44`를 직접 주입한다. 값은 같고 배경·배치가 다르다. | `OverviewCardPresenter`가 점수와 원본 `YES_MANUAL` 횟수를 계산한다. 논리형에만 노출되고 수치형에서는 Target이 표시된다. | 0.001995 |
+| Notes | 800×200, 고정 설명. 같은 문장이 다른 배경·배치에 그려진다. | 상태에는 습관 설명만 들어간다. `NotesCardView`가 글꼴·행간과 빈 설명 숨김을 맡고 화면이 바탕·여백을 맡는다. | 0.002093 |
+| Score | 800×600, 합성 습관·기간 선택 0·요일 값 7. 축·차트 높이가 다르다. | `ScoreCardPresenter`가 실제 점수와 사용자 기간·주 시작일로 집계한다. 차트의 색·대비는 전달받은 테마를 사용한다. | 0.001968 |
+| Frequency | 800×600, 합성 습관에서 토요일 시작 요일 빈도를 계산한다. 표면·차트 배치가 다르다. | `FrequencyCardPresenter`가 원본 기록의 요일 빈도와 사용자 시작 요일을 전달한다. 빈도 차트의 색은 상태 테마에서 가져온다. | 0.001451 |
+| History | 800×600, 합성 습관에서 일요일 시작 이력을 계산한다. 셀 배치·편집 버튼 스타일이 다르다. | `HistoryCardPresenter`가 계산 기록·메모와 사용자 주 시작일을 전달한다. A 차트 테마가 이력 대비를, `HistoryCardView`가 편집 버튼·Activity 문맥을 맡는다. | 0.003913 |
+| Streak | 800×600, 합성 습관의 `getBest(10)`. 표면·막대 모서리와 두 행의 시작일·일수가 다르다. | `StreakCartPresenter`가 동일한 모델 호출을 사용한다. 차트가 날짜·기간을 그리며 상태 테마와 실제 화면 구성이 색·표면·제목을 맡는다. | 0.001281 |
+
+별도 실제 화면 호출에서 논리형의 Overview(직접 완료 7회)와 수치형의 Target(9.0k 걸음), 양쪽 Score의 표시를 PNG·뷰 계층으로 확인했다. `ScreenRedesignTest#statisticsAndCalendarKeepOriginalEntries`는 점수 기간 변경과 달력 대화상자 재생성·닫기 후 두 습관의 원본 행이 각각 그대로임을 단언했다. 나머지 카드의 A 화면 책임은 소스에서 대조했으며 각 실제 카드의 픽셀 동등성이나 다크·순수 검정 변형은 실행 범위에 없었다.
+
+#### Streak의 날짜와 일수
+
+3회/7일, 직접 완료 44개인 기존 Android fixture에 임시 계측 메서드를 추가해 날짜·일수, 원본/계산 상태, `StreakCartPresenter`가 전달한 목록의 동등성을 단언했다. 기존 이미지 단언과 함께 같은 APK에서 실행했고 진단 메서드는 소스에서 복원했다. `StreakList`는 오늘까지의 계산 기록 중 `completed`가 참인 날을 연속 구간으로 묶는다. `Streak.length`는 양 끝 날짜를 포함한다.
+
+| 기대 PNG 기간 | 실제 PNG 및 모델 기간 | 실제 직접/자동 |
+|---|---|---:|
+| 2014-12-28 ~ 2015-01-25, 29일 | 2014-12-26 ~ 2015-01-25, 31일 | 17 / 14 |
+| 2014-10-22 ~ 2014-12-10, 50일 | 2014-10-21 ~ 2014-12-10, 51일 | 22 / 29 |
+| 2014-10-08 ~ 2014-10-15, 8일 | 2014-10-08 ~ 2014-10-15, 8일 | 4 / 4 |
+| 2014-09-27 ~ 2014-09-27, 1일 | 2014-09-27 ~ 2014-09-27, 1일 | 1 / 0 |
+
+2014-12-26·12-27·10-21 세 날짜의 원본은 `UNKNOWN`, 계산 결과는 `YES_AUTO`와 `completed=true`였다. 현재 계산 결과에서 세 날짜가 들어가는 이유를 확인했다. 이전 golden 생성 시의 계산 경로는 미확인이다. `PRODUCT.md`의 리포트 달성률은 판정 가능한 원본 기록을 세며 자동 완료를 분모에서 제외한다. 상세의 연속 기간과 Overview 직접 완료 수에는 각각 다른 계산 경로가 있다.
+
+#### Canvas의 알파와 글리프
+
+`AndroidCanvasTest`는 1000×800의 새 `ARGB_8888` 비트맵과 고정 배율 2.0을 사용한다. `Canvas.drawTestImage()`의 회색 배경 알파는 0.5다. 배경 표본 (800,50)의 실제 RGBA는 `(26,26,26,128)`, 기대는 `(48,48,48,255)`였다. 678,545개 차이 픽셀 중 649,371개에서 알파가 달랐다. 알파 항의 절대차 합은 전체 ARGB 차이 합의 60.4%다. 기존 무작위 표본식으로 실행 거리는 `0.010367`, 전체 픽셀로 계산한 표본식 기댓값은 `0.010392`, 기준은 `0.0005`다.
+
+테스트 컨텍스트의 굵은 `HELLO`는 `Typeface.DEFAULT_BOLD`를 사용하고, A 화면 컨텍스트에서 같은 글꼴 선택 분기는 번들 서체 600을 사용한다. 체크는 번들 FontAwesome의 `U+F00C`를 사용한다. 녹색 채널 값이 적색·청색 중 큰 값보다 15를 초과해 높은 픽셀로 글리프 범위를 비교했다. 세 정렬의 `HELLO` 폭은 실제 291px, 기대 311px이고, 실제 상단이 각각 7px 위에 있다. 체크의 경계는 실제 `(500,557)–(599,631)`, 기대 `(506,568)–(593,634)`이며 녹색 마스크가 859픽셀에서 다르다. golden 생성 시의 정확한 서체·래스터 설정은 미확인이다.
+
+배경 표본을 맞추는 회색 `(70,70,70)` 위에 실제 PNG를 합성한 오프라인 대조에서도 기댓값은 `0.000954`로 기존 기준을 초과했다. 그중 실제·기대 녹색 마스크 합집합의 기여는 `0.000821`이었다. 이 합성은 배경 차이를 줄여 글리프 비교 영향을 측정하기 위한 것으로 golden의 생성 방식을 확인한 결과와 구별한다.
+
+#### 보관 대조와 검증 결과
+
+두 호출에서 요청 10건 중 Streak 모델과 실제 화면 2건이 통과했다. 카드 7건과 Canvas 1건은 기존 이미지 단언에서 실패했다. 새 실패·크래시·미완료·요청 후 미실행·assumption·ignore는 각각 0건이다. 카드 7건은 11/25에 테마 속성 해석으로 inflate에서 멈췄고 11/26 및 PR #36에는 이미지 단언에서 실패했다. Canvas는 세 기준 실행 모두 동일한 이미지 단언 실패다. 이번 실제 PNG 8개는 PR #36의 실제 PNG와 각각 SHA-256이 같고, 실행에서 저장된 기대 PNG의 디코딩 픽셀은 저장소 golden과 같다. 무작위 표본 때문에 같은 픽셀 쌍의 실행 거리는 소폭 달라진다. 실제 화면 케이스는 11/26 전체 실행에서 점수 기간 값 `expected 0 / actual 2`로 먼저 실패했고, 11/25 및 PR #36 별도 호출과 이번 집중 실행에서 통과했다.
+
+`NotesCardViewTest#testRenderEmptyDescription`, 실제 화면의 다른 테마·전체 카드 이미지, HistoryWidget, HabitCard Ripple 및 전체 계측은 이번 집중 호출에서 미실행이다. `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`은 성공했다. 첫 실행의 두 JVM 작업은 캐시 복원, 증거 로그를 남긴 재호출에서는 최신 상태였으며 debug APK는 두 번 모두 빌드했다. 작업 트리의 `work/p2-stat-card-canvas-contract/`에 APK 쌍, 기기 설정, 러너·logcat, 임시 진단 diff, 실제·기대 PNG, A 화면, 픽셀 집계와 보관 대조를 보존했다. 후보 1의 검증을 완료했다. 카드·Canvas 이미지 변경 승인은 후속 후보에 두고 상위 5번과 HistoryWidget 처리는 PARK 상태를 유지한다.
+
 ### 후속 후보 2 위젯 부모 Activity와 이미지 비교
 
 `Polalise/Loop_for_ybh`의 `origin/dev`와 작업 시작점에서 PR #36 병합 커밋 `2e79eeea2729d3d1e77284f88c659522e7a0c1cf`를 확인했다. `tools/interaction-quality.init.gradle`로 `.quality` 디버그 빌드에 `src/quality/AndroidManifest.xml`을 추가했다. 병합 매니페스트와 APK의 `aapt dump xmltree`에서 `org.isoron.uhabits.activities.habits.show.ShowHabitActivity`의 `android.support.PARENT_ACTIVITY` 값이 `org.isoron.uhabits.activities.habits.list.ListHabitsActivity`이며 같은 전체 클래스명으로 등록된 Activity가 있음이 확인됐다.
