@@ -18,6 +18,10 @@
  */
 package org.isoron.uhabits.acceptance
 
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import org.isoron.uhabits.BaseUserInterfaceTest
@@ -25,8 +29,8 @@ import org.isoron.uhabits.acceptance.steps.CommonSteps.clickText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.launchApp
 import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyDisplaysText
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.ABOUT
-import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.SETTINGS
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.clickMenu
+import org.isoron.uhabits.activities.today.TodayActivity
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -45,8 +49,9 @@ class AboutTest : BaseUserInterfaceTest() {
 
     @Test
     fun shouldDisplayAboutScreenFromSettings() {
-        launchApp()
-        clickMenu(SETTINGS)
+        startActivity(TodayActivity::class.java)
+        onView(withContentDescription("설정")).perform(click())
+        onView(withText("앱 설정·백업 복원")).perform(click())
         clickText("About")
         verifyDisplaysText("Translators")
     }
