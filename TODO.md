@@ -36,6 +36,8 @@
     - 같은 실행에서 기존 `settingsInternalLinksUseInstalledPackage`는 About 진입과 설정 복귀를 통과한 뒤 `CommonSurfaceInteractionTest.kt:319`의 기존 PC 미연결 문구 `아직 연결하지 않았어요` 단언에서 실패했다. PC 설정과 adb reverse가 없는 상태에서 11/25의 같은 실패를 재현했으며, PC 화면 시작 기록은 없었다. 집중 계측 2건 중 1건 통과, 기존 실패 1건, 크래시·미완료·미실행 각 0건이다.
     - 빌드와 설치본의 SHA-256이 각각 일치했다. `org.isoron.uhabits.quality`는 `14b178aead8e70deface07829d61676de321f44036bb0eeba0a7047e79c3234a`, `org.isoron.uhabits.quality.test`는 `fef1ab89a3f4adaf908d25e6c134e125553cc0f8ebbb4990a76ff9ed817d2cfb`다. APK 쌍, 집중 실행과 Gradle 로그를 작업 트리의 `work/p2-about-routing/`에 보관했다.
 
+  - [x] **3번 후속 후보 3 · About 복귀 후 PC 연결 화면의 미연결 상태 확인.** 설정의 `PC 연결` 항목을 실제로 눌러 설치된 `PcConnectionActivity`의 `아직 연결하지 않았어요` 표시와 Back 복귀를 확인했다. 같은 테스트 APK로 수정 전 1건 통과·기존 실패 1건, 수정 후 2건 통과를 기록했다. [집중 검증 근거](docs/STATUS.md#후속-3번-후보-3-설정의-pc-연결과-미연결-상태)를 참조한다.
+
 # 추후 적용할 루틴과 건강 데이터 연동
 
 ## 식단 — 보류

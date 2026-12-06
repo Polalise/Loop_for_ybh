@@ -94,3 +94,23 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`과 `git diff --check`가 통과했다. 코어 JVM 285건과 Android 단위 테스트 29건을 실행했다. 기본 `.ybh` 병합 매니페스트와 APK에서는 `ShowHabitActivity`의 기존 상대 부모 값이 확인됐다.
 
 후속 후보 2는 완료했다. 현재 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류한다.
+
+## 후속 3번 후보 3 설정의 PC 연결과 미연결 상태
+
+[PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)는 About 버전 표시에서 멈췄다. [PR #39](https://github.com/Polalise/Loop_for_ybh/pull/39)는 About 진입과 설정 복귀를 복구했으며, `onPreferenceTreeClick`을 직접 호출한 기존 계측에서는 PC 화면 시작 없이 미연결 문구 조회가 실패했다.
+
+`origin/dev` `d6833caf`의 앱과 실제 항목을 누르는 새 테스트를 먼저 실행했다. About에서 돌아와 `SettingsActivity`가 재개된 뒤 Espresso가 설정 목록에서 `PC 연결` 제목으로 행을 찾아 클릭했다. 기준 APK의 `pcConnection` 항목에는 XML 인텐트가 없었고 `SettingsFragment.onPreferenceTreeClick`에도 처리 분기가 없었다. `PcConnectionActivity`는 매니페스트에 등록돼 있었지만 클릭 후 시작 기록이 없었다. 설정 클릭 처리에 기존 `PcConnectionActivity`를 대상으로 하는 명시적 인텐트를 연결했다. 같은 테스트 APK에서 행 클릭 직후 설치 패키지로 향한 인텐트와 `PcConnectionActivity` 시작·재개가 기록됐다. 앱 화면의 `아직 연결하지 않았어요`와 Back 이후 같은 `SettingsActivity`의 재개를 확인했다.
+
+`tools/interaction-quality.init.gradle`로 빌드한 APK 쌍만 `adb devices -l`에서 확인한 일회용 `Loop_Settings_PC_P2_API28`(`emulator-5572`)에 설치했다. API 28, 1080×1920, 420 dpi에서 테스트는 앱 로캘을 `ko-KR`로 설정했다. 비행기 모드에서 기본 네트워크와 IPv4·IPv6 경로, adb reverse가 없었다. 각 실행은 `.quality` 앱 데이터를 비운 미연결 fixture에서 서버 호출 없이 진행했다. 빌드본과 설치본의 SHA-256은 각각 일치했다.
+
+| 실행 | 앱 APK SHA-256 | 테스트 APK SHA-256 |
+|---|---|---|
+| 수정 전 | `14b178aead8e70deface07829d61676de321f44036bb0eeba0a7047e79c3234a` | `45808bf56be97c7b93dfe1fa36f3ebbeaaaba3041dbc5b27cd211f093687ad52` |
+| 수정 후 | `1ae0fda0c7eb6022694997c5d07ad35c9f760aecd63ee8c7f013bf6af2d82cc5` | `45808bf56be97c7b93dfe1fa36f3ebbeaaaba3041dbc5b27cd211f093687ad52` |
+
+| `CommonSurfaceInteractionTest` 메서드 | 수정 전 | 수정 후 |
+|---|---|---|
+| `settingsInternalLinksUseInstalledPackage` | 기존 PC 미연결 문구 조회 실패 1건 | About 표시·복귀, PC 화면·미연결 문구·복귀 통과 |
+| `settingsAboutOpensInstalledActivityAndReturns` | 통과 | 통과 |
+
+새 실패, 크래시, 미완료, 지정 메서드 미실행은 두 실행 모두 0건이다. 전체 계측, 연결 파일 선택·취소 및 실제 동기화는 이번 실행 범위 밖이다. `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`과 `git diff --check`가 통과했다. 코어 JVM 테스트는 캐시를 사용했고 Android 단위 테스트와 debug 빌드는 실행됐다. APK 쌍, `route-trace.txt`, 계측 로그, 화면 캡처와 Gradle 로그는 작업 트리의 `work/p2-settings-pc-disconnected/`에 보관했다.
