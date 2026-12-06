@@ -36,6 +36,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
@@ -53,7 +54,9 @@ import org.isoron.uhabits.utils.StyledResources
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -157,13 +160,48 @@ class HabitCardViewTest : BaseViewTest() {
     fun testActivityUnselectedCardDrawsAndOpensHabit() {
         withHabitList { activity, habit ->
             onMain { assertActivityCardDraw(activity, habit, selected = false) }
-            onView(withText(habit.name)).perform(click())
-
-            onMain {
-                val shown = ActivityLifecycleMonitorRegistry.getInstance()
-                    .getActivitiesInStage(Stage.RESUMED).filterIsInstance<ShowHabitActivity>().single()
+            withOpenedHabit(habit) { shown ->
                 assertEquals(habit.id, ContentUris.parseId(shown.intent.data!!))
-                shown.finish()
+            }
+        }
+    }
+
+    @Test
+    fun testActivityUnselectedCardClosesWhenHabitIdAssertionFails() {
+        withHabitList { _, habit ->
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            val destroyed = CountDownLatch(1)
+            var opened: ShowHabitActivity? = null
+            val callback = ActivityLifecycleCallback { activity, stage ->
+                if (activity === opened && stage == Stage.DESTROYED) destroyed.countDown()
+            }
+            try {
+                var assertionFailure: AssertionError? = null
+                val propagatedFailure = runCatching {
+                    withOpenedHabit(habit) { shown ->
+                        onMain {
+                            opened = shown
+                            monitor.addLifecycleCallback(callback)
+                        }
+                        val wrongId = requireNotNull(habit.id) + 1
+                        val shownId = ContentUris.parseId(shown.intent.data!!)
+                        try {
+                            assertEquals(wrongId, shownId)
+                        } catch (failure: AssertionError) {
+                            assertionFailure = failure
+                            throw failure
+                        }
+                    }
+                }.exceptionOrNull()
+
+                assertNotNull("The incorrect habit ID must fail its assertion", assertionFailure)
+                assertSame(assertionFailure, propagatedFailure)
+                assertTrue("The opened ShowHabitActivity reached DESTROYED", destroyed.await(8, TimeUnit.SECONDS))
+            } finally {
+                onMain {
+                    monitor.removeLifecycleCallback(callback)
+                    opened?.takeUnless { it.isFinishing }?.finish()
+                }
             }
         }
     }
@@ -208,10 +246,23 @@ class HabitCardViewTest : BaseViewTest() {
         }
     }
 
-    private fun onMain(action: () -> Unit) {
-        val task = FutureTask(action, Unit)
+    private fun withOpenedHabit(habit: Habit, assertion: (ShowHabitActivity) -> Unit) {
+        onView(withText(habit.name)).perform(click())
+        val shown = onMain {
+            ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).filterIsInstance<ShowHabitActivity>().single()
+        }
+        try {
+            assertion(shown)
+        } finally {
+            onMain { shown.finish() }
+        }
+    }
+
+    private fun <T> onMain(action: () -> T): T {
+        val task = FutureTask<T> { action() }
         InstrumentationRegistry.getInstrumentation().runOnMainSync(task)
-        task.get()
+        return task.get()
     }
 
     private fun findCard(activity: ListHabitsActivity, habit: Habit): HabitCardView {
