@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.Lifecycle
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
@@ -18,6 +19,9 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.contrib.RecyclerViewActions
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -27,9 +31,11 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.about.AboutActivity
 import org.isoron.uhabits.activities.common.dialogs.FrequencyPickerDialog
 import org.isoron.uhabits.activities.habits.edit.EditHabitActivity
 import org.isoron.uhabits.activities.habits.edit.formatFrequency
@@ -258,6 +264,36 @@ class CommonSurfaceInteractionTest {
             shot("numeric-invalid")
             scenario.recreate()
             scenario.onActivity { assertEquals(org.isoron.uhabits.core.models.NumericalHabitType.AT_MOST, it.targetType) }
+        }
+    }
+
+    @Test fun settingsAboutOpensInstalledActivityAndReturns() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            lateinit var aboutTitle: String
+            scenario.onActivity { aboutTitle = it.getString(R.string.about) }
+            onView(withId(androidx.preference.R.id.recycler_view)).perform(
+                RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
+                    hasDescendant(withText(aboutTitle))
+                )
+            )
+            onView(withText(aboutTitle)).perform(click())
+
+            val installedVersion = context.packageManager
+                .getPackageInfo(context.packageName, 0).versionName!!
+            onView(withId(R.id.tvVersion))
+                .check(matches(isDisplayed()))
+                .check(matches(withText(containsString(installedVersion))))
+            instrumentation.runOnMainSync {
+                assertTrue(
+                    androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                        .any { it is AboutActivity && it.packageName == context.packageName }
+                )
+            }
+
+            device.pressBack()
+            onView(withText(aboutTitle)).check(matches(isDisplayed()))
+            assertEquals(Lifecycle.State.RESUMED, scenario.state)
         }
     }
 
