@@ -29,7 +29,8 @@
      - **PARKED.** 부모 Activity 조회 복구 후 현행 HistoryWidget PNG 비교에서 기존 셀 경계·글리프 차이를 재현했다. 이 차이의 처리와 남은 렌더 계약의 검증이 필요해 상위 5번 체크를 보류한다.
      - 후속 후보 1. 7종의 독립 카드 fixture 및 실제 A 화면의 테마 책임을 각각 명시하고, Streak의 자동 완료 포함 기준과 Canvas의 투명 배경·글리프 계약을 검증한 뒤 의도된 이미지 변경을 별도 승인한다.
      - [x] 후속 후보 2. `.quality` 위젯의 부모 Activity 조회를 복구했다. 같은 fixture에서 위젯 설치 검사가 통과했고 기존 이미지 비교에서 셀 경계·글리프 차이를 재현했다. [집중 검증 근거](docs/STATUS.md#후속-후보-2-위젯-부모-activity와-이미지-비교)를 참조한다.
-     - 후속 후보 3. Ripple 자식 drawable의 실제 테마와 로딩 경로를 보관 재현 조합과 비교하고, 테마 적용 Activity의 선택·미선택 상태에서 그림 그리기와 클릭을 검증한다.
+     - [x] 후속 후보 3. 보관 APK와 현행 Ripple 로딩 경로를 대조했다. 격리 API 28의 테마 적용 Activity에서 선택·미선택 카드의 그리기와 탭을 검증했다. 기존 이미지 차이와 런타임 예외는 [집중 검증 근거](docs/STATUS.md#후속-후보-3-habitcard-ripple과-선택-상태)에 기록했다.
+     - [ ] 후속 후보 4. `HabitCardViewTest#testActivityUnselectedCardDrawsAndOpensHabit`에서 상세 화면을 연 뒤 습관 ID 단언이 실패해도 `ShowHabitActivity`가 종료되는지 검증한다.
 
   - [x] **3번 후속 후보 2 · About 라우팅 재적용과 진입·복귀 재검증.** `f865713b`에서 `aboutApp`의 XML 인텐트가 제거됐고 `origin/dev` `1a03e7fa`의 설정 클릭 처리에도 해당 키의 분기가 없었다. [PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)의 `tvVersion` 조회 실패와 [PR #38](https://github.com/Polalise/Loop_for_ybh/pull/38)의 새 설정 진입점에서 About을 눌러도 설정에 머문 결과가 일치한다. 11/25 보관 APK의 DEX에서 확인한 `IntentFactory.startAboutActivity` 호출을 복구했다. 변경한 `SettingsFragment.kt`의 SHA-256도 당시 변경 후 기록과 일치했다.
     - 격리 `Loop_UI_API28`에서 `settingsAboutOpensInstalledActivityAndReturns`가 통과했다. 실제 설정 항목을 눌러 설치된 `AboutActivity`에서 버전 `2.3.2`를 확인했고 Android Back으로 기존 `SettingsActivity`에 돌아왔다.

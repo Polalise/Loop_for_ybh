@@ -95,6 +95,20 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 
 후속 후보 2는 완료했다. 현재 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류한다.
 
+## 후속 후보 3 HabitCard Ripple과 선택 상태
+
+`origin/dev` `1b85c636`에서 [PR #36](https://github.com/Polalise/Loop_for_ybh/pull/36)의 비교를 이어갔다. 11/26 보관 APK 쌍과 현행 `.quality` 쌍의 DEX 및 컴파일된 리소스를 대조했다. 두 독립 fixture 모두 테스트의 대상 컨텍스트에 `AppBaseTheme`를 설정하고, 그 컨텍스트를 `HabitsActivityTestComponent`와 `HabitCardViewFactory`에 전달한다. 두 앱의 미선택 분기는 `innerFrame.setBackgroundResource(R.drawable.ripple)`을 호출한다. 두 APK의 `ripple.xml`은 내용 레이어에 `?attr/cardBgColor`를 쓰며 `AppBaseTheme`은 이를 `@color/grey_50`으로 정의한다.
+
+현행 독립 fixture의 `ContextImpl` 경로에서는 내용 레이어가 `ColorDrawable`로 로드됐고 색상은 `#FFFAFAFA`였다. 같은 리소스를 `Resources.getDrawable(R.drawable.ripple, null)`로 불러오면 내용 레이어가 null이 되고 11/26과 같은 `RippleDrawable.drawContent:818`에서 NPE가 발생했다. Android 9의 `View.setBackgroundResource`는 View 컨텍스트의 `getDrawable`을 사용한다. `LayerDrawable`은 미해결 레이어 속성을 보존하고 테마 적용 중 다시 해석하며, `RippleDrawable.drawContent`는 mask 이외의 레이어에 바로 `draw`를 호출한다. 보관 조합의 실패 순간에 어느 리소스 상태에서 테마 해석이 건너뛰어졌는지는 보관 로그와 DEX로 특정할 수 없었다. [Android 9 View](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r1/core/java/android/view/View.java), [LayerDrawable](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r1/graphics/java/android/graphics/drawable/LayerDrawable.java), [RippleDrawable](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r1/graphics/java/android/graphics/drawable/RippleDrawable.java)
+
+이미지 비교는 이전 결과를 사용했다. 11/26 보관 실행에서 미선택 3건은 NPE로 이미지 비교에 도달하지 못했고, 선택 대조군은 거리 `0.051473`으로 이미지 단언에 실패했다. PR #36에서는 4건 모두 이미지 단언까지 도달했다. 800×100 PNG의 차이는 일반·모델 변경 각 12,586픽셀, 수치형 13,941픽셀, 선택 15,137픽셀이며 표본식 기댓값은 각각 `0.005206`, `0.005206`, `0.004745`, `0.005081`이다. 기존 기준은 `0.00018`이다. 이번 실행의 Activity PNG는 상태별 draw 증거로 저장했고 기존 이미지 비교는 재호출하지 않았다.
+
+`ListHabitsActivity`에 합성 습관을 띄우고 실제 화면 어댑터가 연결한 카드를 그렸다. Activity는 `AppBaseTheme` 위에 `LoopAScreenLight`를 적용했다. 미선택 카드의 `RippleDrawable`에는 `#FFF7F9FD` 내용 레이어가 있었고, 탭한 뒤 같은 습관 ID로 `ShowHabitActivity`가 재개됐다. 길게 눌러 선택한 카드의 배경은 `routineCompleted`의 `#FFEDF2FF` `ColorDrawable`이었고, 선택 상태에서 탭하자 어댑터의 선택 목록과 카드의 선택 표시가 해제됐다. 두 PNG는 각각 1018×162이며 확인한 배경 픽셀은 위 색상과 일치했다.
+
+`adb devices -l`에서 식별한 읽기 전용 `Loop_UI_API28`(`emulator-5558`)에서 `tools/interaction-quality.init.gradle`로 빌드한 앱과 테스트 APK를 설치했다. API 28·420 dpi·en-US·글꼴 1.0과 비행기 모드, 기본 경로와 adb reverse가 없는 상태를 확인했다. 첫 실행의 Activity 2건은 Activity가 실행 중 인텐트를 비워 `ActivityScenario`가 재개를 인식하지 못했다. 기존 계측과 같은 `startActivitySync`로 바꾼 뒤 집중 3건 모두 통과했다. 최종 실행에서 크래시·실패·미완료·미실행은 각각 0건이다. 전체 계측은 이번 범위에서 실행하지 않았다.
+
+빌드본과 설치본의 SHA-256은 앱 `1ae0fda0c7eb6022694997c5d07ad35c9f760aecd63ee8c7f013bf6af2d82cc5`, 테스트 `8f1d6ffe52b58f2147b639c0153c3bacfaf041900686dcb115319dec79cb5775`로 각각 일치했다. 필수 Gradle 명령과 `git diff --check`는 통과했다. `jvmTest`와 `testDebugUnitTest`는 `FROM-CACHE`였고 `assembleDebug`는 실행됐다. APK 쌍, DEX·리소스 비교, 두 실행 로그와 PNG는 작업 트리의 `work/p2-ripple-theme/`에 보관했다.
+
 ## 후속 3번 후보 3 설정의 PC 연결과 미연결 상태
 
 [PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)는 About 버전 표시에서 멈췄다. [PR #39](https://github.com/Polalise/Loop_for_ybh/pull/39)는 About 진입과 설정 복귀를 복구했으며, `onPreferenceTreeClick`을 직접 호출한 기존 계측에서는 PC 화면 시작 없이 미연결 문구 조회가 실패했다.
