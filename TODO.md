@@ -33,7 +33,7 @@
      - [x] 후속 후보 4. `HabitCardViewTest#testActivityUnselectedCardDrawsAndOpensHabit`에서 상세 화면을 연 뒤 습관 ID 단언이 실패해도 `ShowHabitActivity`가 종료되는지 검증한다.
        - `adb devices -l`로 확인한 격리 `Loop_UI_API28`(`emulator-5558`)에서 `tools/interaction-quality.init.gradle`로 빌드한 `.quality` APK 쌍을 실행했다. 기준 `f9d26aa5`에서는 Ripple·미선택 상세 진입·선택 해제 3건이 통과했다. 수정 후에는 기존 3건과 실패 경로 1건이 모두 통과했다. 정상 경로는 실제 상세의 습관 ID를 비교했다. 실패 경로는 잘못된 ID 단언에서 발생한 같은 오류 객체가 전달되고 열린 `ShowHabitActivity`가 `DESTROYED`에 도달함을 확인했다.
        - 최종 빌드와 설치본의 SHA-256이 일치했다. 앱은 `1ae0fda0c7eb6022694997c5d07ad35c9f760aecd63ee8c7f013bf6af2d82cc5`, 테스트는 `69f5d1f05260e702d04c3ca209466718e2ae31e8be87526c8d54ec359de20bdb`다. APK 쌍·집중 실행 로그·Gradle 로그는 작업 트리의 `work/p2-habitcard-detail-cleanup/`에 보관했다. 필수 Gradle 명령과 `git diff --check`는 통과했다. 두 JVM 테스트 작업은 `FROM-CACHE`였고 `assembleDebug`는 실행됐다. 전체 계측은 생략했다.
-     - [ ] 후속 후보 5. 독립 카드 7종과 Canvas의 의도된 이미지 차이를 승인한 뒤 해당 golden을 갱신한다. Streak의 날짜·기간 의미와 Canvas의 반투명 배경·글리프를 이미지 갱신 시 확인한다.
+     - [x] 후속 후보 5. 사용자 [제안 승인]에 따라 독립 통계 카드 7종과 Canvas의 기존 기준 이미지를 유지하고 이미지 갱신을 보류한다.
 
   - [x] **3번 후속 후보 2 · About 라우팅 재적용과 진입·복귀 재검증.** `f865713b`에서 `aboutApp`의 XML 인텐트가 제거됐고 `origin/dev` `1a03e7fa`의 설정 클릭 처리에도 해당 키의 분기가 없었다. [PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)의 `tvVersion` 조회 실패와 [PR #38](https://github.com/Polalise/Loop_for_ybh/pull/38)의 새 설정 진입점에서 About을 눌러도 설정에 머문 결과가 일치한다. 11/25 보관 APK의 DEX에서 확인한 `IntentFactory.startAboutActivity` 호출을 복구했다. 변경한 `SettingsFragment.kt`의 SHA-256도 당시 변경 후 기록과 일치했다.
     - 격리 `Loop_UI_API28`에서 `settingsAboutOpensInstalledActivityAndReturns`가 통과했다. 실제 설정 항목을 눌러 설치된 `AboutActivity`에서 버전 `2.3.2`를 확인했고 Android Back으로 기존 `SettingsActivity`에 돌아왔다.
