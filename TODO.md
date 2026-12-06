@@ -30,7 +30,9 @@
      - [x] 후속 후보 1. 독립 카드 7종의 fixture와 실제 A 상세 화면의 테마 적용 경로를 대조했다. 격리 API 28에서 Streak의 자동 완료 포함 기준과 Canvas 배경·글리프의 비교 영향을 검증했다. [집중 검증 근거](docs/STATUS.md#후속-후보-1-통계-카드와-canvas-렌더-계약)를 참조한다.
      - [x] 후속 후보 2. `.quality` 위젯의 부모 Activity 조회를 복구했다. 같은 fixture에서 위젯 설치 검사가 통과했고 기존 이미지 비교에서 셀 경계·글리프 차이를 재현했다. [집중 검증 근거](docs/STATUS.md#후속-후보-2-위젯-부모-activity와-이미지-비교)를 참조한다.
      - [x] 후속 후보 3. 보관 APK와 현행 Ripple 로딩 경로를 대조했다. 격리 API 28의 테마 적용 Activity에서 선택·미선택 카드의 그리기와 탭을 검증했다. 기존 이미지 차이와 런타임 예외는 [집중 검증 근거](docs/STATUS.md#후속-후보-3-habitcard-ripple과-선택-상태)에 기록했다.
-     - [ ] 후속 후보 4. `HabitCardViewTest#testActivityUnselectedCardDrawsAndOpensHabit`에서 상세 화면을 연 뒤 습관 ID 단언이 실패해도 `ShowHabitActivity`가 종료되는지 검증한다.
+     - [x] 후속 후보 4. `HabitCardViewTest#testActivityUnselectedCardDrawsAndOpensHabit`에서 상세 화면을 연 뒤 습관 ID 단언이 실패해도 `ShowHabitActivity`가 종료되는지 검증한다.
+       - `adb devices -l`로 확인한 격리 `Loop_UI_API28`(`emulator-5558`)에서 `tools/interaction-quality.init.gradle`로 빌드한 `.quality` APK 쌍을 실행했다. 기준 `f9d26aa5`에서는 Ripple·미선택 상세 진입·선택 해제 3건이 통과했다. 수정 후에는 기존 3건과 실패 경로 1건이 모두 통과했다. 정상 경로는 실제 상세의 습관 ID를 비교했다. 실패 경로는 잘못된 ID 단언에서 발생한 같은 오류 객체가 전달되고 열린 `ShowHabitActivity`가 `DESTROYED`에 도달함을 확인했다.
+       - 최종 빌드와 설치본의 SHA-256이 일치했다. 앱은 `1ae0fda0c7eb6022694997c5d07ad35c9f760aecd63ee8c7f013bf6af2d82cc5`, 테스트는 `69f5d1f05260e702d04c3ca209466718e2ae31e8be87526c8d54ec359de20bdb`다. APK 쌍·집중 실행 로그·Gradle 로그는 작업 트리의 `work/p2-habitcard-detail-cleanup/`에 보관했다. 필수 Gradle 명령과 `git diff --check`는 통과했다. 두 JVM 테스트 작업은 `FROM-CACHE`였고 `assembleDebug`는 실행됐다. 전체 계측은 생략했다.
      - [ ] 후속 후보 5. 독립 카드 7종과 Canvas의 의도된 이미지 차이를 승인한 뒤 해당 golden을 갱신한다. Streak의 날짜·기간 의미와 Canvas의 반투명 배경·글리프를 이미지 갱신 시 확인한다.
 
   - [x] **3번 후속 후보 2 · About 라우팅 재적용과 진입·복귀 재검증.** `f865713b`에서 `aboutApp`의 XML 인텐트가 제거됐고 `origin/dev` `1a03e7fa`의 설정 클릭 처리에도 해당 키의 분기가 없었다. [PR #34](https://github.com/Polalise/Loop_for_ybh/pull/34)의 `tvVersion` 조회 실패와 [PR #38](https://github.com/Polalise/Loop_for_ybh/pull/38)의 새 설정 진입점에서 About을 눌러도 설정에 머문 결과가 일치한다. 11/25 보관 APK의 DEX에서 확인한 `IntentFactory.startAboutActivity` 호출을 복구했다. 변경한 `SettingsFragment.kt`의 SHA-256도 당시 변경 후 기록과 일치했다.
