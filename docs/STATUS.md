@@ -47,6 +47,23 @@
 
 ## 계측 후속 5번 렌더와 Ripple 진단
 
+### 5번 완료 판정
+
+`origin/dev` `eccd8fb4`에서 아래 PR의 병합 근거를 대조했다. 위젯의 기준 이미지 처리가 병합돼 P2 후속 5번의 진단·처리 기록을 완료했다. P2 전체 계측은 TODO의 2~5번을 완료한 뒤 같은 `.quality` APK 쌍으로 단일 전체 실행을 해야 하며, 크래시·미완료·미실행과 남은 실패, assumption·ignore의 확인이 남아 있다.
+
+| 완료 조건 | 근거와 처리 |
+|---|---|
+| 1번 기준과 동일 조건의 집중 비교 | 후속 1번의 현행 `dev`·격리 `.quality`·APK 쌍 식별 기준을 사용했다. [PR #32](https://github.com/Polalise/Loop_for_ybh/pull/32)의 집중 3건에는 렌더 대상이 없어 케이스별 첫 실패는 11/25 통합과 11/26 보관 기록을 기준으로 삼았다. [PR #36](https://github.com/Polalise/Loop_for_ybh/pull/36)과 후속 집중 실행은 API 28·420 dpi·기기 en-US에서 비교했다. 독립 fixture는 en-US와 리소스 배율 2.0, #42의 실제 A 상세 호출은 앱 로캘 `ko`와 라이트 테마를 사용했다. |
+| 독립 카드 7종·실제 화면 테마·Streak | [PR #42](https://github.com/Polalise/Loop_for_ybh/pull/42)의 카드별 대조가 독립 fixture의 `AppBaseTheme`·`LightTheme()`와 실제 `ShowHabitActivity`의 `LoopAScreen`·`LoopAChartTheme`, 데이터 공급 경로를 확인했다. 직접 완료 44개인 Streak fixture에서 원본 `UNKNOWN` 세 날짜가 파생 `YES_AUTO`로 포함돼 두 행의 시작일과 기간이 기존 기준 이미지 대비 `29 → 31`, `50 → 51`일로 달라졌다. 이전 기준 이미지의 계산 경로, 실제 화면 전체 카드의 픽셀 및 다른 테마는 미확인이다. |
+| 4번과 통계 의미 대조 | [PR #35](https://github.com/Polalise/Loop_for_ybh/pull/35)의 4번 단독·집중 비교와 같은 기준 APK 쌍을 쓴 #36, 이후 #42에서 점수 기간 변경과 달력 재생성 뒤 논리형·수치형 원본 행이 보존됐다. 11/26 전체 실행의 기간 설정 실패(`expected 0 / actual 2`)는 현행 집중 호출에서 재현되지 않았다. 원본 행 보존, 상세의 파생 Streak, Overview 직접 완료 수, [리포트 달성률](../PRODUCT.md)의 자동 완료 제외는 각각 별도 단언·계산이다. |
+| 위젯 실제·기대 이미지와 처리 | [PR #37](https://github.com/Polalise/Loop_for_ybh/pull/37)이 `.quality` 부모 Activity 조회를 복구해 기존 이미지 차이를 재현했다. [PR #46](https://github.com/Polalise/Loop_for_ybh/pull/46)은 실제 PNG를 바이트 단위로 재현했고, 1×2 지원에서 요일 7개가 3px 이동한 점과 날짜·셀 상태·채움 경계 일치를 확인했다. 별도 승인에 따라 400×400 불투명 HistoryWidget 기준 PNG 한 개가 갱신됐고 기존 임계값 `0.00018`로 설치·렌더가 두 호출에서 통과했다. |
+| Canvas 이미지와 카드 기준 처리 | #42에서 Canvas 배경 알파 차이와 배경 합성 후에도 임계값을 넘는 글리프 차이를 확인했다. 기존 캡처의 서체·래스터 설정은 미확인이다. 사용자 승인에 따른 [PR #44](https://github.com/Polalise/Loop_for_ybh/pull/44) 결정으로 통계 카드 7종과 Canvas 기준 이미지를 유지했다. #42에서 카드 7종과 Canvas의 기존 이미지 실패 8건, #46 근접 계측에서 `HistoryCardViewTest#testRender`와 `AndroidCanvasTest#testDrawTestImage`의 기존 실패 2건을 기록했다. |
+| HabitCard의 Ripple 예외 3건과 처리 | #36에서는 11/26의 Ripple NPE 3건이 집중·단독 호출 모두 기존 이미지 단언으로 이동했고 선택 대조군까지 이미지 실패 4건이었다. [PR #41](https://github.com/Polalise/Loop_for_ybh/pull/41)은 테마 없는 로딩에서 같은 NPE를 재현하고 실제 테마의 미선택·선택 카드 그리기와 탭 경로를 검증했다. [PR #43](https://github.com/Polalise/Loop_for_ybh/pull/43)은 습관 ID 단언이 실패해도 상세 화면이 종료됨을 확인했다. 보관 APK에서 테마 해석이 누락된 시점과 동일 PNG를 낸 모델 변경의 화면 반영은 미확인으로 기록한다. |
+
+기존 이미지 실패는 기준 이미지 변경이 승인되거나 같은 조건에서 새 렌더 차이가 확인될 때 해당 케이스만 다시 비교한다. Ripple NPE가 재현되면 당시 테마와 내용 레이어 상태를 캡처한다. HabitCard 모델 변경의 화면 반영은 실제 PNG가 계속 동일한 경우 변경 뒤 카드 상태 단언으로 확인한다.
+
+### PR #36 진단 기록
+
 PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradle`을 적용해 `.quality` 쌍을 빌드했다. `adb devices`로 격리 `Loop_UI_API28`(`emulator-5558`) 한 대를 확인했다. API 28, 1080×1920, 420 dpi, en-US, 글꼴 1.0에서 비행기 모드를 사용했고 기본 네트워크 경로와 adb reverse는 없었다. `BaseAndroidTest`는 독립 렌더에 en-US, 밀도·글꼴 배율 2.0의 리소스 설정, 기준일 2015-01-25를 적용한다. 빌드·설치본의 SHA-256은 각각 일치했고 [PR #35](https://github.com/Polalise/Loop_for_ybh/pull/35)의 기준 쌍과도 같았다. 앱은 `9e514ae18a589a60f1914af376fdfee670175983868ad33a5f87e56bc6956dd2`, 테스트는 `4d2dd00ea3d48ea1eb464fcac0a4f8d49f9498a26a400eeaccffa749e84525d4`다.
 
 | 호출 | 결과 |
@@ -128,7 +145,7 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 
 두 호출에서 요청 10건 중 Streak 모델과 실제 화면 2건이 통과했다. 카드 7건과 Canvas 1건은 기존 이미지 단언에서 실패했다. 새 실패·크래시·미완료·요청 후 미실행·assumption·ignore는 각각 0건이다. 카드 7건은 11/25에 테마 속성 해석으로 inflate에서 멈췄고 11/26 및 PR #36에는 이미지 단언에서 실패했다. Canvas는 세 기준 실행 모두 동일한 이미지 단언 실패다. 이번 실제 PNG 8개는 PR #36의 실제 PNG와 각각 SHA-256이 같고, 실행에서 저장된 기대 PNG의 디코딩 픽셀은 저장소 golden과 같다. 무작위 표본 때문에 같은 픽셀 쌍의 실행 거리는 소폭 달라진다. 실제 화면 케이스는 11/26 전체 실행에서 점수 기간 값 `expected 0 / actual 2`로 먼저 실패했고, 11/25 및 PR #36 별도 호출과 이번 집중 실행에서 통과했다.
 
-`NotesCardViewTest#testRenderEmptyDescription`, 실제 화면의 다른 테마·전체 카드 이미지, HistoryWidget, HabitCard Ripple 및 전체 계측은 이번 집중 호출에서 미실행이다. `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`은 성공했다. 첫 실행의 두 JVM 작업은 캐시 복원, 증거 로그를 남긴 재호출에서는 최신 상태였으며 debug APK는 두 번 모두 빌드했다. 작업 트리의 `work/p2-stat-card-canvas-contract/`에 APK 쌍, 기기 설정, 러너·logcat, 임시 진단 diff, 실제·기대 PNG, A 화면, 픽셀 집계와 보관 대조를 보존했다. 후보 1의 검증을 완료했다. 카드·Canvas 이미지 변경 승인은 후속 후보에 두고 상위 5번과 HistoryWidget 처리는 PARK 상태를 유지한다.
+`NotesCardViewTest#testRenderEmptyDescription`, 실제 화면의 다른 테마·전체 카드 이미지, HistoryWidget, HabitCard Ripple 및 전체 계측은 이번 집중 호출에서 미실행이다. `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`은 성공했다. 첫 실행의 두 JVM 작업은 캐시 복원, 증거 로그를 남긴 재호출에서는 최신 상태였으며 debug APK는 두 번 모두 빌드했다. 작업 트리의 `work/p2-stat-card-canvas-contract/`에 APK 쌍, 기기 설정, 러너·logcat, 임시 진단 diff, 실제·기대 PNG, A 화면, 픽셀 집계와 보관 대조를 보존했다. 후보 1의 검증을 완료했다. PR #42 당시 카드·Canvas 이미지 변경 승인은 후속 후보에 뒀고 상위 5번과 HistoryWidget 처리는 PARK 상태를 유지했다.
 
 ### 후속 후보 2 위젯 부모 Activity와 이미지 비교
 
@@ -147,7 +164,7 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 
 `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`과 `git diff --check`가 통과했다. 코어 JVM 285건과 Android 단위 테스트 29건을 실행했다. 기본 `.ybh` 병합 매니페스트와 APK에서는 `ShowHabitActivity`의 기존 상대 부모 값이 확인됐다.
 
-후속 후보 2는 완료했다. 현재 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류한다.
+후속 후보 2는 완료했다. PR #37 당시 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류했다.
 
 ### 후속 후보 6 HistoryWidget 기준 이미지 갱신
 
