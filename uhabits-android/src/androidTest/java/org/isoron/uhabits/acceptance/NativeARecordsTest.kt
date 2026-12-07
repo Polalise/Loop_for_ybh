@@ -12,6 +12,8 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.not
 import org.isoron.uhabits.activities.habits.list.views.CheckmarkButtonView
 import org.isoron.uhabits.activities.habits.list.views.CheckmarkPanelView
 import org.isoron.platform.time.getToday
@@ -142,11 +144,38 @@ class NativeARecordsTest {
                 assertEquals("보존 메모", habit.originalEntries.get(getToday()).notes)
                 shot("state-$expected")
             }
+            val firstCard = onView(
+                allOf(isAssignableFrom(HabitCardView::class.java), hasDescendant(withText(habit.name)))
+            )
+            val secondCard = onView(
+                allOf(isAssignableFrom(HabitCardView::class.java), hasDescendant(withText(other.name)))
+            )
+            val selectionTitle = onView(
+                allOf(
+                    withId(androidx.appcompat.R.id.action_bar_title),
+                    isDescendantOfA(withId(androidx.appcompat.R.id.action_mode_bar))
+                )
+            )
+
             onView(withText(habit.name)).perform(longClick())
-            onView(withText("1개 선택")).check(matches(isDisplayed())); shot("selection-single")
+            selectionTitle.check(
+                matches(allOf(isDisplayed(), withText(activity.getString(R.string.loop_a_selection_count, 1))))
+            )
+            firstCard.check(matches(isSelected()))
+            secondCard.check(matches(not(isSelected())))
+            shot("selection-single")
+
             onView(withText(other.name)).perform(click())
-            onView(withText("2개 선택")).check(matches(isDisplayed())); shot("selection-multiple")
+            selectionTitle.check(
+                matches(allOf(isDisplayed(), withText(activity.getString(R.string.loop_a_selection_count, 2))))
+            )
+            firstCard.check(matches(isSelected()))
+            secondCard.check(matches(isSelected()))
+            shot("selection-multiple")
+
             device.pressBack()
+            firstCard.check(matches(not(isSelected())))
+            secondCard.check(matches(not(isSelected())))
             assertEquals(Entry.UNKNOWN, habit.originalEntries.get(getToday()).value)
             assertEquals("보존 메모", habit.originalEntries.get(getToday()).notes)
             assertEquals(Entry.UNKNOWN, other.originalEntries.get(getToday()).value)
