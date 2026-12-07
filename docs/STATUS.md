@@ -149,6 +149,34 @@ PR #36에서는 `origin/dev` `0459181e`에 `tools/interaction-quality.init.gradl
 
 후속 후보 2는 완료했다. 현재 P2 후속 5번은 재현된 위젯 셀 경계·글리프 차이의 처리와 남은 렌더 계약의 검증을 위해 보류한다.
 
+### 후속 후보 6 HistoryWidget 기준 이미지 갱신
+
+2026-12-07 사용자 결정에 따라 Orca 61에서 [PR #37](https://github.com/Polalise/Loop_for_ybh/pull/37)의 비교를 origin/dev `b091c100225a30335104c6c38d31a593128f3d72`에서 검증했다. 전용 일회용 AVD `Loop_History_Verified_61_API28` (`emulator-5570`)은 Android 9 `PSR1.180720.012/4923214`, x86_64, 1080×1920, 420 dpi, en-US, 주간 모드, 글꼴 배율 1.0이었다. 비행기 모드에서 IPv4·IPv6 경로와 adb reverse가 없었다. Android 기본 Roboto 파일의 SHA-256을 기록했다. 계측 fixture는 별도로 density와 scaledDensity를 2.0으로 고정하고, 날짜를 2015-01-25로 고정한다. 대상은 `WidgetTheme`, 불투명도 255, 장기 습관 fixture, 400×400 크기의 단일 위젯이다.
+
+기존 기준에서 앱 데이터를 비우고 계측 프로세스를 새로 시작해 두 번 캡처했다. `testIsInstalled`는 두 번 통과했고, `testRender`는 0.000196과 0.000203으로 기존 임계값 0.00018을 초과했다. PR #37 당시 관측값은 0.000209였다. 세 실행의 실제 PNG는 서로 바이트 단위로 일치했고, Android가 저장한 기대 PNG도 각각 일치했다. 7,269픽셀 차이의 전체 표본식 기댓값은 0.000200381이다. `BaseViewTest`가 픽셀의 1/4을 무작위로 표본 추출하므로 PNG가 같아도 실행 거리에는 차이가 난다.
+
+- 기존 기준은 2025년 패딩 변경 커밋 0e432fb3에서 기록했다. 이후 [1×2 위젯 지원 커밋 458fa720](https://github.com/Polalise/Loop_for_ybh/commit/458fa720125b31bacc4c70c5279a56aae33e2d6d)은 요일 x 좌표의 여백을 셀 크기의 15%에서 1.5dp로 변경했다. 이 fixture의 셀 간격 40px (20dp)에서 6px가 3px로 줄어들며, 실제로 7개 요일 글리프가 모두 왼쪽으로 3px 이동했다. 이 영역은 전체 채널 차이 합의 92.3%를 차지한다. 글리프를 3px 보정하면 같은 요일 비교 영역의 채널 차이 합이 482,073에서 3,627로 내려간다. 이 변경 이후 upstream 갱신본 3fa27a62에서도 같은 요일 위치를 확인했다.
+- 날짜·셀 상태·채움색이 일치하며, 그려진 43개 셀의 단색 채움 경계 상자도 일치한다. 남은 셀 차이는 `HistoryChart`의 둥근 모서리와 날짜 글리프 주변 `AndroidCanvas` 안티앨리어싱 픽셀에 있으며 제목·월 표기에도 글리프 차이가 있다. `WidgetTheme`는 날짜 텍스트 색의 기본 분기를 사용하며 이 컨텍스트의 `AndroidCanvas`에는 A 화면 글꼴이 적용되지 않는다. 2025년 PNG의 캡처 환경은 확인되지 않았다. 동일 API 28 환경의 11/26·PR #37·현재 두 캡처에서 차이가 그대로이며 셀 배치와 상태 변화가 없음을 확인했다.
+
+| 이미지 | SHA-256 |
+|---|---|
+| 기존 테스트 APK 기준 PNG | `a1acf49b42b792c250876a9d6cba745f949008201d342811c47f27691cbe41fa` |
+| PR #37 및 현재 2회 Android 기대 PNG | `e868a3a662bd713abef6b43fb2c8ac4bdc7e098b95938289e6242d3a47ab6836` |
+| PR #37 및 현재 2회 실제 PNG, 새 테스트 APK 기준 PNG | `8b040ad2ab76f0a7cdad6e379843a7cef2878b247015dd4f3261e7d37e297c76` |
+| 기존 기대 대비 현재 실제 픽셀 마스크 | `7c747fcc3355d9b70db1c4d4eb5ad5ed8a619550d546157a6f0102b7a7fd8d2a` |
+| PR #37 실제 대비 현재 실제, 현재 반복 캡처 간 픽셀 마스크 (양쪽 모두 0픽셀) | `093f92b0c092ce7bedfd3e451f4ced6499673b43ac54a068bf1b867817f3a37f` |
+
+`tools/interaction-quality.init.gradle`로 만든 `org.isoron.uhabits.quality` 앱·테스트 APK를 사용했다. 아래 SHA-256은 빌드 파일과 설치본이 각각 일치한다.
+
+| 실행 | 앱 APK SHA-256 | 테스트 APK SHA-256 |
+|---|---|---|
+| 기존 PNG | `1a25a02f09ba0578f774f5d9c10e09eda6d63136fcde7a1c24da68fc822669cb` | `9ee5f15d5eba81931725f5af161f3f9966118ba2ef1aa889c633df6802a355e2` |
+| 새 PNG | `1a25a02f09ba0578f774f5d9c10e09eda6d63136fcde7a1c24da68fc822669cb` | `d23116311c822473e70c5a8b746c83f14153e32807af3998d65a4fe852e6e642` |
+
+새 PNG를 넣은 테스트 APK에서 `testIsInstalled`와 `testRender`는 각각 두 번 통과했다. 근접 계측은 변경 전후 각각 13건 중 11건 통과, 기존 실패 2건, 새 실패 0건이었다. 기존 실패는 `HistoryCardViewTest#testRender`와 `AndroidCanvasTest#testDrawTestImage`의 이미지 단언이며 두 케이스 모두 11/26 보관 실행에서 동일 단언에 실패했다. 각 호출에서 크래시·미완료·요청 후 미실행은 0건이었다. 통계 카드·Canvas 기준 처리 결정은 [PR #44](https://github.com/Polalise/Loop_for_ybh/pull/44)를 따른다. 이번 실행 범위는 위젯 결정과 근접 계측까지다.
+
+최종 `:uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain` 및 `git diff --check`가 성공했다. 표준 Gradle 명령은 로컬 캐시를 사용했고 최종 두 JVM 작업은 `UP-TO-DATE`였다. 로컬 증빙 경로 `F:/DevSpace/Loop_for_ybh/work/historywidget-verified-golden-61/b091c100-ctx_875737436d76/`에 APK 쌍, `device-config.txt`, `build-required-final.log`, `image-metrics.json`, `geometry.txt`, `baseline/`, `repeat/`, `pr37/`, `pr37-vs-dev/`, `candidate/`와 실행 로그를 보관했다.
+
 ## 후속 후보 3 HabitCard Ripple과 선택 상태
 
 `origin/dev` `1b85c636`에서 [PR #36](https://github.com/Polalise/Loop_for_ybh/pull/36)의 비교를 이어갔다. 11/26 보관 APK 쌍과 현행 `.quality` 쌍의 DEX 및 컴파일된 리소스를 대조했다. 두 독립 fixture 모두 테스트의 대상 컨텍스트에 `AppBaseTheme`를 설정하고, 그 컨텍스트를 `HabitsActivityTestComponent`와 `HabitCardViewFactory`에 전달한다. 두 앱의 미선택 분기는 `innerFrame.setBackgroundResource(R.drawable.ripple)`을 호출한다. 두 APK의 `ripple.xml`은 내용 레이어에 `?attr/cardBgColor`를 쓰며 `AppBaseTheme`은 이를 `@color/grey_50`으로 정의한다.
