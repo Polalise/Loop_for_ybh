@@ -84,14 +84,10 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context?, ids: IntArray?) {
         if (context == null) throw RuntimeException("context is null")
         if (ids == null) throw RuntimeException("ids is null")
-        updateDependencies(context)
+        val app = context.applicationContext as HabitsApplication
+        val widgetPreferences = app.component.widgetPreferences
         for (id in ids) {
-            try {
-                val widget = getWidgetFromId(context, id)
-                widget.delete()
-            } catch (e: HabitNotFoundException) {
-                e.printStackTrace()
-            }
+            widgetPreferences.removeWidget(id)
         }
     }
 
