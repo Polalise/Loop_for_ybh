@@ -18,6 +18,10 @@
  */
 package org.isoron.uhabits.core.tasks
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.io.HabitsCSVExporter
@@ -32,19 +36,45 @@ class ExportCSVTask(
 ) : Task {
     private var archiveFilename: String? = null
     override suspend fun doInBackground() {
+        archiveFilename = null
         try {
             val exporter = HabitsCSVExporter(habitList, selectedHabits)
             val bytes = exporter.writeArchive()
             val date = getToday().toCSVString()
-            val zipFile = outputDir.resolve("Loop Habits CSV $date.zip")
-            zipFile.writeBytes(bytes)
-            archiveFilename = zipFile.pathString
+            archiveFilename = writeArchive("Loop Habits CSV $date", bytes)
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
+    private suspend fun writeArchive(baseName: String, bytes: ByteArray): String = archiveWriteMutex.withLock {
+        var zipFile = outputDir.resolve("$baseName.zip")
+        var nextSuffix = 2
+        while (zipFile.exists()) {
+            zipFile = outputDir.resolve("$baseName-${nextSuffix++}.zip")
+        }
+
+        try {
+            zipFile.writeBytes(bytes)
+        } catch (e: Throwable) {
+            withContext(NonCancellable) {
+                try {
+                    if (zipFile.exists()) zipFile.delete()
+                } catch (cleanupError: Exception) {
+                    e.addSuppressed(cleanupError)
+                }
+            }
+            throw e
+        }
+        zipFile.pathString
+    }
+
     override fun onPostExecute() {
         listener.onExportCSVFinished(archiveFilename)
+    }
+
+    private companion object {
+        // Both export entry points share a directory. Keep the name check and write together.
+        val archiveWriteMutex = Mutex()
     }
 }
