@@ -1,5 +1,7 @@
 # 회귀 테스트
 
+- [ ] **79 · 홈 위젯 삭제 후 남은 설정 정리(77 후속).** JVM에서 `BaseWidgetProvider.onDeleted`의 반복·알 수 없는 ID 처리와 다른 위젯 키 보존을 확인했고 필수 Gradle 검증을 통과했다. 실제 브로드캐스트를 사용하는 `WidgetDeletionTest#deletesOnlyTheOrphanedWidgetOnRepeatedNotifications`의 API 28 계측은 APK 서명 제한으로 미실행이다.
+
 ## P2 · 계측 테스트 — 후속 작업
 
 - [ ] [리디자인 이전 계측 테스트 정리 및 전체 실행 복구](docs/STATUS.md#p2)
