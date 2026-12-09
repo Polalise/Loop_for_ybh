@@ -27,6 +27,7 @@ import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
+import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitType
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -69,6 +70,71 @@ class HabitsCSVExporterTest : BaseUnitTest() {
             val expected = fileOpener.openResourceFile("csv_export/$file").lines()
             assertEquals(expected, entry.content.trimEnd().lines(), "content mismatch for $file")
         }
+    }
+
+    @Test
+    fun testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders() = runTest {
+        val habits = modelFactory.buildHabitList()
+        habits.primaryOrder = HabitList.Order.BY_NAME_DESC
+        val habitA = modelFactory.buildHabit().apply {
+            name = "Fixture A"
+            question = "Question A"
+            description = "Description A"
+            originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "Note A"))
+            recompute()
+        }
+        val habitB = modelFactory.buildHabit().apply {
+            name = "Fixture B"
+            question = "Question B"
+            description = "Description B"
+            originalEntries.add(Entry(getToday(), Entry.NO, "Note B"))
+            recompute()
+        }
+        habits.add(habitB)
+        habits.add(habitA)
+
+        val detail = ZipReader(HabitsCSVExporter(habits, listOf(habitA)).writeArchive())
+            .entries().associate { it.name to it.content.trimEnd('\n').lines().map(::parseCsvLine) }
+        val full = ZipReader(HabitsCSVExporter(habits, habits.toList()).writeArchive())
+            .entries().associate { it.name to it.content.trimEnd('\n').lines().map(::parseCsvLine) }
+
+        val rootFiles = setOf("Habits.csv", "Scores.csv", "Checkmarks.csv")
+        assertEquals(rootFiles + setOf("001 Fixture A/Scores.csv", "001 Fixture A/Checkmarks.csv"), detail.keys)
+        assertEquals(
+            rootFiles + setOf(
+                "001 Fixture B/Scores.csv", "001 Fixture B/Checkmarks.csv",
+                "002 Fixture A/Scores.csv", "002 Fixture A/Checkmarks.csv"
+            ),
+            full.keys
+        )
+
+        val metadataA = listOf("001", "Fixture A", "YES_NO", "Question A", "Description A")
+        val metadataB = listOf("001", "Fixture B", "YES_NO", "Question B", "Description B")
+        assertEquals(listOf(metadataA), detail.getValue("Habits.csv").drop(1).map { it.take(5) })
+        assertEquals(
+            listOf(metadataB, listOf("002") + metadataA.drop(1)),
+            full.getValue("Habits.csv").drop(1).map { it.take(5) }
+        )
+
+        for (file in listOf("Scores.csv", "Checkmarks.csv")) {
+            val detailHabitRow = detail.getValue("001 Fixture A/$file")[1]
+            val fullHabitBRow = full.getValue("001 Fixture B/$file")[1]
+            val fullHabitARow = full.getValue("002 Fixture A/$file")[1]
+            assertEquals(detailHabitRow, fullHabitARow)
+            assertEquals(
+                listOf(listOf("Date", "Fixture A", ""), detailHabitRow.take(2) + ""),
+                detail.getValue(file)
+            )
+            assertEquals(
+                listOf(
+                    listOf("Date", "Fixture B", "Fixture A", ""),
+                    listOf(fullHabitARow.first(), fullHabitBRow[1], fullHabitARow[1], "")
+                ),
+                full.getValue(file)
+            )
+        }
+        assertEquals(listOf("YES_MANUAL", "Note A"), detail.getValue("001 Fixture A/Checkmarks.csv")[1].drop(1))
+        assertEquals(listOf("NO", "Note B"), full.getValue("001 Fixture B/Checkmarks.csv")[1].drop(1))
     }
 
     @Test

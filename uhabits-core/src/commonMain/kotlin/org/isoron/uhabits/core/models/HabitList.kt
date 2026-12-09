@@ -164,7 +164,9 @@ abstract class HabitList : Iterable<Habit> {
      * habit, containing the fields name, description, frequency numerator,
      * frequency denominator and color.
      */
-    open fun writeCSV(): String {
+    open fun writeCSV(): String = writeCSV(this)
+
+    internal open fun writeCSV(habits: Iterable<Habit>): String {
         val sb = StringBuilder()
         val header = arrayOf(
             "Position",
@@ -181,10 +183,10 @@ abstract class HabitList : Iterable<Habit> {
             "Archived?"
         )
         sb.append(csvLine(header))
-        for (habit in this) {
+        for ((index, habit) in habits.withIndex()) {
             val (numerator, denominator) = habit.frequency
             val cols = arrayOf(
-                format("%03d", indexOf(habit) + 1),
+                format("%03d", index + 1),
                 habit.name,
                 habit.type.name,
                 habit.question,
