@@ -92,12 +92,8 @@ class HabitsCSVExporter(
         val days = oldest.daysUntil(newest)
         for (i in 0..days) {
             val date = newest.minus(i).toCSVString()
-            sb.append(date).append(delimiter)
-            for (j in selectedHabits.indices) {
-                val score = format("%.4f", scores[j][i].value)
-                sb.append(score).append(delimiter)
-            }
-            sb.append("\n")
+            val fields = arrayOf(date) + scores.map { format("%.4f", it[i].value) } + arrayOf("")
+            sb.append(csvLine(fields))
         }
         return sb.toString()
     }
