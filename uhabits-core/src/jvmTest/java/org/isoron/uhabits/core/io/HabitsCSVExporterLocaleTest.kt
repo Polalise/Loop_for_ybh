@@ -81,11 +81,11 @@ class HabitsCSVExporterLocaleTest : BaseUnitTest() {
         )
         assertEquals(
             listOf(listOf("Date", "Score"), listOf("2015-01-25", twoCompletions), listOf("2015-01-24", oneCompletion)),
-            files.getValue("001 A/Scores.csv")
+            files.getValue("002 A/Scores.csv")
         )
         assertEquals(
             listOf(listOf("Date", "Score"), listOf("2015-01-25", oneCompletion), listOf("2015-01-24", noCompletions)),
-            files.getValue("002 B/Scores.csv")
+            files.getValue("001 B/Scores.csv")
         )
     }
 }

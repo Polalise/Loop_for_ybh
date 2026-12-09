@@ -1,5 +1,10 @@
 # 회귀 테스트
 
+- [x] **89 · 습관 상세 CSV를 선택한 습관으로 제한(Orca 후속 조사 86, 제품 결정 88).** 상세 화면 공유에서는 선택한 습관만 내보내고, 설정의 CSV 내보내기에서는 전체 습관을 포함한다. `Habits.csv`의 `Position`, 통합 `Scores.csv`·`Checkmarks.csv`의 열, 습관별 폴더 번호에 같은 선택 순서를 적용했다.
+  - `HabitsCSVExporterTest.testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders`는 전체 목록에서 두 번째인 합성 습관 A의 상세 ZIP에 A의 이름·질문·설명과 `001 Fixture A` 폴더만 포함되는지, 전체 ZIP에서 B·A 순서로 두 습관의 메타데이터·열·폴더가 대응하는지 확인한다.
+  - 집중 코어 테스트 34건이 통과했다. [PR #51](https://github.com/Polalise/Loop_for_ybh/pull/51)의 `de-DE`·`en-US` 점수 검증을 포함한다. 필수 Gradle 실행의 로컬 코어 JVM 290건 중 기존 실패 2건, 새 실패 0건이었다. 아래 87의 두 ZIP 개수 단언에서 기존 임시 ZIP 3개로 인해 각각 1개 대신 4개가 집계됐다.
+  - 코어 실패로 중단된 로컬 필수 실행에서 남은 `:uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug`를 별도로 실행해 Android JVM 29건과 debug APK 빌드가 통과했다.
+
 - [x] **87 · 소수점 쉼표 로캘의 통합 `Scores.csv` 열 밀림 수정(Orca 후속 조사 86).** 점수 행에 기존 CSV 직렬화를 적용했다. `HabitsCSVExporterLocaleTest`는 2015-01-24~25 합성 습관 A/B를 B/A 순서로 내보내 `de-DE`와 `en-US`의 헤더와 각 행의 4필드, 점수 열 대응, 소수점 네 자리, 마지막 빈 필드와 습관별 점수 파일을 검증한다.
   - 수정 전에는 `de-DE` 데이터 행에서 6필드를 재현했고 수정 후 집중 CSV 테스트 5건이 통과했다. 로컬 필수 실행에서 코어 JVM 289건 중 기존 실패 2건, 새 실패 0건이었다. 기준 코드에서도 `ListHabitsBehaviorTest.testOnExportCSV`와 `ShowHabitMenuPresenterTest.testOnExport`의 ZIP 개수 단언이 실패했다.
   - 코어 실패로 중단된 로컬 필수 실행에서 남은 `:uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug`는 별도로 실행해 Android JVM 29건과 debug APK 빌드가 통과했다.
