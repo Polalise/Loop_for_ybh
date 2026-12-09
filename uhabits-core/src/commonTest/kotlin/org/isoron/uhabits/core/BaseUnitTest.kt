@@ -66,12 +66,6 @@ open class BaseUnitTest {
         commandRunner = CommandRunner(taskRunner)
     }
 
-    protected suspend fun createTempDir(): UserFile {
-        val dir = fileOpener.openUserFile("test-temp-dir-${tempFileCounter++}")
-        dir.mkdirs()
-        return dir
-    }
-
     protected suspend fun copyResourceToTempFile(resourcePath: String): UserFile {
         val cleanPath = resourcePath.removePrefix("/")
         val tempFile = fileOpener.openUserFile("test-temp-${tempFileCounter++}")

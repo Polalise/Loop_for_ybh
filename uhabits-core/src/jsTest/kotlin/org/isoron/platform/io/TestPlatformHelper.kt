@@ -16,6 +16,10 @@ actual fun createTestFileOpener(): FileOpener {
     return JsFileOpener(currentTestStorage)
 }
 
+actual suspend fun withTestTempDir(block: suspend (UserFile) -> Unit) {
+    block(JsUserFile(JsFileStorage(), "export"))
+}
+
 @Deprecated(
     "Use createTestDatabaseOpenerSuspend() instead",
     level = DeprecationLevel.ERROR

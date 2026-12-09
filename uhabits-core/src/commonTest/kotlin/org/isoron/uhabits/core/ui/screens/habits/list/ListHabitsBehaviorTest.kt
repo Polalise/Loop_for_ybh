@@ -28,6 +28,7 @@ import dev.mokkery.spy
 import dev.mokkery.verify
 import kotlinx.coroutines.test.runTest
 import org.isoron.platform.io.UserFile
+import org.isoron.platform.io.withTestTempDir
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Entry
@@ -92,13 +93,14 @@ class ListHabitsBehaviorTest : BaseUnitTest() {
 
     @Test
     fun testOnExportCSV() = runTest {
-        val outputDir = createTempDir()
-        every { dirFinder.getCSVOutputDir() } returns outputDir
-        behavior.onExportCSV()
-        taskRunner.await()
-        verify { screen.showSendFileScreen(any()) }
-        val files = outputDir.listFiles()
-        assertEquals(1, files!!.size)
+        withTestTempDir { outputDir ->
+            every { dirFinder.getCSVOutputDir() } returns outputDir
+            behavior.onExportCSV()
+            taskRunner.await()
+            verify { screen.showSendFileScreen(any()) }
+            val files = outputDir.listFiles()
+            assertEquals(1, files!!.size)
+        }
     }
 
     @Test

@@ -23,6 +23,7 @@ import dev.mokkery.every
 import dev.mokkery.mock
 import dev.mokkery.verify
 import kotlinx.coroutines.test.runTest
+import org.isoron.platform.io.withTestTempDir
 import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.tasks.CoroutineTaskRunner
@@ -60,11 +61,12 @@ class ShowHabitMenuPresenterTest : BaseUnitTest() {
 
     @Test
     fun testOnExport() = runTest {
-        val outputDir = createTempDir()
-        every { system.getCSVOutputDir() } returns outputDir
-        menu.onExportCSV()
-        (taskRunner as CoroutineTaskRunner).await()
-        val files = outputDir.listFiles()
-        assertEquals(1, files!!.size)
+        withTestTempDir { outputDir ->
+            every { system.getCSVOutputDir() } returns outputDir
+            menu.onExportCSV()
+            (taskRunner as CoroutineTaskRunner).await()
+            val files = outputDir.listFiles()
+            assertEquals(1, files!!.size)
+        }
     }
 }
