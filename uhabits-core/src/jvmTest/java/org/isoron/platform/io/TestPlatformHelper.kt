@@ -4,11 +4,23 @@ import org.isoron.platform.gui.Canvas
 import org.isoron.platform.gui.JavaCanvas
 import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.platform.time.LocalDateFormatter
+import org.junit.rules.TemporaryFolder
 import java.awt.image.BufferedImage
 import java.awt.image.BufferedImage.TYPE_INT_ARGB
 import java.util.Locale
 
 actual fun createTestFileOpener(): FileOpener = JavaFileOpener()
+
+actual suspend fun withTestTempDir(block: suspend (UserFile) -> Unit) {
+    val folder = TemporaryFolder.builder().assureDeletion().build()
+    folder.create()
+    try {
+        block(JavaUserFile(folder.root.toPath()))
+    } finally {
+        folder.delete()
+    }
+}
+
 actual fun createTestDatabaseOpener(): DatabaseOpener = JavaDatabaseOpener()
 actual suspend fun createTestDatabaseOpenerSuspend(): DatabaseOpener = JavaDatabaseOpener()
 

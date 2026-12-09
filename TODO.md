@@ -8,7 +8,9 @@
 - [x] **87 · 소수점 쉼표 로캘의 통합 `Scores.csv` 열 밀림 수정(Orca 후속 조사 86).** 점수 행에 기존 CSV 직렬화를 적용했다. `HabitsCSVExporterLocaleTest`는 2015-01-24~25 합성 습관 A/B를 B/A 순서로 내보내 `de-DE`와 `en-US`의 헤더와 각 행의 4필드, 점수 열 대응, 소수점 네 자리, 마지막 빈 필드와 습관별 점수 파일을 검증한다.
   - 수정 전에는 `de-DE` 데이터 행에서 6필드를 재현했고 수정 후 집중 CSV 테스트 5건이 통과했다. 로컬 필수 실행에서 코어 JVM 289건 중 기존 실패 2건, 새 실패 0건이었다. 기준 코드에서도 `ListHabitsBehaviorTest.testOnExportCSV`와 `ShowHabitMenuPresenterTest.testOnExport`의 ZIP 개수 단언이 실패했다.
   - 코어 실패로 중단된 로컬 필수 실행에서 남은 `:uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug`는 별도로 실행해 Android JVM 29건과 debug APK 빌드가 통과했다.
-  - [ ] 후속 후보 · 코어 JVM 테스트의 임시 디렉터리를 실행마다 격리해 `C:\tmp\test-temp-dir-*`에 남은 ZIP이 다음 실행의 파일 개수 단언에 영향을 주지 않도록 한다.
+  - [x] **90 · 코어 JVM CSV 테스트의 임시 디렉터리 격리.** 두 테스트가 호출마다 JUnit `TemporaryFolder`로 고유 폴더를 만들고, 단언 실패 시에도 그 폴더를 정리한다.
+    - `ListHabitsBehaviorTest.testOnExportCSV`와 `ShowHabitMenuPresenterTest.testOnExport`를 같은 설정에서 `:uhabits-core:jvmTest --rerun --no-build-cache`로 연속 두 번 실행해 매회 2건이 통과했다.
+    - 로컬 필수 Gradle 명령에서 코어 JVM 290건, Android JVM 29건(캐시 복원), debug APK 빌드가 통과했다. 이전 ZIP 개수 실패 2건이 해소됐고 신규 실패는 0건이었다.
 
 - [x] **80 · 앱 첫 실행 온보딩과 오늘 화면 복귀(77 후속).** 격리 API 28 `.quality`에서 앱 데이터 초기화 후 실제 런처로 실행해 온보딩이 한 번 열리고, 첫 페이지에서 Android 뒤로 가기를 누르면 오늘 화면으로 돌아가며, 앱을 강제 종료하고 다시 열면 오늘 화면으로 바로 진입함을 확인했다.
   - `IntroAFlowTest` 4건이 통과했다. 온보딩 문구와 페이지 재생성, 마지막 페이지의 시작 버튼으로 복귀, 오늘 화면 재생성·다시 실행·전체 기록 진입 후 재표시 방지, 기존 완료 상태로 직접 진입을 검증했다. 코어 JVM 284건, Android JVM 29건, debug APK 빌드와 `git diff --check`가 통과했다. 로컬 근거는 `work/first-launch-onboarding/launcher-and-intro-01.log`, `runtime-logcat-01.log`, `build-required-isolated-assets.log`에 보관했다.
