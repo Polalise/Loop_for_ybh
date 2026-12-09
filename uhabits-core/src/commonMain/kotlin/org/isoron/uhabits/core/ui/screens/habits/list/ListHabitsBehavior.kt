@@ -23,7 +23,6 @@ import org.isoron.uhabits.core.ui.callbacks.CheckMarkDialogCallback
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.LocalDate
-import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
@@ -100,12 +99,6 @@ open class ListHabitsBehavior(
         )
     }
 
-    open fun onFirstRun() {
-        prefs.isFirstRun = false
-        prefs.updateLastHint(-1, getToday())
-        screen.showIntroScreen()
-    }
-
     open fun onReorderHabit(from: Habit, to: Habit) {
         taskRunner.execute { habitList.reorder(from, to) }
     }
@@ -134,7 +127,6 @@ open class ListHabitsBehavior(
 
     open fun onStartup() {
         prefs.incrementLaunchCount()
-        if (prefs.isFirstRun) onFirstRun()
     }
 
     open fun onToggle(habit: Habit, date: LocalDate, value: Int, notes: String, x: Float, y: Float) {
@@ -165,7 +157,6 @@ open class ListHabitsBehavior(
 
     interface Screen {
         fun showHabitScreen(h: Habit)
-        fun showIntroScreen()
         fun showMessage(m: Message)
         fun showNumberPopup(
             value: Double,
