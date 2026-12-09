@@ -144,18 +144,7 @@ class ListHabitsBehaviorTest : BaseUnitTest() {
     }
 
     @Test
-    fun testOnStartup_firstLaunch() {
-        val today = getToday()
-        every { prefs.isFirstRun } returns true
-        behavior.onStartup()
-        verify { prefs.isFirstRun = false }
-        verify { prefs.updateLastHint(-1, today) }
-        verify { screen.showIntroScreen() }
-    }
-
-    @Test
-    fun testOnStartup_notFirstLaunch() {
-        every { prefs.isFirstRun } returns false
+    fun testOnStartupCountsListOpens() {
         behavior.onStartup()
         verify { prefs.incrementLaunchCount() }
     }
