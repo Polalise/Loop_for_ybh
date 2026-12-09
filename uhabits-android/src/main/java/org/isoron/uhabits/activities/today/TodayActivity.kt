@@ -209,8 +209,20 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                 isAppearanceLightStatusBars = true
                 isAppearanceLightNavigationBars = true
             }
+            showIntroOnFirstLaunch()
         }
     }
+
+    private fun showIntroOnFirstLaunch() {
+        if (intent.action != Intent.ACTION_MAIN || !intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return
+        val preferences = app.preferences
+        if (!preferences.isFirstRun) return
+
+        preferences.updateLastHint(-1, currentDay)
+        preferences.isFirstRun = false
+        startActivity(app.intentFactory.startIntroActivity(this))
+    }
+
     override fun onResume() {
         super.onResume()
         if (appliedTheme != app.preferences.theme || appliedPureBlack != app.preferences.isPureBlackEnabled) {

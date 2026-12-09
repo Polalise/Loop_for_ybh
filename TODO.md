@@ -1,5 +1,10 @@
 # 회귀 테스트
 
+- [x] **80 · 앱 첫 실행 온보딩과 오늘 화면 복귀(77 후속).** 격리 API 28 `.quality`에서 앱 데이터 초기화 후 실제 런처로 실행해 온보딩이 한 번 열리고, 첫 페이지에서 Android 뒤로 가기를 누르면 오늘 화면으로 돌아가며, 앱을 강제 종료하고 다시 열면 오늘 화면으로 바로 진입함을 확인했다.
+  - `IntroAFlowTest` 4건이 통과했다. 온보딩 문구와 페이지 재생성, 마지막 페이지의 시작 버튼으로 복귀, 오늘 화면 재생성·다시 실행·전체 기록 진입 후 재표시 방지, 기존 완료 상태로 직접 진입을 검증했다. 코어 JVM 284건, Android JVM 29건, debug APK 빌드와 `git diff --check`가 통과했다. 로컬 근거는 `work/first-launch-onboarding/launcher-and-intro-01.log`, `runtime-logcat-01.log`, `build-required-isolated-assets.log`에 보관했다.
+
+- [x] **79 · 홈 위젯 삭제 후 남은 설정 정리(77 후속).** `74c9e82e`의 격리 API 28 `.quality`에서 삭제 브로드캐스트를 호출해 연결 루틴이 사라진 위젯의 키 제거와 반복·미등록 ID 통지 후 다른 위젯 매핑 보존을 확인했다. 집중 계측 1건과 필수 Gradle 검증을 통과했다. [실행 명령과 검증 근거](https://github.com/Polalise/Loop_for_ybh/pull/48)
+
 - [x] **78 · 당일 CSV 공유본 덮어쓰기 방지.** 조사 77에서 확인한 날짜 고정 ZIP 이름 충돌을 수정했다. `ExportCSVTaskTest` 3건에서 고정일 합성 A/B의 연속·동시 내보내기 경로 분리, 첫 ZIP 내용 보존, 부분 쓰기 실패 후 정리와 재시도를 확인했다.
 
 ## P2 · 계측 테스트 — 후속 작업
