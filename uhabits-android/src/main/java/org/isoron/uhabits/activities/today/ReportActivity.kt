@@ -183,6 +183,7 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         super.onResume()
         if (appliedTheme != app.preferences.theme || appliedBlack != app.preferences.isPureBlackEnabled) { recreate(); return }
         today = computeToday(app.preferences.midnightDelayHours, 0); setToday(today)
+        if (period == ReportPeriod.ALL) anchor = today
         load()
     }
     override fun onSaveInstanceState(out: Bundle) {
