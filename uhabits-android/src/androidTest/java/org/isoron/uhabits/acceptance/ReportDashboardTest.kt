@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -16,7 +17,11 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.hamcrest.Matchers.*
+import org.isoron.platform.time.DateUtils
+import org.isoron.platform.time.DayOfWeek
+import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
+import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.activities.today.ReportActivity
 import org.isoron.uhabits.activities.today.TodayActivity
@@ -29,6 +34,8 @@ import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
+import java.util.SimpleTimeZone
+import java.util.TimeZone
 
 class ReportDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
@@ -40,7 +47,11 @@ class ReportDashboardTest {
         val end = SystemClock.uptimeMillis() + 10000
         do {
             var loaded = false
-            scenario.onActivity { loaded = all(it.findViewById(android.R.id.content)).filterIsInstance<TextView>().any { view -> view.text == "기간 요약" } }
+            scenario.onActivity { activity ->
+                val labels = all(activity.findViewById(android.R.id.content)).filterIsInstance<TextView>()
+                loaded = labels.any { it.text == "기간 요약" } &&
+                    labels.none { it.text == "기록을 불러오는 중이에요." && it.visibility == View.VISIBLE }
+            }
             if (loaded) return
             SystemClock.sleep(50)
         } while (SystemClock.uptimeMillis() < end)
@@ -74,6 +85,112 @@ class ReportDashboardTest {
         this.name = name; isArchived = archived
         if (numerical) { type = HabitType.NUMERICAL; unit = "걸음"; targetValue = 9000.0 }
         app.habitList.add(this); repo.assign(uuid!!, category)
+    }
+
+    private fun withDateBoundary(test: (LocalDate) -> Unit) {
+        val originalZone = TimeZone.getDefault()
+        val originalToday = getToday()
+        val localNoon = (12 + app.preferences.midnightDelayHours) * DateUtils.HOUR_LENGTH
+        val daysSinceEpoch = Math.floorDiv(System.currentTimeMillis() - localNoon, DateUtils.DAY_LENGTH)
+        val firstDay = LocalDate(1970, 1, 1).plus(daysSinceEpoch.toInt())
+        try {
+            setReportDay(firstDay)
+            test(firstDay)
+        } finally {
+            TimeZone.setDefault(originalZone)
+            setToday(originalToday)
+        }
+    }
+
+    private fun setReportDay(day: LocalDate) {
+        // Move the test process's local date while leaving the device clock alone.
+        val localNoon = (12 + app.preferences.midnightDelayHours) * DateUtils.HOUR_LENGTH
+        val offset = day.unixTime + localNoon - System.currentTimeMillis()
+        TimeZone.setDefault(SimpleTimeZone(offset.toInt(), "ReportTest"))
+    }
+
+    private fun assertRange(start: LocalDate, end: LocalDate) {
+        onView(withText("${start.year}.${start.month}.${start.day} – ${end.month}.${end.day}"))
+            .check(matches(isDisplayed()))
+    }
+
+    private fun assertRecentDays(scenario: ActivityScenario<ReportActivity>, end: LocalDate, lastDayCount: Int) {
+        scenario.onActivity { activity ->
+            val days = all(activity.findViewById(android.R.id.content)).mapNotNull { view ->
+                view.contentDescription?.toString()?.takeIf { it.startsWith("운동,") && view.javaClass.simpleName == "DayCell" }
+            }
+            val expected = (6 downTo 0).map { distance ->
+                val day = end.minus(distance)
+                val count = if (distance == 0) lastDayCount else 0
+                "운동, ${day.month}월 ${day.day}일, 완료 ${count}건, 판정 기록 ${count}건, 건너뜀 0건"
+            }
+            assertEquals(expected, days)
+        }
+    }
+
+    private fun assertAllPeriodRollover(recreate: Boolean) = withDateBoundary { firstDay ->
+        val earliest = firstDay.minus(8)
+        val nextDay = firstDay.plus(1)
+        val routine = seed("검증용 날짜 경계 운동", "exercise")
+        val uuid = routine.uuid!!
+        try {
+            routine.originalEntries.add(Entry(earliest, Entry.YES_MANUAL))
+            routine.originalEntries.add(Entry(nextDay, Entry.YES_MANUAL, "새 날짜 기록"))
+            routine.recompute()
+            launch(firstDay.daysSince2000).use { scenario ->
+                ready(scenario)
+                onView(withText("전체")).perform(click())
+                assertRange(earliest, firstDay)
+                assertRecentDays(scenario, firstDay, 0)
+                onView(withText("완료 1건 · 판정 기록 1건 · 건너뜀 0건")).check(matches(isDisplayed()))
+
+                if (!recreate) scenario.moveToState(Lifecycle.State.CREATED)
+                setReportDay(nextDay)
+                if (recreate) scenario.recreate() else scenario.moveToState(Lifecycle.State.RESUMED)
+                ready(scenario)
+                onView(withContentDescription("보관된 루틴 포함")).check(matches(isChecked()))
+                onView(withText("전체")).check(matches(isSelected()))
+                assertRange(earliest, nextDay)
+                assertRecentDays(scenario, nextDay, 1)
+                onView(withText("완료 2건 · 판정 기록 2건 · 건너뜀 0건")).check(matches(isDisplayed()))
+                val original = app.habitList.getByUUID(uuid)?.originalEntries?.get(nextDay)
+                assertEquals(Entry(nextDay, Entry.YES_MANUAL, "새 날짜 기록"), original)
+            }
+        } finally {
+            repo.assign(uuid, null)
+            app.habitList.remove(routine)
+        }
+    }
+
+    @Test fun allPeriodAdvancesOnResume() = assertAllPeriodRollover(recreate = false)
+
+    @Test fun allPeriodAdvancesOnRecreation() = assertAllPeriodRollover(recreate = true)
+
+    @Test fun pastWeekAndMonthStaySelectedAcrossRollover() = withDateBoundary { firstDay ->
+        val past = LocalDate(firstDay.year, firstDay.month, 1).minus(10)
+        val weekStart = past.startOfWeek(DayOfWeek.MONDAY)
+        val monthStart = LocalDate(past.year, past.month, 1)
+        launch(past.daysSince2000).use { scenario ->
+            ready(scenario)
+            assertRange(weekStart, weekStart.plus(6))
+            scenario.moveToState(Lifecycle.State.CREATED)
+            setReportDay(firstDay.plus(1))
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            ready(scenario)
+            onView(withText("주간")).check(matches(isSelected()))
+            assertRange(weekStart, weekStart.plus(6))
+        }
+        setReportDay(firstDay)
+        launch(past.daysSince2000).use { scenario ->
+            ready(scenario)
+            onView(withText("월간")).perform(click())
+            assertRange(monthStart, monthStart.plus(monthStart.monthLength - 1))
+            setReportDay(firstDay.plus(1))
+            scenario.recreate()
+            ready(scenario)
+            onView(withText("월간")).check(matches(isSelected()))
+            assertRange(monthStart, monthStart.plus(monthStart.monthLength - 1))
+        }
     }
 
     @Test fun reportReadsRealRecordsAndPreservesThemAcrossPeriods() {
