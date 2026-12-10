@@ -7,9 +7,12 @@
 - [x] **103 · 오늘·리포트 설정의 CSV 공유 복구(Orca 조사 102).** 오늘·리포트·전체 기록에서 연 설정이 기존 CSV 내보내기 작업과 Android ZIP 공유를 한 번 호출한다. 설정에서 열면 보관 루틴을 포함한 전체를 내보내고, 습관 상세에서는 열린 습관만 내보낸다.
   - `dev` `70230ad2`의 격리 API 28 `.quality`에서 동일한 CSV 진입점 계측 4건 중 오늘·리포트만 `No CSV share was launched`를 재현했다. 전체 기록과 상세는 통과했다.
   - 수정본에서 `BacklogUiTest`의 `todaySettingsSharesAllHabitsOnce`, `reportSettingsSharesAllHabitsOnce`, `allRecordsSettingsSharesAllHabitsOnce`, `detailShareIncludesOnlyTheOpenedHabit`로 실제 진입점과 공유 ZIP을 대조했다. 각 설정 경로는 합성 A와 보관 B를, 상세 경로는 A만 포함했다. Android 공유를 닫으면 원래 화면으로 돌아왔고, 설정을 닫거나 공유를 취소했을 때 추가 공유 호출은 없었다.
-  - 집중 CSV JVM 12건과 필수 Gradle 검증(코어 JVM 290건, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 격리 빌드·설치본 해시 및 계측 로그는 `work/loop-103/`의 `complete-apk-sha256.txt`, `instrument-dev.log`, `instrument-complete.log`에 보관했다.
+  - 집중 CSV JVM 12건과 필수 Gradle 검증(코어 JVM 290건, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 작업 당시 빌드·설치본 해시와 계측 로그인 `complete-apk-sha256.txt`, `instrument-dev.log`, `instrument-complete.log`는 #103 구현 작업 트리의 `work/loop-103/`에 보관했다. `/work/`는 Git에서 제외되므로 다른 체크아웃의 같은 상대 경로에서는 이 파일을 열 수 없다.
 
-- [ ] **후속 후보 · 증빙 경로 정리.** 다른 체크아웃에서도 [PR #54](https://github.com/Polalise/Loop_for_ybh/pull/54)의 Git 제외 작업 로그를 확인할 수 있도록 접근 가능한 보관 위치와 경로를 기록한다.
+- [x] **105 · 설정 CSV 공유 검증 증빙 경로 정리.** 같은 Orca 프로필의 TODO에서 완료된 `item:103`을 찾아 `독립 리뷰 PASS` 댓글(기록 ID `1241`)에 첨부된 `instrument-pr54.log`를 연다. 다른 작업 트리에서 이 첨부와 독립 리뷰 원본을 대조했다. 두 파일은 각각 6,842바이트이며 SHA-256은 `1fd924265063b19c5ce348fa0958226c12ada8238e9668a39755e5a5385cb74c`로 일치했다.
+  - 독립 리뷰가 확인한 PR head는 `f644c9ecf9b0d1ac5d29f054a16c15cc71ca99dc`이고, `dev` 병합 커밋은 `2a4d254ed73365357535c873f140779096986244`다. [PR #54](https://github.com/Polalise/Loop_for_ybh/pull/54), [검토한 커밋](https://github.com/Polalise/Loop_for_ybh/commit/f644c9ecf9b0d1ac5d29f054a16c15cc71ca99dc)
+  - 격리 API 28 `.quality`에서 앱·테스트 APK의 빌드본과 설치본 SHA-256이 각각 일치했다. `BacklogUiTest`에서 위 네 CSV 메서드와 `settingsNavigationPreservesPreferenceAcrossRecreation`을 실행해 5건 모두 통과했다. 설정 공유 ZIP에는 합성 A와 보관 B, 상세 공유 ZIP에는 A만 포함됐고, 취소 후 원래 화면으로 복귀하며 추가 공유는 0회였다. [검토한 테스트 코드](https://github.com/Polalise/Loop_for_ybh/blob/f644c9ecf9b0d1ac5d29f054a16c15cc71ca99dc/uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/BacklogUiTest.kt#L91-L204)
+  - 독립 리뷰의 집중 CSV JVM 12건, 코어 JVM 290건, Android JVM 29건, `assembleDebug`와 `git diff --check`가 통과했다. PR #54의 GitHub CI 두 검사도 통과했다. [PR #54 CI 실행](https://github.com/Polalise/Loop_for_ybh/actions/runs/48627140438)
 
 - [x] **89 · 습관 상세 CSV를 선택한 습관으로 제한(Orca 후속 조사 86, 제품 결정 88).** 상세 화면 공유에서는 선택한 습관만 내보내고, 설정의 CSV 내보내기에서는 전체 습관을 포함한다. `Habits.csv`의 `Position`, 통합 `Scores.csv`·`Checkmarks.csv`의 열, 습관별 폴더 번호에 같은 선택 순서를 적용했다.
   - `HabitsCSVExporterTest.testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders`는 전체 목록에서 두 번째인 합성 습관 A의 상세 ZIP에 A의 이름·질문·설명과 `001 Fixture A` 폴더만 포함되는지, 전체 ZIP에서 B·A 순서로 두 습관의 메타데이터·열·폴더가 대응하는지 확인한다.
