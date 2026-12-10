@@ -18,20 +18,31 @@
  */
 package org.isoron.uhabits.activities.settings
 
+import android.app.Application
 import android.os.Bundle
 import android.view.LayoutInflater
-import org.isoron.uhabits.activities.common.views.LoopAScreen
-import org.isoron.uhabits.activities.common.views.LoopA
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
+import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
+import org.isoron.uhabits.activities.HabitsDirFinder
+import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.activities.common.views.LoopAScreen
 import org.isoron.uhabits.core.models.PaletteColor
+import org.isoron.uhabits.core.tasks.ExportCSVTask
 import org.isoron.uhabits.databinding.SettingsActivityBinding
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.setupToolbar
+import org.isoron.uhabits.utils.showMessage
+import org.isoron.uhabits.utils.showSendFileScreen
 
 class SettingsActivity : AppCompatActivity(), LoopAScreen {
+    private val csvExport by lazy { ViewModelProvider(this)[CsvExport::class.java] }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val component = (application as HabitsApplication).component
@@ -49,5 +60,39 @@ class SettingsActivity : AppCompatActivity(), LoopAScreen {
         LoopA.surface(binding.root)
         setContentView(binding.root)
         LoopA.window(this)
+
+        csvExport.result.observe(this) { result ->
+            if (result == null || isFinishing) return@observe
+            // Consume the result before opening the share target so recreation cannot replay it.
+            csvExport.result.value = null
+            val filename = result.filename
+            if (filename == null) {
+                showMessage(getString(R.string.could_not_export))
+            } else if (showSendFileScreen(filename)) {
+                finish()
+            }
+        }
+    }
+
+    internal fun exportCsv() = csvExport.start()
+
+    class CsvExport(application: Application) : AndroidViewModel(application) {
+        data class Result(val filename: String?)
+
+        private val app = (application as HabitsApplication).component
+        private val dirFinder = HabitsDirFinder(AndroidDirFinder(application))
+        private var exporting = false
+        val result = MutableLiveData<Result?>()
+
+        fun start() {
+            if (exporting || result.value != null) return
+            val habitList = app.habitList
+            val outputDir = dirFinder.getCSVOutputDir()
+            exporting = true
+            app.taskRunner.execute(ExportCSVTask(habitList, habitList.toList(), outputDir) { filename ->
+                exporting = false
+                result.value = Result(filename)
+            })
+        }
     }
 }

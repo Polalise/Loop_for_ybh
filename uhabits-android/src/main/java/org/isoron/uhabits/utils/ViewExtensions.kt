@@ -118,7 +118,7 @@ fun Activity.showMessage(msg: String) {
     this.findViewById<View>(android.R.id.content).showMessage(msg)
 }
 
-fun Activity.showSendFileScreen(archiveFilename: String) {
+fun Activity.showSendFileScreen(archiveFilename: String): Boolean {
     val uri = Uri.parse(archiveFilename)
     val fileUri = if (uri.scheme == "content") {
         uri
@@ -126,7 +126,7 @@ fun Activity.showSendFileScreen(archiveFilename: String) {
         val file = if (uri.scheme == "file") File(uri.path!!) else File(archiveFilename)
         FileProvider.getUriForFile(this, packageName, file)
     }
-    this.startActivitySafely(
+    return startActivitySafely(
         Intent().apply {
             action = Intent.ACTION_SEND
             type = "application/zip"
@@ -136,11 +136,13 @@ fun Activity.showSendFileScreen(archiveFilename: String) {
     )
 }
 
-fun Activity.startActivitySafely(intent: Intent) {
-    try {
+fun Activity.startActivitySafely(intent: Intent): Boolean {
+    return try {
         startActivity(intent)
+        true
     } catch (e: ActivityNotFoundException) {
         this.showMessage(resources.getString(R.string.activity_not_found))
+        false
     }
 }
 

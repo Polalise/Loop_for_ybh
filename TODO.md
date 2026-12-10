@@ -1,5 +1,10 @@
 # 회귀 테스트
 
+- [x] **103 · 오늘·리포트 설정의 CSV 공유 복구(Orca 조사 102).** 오늘·리포트·전체 기록에서 연 설정이 기존 CSV 내보내기 작업과 Android ZIP 공유를 한 번 호출한다. 설정에서 열면 보관 루틴을 포함한 전체를 내보내고, 습관 상세에서는 열린 습관만 내보낸다.
+  - `dev` `70230ad2`의 격리 API 28 `.quality`에서 동일한 CSV 진입점 계측 4건 중 오늘·리포트만 `No CSV share was launched`를 재현했다. 전체 기록과 상세는 통과했다.
+  - 수정본에서 `BacklogUiTest`의 `todaySettingsSharesAllHabitsOnce`, `reportSettingsSharesAllHabitsOnce`, `allRecordsSettingsSharesAllHabitsOnce`, `detailShareIncludesOnlyTheOpenedHabit`로 실제 진입점과 공유 ZIP을 대조했다. 각 설정 경로는 합성 A와 보관 B를, 상세 경로는 A만 포함했다. Android 공유를 닫으면 원래 화면으로 돌아왔고, 설정을 닫거나 공유를 취소했을 때 추가 공유 호출은 없었다.
+  - 집중 CSV JVM 12건과 필수 Gradle 검증(코어 JVM 290건, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 격리 빌드·설치본 해시 및 계측 로그는 `work/loop-103/`의 `complete-apk-sha256.txt`, `instrument-dev.log`, `instrument-complete.log`에 보관했다.
+
 - [x] **89 · 습관 상세 CSV를 선택한 습관으로 제한(Orca 후속 조사 86, 제품 결정 88).** 상세 화면 공유에서는 선택한 습관만 내보내고, 설정의 CSV 내보내기에서는 전체 습관을 포함한다. `Habits.csv`의 `Position`, 통합 `Scores.csv`·`Checkmarks.csv`의 열, 습관별 폴더 번호에 같은 선택 순서를 적용했다.
   - `HabitsCSVExporterTest.testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders`는 전체 목록에서 두 번째인 합성 습관 A의 상세 ZIP에 A의 이름·질문·설명과 `001 Fixture A` 폴더만 포함되는지, 전체 ZIP에서 B·A 순서로 두 습관의 메타데이터·열·폴더가 대응하는지 확인한다.
   - 집중 코어 테스트 34건이 통과했다. [PR #51](https://github.com/Polalise/Loop_for_ybh/pull/51)의 `de-DE`·`en-US` 점수 검증을 포함한다. 필수 Gradle 실행의 로컬 코어 JVM 290건 중 기존 실패 2건, 새 실패 0건이었다. 아래 87의 두 ZIP 개수 단언에서 기존 임시 ZIP 3개로 인해 각각 1개 대신 4개가 집계됐다.

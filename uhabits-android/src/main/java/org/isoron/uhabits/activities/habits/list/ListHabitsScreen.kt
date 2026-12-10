@@ -83,7 +83,6 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 const val RESULT_IMPORT_DATA = 101
-const val RESULT_EXPORT_CSV = 102
 const val RESULT_EXPORT_DB = 103
 const val RESULT_BUG_REPORT = 104
 const val RESULT_REPAIR_DB = 105
@@ -150,7 +149,6 @@ class ListHabitsScreen(
     private fun onSettingsResult(resultCode: Int) {
         when (resultCode) {
             RESULT_IMPORT_DATA -> showImportScreen()
-            RESULT_EXPORT_CSV -> behavior.value.onExportCSV()
             RESULT_EXPORT_DB -> onExportDB()
             RESULT_BUG_REPORT -> behavior.value.onSendBugReport()
             RESULT_REPAIR_DB -> behavior.value.onRepairDB()
