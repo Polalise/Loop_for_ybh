@@ -43,7 +43,6 @@ import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.habits.list.RESULT_BUG_REPORT
-import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
 import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_DB
 import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.activities.habits.list.RESULT_REPAIR_DB
@@ -94,7 +93,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
             widgetUpdater = appContext.component.widgetUpdater
         }
         setResultOnPreferenceClick("importData", RESULT_IMPORT_DATA)
-        setResultOnPreferenceClick("exportCSV", RESULT_EXPORT_CSV)
+        findPreference("exportCSV").setOnPreferenceClickListener {
+            (requireActivity() as SettingsActivity).exportCsv()
+            true
+        }
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
         setResultOnPreferenceClick("repairDB", RESULT_REPAIR_DB)
         setResultOnPreferenceClick("bugReport", RESULT_BUG_REPORT)

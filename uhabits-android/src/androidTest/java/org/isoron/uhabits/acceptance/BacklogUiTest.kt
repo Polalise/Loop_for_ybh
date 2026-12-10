@@ -4,28 +4,37 @@ package org.isoron.uhabits.acceptance
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.*
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.*
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.intent.IntentCallback
+import androidx.test.runner.intent.IntentMonitorRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.settings.SettingsActivity
-import org.isoron.uhabits.activities.settings.SettingsFragment
 import org.isoron.uhabits.activities.today.PcConnectionActivity
-import org.isoron.uhabits.activities.habits.list.RESULT_EXPORT_CSV
+import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
+import org.isoron.uhabits.activities.today.ReportActivity
+import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.automation.*
+import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.*
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.meals.*
@@ -36,6 +45,9 @@ import org.junit.*
 import org.junit.Assert.*
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipInputStream
 
 /** Isolated synthetic native fixtures. No production package or paid analysis call. */
 class BacklogUiTest {
@@ -76,21 +88,126 @@ class BacklogUiTest {
         unit=if(numeric)"걸음" else "";frequency=Frequency.DAILY;targetValue=if(numeric)9000.0 else 1.0
         isArchived=archived;app.habitList.add(this)
     }
-    @Test fun settingsNavigationPreservesPreferenceAndCallerResult() {
+    @Test fun settingsNavigationPreservesPreferenceAcrossRecreation() {
         app.preferences.isShortToggleEnabled=false
-        ActivityScenario.launchActivityForResult<SettingsActivity>(Intent(context,SettingsActivity::class.java)).use { scenario ->
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             shot("03-settings-main")
             onView(withText(R.string.pref_toggle_title)).perform(click());assertTrue(app.preferences.isShortToggleEnabled)
-            tap("데이터·백업");shot("04-settings-data");device.swipe(540,1450,540,650,25);shot("settings-data-bottom")
-            scenario.recreate();assertTrue(device.wait(Until.hasObject(By.text("데이터·백업")),3000))
-            onView(withText(R.string.export_to_csv)).perform(scrollTo(),click())
-            assertEquals(RESULT_EXPORT_CSV,scenario.result.resultCode)
+            scrollToSettingsPreference(R.string.export_full_backup)
+            shot("04-settings-data")
+            device.swipe(540,1450,540,650,25)
+            shot("settings-data-bottom")
+            scenario.recreate()
+            assertTrue(app.preferences.isShortToggleEnabled)
         }
         app.preferences.isDeveloper=true
         ActivityScenario.launch(SettingsActivity::class.java).use {
-            tap("고급 설정");shot("settings-advanced")
+            onView(withId(androidx.preference.R.id.recycler_view)).perform(
+                RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Enable developer mode")))
+            )
+            shot("settings-advanced")
             repeat(3) {device.swipe(540,1450,540,650,25)};shot("settings-developer")
-            device.pressBack();assertTrue(device.wait(Until.hasObject(By.text(java.util.regex.Pattern.compile("나에게 맞는\\s+Loop"))),3000))
+        }
+    }
+
+    @Test fun todaySettingsSharesAllHabitsOnce() = assertSettingsCsv(TodayActivity::class.java) {
+        onView(withContentDescription("설정")).perform(click())
+        onView(withText("앱 설정·백업 복원")).perform(click())
+    }
+
+    @Test fun reportSettingsSharesAllHabitsOnce() = assertSettingsCsv(ReportActivity::class.java) {
+        onView(withContentDescription("설정")).perform(click())
+    }
+
+    @Test fun allRecordsSettingsSharesAllHabitsOnce() = assertSettingsCsv(ListHabitsActivity::class.java) {
+        openActionBarOverflowOrOptionsMenu(context)
+        onView(withText(R.string.action_settings)).perform(click())
+    }
+
+    @Test fun detailShareIncludesOnlyTheOpenedHabit() {
+        habit("Fixture B", archived = true)
+        val a = habit("Fixture A")
+        withZipShare(app.intentFactory.startShowHabitActivity(context, a)) { shares, origin ->
+            openActionBarOverflowOrOptionsMenu(context)
+            onView(withText(R.string.export)).perform(click())
+            assertZipAndCancelShare(shares, origin, setOf(a.name))
+        }
+    }
+
+    private fun assertSettingsCsv(originClass: Class<out Activity>, openSettings: () -> Unit) {
+        // Complete the startup migration before creating the two synthetic export rows.
+        RoutineRepository(app.db).upgradeWorkoutProgram(app.modelFactory, app.habitList)
+        app.habitList.removeAll()
+        val b = habit("Fixture B", archived = true)
+        val a = habit("Fixture A")
+        withZipShare(Intent(context, originClass)) { shares, origin ->
+            openSettings()
+            onView(withText(R.string.pref_toggle_title)).check(matches(isDisplayed()))
+            device.pressBack()
+            assertResumed(origin)
+            assertNull("Closing settings emitted a share", shares.poll(500, TimeUnit.MILLISECONDS))
+
+            openSettings()
+            clickSettingsPreference(R.string.export_to_csv)
+            assertZipAndCancelShare(shares, origin, setOf(a.name, b.name))
+        }
+    }
+
+    private fun scrollToSettingsPreference(title: Int) {
+        onView(withId(androidx.preference.R.id.recycler_view)).perform(
+            RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText(title)))
+        )
+    }
+
+    private fun clickSettingsPreference(title: Int) {
+        scrollToSettingsPreference(title)
+        onView(withText(title)).perform(click())
+    }
+
+    private fun withZipShare(intent: Intent, verify: (LinkedBlockingQueue<Intent>, Activity) -> Unit) {
+        val shares = LinkedBlockingQueue<Intent>()
+        val callback = IntentCallback { outgoing ->
+            if (outgoing.action == Intent.ACTION_SEND) shares.add(Intent(outgoing))
+        }
+        val monitor = IntentMonitorRegistry.getInstance()
+        monitor.addIntentCallback(callback)
+        val origin = instrument.startActivitySync(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        try {
+            verify(shares, origin)
+        } finally {
+            monitor.removeIntentCallback(callback)
+            instrument.runOnMainSync { origin.finish() }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun assertZipAndCancelShare(shares: LinkedBlockingQueue<Intent>, origin: Activity, names: Set<String>) {
+        val share = requireNotNull(shares.poll(10, TimeUnit.SECONDS)) { "No CSV share was launched" }
+        assertEquals("application/zip", share.type)
+        assertTrue(share.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        val uri = requireNotNull(share.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        assertEquals(context.packageName, uri.authority)
+        val contents = ZipInputStream(requireNotNull(context.contentResolver.openInputStream(uri))).use { zip ->
+            generateSequence { zip.nextEntry }.associate { it.name to zip.readBytes().decodeToString() }
+        }
+        val habitRows = contents.getValue("Habits.csv").lineSequence().drop(1).filter { it.isNotBlank() }.toList()
+        assertEquals(names.size, habitRows.size)
+        for (name in names) assertTrue("Missing habit $name", habitRows.any { name in it })
+        assertEquals(names, contents.keys.filter { it.endsWith("/Checkmarks.csv") }
+            .map { it.substringBefore('/').substringAfter(' ') }.toSet())
+
+        // Bluetooth is the ZIP handler on the isolated AOSP API 28 image.
+        assertTrue("Android did not show the share target", device.wait(Until.hasObject(By.pkg("com.android.bluetooth")), 5000))
+        device.pressBack()
+        assertResumed(origin)
+        assertNull("Canceling the share launched it again", shares.poll(500, TimeUnit.MILLISECONDS))
+    }
+
+    private fun assertResumed(activity: Activity) {
+        instrument.waitForIdleSync()
+        instrument.runOnMainSync {
+            val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            assertTrue("Did not return to ${activity.localClassName}", activity in resumed)
         }
     }
     @Test fun automationKeepsStableTargetActionAndRotation() {
