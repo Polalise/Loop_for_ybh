@@ -86,8 +86,12 @@ open class ListHabitsBehavior(
     }
 
     open fun onExportCSV() {
-        val selected = habitList.toList()
         val outputDir = dirFinder.getCSVOutputDir()
+        if (outputDir == null) {
+            screen.showMessage(Message.COULD_NOT_EXPORT)
+            return
+        }
+        val selected = habitList.toList()
         taskRunner.execute(
             ExportCSVTask(habitList, selected, outputDir) { filename: String? ->
                 if (filename != null) {
@@ -152,7 +156,7 @@ open class ListHabitsBehavior(
     }
 
     interface DirFinder {
-        fun getCSVOutputDir(): UserFile
+        fun getCSVOutputDir(): UserFile?
     }
 
     interface Screen {

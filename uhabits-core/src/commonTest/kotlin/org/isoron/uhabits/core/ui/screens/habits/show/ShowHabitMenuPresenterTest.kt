@@ -20,8 +20,10 @@ package org.isoron.uhabits.core.ui.screens.habits.show
 
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.test.runTest
 import org.isoron.platform.io.withTestTempDir
 import org.isoron.uhabits.core.BaseUnitTest
@@ -67,6 +69,25 @@ class ShowHabitMenuPresenterTest : BaseUnitTest() {
             (taskRunner as CoroutineTaskRunner).await()
             val files = outputDir.listFiles()
             assertEquals(1, files!!.size)
+        }
+    }
+
+    @Test
+    fun testOnExportRetriesAfterMissingOutputDirectory() = runTest {
+        every { system.getCSVOutputDir() } returns null
+        menu.onExportCSV()
+        val runner = taskRunner as CoroutineTaskRunner
+        runner.await()
+        verify(VerifyMode.exactly(1)) {
+            screen.showMessage(ShowHabitMenuPresenter.Message.COULD_NOT_EXPORT)
+        }
+        verify(VerifyMode.not) { screen.showSendFileScreen(any()) }
+
+        withTestTempDir { outputDir ->
+            every { system.getCSVOutputDir() } returns outputDir
+            menu.onExportCSV()
+            runner.await()
+            verify(VerifyMode.exactly(1)) { screen.showSendFileScreen(any()) }
         }
     }
 }

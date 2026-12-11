@@ -65,6 +65,10 @@ class ShowHabitMenuPresenter(
 
     fun onExportCSV() {
         val outputDir = system.getCSVOutputDir()
+        if (outputDir == null) {
+            screen.showMessage(Message.COULD_NOT_EXPORT)
+            return
+        }
         taskRunner.execute(
             ExportCSVTask(habitList, listOf(habit), outputDir) { filename: String? ->
                 if (filename != null) {
@@ -127,6 +131,6 @@ class ShowHabitMenuPresenter(
     }
 
     interface System {
-        fun getCSVOutputDir(): UserFile
+        fun getCSVOutputDir(): UserFile?
     }
 }

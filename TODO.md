@@ -18,6 +18,10 @@
   - 격리 API 28 `.quality`에서 앱·테스트 APK의 빌드본과 설치본 SHA-256이 각각 일치했다. `BacklogUiTest`에서 위 네 CSV 메서드와 `settingsNavigationPreservesPreferenceAcrossRecreation`을 실행해 5건 모두 통과했다. 설정 공유 ZIP에는 합성 A와 보관 B, 상세 공유 ZIP에는 A만 포함됐고, 취소 후 원래 화면으로 복귀하며 추가 공유는 0회였다. [검토한 테스트 코드](https://github.com/Polalise/Loop_for_ybh/blob/f644c9ecf9b0d1ac5d29f054a16c15cc71ca99dc/uhabits-android/src/androidTest/java/org/isoron/uhabits/acceptance/BacklogUiTest.kt#L91-L204)
   - 독립 리뷰의 집중 CSV JVM 12건, 코어 JVM 290건, Android JVM 29건, `assembleDebug`와 `git diff --check`가 통과했다. PR #54의 GitHub CI 두 검사도 통과했다. [PR #54 CI 실행](https://github.com/Polalise/Loop_for_ybh/actions/runs/48627140438)
 
+- [x] **114 · 출력 폴더를 만들 수 없을 때 CSV 내보내기 오류 표시(Orca 조사 111).** 설정과 습관 상세에서 CSV 출력 폴더를 확보하지 못하면 기존 실패 안내를 표시하고 같은 화면에서 다시 시도할 수 있다.
+  - 격리 API 28 `.quality` 앱의 외부 파일 폴더 자리에 합성 일반 파일을 만들어 폴더 조회가 실패하는 조건을 확인했다. 설정과 상세 모두 실패 안내 1회, 공유 0회, 크래시 0회였다. 폴더를 복구해 재시도하자 설정은 활성 A와 보관 B, 상세는 열린 A만 담은 ZIP을 각각 1회 공유했다.
+  - 기존 CSV 진입점 4건과 실패·재시도 2건, 집중 JVM 15건, 코어 JVM 292건, Android JVM 29건, `assembleDebug`와 `git diff --check`가 통과했다. APK 빌드본·설치본 해시와 실행 로그는 구현 작업 트리의 `work/loop-114/`에 보관했다.
+
 - [x] **89 · 습관 상세 CSV를 선택한 습관으로 제한(Orca 후속 조사 86, 제품 결정 88).** 상세 화면 공유에서는 선택한 습관만 내보내고, 설정의 CSV 내보내기에서는 전체 습관을 포함한다. `Habits.csv`의 `Position`, 통합 `Scores.csv`·`Checkmarks.csv`의 열, 습관별 폴더 번호에 같은 선택 순서를 적용했다.
   - `HabitsCSVExporterTest.testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders`는 전체 목록에서 두 번째인 합성 습관 A의 상세 ZIP에 A의 이름·질문·설명과 `001 Fixture A` 폴더만 포함되는지, 전체 ZIP에서 B·A 순서로 두 습관의 메타데이터·열·폴더가 대응하는지 확인한다.
   - 집중 코어 테스트 34건이 통과했다. [PR #51](https://github.com/Polalise/Loop_for_ybh/pull/51)의 `de-DE`·`en-US` 점수 검증을 포함한다. 필수 Gradle 실행의 로컬 코어 JVM 290건 중 기존 실패 2건, 새 실패 0건이었다. 아래 87의 두 ZIP 개수 단언에서 기존 임시 ZIP 3개로 인해 각각 1개 대신 4개가 집계됐다.

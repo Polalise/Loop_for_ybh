@@ -7,6 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewTreeObserver
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -26,6 +29,7 @@ import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.settings.SettingsActivity
@@ -40,17 +44,31 @@ import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.meals.*
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.widgets.activities.*
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.endsWith
 import org.hamcrest.Matchers.not
 import org.junit.*
 import org.junit.Assert.*
+import org.junit.rules.TestName
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 
 /** Isolated synthetic native fixtures. No production package or paid analysis call. */
 class BacklogUiTest {
+    @get:Rule val testName = TestName()
+
+    private val isCsvTest get() = testName.methodName in setOf(
+        "todaySettingsSharesAllHabitsOnce",
+        "reportSettingsSharesAllHabitsOnce",
+        "allRecordsSettingsSharesAllHabitsOnce",
+        "detailShareIncludesOnlyTheOpenedHabit",
+        "settingsCsvShowsDirectoryFailureAndRetries",
+        "detailCsvShowsDirectoryFailureAndRetries",
+    )
     private val context=ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val app get()=context.component
     private val instrument=InstrumentationRegistry.getInstrumentation()
@@ -62,13 +80,15 @@ class BacklogUiTest {
         runBlocking {PcSync.get(context).disconnect()}
         app.habitList.removeAll();store.writableDatabase.delete("meals",null,null)
         app.preferences.theme=ThemeSwitcher.THEME_LIGHT;app.preferences.isFirstRun=false
-        device.executeShellCommand("settings put system font_scale 1.0")
-        device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
+        if (!isCsvTest) {
+            device.executeShellCommand("settings put system font_scale 1.0")
+            device.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1")
+        }
         instrument.runOnMainSync {AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ko"))}
     }
     @After fun cleanup() {
         runBlocking {PcSync.get(context).disconnect()}
-        device.executeShellCommand("settings put system font_scale 1.0")
+        if (!isCsvTest) device.executeShellCommand("settings put system font_scale 1.0")
         app.preferences.theme=ThemeSwitcher.THEME_LIGHT;app.preferences.isDeveloper=false
         app.widgetPreferences.removeWidget(700001)
     }
@@ -125,16 +145,51 @@ class BacklogUiTest {
     }
 
     @Test fun detailShareIncludesOnlyTheOpenedHabit() {
+        assertDetailCsv()
+    }
+
+    @Test fun detailCsvShowsDirectoryFailureAndRetries() {
+        assertDetailCsv(blockFirstExport = true)
+    }
+
+    @Test fun settingsCsvShowsDirectoryFailureAndRetries() = assertSettingsCsv(
+        TodayActivity::class.java,
+        blockFirstExport = true,
+    ) {
+        onView(withContentDescription("설정")).perform(click())
+        onView(withText("앱 설정·백업 복원")).perform(click())
+    }
+
+    private fun assertDetailCsv(blockFirstExport: Boolean = false) {
         habit("Fixture B", archived = true)
         val a = habit("Fixture A")
         withZipShare(app.intentFactory.startShowHabitActivity(context, a)) { shares, origin ->
-            openActionBarOverflowOrOptionsMenu(context)
-            onView(withText(R.string.export)).perform(click())
+            val export: () -> Unit = {
+                // Tap the toolbar button that opens the app's detail menu sheet.
+                onView(
+                    allOf(
+                        isDescendantOfA(withId(R.id.toolbar)),
+                        withClassName(endsWith("OverflowMenuButton")),
+                    ),
+                ).perform(click())
+                assertTrue(
+                    "The detail menu sheet did not display its export row",
+                    device.wait(Until.hasObject(By.res(context.packageName, "export")), 5000),
+                )
+                device.waitForIdle()
+                onView(withId(R.id.export)).check(matches(isDisplayingAtLeast(90))).perform(click())
+            }
+            if (blockFirstExport) assertCsvDirectoryFailure(shares, export)
+            export()
             assertZipAndCancelShare(shares, origin, setOf(a.name))
         }
     }
 
-    private fun assertSettingsCsv(originClass: Class<out Activity>, openSettings: () -> Unit) {
+    private fun assertSettingsCsv(
+        originClass: Class<out Activity>,
+        blockFirstExport: Boolean = false,
+        openSettings: () -> Unit,
+    ) {
         // Complete the startup migration before creating the two synthetic export rows.
         RoutineRepository(app.db).upgradeWorkoutProgram(app.modelFactory, app.habitList)
         app.habitList.removeAll()
@@ -148,8 +203,57 @@ class BacklogUiTest {
             assertNull("Closing settings emitted a share", shares.poll(500, TimeUnit.MILLISECONDS))
 
             openSettings()
+            if (blockFirstExport) {
+                assertCsvDirectoryFailure(shares) { clickSettingsPreference(R.string.export_to_csv) }
+            }
             clickSettingsPreference(R.string.export_to_csv)
             assertZipAndCancelShare(shares, origin, setOf(a.name, b.name))
+        }
+    }
+
+    private fun assertCsvDirectoryFailure(shares: LinkedBlockingQueue<Intent>, export: () -> Unit) {
+        val externalFiles = requireNotNull(context.getExternalFilesDir(null))
+        val saved = File.createTempFile("csv-fixture-", null, externalFiles.parentFile)
+        check(saved.delete() && externalFiles.renameTo(saved))
+        try {
+            // A regular file at the app's external-files path makes CSV mkdirs fail.
+            check(externalFiles.createNewFile())
+            assertNull(AndroidDirFinder(context).getFilesDir("CSV"))
+
+            lateinit var activity: Activity
+            lateinit var root: View
+            lateinit var listener: ViewTreeObserver.OnPreDrawListener
+            val notices = mutableSetOf<TextView>()
+            val noticeShown = CountDownLatch(1)
+            val snackbarId = com.google.android.material.R.id.snackbar_text
+            instrument.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).single()
+                root = activity.window.decorView
+                val message = activity.getString(R.string.could_not_export)
+                listener = ViewTreeObserver.OnPreDrawListener {
+                    root.findViewById<TextView>(snackbarId)
+                        ?.takeIf { it.isShown && it.text.toString() == message }
+                        ?.let {
+                            if (notices.add(it)) noticeShown.countDown()
+                        }
+                    true
+                }
+                root.viewTreeObserver.addOnPreDrawListener(listener)
+            }
+            try {
+                export()
+                assertTrue("CSV failure message did not appear", noticeShown.await(5, TimeUnit.SECONDS))
+                assertTrue(device.wait(Until.gone(By.text(activity.getString(R.string.could_not_export))), 5000))
+                assertNull("Directory failure launched a share", shares.poll(500, TimeUnit.MILLISECONDS))
+                assertResumed(activity)
+                instrument.runOnMainSync { assertEquals(1, notices.size) }
+            } finally {
+                instrument.runOnMainSync { root.viewTreeObserver.removeOnPreDrawListener(listener) }
+            }
+        } finally {
+            check(!externalFiles.exists() || externalFiles.delete())
+            check(saved.renameTo(externalFiles))
         }
     }
 

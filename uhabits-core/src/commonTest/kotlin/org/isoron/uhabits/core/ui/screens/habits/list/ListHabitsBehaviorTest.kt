@@ -26,6 +26,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.spy
 import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.test.runTest
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.io.withTestTempDir
@@ -111,6 +112,17 @@ class ListHabitsBehaviorTest : BaseUnitTest() {
         behavior.onExportCSV()
         taskRunner.await()
         verify { screen.showMessage(ListHabitsBehavior.Message.COULD_NOT_EXPORT) }
+    }
+
+    @Test
+    fun testOnExportCSVWithoutOutputDirectory() = runTest {
+        every { dirFinder.getCSVOutputDir() } returns null
+        behavior.onExportCSV()
+        taskRunner.await()
+        verify(VerifyMode.exactly(1)) {
+            screen.showMessage(ListHabitsBehavior.Message.COULD_NOT_EXPORT)
+        }
+        verify(VerifyMode.not) { screen.showSendFileScreen(any()) }
     }
 
     @Test

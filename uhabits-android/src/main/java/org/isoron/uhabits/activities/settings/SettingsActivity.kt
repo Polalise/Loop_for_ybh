@@ -86,8 +86,12 @@ class SettingsActivity : AppCompatActivity(), LoopAScreen {
 
         fun start() {
             if (exporting || result.value != null) return
-            val habitList = app.habitList
             val outputDir = dirFinder.getCSVOutputDir()
+            if (outputDir == null) {
+                result.value = Result(null)
+                return
+            }
+            val habitList = app.habitList
             exporting = true
             app.taskRunner.execute(ExportCSVTask(habitList, habitList.toList(), outputDir) { filename ->
                 exporting = false

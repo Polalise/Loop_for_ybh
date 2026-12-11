@@ -47,8 +47,8 @@ fun InputStream.copyTo(out: OutputStream) {
 
 object FileUtils {
     @JvmStatic
-    fun getDir(potentialParentDirs: Array<File>, relativePath: String): File? {
-        val chosenDir: File? = potentialParentDirs.firstOrNull { dir -> dir.canWrite() }
+    fun getDir(potentialParentDirs: Array<out File?>, relativePath: String): File? {
+        val chosenDir = potentialParentDirs.firstOrNull { dir -> dir != null && dir.canWrite() }
         if (chosenDir == null) {
             Log.e("FileUtils", "getDir: all potential parents are null or non-writable")
             return null
