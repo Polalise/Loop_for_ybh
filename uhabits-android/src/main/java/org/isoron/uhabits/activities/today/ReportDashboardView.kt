@@ -86,13 +86,17 @@ internal class ReportDashboardView(context: Context) : LinearLayout(context) {
     }
     init { orientation = VERTICAL; setPadding(dp(24), dp(12), dp(24), dp(32)) }
 
+    fun clearContent() {
+        boundKey = null
+        ringPlots.forEach { org.isoron.uhabits.activities.common.views.LoopMotion.cancel(it, "plot") }
+        removeAllViews()
+    }
+
     fun bind(routines: List<ReportRoutine>, range: ReportRange, today: LocalDate, gridDays: List<LocalDate>, date: (LocalDate, String) -> String, open: (String) -> Unit, manage: () -> Unit) {
         val nextKey = listOf(range, routines, gridDays, today)
         if (boundKey == nextKey) return
-        boundKey = nextKey
         org.isoron.uhabits.activities.common.views.LoopMotion.contentChanged(this, nextKey)
-        ringPlots.forEach { org.isoron.uhabits.activities.common.views.LoopMotion.cancel(it,"plot") }
-        removeAllViews()
+        clearContent()
         val groups = listOf(
             "운동" to routines.filter { it.category == "exercise" },
             "생활" to routines.filter { it.category == "nutrition" || it.category == "life" },
@@ -180,6 +184,7 @@ internal class ReportDashboardView(context: Context) : LinearLayout(context) {
             }, LayoutParams(-1, -2))
         }
         LoopA.typography(this)
+        boundKey = nextKey
     }
 
     private class DayCell(context: Context, val count: ReportCount, val future: Boolean) : View(context) {
