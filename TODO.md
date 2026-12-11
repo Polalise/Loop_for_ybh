@@ -4,6 +4,10 @@
   - 일회용 API 28 `.quality`에서 테스트 프로세스의 시간대만 조정해 날짜 경계를 재현했다. `dev` `2a4d254e`는 복귀와 재생성 모두 종료일이 전날에 머물러 계측 6건 중 2건이 실패했다. 수정본은 6건 모두 통과했다. 종료일·최근 7일·새 날짜 기록 집계, 과거 주간·월간 선택, UUID로 조회한 원본 기록과 메모, 리포트 설정 CSV 공유를 확인했다.
   - 집중 `RoutineReportTest` 4건, 필수 Gradle 검증(코어 JVM 290건, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 계측 로그와 빌드·설치 APK 해시는 이 작업 트리의 `work/loop-104/baseline/`과 `work/loop-104/final/`에 보관했다.
 
+- [x] **112 · 날짜가 바뀐 뒤 오늘 화면의 첫 기록을 새 날짜에 저장(Orca 조사 111).** 복귀와 재생성에서 자동 추적 중인 오늘을 갱신하고 직접 고른 과거 날짜와 분류를 유지한다.
+  - 일회용 API 28 `.quality`에서 테스트 프로세스의 시간대만 조정했다. `dev` `b212ebcc`에서는 복귀와 재생성 후 새 날짜 표시 검증 2건이 실패했다. 수정본의 `TodayFlowTest` 집중 6건은 모두 통과했다. 첫 체크가 새 날짜의 대상 UUID에만 저장되고 전날 값·메모와 다른 루틴의 기록이 유지됨을 확인했다.
+  - 코어 JVM 290건, Android JVM 29건, debug APK 빌드와 `git diff --check`가 통과했다. 계측 로그와 빌드·설치 APK 해시는 이 작업 트리의 `work/loop-112/`에 보관했다.
+
 - [x] **103 · 오늘·리포트 설정의 CSV 공유 복구(Orca 조사 102).** 오늘·리포트·전체 기록에서 연 설정이 기존 CSV 내보내기 작업과 Android ZIP 공유를 한 번 호출한다. 설정에서 열면 보관 루틴을 포함한 전체를 내보내고, 습관 상세에서는 열린 습관만 내보낸다.
   - `dev` `70230ad2`의 격리 API 28 `.quality`에서 동일한 CSV 진입점 계측 4건 중 오늘·리포트만 `No CSV share was launched`를 재현했다. 전체 기록과 상세는 통과했다.
   - 수정본에서 `BacklogUiTest`의 `todaySettingsSharesAllHabitsOnce`, `reportSettingsSharesAllHabitsOnce`, `allRecordsSettingsSharesAllHabitsOnce`, `detailShareIncludesOnlyTheOpenedHabit`로 실제 진입점과 공유 ZIP을 대조했다. 각 설정 경로는 합성 A와 보관 B를, 상세 경로는 A만 포함했다. Android 공유를 닫으면 원래 화면으로 돌아왔고, 설정을 닫거나 공유를 취소했을 때 추가 공유 호출은 없었다.

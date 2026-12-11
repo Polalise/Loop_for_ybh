@@ -13,12 +13,18 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
+import org.isoron.platform.time.DateUtils
+import org.isoron.platform.time.DayOfWeek
+import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
+import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.Entry
+import org.isoron.uhabits.core.models.Frequency
+import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.sync.PcSync
@@ -28,6 +34,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.SimpleTimeZone
+import java.util.TimeZone
 
 class TodayFlowTest {
     private val app = ApplicationProvider.getApplicationContext<HabitsApplication>().component
@@ -36,6 +44,7 @@ class TodayFlowTest {
 
     @Before fun setup() {
         runBlocking { PcSync.get(ApplicationProvider.getApplicationContext()).disconnect() }
+        app.preferences.isFirstRun = false
         repo.upgradeWorkoutProgram(app.modelFactory, app.habitList)
         app.habitList.removeAll()
     }
@@ -171,6 +180,126 @@ class TodayFlowTest {
                 assertEquals(Entry.YES_MANUAL, h.originalEntries.get(day).value)
             }
             tap("오늘"); waitState(scenario, h.name, "미기록")
+        }
+    }
+
+    private fun withDateBoundary(test: (LocalDate, LocalDate) -> Unit) {
+        val originalZone = TimeZone.getDefault()
+        val originalToday = getToday()
+        val localNoon = (12 + app.preferences.midnightDelayHours) * DateUtils.HOUR_LENGTH
+        val elapsedDays = Math.floorDiv(System.currentTimeMillis() - localNoon, DateUtils.DAY_LENGTH)
+        val day = LocalDate(1970, 1, 1).plus(elapsedDays.toInt())
+        // Keep the previous day in the visible week for the explicit selection test.
+        val firstDay = if (day.dayOfWeek == DayOfWeek.MONDAY) day.plus(1) else day
+        try {
+            setProcessDay(firstDay)
+            test(firstDay, firstDay.plus(1))
+        } finally {
+            TimeZone.setDefault(originalZone)
+            setToday(originalToday)
+        }
+    }
+
+    private fun setProcessDay(day: LocalDate) {
+        val localNoon = (12 + app.preferences.midnightDelayHours) * DateUtils.HOUR_LENGTH
+        val offset = day.unixTime + localNoon - System.currentTimeMillis()
+        TimeZone.setDefault(SimpleTimeZone(offset.toInt(), "TodayFlowTest"))
+    }
+
+    private fun seedBoolean(name: String, category: String) = app.modelFactory.buildHabit().apply {
+        this.name = name
+        type = HabitType.YES_NO
+        frequency = Frequency.DAILY
+        app.habitList.add(this)
+        repo.assign(uuid!!, category)
+    }
+
+    private fun waitForDate(scenario: ActivityScenario<TodayActivity>, day: LocalDate) {
+        awaitViews(scenario) { all ->
+            all.any { it.tag == day.daysSince2000 && it.isSelected } &&
+                all.filterIsInstance<android.widget.TextView>().any {
+                    it.tag == "date" && it.text.startsWith("${day.month}월 ${day.day}일 ")
+                }
+        }
+    }
+
+    private fun assertFirstCheckAfterRollover(recreate: Boolean) = withDateBoundary { firstDay, nextDay ->
+        val routine = seedBoolean("날짜 경계 검사", "life")
+        val other = seedBoolean("비교 루틴", "life")
+        val previous = Entry(firstDay, Entry.YES_MANUAL, "전날 완료 메모")
+        val unrelated = Entry(nextDay, Entry.SKIP, "다른 루틴 메모")
+        routine.originalEntries.add(previous)
+        other.originalEntries.add(unrelated)
+        routine.recompute()
+        other.recompute()
+
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            waitState(scenario, routine.name, "완료")
+            waitForDate(scenario, firstDay)
+
+            if (!recreate) scenario.moveToState(Lifecycle.State.CREATED)
+            setProcessDay(nextDay)
+            if (recreate) scenario.recreate() else scenario.moveToState(Lifecycle.State.RESUMED)
+
+            waitForDate(scenario, nextDay)
+            waitState(scenario, routine.name, "미기록")
+            scenario.onActivity { activity ->
+                val check = descendants(activity.findViewById(android.R.id.content)).first {
+                    it.contentDescription?.startsWith("${routine.name}, 오늘 미기록,") == true
+                }
+                assertTrue(check.isEnabled)
+                assertTrue(check.performClick())
+            }
+            waitState(scenario, routine.name, "완료")
+
+            val records = checkNotNull(app.habitList.getByUUID(routine.uuid!!)).originalEntries
+            val otherRecords = checkNotNull(app.habitList.getByUUID(other.uuid!!)).originalEntries
+            assertEquals(setOf(previous, Entry(nextDay, Entry.YES_MANUAL)), records.getKnown().toSet())
+            assertEquals(listOf(unrelated), otherRecords.getKnown())
+        }
+    }
+
+    @Test fun firstCheckUsesNewDateAfterResume() = assertFirstCheckAfterRollover(recreate = false)
+
+    @Test fun firstCheckUsesNewDateAfterRecreation() = assertFirstCheckAfterRollover(recreate = true)
+
+    @Test fun pastDateAndCategorySurviveRollover() = withDateBoundary { firstDay, nextDay ->
+        val pastDay = firstDay.minus(1)
+        repo.ensureProjectCategory()
+        val routine = seedBoolean("과거 날짜 검사", "project")
+        val other = seedBoolean("다른 분류 루틴", "life")
+        val previous = Entry(pastDay, Entry.NO, "과거 메모")
+        routine.originalEntries.add(previous)
+        routine.recompute()
+
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            waitState(scenario, routine.name, "미기록")
+            scenario.onActivity { activity ->
+                val all = descendants(activity.findViewById(android.R.id.content))
+                all.first { it.contentDescription == "프로젝트 분류" }.performClick()
+                all.first { it.tag == pastDay.daysSince2000 }.performClick()
+            }
+            fun assertSelection() {
+                waitForDate(scenario, pastDay)
+                awaitViews(scenario) { all ->
+                    all.any { it.contentDescription == "프로젝트 분류, 선택됨" && it.isSelected } &&
+                        all.any {
+                            val description = it.contentDescription?.toString().orEmpty()
+                            description.startsWith("${routine.name}, ${pastDay.month}월 ${pastDay.day}일 ") &&
+                                description.contains(" 미완료,")
+                        } &&
+                        all.none { it.contentDescription?.startsWith("${other.name}, ") == true }
+                }
+            }
+            assertSelection()
+
+            scenario.moveToState(Lifecycle.State.CREATED)
+            setProcessDay(nextDay)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            assertSelection()
+            scenario.recreate()
+            assertSelection()
+            assertEquals(listOf(previous), routine.originalEntries.getKnown())
         }
     }
 
