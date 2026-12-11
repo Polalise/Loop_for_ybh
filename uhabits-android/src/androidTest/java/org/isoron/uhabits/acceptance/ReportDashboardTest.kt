@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package org.isoron.uhabits.acceptance
 
+import android.content.ContentUris
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
@@ -10,11 +11,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.UiDevice
 import org.hamcrest.Matchers.*
 import org.isoron.platform.time.DateUtils
@@ -23,6 +27,7 @@ import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.activities.habits.show.ShowHabitActivity
 import org.isoron.uhabits.activities.today.ReportActivity
 import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.core.database.RoutineRepository
@@ -36,6 +41,7 @@ import org.junit.Test
 import java.io.File
 import java.util.SimpleTimeZone
 import java.util.TimeZone
+import java.util.concurrent.atomic.AtomicInteger
 
 class ReportDashboardTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
@@ -43,19 +49,22 @@ class ReportDashboardTest {
     private val repo get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private fun all(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else emptyList()
-    private fun ready(scenario: ActivityScenario<ReportActivity>) {
+    private fun awaitLabels(scenario: ActivityScenario<ReportActivity>, description: String, condition: (List<TextView>) -> Boolean) {
         val end = SystemClock.uptimeMillis() + 10000
         do {
             var loaded = false
             scenario.onActivity { activity ->
                 val labels = all(activity.findViewById(android.R.id.content)).filterIsInstance<TextView>()
-                loaded = labels.any { it.text == "기간 요약" } &&
-                    labels.none { it.text == "기록을 불러오는 중이에요." && it.visibility == View.VISIBLE }
+                loaded = condition(labels)
             }
             if (loaded) return
             SystemClock.sleep(50)
         } while (SystemClock.uptimeMillis() < end)
-        fail("Report did not load")
+        fail(description)
+    }
+    private fun ready(scenario: ActivityScenario<ReportActivity>) = awaitLabels(scenario, "Report did not load") { labels ->
+        labels.any { it.text == "기간 요약" } &&
+            labels.none { it.text == "기록을 불러오는 중이에요." && it.visibility == View.VISIBLE }
     }
     private fun assertDayGridGeometry(scenario: ActivityScenario<ReportActivity>) {
         scenario.onActivity { activity ->
@@ -165,6 +174,78 @@ class ReportDashboardTest {
     @Test fun allPeriodAdvancesOnResume() = assertAllPeriodRollover(recreate = false)
 
     @Test fun allPeriodAdvancesOnRecreation() = assertAllPeriodRollover(recreate = true)
+
+    @Test fun retryRestoresUnchangedReportAndPreservesFiltersAndRecords() = withDateBoundary { day ->
+        val routine = seed("재시도 검증 운동", "exercise")
+        val archived = seed("재시도 검증 보관 운동", "exercise", archived = true)
+        val first = Entry(day.minus(8), Entry.NO, "이전 기록 메모")
+        val latest = Entry(day, Entry.YES_MANUAL, "최근 기록 메모")
+        val archivedEntry = Entry(day, Entry.YES_MANUAL, "보관 기록 메모")
+        val attempts = AtomicInteger()
+        val failure = "기록을 불러오지 못했어요. 다시 시도해 주세요."
+        val summary = "완료 1건 · 판정 기록 2건 · 건너뜀 0건"
+        val routineRow = "${routine.name}\n완료 1 / 판정 2건 · 건너뜀 0건"
+        try {
+            routine.originalEntries.add(first)
+            routine.originalEntries.add(latest)
+            archived.originalEntries.add(archivedEntry)
+            listOf(routine, archived).forEach { it.recompute() }
+            launch(day.daysSince2000).use { scenario ->
+                ready(scenario)
+                onView(withText("전체")).perform(click())
+                onView(withContentDescription("보관된 루틴 포함")).perform(click())
+                onView(withText(summary)).check(matches(isDisplayed()))
+                assertRecentDays(scenario, day, 1)
+                onView(withText(routineRow)).check(matches(isClickable()))
+
+                scenario.onActivity { report ->
+                    val readSnapshot = report.readSnapshot
+                    report.readSnapshot = {
+                        if (attempts.incrementAndGet() == 1) throw IllegalStateException("Synthetic report query failure")
+                        readSnapshot()
+                    }
+                }
+                scenario.moveToState(Lifecycle.State.CREATED)
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                awaitLabels(scenario, "Report did not show the query failure") { labels ->
+                    labels.any { it.text == failure && it.isShown }
+                }
+                onView(withText(failure)).check(matches(isDisplayed()))
+                onView(withText("기간 요약")).check(doesNotExist())
+                onView(withText(routineRow)).check(doesNotExist())
+                assertEquals(1, attempts.get())
+
+                onView(withText("다시 불러오기")).perform(click())
+                awaitLabels(scenario, "Report did not finish the retry") { labels ->
+                    attempts.get() == 2 && labels.none {
+                        it.isShown && (it.text == "기록을 불러오는 중이에요." || it.text == failure)
+                    }
+                }
+                onView(withText("다시 불러오기")).check(matches(not(isDisplayed())))
+                onView(withText("전체")).check(matches(isSelected()))
+                onView(withContentDescription("보관된 루틴 포함")).check(matches(not(isChecked())))
+                assertRange(first.date, day)
+                onView(withText(summary)).check(matches(isDisplayed()))
+                assertRecentDays(scenario, day, 1)
+                onView(withText(startsWith("${archived.name} · 보관됨"))).check(doesNotExist())
+
+                onView(withText(routineRow)).perform(scrollTo(), click())
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    val detail = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                        .filterIsInstance<ShowHabitActivity>().single()
+                    assertEquals(routine.id, ContentUris.parseId(detail.intent.data!!))
+                }
+                device.pressBack()
+            }
+            val stored = app.habitList.getByUUID(routine.uuid!!)!!
+            assertEquals(first, stored.originalEntries.get(first.date))
+            assertEquals(latest, stored.originalEntries.get(latest.date))
+            val storedArchived = app.habitList.getByUUID(archived.uuid!!)!!
+            assertEquals(archivedEntry, storedArchived.originalEntries.get(day))
+        } finally {
+            listOf(routine, archived).forEach { repo.assign(it.uuid!!, null); app.habitList.remove(it) }
+        }
+    }
 
     @Test fun pastWeekAndMonthStaySelectedAcrossRollover() = withDateBoundary { firstDay ->
         val past = LocalDate(firstDay.year, firstDay.month, 1).minus(10)

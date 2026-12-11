@@ -54,6 +54,7 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
     private var period = ReportPeriod.WEEK
     private var includeArchived = true
     private var snapshot = emptyList<ReportRoutine>()
+    internal var readSnapshot: () -> List<ReportRoutine> = ::querySnapshot
     private lateinit var dashboard: ReportDashboardView
     private lateinit var message: TextView
     private lateinit var retry: MaterialButton
@@ -191,19 +192,24 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         super.onSaveInstanceState(out)
     }
     override fun onDestroy() { loadJob?.cancel(); scope.cancel(); super.onDestroy() }
+
+    private fun querySnapshot(): List<ReportRoutine> {
+        val repo = RoutineRepository((app.modelFactory as SQLModelFactory).database)
+        return app.habitList.map { habit -> ReportRoutine.snapshot(habit, repo.categoryFor(habit.uuid!!)) }
+    }
+
     private fun load() {
         loadJob?.cancel()
         message.text = "기록을 불러오는 중이에요."; message.visibility = View.VISIBLE; retry.visibility = View.GONE
         loadJob = scope.launch {
             try {
-                snapshot = withContext(Dispatchers.IO) {
-                    val repo = RoutineRepository((app.modelFactory as SQLModelFactory).database)
-                    app.habitList.map { habit -> ReportRoutine.snapshot(habit, repo.categoryFor(habit.uuid!!)) }
-                }
+                snapshot = withContext(Dispatchers.IO) { readSnapshot() }
                 message.visibility = View.GONE; render()
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
-                dashboard.removeAllViews(); message.text = "기록을 불러오지 못했어요. 다시 시도해 주세요."; retry.visibility = View.VISIBLE
+                dashboard.clearContent()
+                message.text = "기록을 불러오지 못했어요. 다시 시도해 주세요."
+                retry.visibility = View.VISIBLE
             }
         }
     }
