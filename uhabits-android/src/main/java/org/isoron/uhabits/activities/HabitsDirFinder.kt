@@ -30,7 +30,11 @@ class HabitsDirFinder(
     private val androidDirFinder: AndroidDirFinder
 ) : ShowHabitMenuPresenter.System, ListHabitsBehavior.DirFinder {
 
-    override fun getCSVOutputDir(): UserFile {
-        return JavaUserFile(androidDirFinder.getFilesDir("CSV")!!.toPath())
+    override fun getCSVOutputDir(): UserFile? = try {
+        androidDirFinder.getFilesDir("CSV")
+            ?.takeIf { it.isDirectory && it.canWrite() }
+            ?.let { JavaUserFile(it.toPath()) }
+    } catch (_: SecurityException) {
+        null
     }
 }
