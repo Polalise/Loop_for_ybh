@@ -100,8 +100,9 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private var rows = emptyList<Row>()
     private var categories = emptyList<RoutineCategory>()
     private var selectedCategory: String? = null
-    private var selectedDay = getToday()
     private var currentDay = getToday()
+    private var pinnedDay: LocalDate? = null
+    private val selectedDay get() = pinnedDay ?: currentDay
     private var busy = false
     private var syncJob: Job? = null
     private var syncRequested = false
@@ -129,18 +130,13 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private val handler = Handler(Looper.getMainLooper())
     private val dayCheck = object : Runnable {
         override fun run() {
-            val now = computeToday(app.preferences.midnightDelayHours, 0)
-            if (now != currentDay) {
-                if (selectedDay == currentDay) selectedDay = now
-                currentDay = now
-                setToday(now)
-                load()
-            }
+            if (refreshCurrentDay()) load()
             handler.postDelayed(this, 60_000)
         }
     }
     private data class Row(
         val habit: Habit,
+        val day: LocalDate,
         val category: String?,
         val value: Int,
         val count: Int,
@@ -196,8 +192,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             else -> R.style.ShowcaseHomeLight
         }, true)
         appliedTheme = app.preferences.theme; appliedPureBlack = app.preferences.isPureBlackEnabled
-        currentDay = computeToday(app.preferences.midnightDelayHours, 0); setToday(currentDay)
-        selectedDay = savedInstanceState?.getInt("day")?.let { LocalDate(it) } ?: currentDay
+        refreshCurrentDay()
+        pinnedDay = savedInstanceState?.takeIf { it.containsKey("day") }?.getInt("day")?.let { LocalDate(it) }
         selectedCategory = savedInstanceState?.getString("category")
         buildScreen()
         if (savedInstanceState == null) {
@@ -225,6 +221,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
 
     override fun onResume() {
         super.onResume()
+        refreshCurrentDay()
         if (appliedTheme != app.preferences.theme || appliedPureBlack != app.preferences.isPureBlackEnabled) {
             recreate(); return
         }
@@ -232,6 +229,14 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         // Resume dispatch must advance Lifecycle before checking permission readiness.
         root.post { if (startup == null) requestNotificationPermission() }
         handler.postDelayed(dayCheck, 60_000)
+    }
+
+    private fun refreshCurrentDay(): Boolean {
+        val today = computeToday(app.preferences.midnightDelayHours, 0)
+        val changed = today != currentDay
+        currentDay = today
+        setToday(today)
+        return changed
     }
     private fun requestNotificationPermission() {
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
@@ -263,7 +268,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         super.onDestroy()
     }
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString("category", selectedCategory); outState.putInt("day", selectedDay.daysSince2000)
+        outState.putString("category", selectedCategory)
+        pinnedDay?.let { outState.putInt("day", it.daysSince2000) }
         super.onSaveInstanceState(outState)
     }
 
@@ -437,8 +443,9 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         SimpleDateFormat(pattern, Locale.KOREAN).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(day.unixTime))
 
     private fun selectDay(day: LocalDate) {
-        if (selectedDay == day) return
-        selectedDay = day; load()
+        val previous = selectedDay
+        pinnedDay = day.takeUnless { it == currentDay }
+        if (previous != selectedDay) load()
     }
     private fun pickDate() {
         org.isoron.uhabits.activities.common.views.LoopADatePickerDialog(
@@ -593,6 +600,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         }
         Row(
             habit,
+            day,
             repository.categoryFor(habit.uuid!!),
             habit.originalEntries.get(day).value,
             habit.originalEntries.getKnown().count { it.value == Entry.YES_MANUAL && it.date >= day.minus(habit.frequency.denominator - 1) && it.date <= day },
@@ -623,7 +631,6 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                     val upgradeReady = maintenance && workoutUpgradeReady()
                     modelLock.withLock {
                         if (maintenance) {
-                            setToday(computeToday(app.preferences.midnightDelayHours, 0))
                             if (upgradeReady && repository.needsWorkoutUpgrade()) {
                                 try {
                                     repository.upgradeWorkoutProgram(app.modelFactory, app.habitList)
@@ -648,7 +655,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             }
         }
     }
-    private fun key(row: Row) = Key(row.habit.uuid!!, selectedDay)
+    private fun key(row: Row) = Key(row.habit.uuid!!, row.day)
     private fun displayValue(row: Row) = pending[key(row)]?.value ?: row.value
     private fun displayCompleted(row: Row) = if (row.habit.isNumerical) row.completed && row.value >= 0 && row.value != Entry.SKIP else displayValue(row) == Entry.YES_MANUAL
     private fun stateLabel(value: Int) = when (value) {
@@ -947,8 +954,15 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         val check = RoutineIcon(rowContext, "check").apply {
             isClickable = true; isFocusable = true
             setOnClickListener {
-                if (selectedDay > currentDay) return@setOnClickListener
-                if (row.habit.isNumerical) editNumber(row.habit) else saveEntry(row.habit, if (displayValue(row) == Entry.YES_MANUAL) Entry.UNKNOWN else Entry.YES_MANUAL)
+                // A date change can leave the previous row visible until its replacement loads.
+                val day = row.day
+                if (day != selectedDay || day > currentDay) return@setOnClickListener
+                if (row.habit.isNumerical) {
+                    editNumber(row.habit, day)
+                } else {
+                    val value = if (displayValue(row) == Entry.YES_MANUAL) Entry.UNKNOWN else Entry.YES_MANUAL
+                    saveEntry(row.habit, value, day = day)
+                }
             }
             setOnLongClickListener { rowMenu(row); true }
         }
@@ -983,7 +997,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             }
             check.value = if (row.habit.isNumerical && value >= 0 && value != Entry.SKIP) { if (complete) Entry.YES_MANUAL else Entry.NO } else value
             check.kind = if (row.habit.isNumerical) "number" else "check"
-            check.isEnabled = selectedDay <= currentDay
+            check.isEnabled = row.day == selectedDay && row.day <= currentDay
             check.contentDescription = "${row.habit.name}, ${if (selectedDay == currentDay) "오늘" else dateLabel(selectedDay)} $status, ${if (row.habit.isNumerical) "수치 입력" else if (complete) "누르면 취소" else "누르면 완료"}${if (key(row) in saving) ", 저장 중" else ""}"
             ViewCompat.setStateDescription(check, "$status${if (key(row) in saving) ", 저장 중" else ""}")
             check.invalidate()
