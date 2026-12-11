@@ -44,6 +44,8 @@ import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.meals.*
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.widgets.activities.*
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.endsWith
 import org.hamcrest.Matchers.not
 import org.junit.*
 import org.junit.Assert.*
@@ -162,10 +164,20 @@ class BacklogUiTest {
         habit("Fixture B", archived = true)
         val a = habit("Fixture A")
         withZipShare(app.intentFactory.startShowHabitActivity(context, a)) { shares, origin ->
-            val export = {
-                openActionBarOverflowOrOptionsMenu(context)
-                onView(withText(R.string.export)).perform(click())
-                Unit
+            val export: () -> Unit = {
+                // Tap the toolbar button that opens the app's detail menu sheet.
+                onView(
+                    allOf(
+                        isDescendantOfA(withId(R.id.toolbar)),
+                        withClassName(endsWith("OverflowMenuButton")),
+                    ),
+                ).perform(click())
+                assertTrue(
+                    "The detail menu sheet did not display its export row",
+                    device.wait(Until.hasObject(By.res(context.packageName, "export")), 5000),
+                )
+                device.waitForIdle()
+                onView(withId(R.id.export)).check(matches(isDisplayingAtLeast(90))).perform(click())
             }
             if (blockFirstExport) assertCsvDirectoryFailure(shares, export)
             export()
