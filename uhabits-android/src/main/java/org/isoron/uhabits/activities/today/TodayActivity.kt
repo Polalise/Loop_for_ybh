@@ -122,8 +122,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private val failures = mutableMapOf<Key, Change>()
     private var notificationRequested = false
     private var startup: LoopStartupView? = null
-    private var refreshLifestyle: (() -> Unit)? = null
-    private var refreshProject: (() -> Unit)? = null
+    private var refreshLifestyle: ((waitingForDate: Boolean) -> Unit)? = null
+    private var refreshProject: ((waitingForDate: Boolean) -> Unit)? = null
     private val completionPresentations = mutableMapOf<String, () -> Unit>()
     private var projectDialog: android.app.Dialog? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -624,8 +624,10 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private fun load(maintenance: Boolean = false) {
         refreshJob?.cancel()
         val day = selectedDay
-        holders.values.forEach { holder ->
-            if (holder.row.day != day) holder.bind(holder.row)
+        rebindStaleRows(holders.values)
+        if (rows.any { it.day != day }) {
+            refreshLifestyle?.invoke(true)
+            refreshProject?.invoke(true)
         }
         refreshJob = scope.launch {
             try {
@@ -658,6 +660,12 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             }
         }
     }
+    private fun rebindStaleRows(visibleRows: Collection<RowView>) {
+        visibleRows.forEach { holder ->
+            if (holder.row.day != selectedDay) holder.bind(holder.row)
+        }
+    }
+
     private fun key(row: Row) = Key(row.habit.uuid!!, row.day)
     private fun displayValue(row: Row) = pending[key(row)]?.value ?: row.value
     private fun displayCompleted(row: Row) = if (row.habit.isNumerical) row.completed && row.value >= 0 && row.value != Entry.SKIP else displayValue(row) == Entry.YES_MANUAL
@@ -692,8 +700,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         }
         LoopA.typography(listContent)
         visible.forEach { holders[it.habit.uuid!!]?.bind(it) }
-        refreshLifestyle?.invoke()
-        refreshProject?.invoke()
+        refreshLifestyle?.invoke(false)
+        refreshProject?.invoke(false)
     }
 
     private fun prepareDashboardWindow(dialog: androidx.appcompat.app.AppCompatDialog, panel: LinearLayout) {
@@ -751,8 +759,10 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                 if (day <= currentDay) ({ editNumber(it.habit, day) }) else null)
         }
         completionPresentations["life"] = { dashboard.celebrate() }
-        refreshLifestyle = {
-            if (selectedDay != day) dialog.dismiss() else {
+        refreshLifestyle = { waitingForDate ->
+            if (waitingForDate) {
+                rebindStaleRows(listHolders.values)
+            } else if (selectedDay != day) dialog.dismiss() else {
                 val group = rows.filter { it.category == "nutrition" || it.category == "life" }
                 val food = group.filter { it.category == "nutrition" }
                 val daily = food.filter { it.habit.frequency == org.isoron.uhabits.core.models.Frequency.DAILY }
@@ -789,7 +799,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         dialog.setContentView(panel)
         dialog.setOnDismissListener { refreshLifestyle = null; completionPresentations.remove("life") }
         prepareDashboardWindow(dialog, panel)
-        refreshLifestyle?.invoke()
+        refreshLifestyle?.invoke(false)
         dialog.show()
     }
 
@@ -819,8 +829,10 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         completionPresentations["project"] = { dashboard.celebrate() }
         val listHolders = mutableMapOf<String, RowView>()
         var tasksBound = false
-        refreshProject = {
-            if (selectedDay != day) dialog.dismiss() else {
+        refreshProject = { waitingForDate ->
+            if (waitingForDate) {
+                rebindStaleRows(listHolders.values)
+            } else if (selectedDay != day) dialog.dismiss() else {
                 val group = rows.filter { it.category == "project" }
                 val focus = group.firstOrNull { it.habit.isNumerical && it.habit.name.contains("집중") && it.habit.unit == "분" }
                 val tasks = group.filter { it != focus }
@@ -871,7 +883,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         dialog.setContentView(panel)
         dialog.setOnDismissListener { refreshProject = null; projectDialog = null; completionPresentations.remove("project") }
         prepareDashboardWindow(dialog, panel)
-        refreshProject?.invoke()
+        refreshProject?.invoke(false)
         dialog.show()
     }
 

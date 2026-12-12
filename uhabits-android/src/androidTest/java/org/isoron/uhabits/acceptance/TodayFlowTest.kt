@@ -11,6 +11,9 @@ import android.widget.ScrollView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -24,6 +27,8 @@ import org.isoron.platform.time.getToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.activities.today.RoutineIcon
+import org.isoron.uhabits.activities.today.ShowcaseAreaCard
 import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.Entry
@@ -34,6 +39,7 @@ import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.sync.PcSync
 import org.isoron.uhabits.utils.ModelAccess
 import org.isoron.uhabits.utils.sres
+import org.hamcrest.Matchers.startsWith
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -267,6 +273,44 @@ class TodayFlowTest {
 
     @Test fun firstCheckUsesNewDateAfterRecreation() = assertFirstCheckAfterRollover(recreate = true)
 
+    private fun <T> withDelayedDateQuery(test: () -> T): T {
+        // Hold the same lock as the real query, leaving the UI thread free for touch.
+        runBlocking { withTimeout(5000) { ModelAccess.lock.lock() } }
+        try {
+            return test()
+        } finally {
+            ModelAccess.lock.unlock()
+        }
+    }
+
+    private fun touchDuringDateQuery(check: View): String {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val downTime = SystemClock.uptimeMillis()
+        fun touch(action: Int) {
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+                check.width / 2f, check.height / 2f, 0)
+            try { check.dispatchTouchEvent(event) } finally { event.recycle() }
+        }
+        instrumentation.runOnMainSync { touch(MotionEvent.ACTION_DOWN) }
+        // Android defers the pressed state for controls inside a scrolling container.
+        SystemClock.sleep(ViewConfiguration.getTapTimeout().toLong())
+        var feedback = ""
+        instrumentation.runOnMainSync {
+            val loadingLabel = descendants(check.parent as View).filterIsInstance<android.widget.TextView>()
+                .any { it.text == "기록 불러오는 중" }
+            feedback = "enabled=${check.isEnabled}, pressed=${check.isPressed}, alpha=${check.alpha}, label=$loadingLabel, ${check.contentDescription}"
+            touch(MotionEvent.ACTION_UP)
+        }
+        instrumentation.waitForIdleSync()
+        return feedback
+    }
+
+    private fun assertLoadingFeedback(feedback: String) {
+        assertTrue(feedback, feedback.startsWith("enabled=false, pressed=false, alpha=0."))
+        assertTrue(feedback, feedback.contains("label=true"))
+        assertTrue(feedback, feedback.contains("기록 불러오는 중"))
+    }
+
     @Test fun checkShowsLoadingAndIgnoresTapUntilNewDateLoads() = withDateBoundary { firstDay, nextDay ->
         val routine = seedBoolean("지연 조회 검사", "life")
         val previous = Entry(firstDay, Entry.YES_MANUAL, "전날 메모")
@@ -277,36 +321,15 @@ class TodayFlowTest {
             waitState(scenario, routine.name, "완료")
             scenario.moveToState(Lifecycle.State.CREATED)
             setProcessDay(nextDay)
-            // Hold the same lock as the real query, leaving the UI thread free for touch.
-            runBlocking { withTimeout(5000) { ModelAccess.lock.lock() } }
-            val loadingFeedback = try {
+            val loadingFeedback = withDelayedDateQuery {
                 scenario.moveToState(Lifecycle.State.RESUMED)
                 lateinit var check: View
-                val downTime = SystemClock.uptimeMillis()
-                fun touch(action: Int) {
-                    val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
-                        check.width / 2f, check.height / 2f, 0)
-                    try { check.dispatchTouchEvent(event) } finally { event.recycle() }
-                }
-                var feedback = ""
                 scenario.onActivity { activity ->
                     check = descendants(activity.findViewById(android.R.id.content)).first {
                         it.contentDescription?.startsWith("${routine.name}, ") == true
                     }
-                    touch(MotionEvent.ACTION_DOWN)
                 }
-                // Android defers the pressed state for controls inside a scrolling container.
-                SystemClock.sleep(ViewConfiguration.getTapTimeout().toLong())
-                scenario.onActivity {
-                    val loadingLabel = descendants(check.parent as View).filterIsInstance<android.widget.TextView>()
-                        .any { it.text == "기록 불러오는 중" }
-                    feedback = "enabled=${check.isEnabled}, pressed=${check.isPressed}, alpha=${check.alpha}, label=$loadingLabel, ${check.contentDescription}"
-                    touch(MotionEvent.ACTION_UP)
-                }
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                feedback
-            } finally {
-                ModelAccess.lock.unlock()
+                touchDuringDateQuery(check)
             }
 
             waitForDate(scenario, nextDay)
@@ -323,11 +346,82 @@ class TodayFlowTest {
             }
             waitState(scenario, routine.name, "완료")
             assertEquals(setOf(previous, Entry(nextDay, Entry.YES_MANUAL)), records.getKnown().toSet())
-            assertTrue(loadingFeedback, loadingFeedback.startsWith("enabled=false, pressed=false, alpha=0."))
-            assertTrue(loadingFeedback, loadingFeedback.contains("label=true"))
-            assertTrue(loadingFeedback, loadingFeedback.contains("기록 불러오는 중"))
+            assertLoadingFeedback(loadingFeedback)
         }
     }
+
+    private fun assertPanelCheckAcrossRollover(area: String, closeLabel: String) = withDateBoundary { firstDay, nextDay ->
+        repo.ensureProjectCategory()
+        val routine = seedBoolean("패널 날짜 경계 검사", area)
+        val other = seedBoolean("패널 비교 루틴", area)
+        val previous = Entry(firstDay, Entry.YES_MANUAL, "전날 완료 메모")
+        val unrelated = Entry(nextDay, Entry.SKIP, "다른 루틴 메모")
+        routine.originalEntries.add(previous)
+        other.originalEntries.add(unrelated)
+        routine.recompute()
+        other.recompute()
+
+        fun records() = checkNotNull(app.habitList.getByUUID(routine.uuid!!)).originalEntries.getKnown()
+        fun otherRecords() = checkNotNull(app.habitList.getByUUID(other.uuid!!)).originalEntries.getKnown()
+        fun panelCheck(state: String, inspect: (RoutineIcon) -> Unit) {
+            onView(withContentDescription(startsWith("${routine.name}, 오늘 $state,")))
+                .inRoot(isDialog())
+                .check { view, missing ->
+                    if (missing != null) throw missing
+                    inspect(view as RoutineIcon)
+                }
+        }
+
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            fun openPanel() = scenario.onActivity { activity ->
+                val card = descendants(activity.findViewById(android.R.id.content))
+                    .filterIsInstance<ShowcaseAreaCard>().single { it.area == area }
+                assertTrue(card.performClick())
+            }
+
+            waitState(scenario, routine.name, "완료")
+            waitForDate(scenario, firstDay)
+            openPanel()
+            lateinit var previousCheck: RoutineIcon
+            panelCheck("완료") {
+                assertTrue(it.isEnabled)
+                assertEquals(Entry.YES_MANUAL, it.value)
+                previousCheck = it
+            }
+            scenario.moveToState(Lifecycle.State.CREATED)
+            setProcessDay(nextDay)
+            val loadingFeedback = withDelayedDateQuery {
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                val feedback = touchDuringDateQuery(previousCheck)
+                assertEquals(listOf(previous), records())
+                assertEquals(listOf(unrelated), otherRecords())
+                feedback
+            }
+
+            waitForDate(scenario, nextDay)
+            waitState(scenario, routine.name, "미기록")
+            assertTrue(device.wait(Until.gone(By.desc(closeLabel)), 5000))
+            assertEquals(listOf(previous), records())
+            assertEquals(listOf(unrelated), otherRecords())
+            openPanel()
+            panelCheck("미기록") {
+                assertTrue(it.isEnabled)
+                assertEquals(1f, it.alpha, 0f)
+                assertTrue(it.performClick())
+            }
+            waitState(scenario, routine.name, "완료")
+            panelCheck("완료") { assertEquals(Entry.YES_MANUAL, it.value) }
+            assertEquals(setOf(previous, Entry(nextDay, Entry.YES_MANUAL)), records().toSet())
+            assertEquals(listOf(unrelated), otherRecords())
+            assertLoadingFeedback(loadingFeedback)
+        }
+    }
+
+    @Test fun lifestylePanelCheckShowsLoadingUntilNewDateLoads() =
+        assertPanelCheckAcrossRollover("life", "생활 관리 닫기")
+
+    @Test fun projectPanelCheckShowsLoadingUntilNewDateLoads() =
+        assertPanelCheckAcrossRollover("project", "프로젝트 닫기")
 
     @Test fun pastDateAndCategorySurviveRollover() = withDateBoundary { firstDay, nextDay ->
         val pastDay = firstDay.minus(1)
