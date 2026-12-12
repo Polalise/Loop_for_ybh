@@ -624,6 +624,9 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private fun load(maintenance: Boolean = false) {
         refreshJob?.cancel()
         val day = selectedDay
+        holders.values.forEach { holder ->
+            if (holder.row.day != day) holder.bind(holder.row)
+        }
         refreshJob = scope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
@@ -964,7 +967,14 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
                     saveEntry(row.habit, value, day = day)
                 }
             }
-            setOnLongClickListener { rowMenu(row); true }
+            setOnLongClickListener {
+                if (row.day != selectedDay) return@setOnLongClickListener false
+                rowMenu(row)
+                true
+            }
+        }
+        val menu = icon("more", "${initial.habit.name}, 기록과 분류 메뉴") {
+            if (row.day == selectedDay) rowMenu(row)
         }
         val title = text(initial.habit.name, 16f).apply { setTypeface(typeface, Typeface.BOLD) }
         val metadata = text("", 12f, true)
@@ -974,7 +984,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             setPadding(dp(if (homePresentation) 2 else 10), dp(2), dp(4), dp(2)); isClickable = true; isFocusable = true
             addView(title); addView(metadata)
             if (rows.size <= 8) addView(history, LinearLayout.LayoutParams(-1, dp(16)))
-            setOnClickListener { showDetails(row) }
+            setOnClickListener { if (row.day == selectedDay) showDetails(row) }
         }
         init {
             if (homePresentation) {
@@ -983,32 +993,50 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             }
             container.addView(check, LinearLayout.LayoutParams(dp(48), dp(56)))
             container.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
-            container.addView(icon("more", "${row.habit.name}, 기록과 분류 메뉴") { rowMenu(row) })
+            container.addView(menu)
         }
         fun bind(next: Row) {
             row = next
             val previousDescription = check.contentDescription
             val value = displayValue(row)
             val complete = displayCompleted(row)
+            val waitingForDate = row.day != selectedDay
             val status = when {
+                waitingForDate -> "기록 불러오는 중"
                 selectedDay > currentDay -> "미래 · 기록 전"
                 row.habit.isNumerical -> if (value == Entry.UNKNOWN) "미기록" else if (value == Entry.SKIP) "건너뜀" else "${value / 1000.0} / ${row.habit.targetValue} ${row.habit.unit}${if (complete) " · 달성" else ""}"
                 else -> stateLabel(value)
             }
             check.value = if (row.habit.isNumerical && value >= 0 && value != Entry.SKIP) { if (complete) Entry.YES_MANUAL else Entry.NO } else value
             check.kind = if (row.habit.isNumerical) "number" else "check"
-            check.isEnabled = row.day == selectedDay && row.day <= currentDay
-            check.contentDescription = "${row.habit.name}, ${if (selectedDay == currentDay) "오늘" else dateLabel(selectedDay)} $status, ${if (row.habit.isNumerical) "수치 입력" else if (complete) "누르면 취소" else "누르면 완료"}${if (key(row) in saving) ", 저장 중" else ""}"
-            ViewCompat.setStateDescription(check, "$status${if (key(row) in saving) ", 저장 중" else ""}")
+            check.isEnabled = !waitingForDate && row.day <= currentDay
+            check.alpha = if (waitingForDate) 0.5f else 1f
+            if (waitingForDate) {
+                check.cancelPendingInputEvents()
+                check.cancelLongPress()
+                check.isPressed = false
+            }
+            details.isEnabled = !waitingForDate
+            menu.isEnabled = !waitingForDate
+            val action = when {
+                waitingForDate -> ""
+                row.habit.isNumerical -> ", 수치 입력"
+                complete -> ", 누르면 취소"
+                else -> ", 누르면 완료"
+            }
+            val savingLabel = if (!waitingForDate && key(row) in saving) ", 저장 중" else ""
+            check.contentDescription = "${row.habit.name}, ${if (selectedDay == currentDay) "오늘" else dateLabel(selectedDay)} $status$action$savingLabel"
+            ViewCompat.setStateDescription(check, "$status$savingLabel")
             check.invalidate()
             title.text = row.habit.name
             val group = categories.firstOrNull { it.id == row.category }?.name ?: "미분류"
             val plannedDay = RoutineRepository.workoutDay(row.habit.uuid)
             val schedule = if (plannedDay == null) "" else if (RoutineRepository.isWorkoutDue(row.habit.uuid, selectedDay)) " · 오늘 예정" else " · 다른 요일 운동"
             val period = if (!row.habit.isNumerical && row.habit.frequency.denominator != 1) "\n최근 ${row.habit.frequency.denominator}일 ${row.count}회 · 목표 ${row.habit.frequency.numerator}회$schedule" else ""
-            org.isoron.uhabits.activities.common.views.LoopMotion.text(metadata, "$group · $status${if (key(row) in saving) " · 저장 중" else if (key(row) in failures) " · 저장 실패" else ""}$period")
+            val metadataText = if (waitingForDate) status else "$group · $status${if (key(row) in saving) " · 저장 중" else if (key(row) in failures) " · 저장 실패" else ""}$period"
+            org.isoron.uhabits.activities.common.views.LoopMotion.text(metadata, metadataText)
             metadata.setTextColor(color(when (row.category) { "exercise" -> R.attr.routineExercise; "nutrition" -> R.attr.routineFood; "life" -> R.attr.routineLife; else -> R.attr.routineMuted }))
-            details.contentDescription = "${row.habit.name}, $group, $status$period, 상세 열기"
+            details.contentDescription = if (waitingForDate) "${row.habit.name}, $status" else "${row.habit.name}, $group, $status$period, 상세 열기"
             val accessibility = getSystemService(android.view.accessibility.AccessibilityManager::class.java)
             // Unchecked events throw on API 28 when no accessibility service is enabled.
             if (previousDescription != check.contentDescription && accessibility?.isEnabled == true) {

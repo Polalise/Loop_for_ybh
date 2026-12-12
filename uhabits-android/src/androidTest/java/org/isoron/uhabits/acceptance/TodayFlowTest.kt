@@ -2,7 +2,10 @@
 package org.isoron.uhabits.acceptance
 
 import android.graphics.drawable.ColorDrawable
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.lifecycle.Lifecycle
@@ -13,6 +16,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.isoron.platform.time.DateUtils
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.LocalDate
@@ -28,6 +32,7 @@ import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.sync.PcSync
+import org.isoron.uhabits.utils.ModelAccess
 import org.isoron.uhabits.utils.sres
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,8 +172,7 @@ class TodayFlowTest {
             scenario.onActivity { activity ->
                 descendants(activity.findViewById(android.R.id.content)).first { it.tag == day.daysSince2000 }.performClick()
             }
-            assertTrue(device.wait(Until.gone(By.descStartsWith("${h.name}, 오늘")), 5000))
-            device.waitForIdle()
+            waitForDate(scenario, day)
             scenario.onActivity { activity ->
                 val check = descendants(activity.findViewById(android.R.id.content)).first { it.contentDescription?.startsWith("${h.name}, ") == true }
                 if (day > getToday()) assertFalse(check.isEnabled) else check.performClick()
@@ -263,6 +267,68 @@ class TodayFlowTest {
 
     @Test fun firstCheckUsesNewDateAfterRecreation() = assertFirstCheckAfterRollover(recreate = true)
 
+    @Test fun checkShowsLoadingAndIgnoresTapUntilNewDateLoads() = withDateBoundary { firstDay, nextDay ->
+        val routine = seedBoolean("지연 조회 검사", "life")
+        val previous = Entry(firstDay, Entry.YES_MANUAL, "전날 메모")
+        routine.originalEntries.add(previous)
+        routine.recompute()
+
+        ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
+            waitState(scenario, routine.name, "완료")
+            scenario.moveToState(Lifecycle.State.CREATED)
+            setProcessDay(nextDay)
+            // Hold the same lock as the real query, leaving the UI thread free for touch.
+            runBlocking { withTimeout(5000) { ModelAccess.lock.lock() } }
+            val loadingFeedback = try {
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                lateinit var check: View
+                val downTime = SystemClock.uptimeMillis()
+                fun touch(action: Int) {
+                    val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+                        check.width / 2f, check.height / 2f, 0)
+                    try { check.dispatchTouchEvent(event) } finally { event.recycle() }
+                }
+                var feedback = ""
+                scenario.onActivity { activity ->
+                    check = descendants(activity.findViewById(android.R.id.content)).first {
+                        it.contentDescription?.startsWith("${routine.name}, ") == true
+                    }
+                    touch(MotionEvent.ACTION_DOWN)
+                }
+                // Android defers the pressed state for controls inside a scrolling container.
+                SystemClock.sleep(ViewConfiguration.getTapTimeout().toLong())
+                scenario.onActivity {
+                    val loadingLabel = descendants(check.parent as View).filterIsInstance<android.widget.TextView>()
+                        .any { it.text == "기록 불러오는 중" }
+                    feedback = "enabled=${check.isEnabled}, pressed=${check.isPressed}, alpha=${check.alpha}, label=$loadingLabel, ${check.contentDescription}"
+                    touch(MotionEvent.ACTION_UP)
+                }
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                feedback
+            } finally {
+                ModelAccess.lock.unlock()
+            }
+
+            waitForDate(scenario, nextDay)
+            waitState(scenario, routine.name, "미기록")
+            val records = checkNotNull(app.habitList.getByUUID(routine.uuid!!)).originalEntries
+            assertEquals(listOf(previous), records.getKnown())
+            scenario.onActivity { activity ->
+                val check = descendants(activity.findViewById(android.R.id.content)).first {
+                    it.contentDescription?.startsWith("${routine.name}, 오늘 미기록,") == true
+                }
+                assertTrue(check.isEnabled)
+                assertEquals(1f, check.alpha, 0f)
+                assertTrue(check.performClick())
+            }
+            waitState(scenario, routine.name, "완료")
+            assertEquals(setOf(previous, Entry(nextDay, Entry.YES_MANUAL)), records.getKnown().toSet())
+            assertTrue(loadingFeedback, loadingFeedback.startsWith("enabled=false, pressed=false, alpha=0."))
+            assertTrue(loadingFeedback, loadingFeedback.contains("label=true"))
+            assertTrue(loadingFeedback, loadingFeedback.contains("기록 불러오는 중"))
+        }
+    }
+
     @Test fun pastDateAndCategorySurviveRollover() = withDateBoundary { firstDay, nextDay ->
         val pastDay = firstDay.minus(1)
         repo.ensureProjectCategory()
@@ -300,6 +366,19 @@ class TodayFlowTest {
             scenario.recreate()
             assertSelection()
             assertEquals(listOf(previous), routine.originalEntries.getKnown())
+            scenario.onActivity { activity ->
+                val check = descendants(activity.findViewById(android.R.id.content)).first {
+                    it.contentDescription?.startsWith("${routine.name}, ") == true
+                }
+                assertTrue(check.isEnabled)
+                assertTrue(check.performClick())
+            }
+            awaitViews(scenario) { all -> all.any {
+                val description = it.contentDescription?.toString().orEmpty()
+                description.startsWith("${routine.name}, ${pastDay.month}월 ${pastDay.day}일 ") &&
+                    description.contains(" 완료,") && !description.contains("저장 중")
+            } }
+            assertEquals(listOf(Entry(pastDay, Entry.YES_MANUAL, previous.notes)), routine.originalEntries.getKnown())
         }
     }
 
