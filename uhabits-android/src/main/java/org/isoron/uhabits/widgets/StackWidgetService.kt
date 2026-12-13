@@ -21,9 +21,11 @@ package org.isoron.uhabits.widgets
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
+import android.widget.AdapterView
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import android.widget.RemoteViewsService.RemoteViewsFactory
@@ -32,7 +34,6 @@ import org.isoron.platform.utils.StringUtils.Companion.splitLongs
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.Habit
-import org.isoron.uhabits.core.models.HabitNotFoundException
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.PendingIntentFactory
@@ -57,10 +58,14 @@ internal class StackRemoteViewsFactory(private val context: Context, intent: Int
     )
     private val habitIds: LongArray
     private val widgetType: StackWidgetType
-    override fun onCreate() {}
+    private val app = context.applicationContext as HabitsApplication
+    @Volatile
+    private var visibleHabitIds: List<Long> = emptyList()
+
+    override fun onCreate() = onDataSetChanged()
     override fun onDestroy() {}
     override fun getCount(): Int {
-        return habitIds.size
+        return visibleHabitIds.size
     }
 
     fun getDimensionsFromOptions(
@@ -88,21 +93,23 @@ internal class StackRemoteViewsFactory(private val context: Context, intent: Int
 
     override fun getViewAt(position: Int): RemoteViews? {
         Log.i("StackRemoteViewsFactory", "getViewAt $position started")
-        if (position < 0 || position >= habitIds.size) return null
-        val app = context.applicationContext as HabitsApplication
+        val habitId = visibleHabitIds.getOrNull(position) ?: return null
+        // A deletion after the refresh must not shift another habit into this row.
+        val h = app.component.habitList.getById(habitId) ?: return null
         val prefs = app.component.preferences
-        val habitList = app.component.habitList
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
         if (Looper.myLooper() == null) Looper.prepare()
-        val habits = habitIds.map { habitList.getById(it) ?: throw HabitNotFoundException() }
-        val h = habits[position]
         val widget = constructWidget(h, prefs)
         widget.setDimensions(getDimensionsFromOptions(context, options))
         val landscapeViews = widget.landscapeRemoteViews
         val portraitViews = widget.portraitRemoteViews
         val factory = PendingIntentFactory(context, IntentFactory())
-        val today = getToday()
-        val intent = StackWidgetType.getIntentFillIn(factory, widgetType, h, habits, today)
+        val intent = if (widgetType == StackWidgetType.CHECKMARK) {
+            // The host may still have the numeric template when a numeric habit was deleted.
+            factory.showNumberPickerFillIn(h, getToday()).setData(Uri.parse(h.uriString))
+        } else {
+            factory.showHabitFillIn(h)
+        }
         landscapeViews.setOnClickFillInIntent(R.id.button, intent)
         portraitViews.setOnClickFillInIntent(R.id.button, intent)
         val remoteViews = RemoteViews(landscapeViews, portraitViews)
@@ -144,7 +151,7 @@ internal class StackRemoteViewsFactory(private val context: Context, intent: Int
     }
 
     override fun getItemId(position: Int): Long {
-        return habitIds[position]
+        return visibleHabitIds.getOrNull(position) ?: AdapterView.INVALID_ROW_ID
     }
 
     override fun hasStableIds(): Boolean {
@@ -152,6 +159,8 @@ internal class StackRemoteViewsFactory(private val context: Context, intent: Int
     }
 
     override fun onDataSetChanged() {
+        val habitList = app.component.habitList
+        visibleHabitIds = habitIds.filter { habitList.getById(it) != null }
     }
 
     init {
