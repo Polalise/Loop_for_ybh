@@ -175,7 +175,11 @@ class ReportDashboardTest {
 
     @Test fun allPeriodAdvancesOnRecreation() = assertAllPeriodRollover(recreate = true)
 
-    @Test fun retryRestoresUnchangedReportAndPreservesFiltersAndRecords() = withDateBoundary { day ->
+    @Test fun retryRestoresUnchangedReportAndPreservesFiltersAndRecords() = assertReportRetry(changeFilters = false)
+
+    @Test fun filterChangesKeepFailedReportEmptyUntilRetry() = assertReportRetry(changeFilters = true)
+
+    private fun assertReportRetry(changeFilters: Boolean) = withDateBoundary { day ->
         val routine = seed("재시도 검증 운동", "exercise")
         val archived = seed("재시도 검증 보관 운동", "exercise", archived = true)
         val first = Entry(day.minus(8), Entry.NO, "이전 기록 메모")
@@ -185,6 +189,16 @@ class ReportDashboardTest {
         val failure = "기록을 불러오지 못했어요. 다시 시도해 주세요."
         val summary = "완료 1건 · 판정 기록 2건 · 건너뜀 0건"
         val routineRow = "${routine.name}\n완료 1 / 판정 2건 · 건너뜀 0건"
+        val archivedRow = "${archived.name} · 보관됨\n완료 1 / 판정 1건 · 건너뜀 0건"
+        fun assertFailure() {
+            onView(withText(failure)).check(matches(isDisplayed()))
+            onView(withText("다시 불러오기")).check(matches(isDisplayed()))
+            onView(withText("기간 요약")).check(doesNotExist())
+            onView(withText(startsWith(routine.name))).check(doesNotExist())
+            onView(withText(startsWith(archived.name))).check(doesNotExist())
+            onView(withContentDescription(endsWith(", 상세 기록 열기"))).check(doesNotExist())
+            assertEquals(1, attempts.get())
+        }
         try {
             routine.originalEntries.add(first)
             routine.originalEntries.add(latest)
@@ -210,10 +224,13 @@ class ReportDashboardTest {
                 awaitLabels(scenario, "Report did not show the query failure") { labels ->
                     labels.any { it.text == failure && it.isShown }
                 }
-                onView(withText(failure)).check(matches(isDisplayed()))
-                onView(withText("기간 요약")).check(doesNotExist())
-                onView(withText(routineRow)).check(doesNotExist())
-                assertEquals(1, attempts.get())
+                assertFailure()
+                if (changeFilters) {
+                    onView(withText("주간")).perform(click()).check(matches(isSelected()))
+                    assertFailure()
+                    onView(withContentDescription("보관된 루틴 포함")).perform(click()).check(matches(isChecked()))
+                    assertFailure()
+                }
 
                 onView(withText("다시 불러오기")).perform(click())
                 awaitLabels(scenario, "Report did not finish the retry") { labels ->
@@ -222,18 +239,29 @@ class ReportDashboardTest {
                     }
                 }
                 onView(withText("다시 불러오기")).check(matches(not(isDisplayed())))
-                onView(withText("전체")).check(matches(isSelected()))
-                onView(withContentDescription("보관된 루틴 포함")).check(matches(not(isChecked())))
-                assertRange(first.date, day)
-                onView(withText(summary)).check(matches(isDisplayed()))
-                assertRecentDays(scenario, day, 1)
-                onView(withText(startsWith("${archived.name} · 보관됨"))).check(doesNotExist())
-
-                onView(withText(routineRow)).perform(scrollTo(), click())
+                val detailRoutine = if (changeFilters) {
+                    onView(withText("주간")).check(matches(isSelected()))
+                    onView(withContentDescription("보관된 루틴 포함")).check(matches(isChecked()))
+                    val weekStart = day.startOfWeek(DayOfWeek.MONDAY)
+                    assertRange(weekStart, weekStart.plus(6))
+                    onView(withText("완료 2건 · 판정 기록 2건 · 건너뜀 0건")).check(matches(isDisplayed()))
+                    onView(withText("${routine.name}\n완료 1 / 판정 1건 · 건너뜀 0건")).check(matches(isClickable()))
+                    onView(withText(archivedRow)).perform(scrollTo(), click())
+                    archived
+                } else {
+                    onView(withText("전체")).check(matches(isSelected()))
+                    onView(withContentDescription("보관된 루틴 포함")).check(matches(not(isChecked())))
+                    assertRange(first.date, day)
+                    onView(withText(summary)).check(matches(isDisplayed()))
+                    assertRecentDays(scenario, day, 1)
+                    onView(withText(archivedRow)).check(doesNotExist())
+                    onView(withText(routineRow)).perform(scrollTo(), click())
+                    routine
+                }
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
                     val detail = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                         .filterIsInstance<ShowHabitActivity>().single()
-                    assertEquals(routine.id, ContentUris.parseId(detail.intent.data!!))
+                    assertEquals(detailRoutine.id, ContentUris.parseId(detail.intent.data!!))
                 }
                 device.pressBack()
             }

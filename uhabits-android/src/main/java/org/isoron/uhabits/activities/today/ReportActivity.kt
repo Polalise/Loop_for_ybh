@@ -53,7 +53,7 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
     private lateinit var today: LocalDate
     private var period = ReportPeriod.WEEK
     private var includeArchived = true
-    private var snapshot = emptyList<ReportRoutine>()
+    private var snapshot: List<ReportRoutine>? = null
     internal var readSnapshot: () -> List<ReportRoutine> = ::querySnapshot
     private lateinit var dashboard: ReportDashboardView
     private lateinit var message: TextView
@@ -204,9 +204,10 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         loadJob = scope.launch {
             try {
                 snapshot = withContext(Dispatchers.IO) { readSnapshot() }
-                message.visibility = View.GONE; render()
+                render(); message.visibility = View.GONE
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
+                snapshot = null
                 dashboard.clearContent()
                 message.text = "기록을 불러오지 못했어요. 다시 시도해 주세요."
                 retry.visibility = View.VISIBLE
@@ -214,8 +215,8 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         }
     }
     private fun render() {
-        val routines = snapshot.filter { includeArchived || !it.archived }
-        val earliest = routines.flatMap { it.records }.filter { it.date <= today }.minOfOrNull { it.date }
+        val routines = snapshot?.filter { includeArchived || !it.archived }
+        val earliest = routines?.flatMap { it.records }?.filter { it.date <= today }?.minOfOrNull { it.date }
         val range = RoutineReport.range(period, anchor, earliest)
         tabs.forEachIndexed { index, tab ->
             LoopA.tab(tab, index == period.ordinal, color(R.attr.routinePrimary), color(R.attr.routineMuted))
@@ -227,6 +228,7 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         next.alpha = if (next.isEnabled) 1f else 0.38f
         rangeLabel.text = "${date(range.start, "yyyy.M.d")} – ${date(range.end, "M.d") }"
         rangeLabel.contentDescription = "${rangeLabel.text}, 날짜를 선택해 기간 이동"
+        if (routines == null) return
         val gridEnd = if (period == ReportPeriod.WEEK) range.end else minOf(range.end, today)
         val days = (6 downTo 0).map { gridEnd.minus(it) }.filter { it >= range.start }
         dashboard.bind(routines, range, today, days, ::date, { uuid ->
