@@ -3,24 +3,34 @@
 Loop Habit Tracker has a fairly large number of automated tests to reduce the chance of bugs being silently introduced in our code base. The tests are divided into three categories:
 
 - **Unit tests:** These tests run very quickly on the developer's computer, inside a JVM, and do not need an Android emulator or device. They typically test the correctness of core functions of the application, such as the computation of scores and streaks.
-- **Instrumented tests:** These tests require an Android emulator or device. _Medium_ instrumented tests are still quite fast to run, since only individual classes are tested. The app itself does not need to be launched. Examples include _view tests_, which render our custom views on the device and compare them against prerendered images. _Large_ instrumented tests launch the application on an Android emulator and interact with it by touching the screen, much like a regular user.
+- **Instrumented tests:** Run these on a disposable Android emulator. _Medium_ instrumented tests are still quite fast to run, since only individual classes are tested. The app itself does not need to be launched. Examples include _view tests_, which render our custom views on the device and compare them against prerendered images. _Large_ instrumented tests launch the application on an Android emulator and interact with it by touching the screen, much like a regular user.
 
 ## Running unit tests
 
-Unit tests can be launched by running `./gradlew test` or by right-clicking a particular class/method in Android Studio and selecting "Run testMethod()" or "Run ClassTest". An alternative way is to use `build.sh`, the script used by our continuous integration server. By running `./build.sh build`, the script will automatically build and run all small tests.
+Run `./gradlew test` or right-click a test class or method in Android Studio and select its Run action. See the [project README](../README.md#검증) for the JVM commands used in CI.
 
 ## Running instrumented tests
 
-To run medium tests, it is recommended to use the `build.sh` script.
+Start a clean, disposable emulator dedicated to this run. From the repository root, run `adb devices -l` and proceed only when the intended emulator is the sole listed target and its state is `device`. Confirm the AVD name against the emulator you started with `adb -s emulator-5554 emu avd name`, substituting the serial shown by `adb devices -l`. Verify the target again before each test run. Connected tests can clear data and uninstall the test app, and some tests disconnect it from the PC server.
 
-1. Run `./build.sh android-setup API` to create the emulator, where `API` is the desired API level.
-2. Run `./build.sh android-tests API` to run the tests on a single API.
-3. Run `./build.sh android-tests-parallel API API...` to run the tests on multiple APIs in parallel.
+Use the [quality init script](../tools/interaction-quality.init.gradle) on every connected run. It sets the debug app ID to `org.isoron.uhabits.quality`. Gradle installs that app and the `org.isoron.uhabits.quality.test` test APK, which uses `androidx.test.runner.AndroidJUnitRunner` and targets the `.quality` app.
 
-Note that instrumented tests are designed to run on a clean install, inside an emulator. They will not work on actual devices. All tests are also designed for a particular screen size, namely the Nexus 4 configuration (4.7" 768x1280 xhdpi), and a particular locale, namely English (US). Furthermore:
+Run a focused test first. This PowerShell example selects one method from `TodayFlowTest`.
 
-- No additional apps should be installed on the device;
-- The homescreen must look exactly like it was when the emulator was originally created, with no additional icons or widgets;
-- All animations must be manually disabled.
+```powershell
+.\gradlew.bat -I tools/interaction-quality.init.gradle :uhabits-android:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.isoron.uhabits.acceptance.TodayFlowTest#checkShowsLoadingAndIgnoresTapUntilNewDateLoads'
+```
 
-If there are failing view tests (that is, if some custom views do not render exactly like the prerendered images we have), then both the actual and expected images will be automatically downloaded from the device to the folder `uhabits-android/build/outputs`. After verifying the differences, if you feel that the actual images are actually fine and should replace the prerendered ones, then run `./build.sh android-accept-images`.
+For the full suite, use the README command. Use an isolated test PC server with synthetic data for scenarios that exercise PC sync. On macOS or Linux, use `./gradlew` in either command.
+
+```powershell
+.\gradlew.bat -I tools/interaction-quality.init.gradle :uhabits-android:connectedDebugAndroidTest
+```
+
+The legacy `build.sh android-tests` and `android-tests-parallel` paths use APKs built without the init script and hard-code the `org.isoron.uhabits.test` runner package. Without the init script, the debug APK targets `org.isoron.uhabits.ybh`. Use the Gradle commands above for Loop instrumentation.
+
+## Reviewing rendering failures
+
+Match the recorded emulator API, density, locale and fixture settings when comparing renders. `BaseViewTest` writes the actual and expected images to the target app's `test-screenshots` directory on a render mismatch. The connected Gradle command does not run the legacy script's screenshot pull. Collect and compare the two images as diagnostic evidence.
+
+Update only the specific baseline image approved after review. Keep the seven statistics card and Canvas baselines under the existing decision. The HistoryWidget update was approved separately for one PNG. See the [P2 rendering decisions](STATUS.md#5번-완료-판정).
