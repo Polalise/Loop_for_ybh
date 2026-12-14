@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.LocaleList
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -45,6 +46,7 @@ import org.isoron.uhabits.sync.PcSync
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -524,17 +526,25 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         val items = p.getJSONArray("items")
         if (index == null && items.length() >= 30) { messageIsError = true; message = "음식은 한 끼에 최대 30개까지 기록할 수 있어요."; render(); return }
         val old = index?.let { items.optJSONObject(it) ?: return }
+        val inputLocale = resources.configuration.locales[0]
+        val separator = DecimalFormatSymbols.getInstance(inputLocale).decimalSeparator
         val form = column()
         fun field(label: String, value: String, numeric: Boolean = false): EditText {
             return EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_TEXT
+                if (numeric) {
+                    setSingleLine()
+                    imeHintLocales = LocaleList(inputLocale)
+                    // Keep the decimal keyboard and validate the entire input on apply.
+                    setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+                }
                 setText(value); hint = label; contentDescription = label; minHeight = dp(48)
-                inputType = if (numeric) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL else InputType.TYPE_CLASS_TEXT
                 form.addView(org.isoron.uhabits.activities.common.views.LoopAPopup.field(this, label))
             }
         }
         val name = field("음식 이름", restored?.getString("name") ?: old?.getString("name") ?: "")
-        val grams = field("먹은 양 (g)", restored?.getString("grams") ?: old?.getDouble("grams")?.let { inputNumber(it) } ?: "100", true)
-        val density = field("100g당 칼로리 (kcal)", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it) } ?: "", true)
+        val grams = field("먹은 양 (g)", restored?.getString("grams") ?: old?.getDouble("grams")?.let { inputNumber(it, separator) } ?: "100", true)
+        val density = field("100g당 칼로리 (kcal)", restored?.getString("density") ?: old?.getDouble("kcal_per_100g")?.let { inputNumber(it, separator) } ?: "", true)
         val builder = LoopAAlertDialogBuilder(this).setTitle(if (old == null) "음식 추가" else "음식 수정")
             .setView(ScrollView(this).apply { addView(form) }).setNegativeButton("취소", null).setPositiveButton("반영", null)
         // Wired after show like "반영": a builder listener runs once per queued click, so a double tap removed two foods.
@@ -545,7 +555,9 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             items.remove(index); store.save(id, p.put("confirmed", false)); dialog.dismiss(); render(true)
         }; dialog.getButton(-1).setOnClickListener {
             if (!dialog.isShowing) return@setOnClickListener
-            val n = name.text.toString().trim(); val g = grams.text.toString().toDoubleOrNull(); val k = density.text.toString().toDoubleOrNull()
+            val n = name.text.toString().trim()
+            val g = parseInputNumber(grams.text, separator)
+            val k = parseInputNumber(density.text, separator)
             if (n.isEmpty() || n.length > 100) { LoopA.fieldError(name, "1~100자로 입력해 주세요."); return@setOnClickListener }
             if (g == null || !g.isFinite() || g !in 0.0..10000.0) { LoopA.fieldError(grams, "0~10000g으로 입력해 주세요."); return@setOnClickListener }
             if (k == null || !k.isFinite() || k !in 0.0..1000.0) { LoopA.fieldError(density, "0~1000 kcal로 입력해 주세요."); return@setOnClickListener }
@@ -625,6 +637,22 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             finally { busy = false; if (!isFinishing && !isDestroyed) render() }
         }
     }
-    private fun inputNumber(value: Double) = java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
+    private fun inputNumber(value: Double, separator: Char) =
+        java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', separator)
+
+    private fun parseInputNumber(value: CharSequence, separator: Char): Double? {
+        val normalized = buildString {
+            for (character in value.trim()) {
+                if (character == separator) {
+                    append('.')
+                } else {
+                    val digit = Character.digit(character, 10)
+                    if (digit < 0) return null
+                    append(digit.digitToChar())
+                }
+            }
+        }
+        return normalized.toDoubleOrNull()
+    }
     private fun kcal(value: Double) = String.format(Locale.US, "%.1f", value).removeSuffix(".0")
 }
