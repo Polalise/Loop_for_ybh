@@ -32,7 +32,6 @@ import org.isoron.uhabits.core.models.HabitNotFoundException
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.preferences.WidgetPreferences
 import org.isoron.uhabits.utils.InterfaceUtils.dpToPixels
-import java.util.ArrayList
 
 abstract class BaseWidgetProvider : AppWidgetProvider() {
     private lateinit var habits: HabitList
@@ -106,11 +105,8 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
 
     protected fun getHabitsFromWidgetId(widgetId: Int): List<Habit> {
         val selectedIds = widgetPrefs.getHabitIdsFromWidgetId(widgetId)
-        val selectedHabits = ArrayList<Habit>(selectedIds.size)
-        for (id in selectedIds) {
-            val h = habits.getById(id) ?: throw HabitNotFoundException()
-            selectedHabits.add(h)
-        }
+        val selectedHabits = selectedIds.asSequence().mapNotNull { habits.getById(it) }.toList()
+        if (selectedIds.isNotEmpty() && selectedHabits.isEmpty()) throw HabitNotFoundException()
         return selectedHabits
     }
 
