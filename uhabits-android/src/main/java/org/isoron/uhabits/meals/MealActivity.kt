@@ -72,6 +72,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private var restoreScroll = 0
     private var appliedTheme = -1
     private var appliedBlack = false
+    private var renderedPcConfigured = false
     private var editorDialog: androidx.appcompat.app.AlertDialog? = null
     private var editorSnapshot: (() -> Bundle)? = null
     private val cameraFile get() = File(cacheDir, "meal-camera.jpg")
@@ -131,6 +132,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         super.onResume()
         val prefs = (application as HabitsApplication).component.preferences
         if (prefs.theme != appliedTheme || prefs.isPureBlackEnabled != appliedBlack) recreate()
+        else if (sync.isConfigured != renderedPcConfigured) render(preservePosition = true)
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("photo_review_id", pendingReviewId)
@@ -182,6 +184,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private fun goBack() { if (pendingReviewId != null) { pendingReviewId = null; reviewPhotoFile.delete(); render(); return }; if (activeId != null) { activeId = null; message = ""; render() } else finish() }
     private var motionPresentationKey: String? = null
     private fun render(preservePosition: Boolean = false) {
+        renderedPcConfigured = sync.isConfigured
         val previousBody = if (::body.isInitialized) body else null
         val oldY = if (preservePosition) contentScroll?.scrollY ?: 0 else restoreScroll
         restoreScroll = 0
@@ -281,7 +284,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             val p = meal.payload!!
             val saved = p.optBoolean("confirmed")
             val state = if (saved) "약 ${kcal(MealStore.total(p))} kcal" else "확인 전 · 임시 저장"
-            val syncState = if (sync.isConfigured && meal.dirty) "PC 동기화 대기" else "앱에 저장됨"
+            val syncState = if (renderedPcConfigured && meal.dirty) "PC 동기화 대기" else "앱에 저장됨"
             val openMeal = { if (!busy) { activeId = meal.id; message = ""; render() } }
             card().apply {
                 setPadding(dp(18), dp(18), dp(18), dp(28))
@@ -400,8 +403,13 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             if (p.getString("note").isNotBlank()) body.addView(text(p.getString("note"), 13f, true))
             action("확인하고 식사 저장", true, footer) { confirmSave(meal.id) }
         } else if (photo.isNotEmpty()) {
-            body.addView(text("분석에는 PC 서버와 인터넷 연결이 필요해요. 결과의 메뉴와 양을 직접 확인해 주세요.", 13f, true))
-            if (!sync.isConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
+            val guide = if (renderedPcConfigured) {
+                "PC 연결이 설정되어 있어요. 분석하려면 PC 서버와 인터넷 연결이 필요해요."
+            } else {
+                "분석에는 PC 서버와 인터넷 연결이 필요해요."
+            }
+            body.addView(text("$guide 결과의 메뉴와 양을 직접 확인해 주세요.", 13f, true))
+            if (!renderedPcConfigured) action("PC 연결 설정") { startActivity(Intent(this, PcConnectionActivity::class.java)) }
             action("음식 직접 입력") { editFood(meal.id, null) }
             action("메뉴·칼로리 분석", true, footer) { confirmAnalysis(meal.id, false) }
         } else {
