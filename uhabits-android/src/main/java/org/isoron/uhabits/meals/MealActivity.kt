@@ -33,6 +33,7 @@ import org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -77,13 +78,15 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private var renderedPcConfigured = false
     private var editorDialog: androidx.appcompat.app.AlertDialog? = null
     private var editorSnapshot: (() -> Bundle)? = null
-    private val cameraFile get() = File(cacheDir, "meal-camera.jpg")
+    private var pendingCameraFile: File? = null
     private val gallery = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importPhoto(uri)
     }
     private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        if (success) importPhoto(FileProvider.getUriForFile(this, packageName, cameraFile))
-        else cameraFile.delete()
+        val output = pendingCameraFile ?: return@registerForActivityResult
+        pendingCameraFile = null
+        if (success) importPhoto(FileProvider.getUriForFile(this, packageName, output), output)
+        else output.delete()
     }
     private val exportBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) task("식사 백업을 저장하고 있어요…") {
@@ -122,6 +125,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         activeId = savedInstanceState?.getString("meal_id")
         restoreScroll = savedInstanceState?.getInt("meal_scroll") ?: 0
         pendingReviewId = savedInstanceState?.getString("photo_review_id")
+        pendingCameraFile = savedInstanceState?.getString("camera_file")?.let { File(cacheDir, it) }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 goBack()
@@ -138,6 +142,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("photo_review_id", pendingReviewId)
+        outState.putString("camera_file", pendingCameraFile?.name)
         outState.putString("meal_day", day); outState.putString("meal_id", activeId)
         outState.putInt("meal_scroll", contentScroll?.scrollY ?: 0)
         if (editorDialog?.isShowing == true) editorSnapshot?.invoke()?.let { outState.putBundle("meal_editor", it) }
@@ -350,9 +355,18 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         if (thumbnail) importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private fun takePhoto() {
-        if (busy) return
-        try { camera.launch(FileProvider.getUriForFile(this, packageName, cameraFile)) }
-        catch (_: Exception) { messageIsError = true; message = "카메라를 열 수 없습니다. 앨범 선택을 이용해 주세요."; render() }
+        if (busy || pendingCameraFile != null) return
+        try {
+            val output = File.createTempFile("meal-camera-", ".jpg", cacheDir)
+            pendingCameraFile = output
+            camera.launch(FileProvider.getUriForFile(this, packageName, output))
+        } catch (_: Exception) {
+            pendingCameraFile?.delete()
+            pendingCameraFile = null
+            messageIsError = true
+            message = "카메라를 열 수 없습니다. 앨범 선택을 이용해 주세요."
+            render()
+        }
     }
     private fun choosePhoto() {
         if (busy) return
@@ -598,11 +612,15 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         showEditor(dialog, "food", id, index, mapOf("name" to name, "grams" to grams, "density" to density), restored, old,
             ambiguousItem = old != null && foodMatches(items, old) > 1)
     }
-    private fun importPhoto(uri: Uri) {
-        val id = activeId ?: return
+    private fun importPhoto(uri: Uri, cameraOutput: File? = null) {
+        val id = activeId
+        if (id == null) {
+            cameraOutput?.delete()
+            return
+        }
         val previousReviewId = pendingReviewId
         fun isCurrentSelection() = activeId == id && pendingReviewId == previousReviewId
-        task("사진을 준비하고 있어요…") {
+        val importJob = task("사진을 준비하고 있어요…") {
             val stagedPhoto = File(cacheDir, "meal-photo-review-${UUID.randomUUID()}.tmp")
             try {
                 val encoded = withContext(Dispatchers.IO) { prepareSelectedPhoto(uri) }
@@ -613,7 +631,6 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
                 if (store.get(id)?.payload == null) return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
                 check(stagedPhoto.renameTo(reviewPhotoFile)) { "사진 미리보기를 저장하지 못했어요." }
                 pendingReviewId = id
-                cameraFile.delete()
                 "사진을 확인한 뒤 사용해 주세요. 기존 음식은 아직 바뀌지 않았어요."
             } catch (e: CancellationException) {
                 throw e
@@ -623,6 +640,10 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
             } finally {
                 stagedPhoto.delete()
             }
+        }
+        if (cameraOutput != null) {
+            if (importJob == null) cameraOutput.delete()
+            else importJob.invokeOnCompletion { cameraOutput.delete() }
         }
     }
     private fun photoReview(meal: Meal) {
@@ -658,10 +679,10 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private fun synchronize() = task("식사 기록을 PC와 동기화하고 있어요…") {
         withContext(Dispatchers.IO) { store.synchronize(sync) }
     }
-    private fun task(progress: String, block: suspend () -> String) {
-        if (busy) return
+    private fun task(progress: String, block: suspend () -> String): Job? {
+        if (busy) return null
         busy = true; messageIsError = false; message = progress; render()
-        scope.launch {
+        return scope.launch {
             try { message = block() }
             catch (e: CancellationException) { throw e }
             catch (e: MealConflict) {
