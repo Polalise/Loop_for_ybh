@@ -119,8 +119,14 @@ class ReportDashboardTest {
     }
 
     private fun assertRange(start: LocalDate, end: LocalDate) {
-        onView(withText("${start.year}.${start.month}.${start.day} – ${end.month}.${end.day}"))
-            .check(matches(isDisplayed()))
+        val endDate = if (start.year == end.year) "${end.month}.${end.day}" else "${end.year}.${end.month}.${end.day}"
+        assertRange("${start.year}.${start.month}.${start.day} – $endDate")
+    }
+
+    private fun assertRange(label: String) {
+        onView(withText(label)).check(matches(allOf(
+            isDisplayed(), withContentDescription("$label, 날짜를 선택해 기간 이동")
+        )))
     }
 
     private fun assertRecentDays(scenario: ActivityScenario<ReportActivity>, end: LocalDate, lastDayCount: Int) {
@@ -174,6 +180,41 @@ class ReportDashboardTest {
     @Test fun allPeriodAdvancesOnResume() = assertAllPeriodRollover(recreate = false)
 
     @Test fun allPeriodAdvancesOnRecreation() = assertAllPeriodRollover(recreate = true)
+
+    @Test fun crossYearRangesShowBothYearsAndPreserveRecords() {
+        val routine = seed("연도 경계 검증 운동", "exercise")
+        val uuid = routine.uuid!!
+        val entries = listOf(
+            Entry(LocalDate(2018, 12, 28), Entry.YES_MANUAL, "가장 오래된 기록"),
+            Entry(LocalDate(2019, 12, 31), Entry.NO, "연말 기록"),
+            Entry(LocalDate(2020, 1, 2), Entry.YES_MANUAL, "연초 기록"),
+            Entry(LocalDate(2020, 1, 4), Entry.SKIP, "건너뜀 기록"),
+            Entry(LocalDate(2020, 1, 6), Entry.YES_MANUAL, "다음 주 기록")
+        )
+        try {
+            entries.forEach { routine.originalEntries.add(it) }
+            routine.recompute()
+            launch(LocalDate(2020, 1, 3).daysSince2000).use { scenario ->
+                ready(scenario)
+                assertRange("2019.12.30 – 2020.1.5")
+                onView(withText("완료 1건 · 판정 기록 2건 · 건너뜀 1건")).check(matches(isDisplayed()))
+
+                onView(withText("월간")).perform(click())
+                assertRange("2020.1.1 – 1.31")
+                onView(withText("완료 2건 · 판정 기록 2건 · 건너뜀 1건")).check(matches(isDisplayed()))
+
+                onView(withText("전체")).perform(click())
+                val today = getToday()
+                assertRange("2018.12.28 – ${today.year}.${today.month}.${today.day}")
+                onView(withText("완료 3건 · 판정 기록 4건 · 건너뜀 1건")).check(matches(isDisplayed()))
+            }
+            val stored = app.habitList.getByUUID(uuid)!!
+            assertEquals(entries, stored.originalEntries.getKnown().sortedBy { it.date })
+        } finally {
+            repo.assign(uuid, null)
+            app.habitList.remove(routine)
+        }
+    }
 
     @Test fun retryRestoresUnchangedReportAndPreservesFiltersAndRecords() = assertReportRetry(changeFilters = false)
 
