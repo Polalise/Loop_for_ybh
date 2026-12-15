@@ -226,8 +226,10 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
         next.isEnabled = period != ReportPeriod.ALL && range.end < today
         previous.alpha = if (previous.isEnabled) 1f else 0.38f
         next.alpha = if (next.isEnabled) 1f else 0.38f
-        rangeLabel.text = "${date(range.start, "yyyy.M.d")} – ${date(range.end, "M.d") }"
-        rangeLabel.contentDescription = "${rangeLabel.text}, 날짜를 선택해 기간 이동"
+        val endFormat = if (range.start.year == range.end.year) "M.d" else "yyyy.M.d"
+        val rangeText = "${date(range.start, "yyyy.M.d")} – ${date(range.end, endFormat)}"
+        rangeLabel.text = rangeText
+        rangeLabel.contentDescription = "$rangeText, 날짜를 선택해 기간 이동"
         if (routines == null) return
         val gridEnd = if (period == ReportPeriod.WEEK) range.end else minOf(range.end, today)
         val days = (6 downTo 0).map { gridEnd.minus(it) }.filter { it >= range.start }
