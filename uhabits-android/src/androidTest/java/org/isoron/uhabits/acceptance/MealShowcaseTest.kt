@@ -6,7 +6,9 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.net.Uri
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.util.Base64
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
@@ -40,7 +42,7 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Own UUIDs and local system-picker results only. No paid or real network analysis. */
+/** Own UUIDs and synthetic camera and picker results. No paid or real network analysis. */
 class MealShowcaseTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val app = context.component
@@ -102,6 +104,25 @@ class MealShowcaseTest {
         }
         instrumentation.addMonitor(monitor)
         try { block() } finally { instrumentation.removeMonitor(monitor) }
+    }
+
+    private fun takeSyntheticPhoto(result: Int): File {
+        var output: File? = null
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.action != MediaStore.ACTION_IMAGE_CAPTURE) return null
+                @Suppress("DEPRECATION")
+                val uri = requireNotNull(intent.getParcelableExtra<Uri>(MediaStore.EXTRA_OUTPUT))
+                output = File(context.cacheDir, requireNotNull(uri.lastPathSegment))
+                context.contentResolver.openOutputStream(uri)!!.use { it.write(replacementFile.readBytes()) }
+                assertTrue(requireNotNull(output).length() > 0)
+                return Instrumentation.ActivityResult(result, null)
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        try { onView(withText("다시 촬영")).perform(scrollTo(), click()) }
+        finally { instrumentation.removeMonitor(monitor) }
+        return requireNotNull(output)
     }
 
     @Test fun actualPhotoPickerImportCancelReviewEditAndSave() {
@@ -176,6 +197,87 @@ class MealShowcaseTest {
         assertEquals(before.dirty, after.dirty)
         assertEquals(before.version, after.version)
         assertEquals(before.analysisId, after.analysisId)
+    }
+
+    @Test fun backDuringRetakeDiscardsOnlyCameraOutputAndPreservesMealUntilSave() {
+        val day = "2041-08-14"
+        val id = store.create(day)
+        val original = MealPhotos.prepare(context, photoUri(photoFile))
+        val replacement = MealPhotos.prepare(context, photoUri(replacementFile))
+        val payload = store.get(id)!!.payload!!.put("title", "다시 촬영 검증 식사")
+            .put("photo", original).put("items", foods()).put("note", "합성 분석 메모").put("confirmed", true)
+        store.resolve(MealConflict(id, JSONObject().put("version", 42L).put("payload", payload)), keepLocal = false)
+        val before = store.get(id)!!
+        val unrelated = File.createTempFile("meal-camera-unrelated-", ".jpg", context.cacheDir)
+        unrelated.writeBytes(photoFile.readBytes())
+        val cameraOutputs = mutableSetOf<File>()
+        try {
+            launch(day).use { scenario ->
+                onView(withText(startsWith("다시 촬영 검증 식사 ·"))).perform(scrollTo(), click())
+                fun openOriginalPreview() {
+                    pickerResult(Activity.RESULT_OK) {
+                        onView(withText("사진 바꾸기")).perform(scrollTo(), click())
+                        onView(withText("앨범에서 선택")).perform(click())
+                    }
+                    assertTrue(device.wait(Until.hasObject(By.text("이 사진 사용").enabled(true)), 7000))
+                    assertEquals(original, reviewFile.readText())
+                }
+                openOriginalPreview()
+
+                val cameraCancelled = takeSyntheticPhoto(Activity.RESULT_CANCELED).also { cameraOutputs.add(it) }
+                onView(withText("이 사진 사용")).check(matches(isDisplayed()))
+                assertFalse("Camera cancellation left its output", cameraCancelled.exists())
+                assertEquals(original, reviewFile.readText())
+                assertMealUnchanged(before)
+
+                val preparationStarted = CountDownLatch(1)
+                val allowPreparationToFinish = CountDownLatch(1)
+                lateinit var prepare: (Uri) -> String
+                scenario.onActivity { activity ->
+                    prepare = activity.prepareSelectedPhoto
+                    activity.prepareSelectedPhoto = { uri ->
+                        prepare(uri).also {
+                            preparationStarted.countDown()
+                            check(allowPreparationToFinish.await(15, TimeUnit.SECONDS))
+                        }
+                    }
+                }
+                val cancelledOutput = try {
+                    takeSyntheticPhoto(Activity.RESULT_OK).also { output ->
+                        cameraOutputs.add(output)
+                        assertTrue("Camera preparation never reached the gate", preparationStarted.await(7, TimeUnit.SECONDS))
+                        assertTrue(output.exists())
+                        onView(isRoot()).perform(pressBack())
+                        onView(withText("이 사진 사용")).check(doesNotExist())
+                    }
+                } finally { allowPreparationToFinish.countDown() }
+
+                assertTrue(device.wait(Until.hasObject(By.desc("식사 관리").enabled(true)), 7000))
+                onView(withText("이 사진 사용")).check(doesNotExist())
+                assertFalse(reviewFile.exists())
+                assertMealUnchanged(before)
+                val outputLeftAfterBack = cancelledOutput.exists()
+
+                scenario.onActivity { it.prepareSelectedPhoto = prepare }
+                openOriginalPreview()
+                val acceptedOutput = takeSyntheticPhoto(Activity.RESULT_OK).also { cameraOutputs.add(it) }
+                assertTrue(device.wait(Until.hasObject(By.text("이 사진 사용").enabled(true)), 7000))
+                assertFalse("Successful camera import left its output", acceptedOutput.exists())
+                assertEquals(replacement, reviewFile.readText())
+                assertMealUnchanged(before)
+                onView(withText("이 사진 사용")).perform(click())
+                val saved = store.get(id)!!.payload!!
+                assertEquals(replacement, saved.getString("photo"))
+                assertEquals(0, saved.getJSONArray("items").length())
+                assertFalse(saved.getBoolean("confirmed"))
+                assertArrayEquals(photoFile.readBytes(), unrelated.readBytes())
+                assertFalse("Back during retake left its camera output", outputLeftAfterBack)
+                assertEquals(3, cameraOutputs.size)
+            }
+        } finally {
+            cameraOutputs.forEach { it.delete() }
+            unrelated.delete()
+        }
     }
 
     @Test fun backDuringPhotoReplacementDiscardsLatePreviewAndPreservesMeal() {
