@@ -4,6 +4,8 @@ package org.isoron.uhabits.acceptance
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.SystemClock
 import android.util.Base64
 import androidx.core.content.FileProvider
@@ -11,15 +13,21 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matchers.*
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.core.ui.ThemeSwitcher
+import org.isoron.uhabits.meals.Meal
 import org.isoron.uhabits.meals.MealActivity
+import org.isoron.uhabits.meals.MealConflict
+import org.isoron.uhabits.meals.MealPhotos
 import org.isoron.uhabits.meals.MealStore
 import org.isoron.uhabits.sync.PcSync
 import org.json.JSONArray
@@ -29,6 +37,8 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Own UUIDs and local system-picker results only. No paid or real network analysis. */
 class MealShowcaseTest {
@@ -39,19 +49,34 @@ class MealShowcaseTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val pairingFile get() = File(context.noBackupFilesDir, "pc-sync.json")
     private var pairing: ByteArray? = null
-    private var initial = emptySet<String>()
+    private lateinit var initial: Set<String>
     private val photoFile get() = File(context.getExternalFilesDir(null), "meal-showcase-test.jpg")
+    private val replacementFile get() = File(context.getExternalFilesDir(null), "meal-showcase-replacement.jpg")
+    private val reviewFile get() = File(context.cacheDir, "meal-photo-review.txt")
     @Before fun isolate() {
         require(android.os.Build.FINGERPRINT.contains("generic"))
-        initial = store.all().map { it.id }.toSet()
+        require(context.packageName.endsWith(".quality"))
         pairing = pairingFile.takeIf { it.exists() }?.readBytes()
+        initial = store.all().map { it.id }.toSet()
         runBlocking { PcSync.get(context).disconnect() }
-        require(photoFile.exists())
+        syntheticPhoto(photoFile, Color.RED)
+        syntheticPhoto(replacementFile, Color.BLUE)
     }
     @After fun cleanup() {
+        if (!::initial.isInitialized) return
+        photoFile.delete()
+        replacementFile.delete()
+        reviewFile.delete()
         store.all().filter { it.id !in initial }.forEach { store.writableDatabase.delete("meals", "id=?", arrayOf(it.id)) }
         runBlocking { PcSync.get(context).disconnect() }
         pairing?.let { pairingFile.writeBytes(it) } ?: pairingFile.delete()
+    }
+    private fun syntheticPhoto(file: File, color: Int) {
+        val bitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
+        try {
+            bitmap.eraseColor(color)
+            file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+        } finally { bitmap.recycle() }
     }
     private fun launch(day: String) = ActivityScenario.launch<MealActivity>(Intent(context, MealActivity::class.java).putExtra("date", day))
     private fun await(check: () -> Boolean) {
@@ -68,11 +93,12 @@ class MealShowcaseTest {
         put(JSONObject().put("name", "현미밥").put("grams", 150).put("kcal_per_100g", 150).put("source", "검증용 AI 추정"))
         put(JSONObject().put("name", "채소 샐러드").put("grams", 200).put("kcal_per_100g", 40).put("source", "검증용 AI 추정"))
     }
-    private fun pickerResult(result: Int, block: () -> Unit) {
+    private fun photoUri(file: File) = FileProvider.getUriForFile(context, context.packageName, file)
+    private fun pickerResult(result: Int, file: File = photoFile, block: () -> Unit) {
         val monitor = object : Instrumentation.ActivityMonitor() {
             override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? =
                 if (intent.action == Intent.ACTION_OPEN_DOCUMENT) Instrumentation.ActivityResult(result,
-                    Intent().setData(FileProvider.getUriForFile(context, context.packageName, photoFile))) else null
+                    Intent().setData(photoUri(file))) else null
         }
         instrumentation.addMonitor(monitor)
         try { block() } finally { instrumentation.removeMonitor(monitor) }
@@ -94,6 +120,8 @@ class MealShowcaseTest {
                 onView(withContentDescription("식사 이름")).perform(replaceText("검증용 점심"))
                 onView(withText("저장")).perform(click())
                 pickerResult(Activity.RESULT_OK) { onView(withText("앨범에서 선택")).perform(click()) }
+                await { reviewFile.exists() }
+                onView(withText("이 사진 사용")).perform(click())
                 await { store.get(id)!!.payload!!.getString("photo").isNotEmpty() }
                 val photo = store.get(id)!!.payload!!.getString("photo")
                 val requestId = store.get(id)!!.analysisId
@@ -138,6 +166,92 @@ class MealShowcaseTest {
                 scenario.recreate()
                 onView(withText(startsWith("검증용 점심 · 약 635 kcal"))).perform(scrollTo(), click())
                 onView(withText("한 끼 합계 · 약 635 kcal")).perform(scrollTo()).check(matches(isDisplayed()))
+            }
+        } finally { app.preferences.theme = theme }
+    }
+
+    private fun assertMealUnchanged(before: Meal) {
+        val after = store.get(before.id)!!
+        assertEquals(before.payload.toString(), after.payload.toString())
+        assertEquals(before.dirty, after.dirty)
+        assertEquals(before.version, after.version)
+        assertEquals(before.analysisId, after.analysisId)
+    }
+
+    @Test fun backDuringPhotoReplacementDiscardsLatePreviewAndPreservesMeal() {
+        val theme = app.preferences.theme
+        app.preferences.theme = ThemeSwitcher.THEME_LIGHT
+        val day = "2041-08-13"
+        val id = store.create(day)
+        val original = MealPhotos.prepare(context, photoUri(photoFile))
+        val replacement = MealPhotos.prepare(context, photoUri(replacementFile))
+        assertNotEquals(original, replacement)
+        val payload = store.get(id)!!.payload!!.put("title", "교체 검증 식사")
+            .put("photo", original).put("items", foods()).put("note", "합성 분석 메모").put("confirmed", true)
+        store.resolve(MealConflict(id, JSONObject().put("version", 42L).put("payload", payload)), keepLocal = false)
+        val before = store.get(id)!!
+        val replacementStarted = CountDownLatch(1)
+        val allowReplacementToFinish = CountDownLatch(1)
+        try {
+            launch(day).use { scenario ->
+                onView(withText(startsWith("교체 검증 식사 ·"))).perform(scrollTo(), click())
+                fun openOriginalPreview() {
+                    pickerResult(Activity.RESULT_OK) {
+                        onView(withText("사진 바꾸기")).perform(scrollTo(), click())
+                        onView(withText("앨범에서 선택")).perform(click())
+                    }
+                    assertTrue(device.wait(Until.hasObject(By.text("이 사진 사용").enabled(true)), 7000))
+                    assertEquals(original, reviewFile.readText())
+                }
+                openOriginalPreview()
+                pickerResult(Activity.RESULT_CANCELED) { onView(withText("다른 사진")).perform(scrollTo(), click()) }
+                onView(withText("이 사진 사용")).check(matches(isDisplayed()))
+                assertEquals(original, reviewFile.readText())
+                assertMealUnchanged(before)
+
+                scenario.onActivity { activity ->
+                    val prepare = activity.prepareSelectedPhoto
+                    activity.prepareSelectedPhoto = { uri ->
+                        prepare(uri).also {
+                            if (uri == photoUri(replacementFile)) {
+                                replacementStarted.countDown()
+                                check(allowReplacementToFinish.await(15, TimeUnit.SECONDS))
+                            }
+                        }
+                    }
+                }
+                try {
+                    pickerResult(Activity.RESULT_OK, replacementFile) { onView(withText("다른 사진")).perform(scrollTo(), click()) }
+                    assertTrue("Replacement preparation never reached the gate", replacementStarted.await(7, TimeUnit.SECONDS))
+                    onView(withText("사진을 준비하고 있어요…")).check(matches(isDisplayed()))
+                    onView(isRoot()).perform(pressBack())
+                    onView(withText("이 사진 사용")).check(doesNotExist())
+                    assertFalse(reviewFile.exists())
+                } finally { allowReplacementToFinish.countDown() }
+
+                assertTrue(device.wait(Until.hasObject(By.desc("식사 관리").enabled(true)), 7000))
+                onView(withText("이 사진 사용")).check(doesNotExist())
+                onView(withText("확인하고 식사 저장")).check(matches(isDisplayed()))
+                assertFalse(context.cacheDir.listFiles().orEmpty().any { it.name.startsWith("meal-photo-review") })
+                assertMealUnchanged(before)
+
+                openOriginalPreview()
+                pickerResult(Activity.RESULT_OK, replacementFile) { onView(withText("다른 사진")).perform(scrollTo(), click()) }
+                assertTrue(device.wait(Until.hasObject(By.text("이 사진 사용").enabled(true)), 7000))
+                onView(withText("이 사진 사용")).check(matches(isDisplayed()))
+                assertEquals(replacement, reviewFile.readText())
+                assertMealUnchanged(before)
+                onView(withText("이 사진 사용")).perform(click())
+                onView(withText("이 사진 사용")).check(doesNotExist())
+                val saved = store.get(id)!!
+                val savedPayload = saved.payload!!
+                assertEquals(replacement, savedPayload.getString("photo"))
+                assertEquals(0, savedPayload.getJSONArray("items").length())
+                assertFalse(savedPayload.getBoolean("confirmed"))
+                assertTrue(saved.dirty)
+                assertEquals(before.version, saved.version)
+                assertNotEquals(before.analysisId, saved.analysisId)
+                assertFalse(context.cacheDir.listFiles().orEmpty().any { it.name.startsWith("meal-photo-review") })
             }
         } finally { app.preferences.theme = theme }
     }

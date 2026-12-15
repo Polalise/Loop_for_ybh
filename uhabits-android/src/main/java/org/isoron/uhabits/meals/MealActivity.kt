@@ -49,6 +49,7 @@ import java.io.File
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.roundToInt
 
 /** Extends the incumbent native visual system: photo, editable foods, confirmed diary. */
@@ -63,6 +64,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     private var activeId: String? = null
     private var pendingReviewId: String? = null
     private val reviewPhotoFile get() = File(cacheDir, "meal-photo-review.txt")
+    internal var prepareSelectedPhoto: (Uri) -> String = { MealPhotos.prepare(this, it) }
     private var busy = false
     private var message = ""
     private var messageIsError = false
@@ -181,7 +183,23 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         setBackgroundResource(selectable.resourceId)
         setOnClickListener { run() }; layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
     }
-    private fun goBack() { if (pendingReviewId != null) { pendingReviewId = null; reviewPhotoFile.delete(); render(); return }; if (activeId != null) { activeId = null; message = ""; render() } else finish() }
+    private fun dismissPhotoReview() {
+        pendingReviewId = null
+        reviewPhotoFile.delete()
+        message = ""
+        render()
+    }
+    private fun goBack() {
+        when {
+            pendingReviewId != null -> dismissPhotoReview()
+            activeId != null -> {
+                activeId = null
+                message = ""
+                render()
+            }
+            else -> finish()
+        }
+    }
     private var motionPresentationKey: String? = null
     private fun render(preservePosition: Boolean = false) {
         renderedPcConfigured = sync.isConfigured
@@ -582,16 +600,29 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
     }
     private fun importPhoto(uri: Uri) {
         val id = activeId ?: return
+        val previousReviewId = pendingReviewId
+        fun isCurrentSelection() = activeId == id && pendingReviewId == previousReviewId
         task("사진을 준비하고 있어요…") {
-            val encoded = withContext(Dispatchers.IO) {
-                MealPhotos.prepare(this@MealActivity, uri)
+            val stagedPhoto = File(cacheDir, "meal-photo-review-${UUID.randomUUID()}.tmp")
+            try {
+                val encoded = withContext(Dispatchers.IO) { prepareSelectedPhoto(uri) }
+                if (!isCurrentSelection()) return@task ""
+                withContext(Dispatchers.IO) { stagedPhoto.writeText(encoded) }
+                // Back can dismiss the previous review while the replacement file is being written.
+                if (!isCurrentSelection()) return@task ""
+                if (store.get(id)?.payload == null) return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
+                check(stagedPhoto.renameTo(reviewPhotoFile)) { "사진 미리보기를 저장하지 못했어요." }
+                pendingReviewId = id
+                cameraFile.delete()
+                "사진을 확인한 뒤 사용해 주세요. 기존 음식은 아직 바뀌지 않았어요."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (isCurrentSelection()) throw e
+                ""
+            } finally {
+                stagedPhoto.delete()
             }
-            val payload = store.get(id)?.payload ?: return@task "기록이 삭제되어 사진을 반영하지 않았습니다."
-            if (activeId != id) return@task "사진 선택을 취소했어요."
-            withContext(Dispatchers.IO) { reviewPhotoFile.writeText(encoded) }
-            pendingReviewId = id
-            cameraFile.delete()
-            "사진을 확인한 뒤 사용해 주세요. 기존 음식은 아직 바뀌지 않았어요."
         }
     }
     private fun photoReview(meal: Meal) {
@@ -605,7 +636,7 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         }
         action("다시 촬영", false, body) { takePhoto() }
         action("다른 사진", false, body) { gallery.launch(arrayOf("image/*")) }
-        action("취소", false, footer) { pendingReviewId = null; reviewPhotoFile.delete(); message = ""; render() }
+        action("취소", false, footer) { dismissPhotoReview() }
     }
 
     private fun confirmAnalysis(id: String, fresh: Boolean) {
