@@ -276,7 +276,12 @@ class MealActivity : AppCompatActivity(), LoopAScreen {
         val selected = LocalDate.parse(if (id == null) day else store.get(id)!!.payload!!.getString("date"))
         org.isoron.uhabits.activities.common.views.LoopADatePickerDialog(this, org.isoron.uhabits.activities.common.views.LoopAPopup.theme(this), { _, y, m, d ->
             day = LocalDate.of(y, m + 1, d).toString()
-            if (id != null) store.get(id)?.payload?.let { store.save(id, it.put("date", day).put("confirmed", false)) }
+            if (id != null) {
+                val payload = store.get(id)?.payload
+                if (payload != null && payload.getString("date") != day) {
+                    store.save(id, payload.put("date", day).put("confirmed", false))
+                }
+            }
             message = ""; render()
         }, selected.year, selected.monthValue - 1, selected.dayOfMonth).apply { org.isoron.uhabits.activities.common.views.LoopAPopup.install(this) }.show()
     }
