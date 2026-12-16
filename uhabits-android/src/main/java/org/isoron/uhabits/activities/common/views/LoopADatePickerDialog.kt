@@ -18,7 +18,8 @@ class LoopADatePickerDialog(
     listener: OnDateSetListener,
     year: Int,
     month: Int,
-    day: Int
+    day: Int,
+    maxDate: Long? = null
 ) : DatePickerDialog(context, theme, listener, year, month, day) {
     private val calendar = Calendar.getInstance().apply { set(year, month, day) }
     private val grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -28,6 +29,7 @@ class LoopADatePickerDialog(
     private var selectedDay = day
 
     init {
+        maxDate?.let { datePicker.maxDate = it }
         setTitle(R.string.loop_a_popup_date)
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -110,11 +112,13 @@ class LoopADatePickerDialog(
                         if (active) { background = LoopA.shape(context, LoopA.color(context, R.attr.routinePrimary), 8); LoopA.text(this, 600) }
                         val actual = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, date) }
                         target.contentDescription = SimpleDateFormat("yyyy-MM-dd EEEE", locale).format(actual.time)
-                        target.isSelected = active; target.isClickable = true; target.isFocusable = true
+                        target.isSelected = active; target.isFocusable = true
                         target.isEnabled = dayKey(actual) in minimum..maximum; alpha = if (target.isEnabled) 1f else .35f
-                        target.setOnClickListener {
-                            selectedYear = y; selectedMonth = m; selectedDay = date
-                            datePicker.updateDate(y, m, date); render()
+                        if (target.isEnabled) {
+                            target.setOnClickListener {
+                                selectedYear = y; selectedMonth = m; selectedDay = date
+                                datePicker.updateDate(y, m, date); render()
+                            }
                         }
                     }
                     importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
