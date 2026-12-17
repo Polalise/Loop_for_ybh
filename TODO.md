@@ -104,6 +104,15 @@
   - 수정본의 `ReportDashboardTest` 6건이 통과했다. 동일한 기록으로 기간 요약·최근 7일·루틴 상세 진입이 복구됐고, 전체 기간·보관 제외 선택 및 원본 기록·메모가 유지됐다. 빌드와 설치 APK 해시가 각각 일치했으며 동일한 테스트 APK를 기준과 수정본에 사용했다.
   - 집중 `RoutineReportTest` 4건, 필수 Gradle 검증(코어 JVM 290건 캐시 복원, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 계측 로그와 APK 해시는 이 작업 트리의 `work/loop-113/dev/`와 `work/loop-113/final/`에 보관했다.
 
+- [x] **150 · Windows PC 서버 시작 중 중복 실행과 추적 누락 방지 (출처 `item:149`).**
+  - 기준 `origin/dev` `5fdf133a`의 격리 Windows PowerShell에서 PID 게시 전 시작 두 건을 겹치자 자식 두 개와 시작 백업 두 개가 생겼다. 기준 스크립트의 대기 횟수를 줄인 시간 초과 실험에서는 해당 호출이 띄운 자식이 PID 파일 없이 살아 있었다.
+  - 시작과 중지는 데이터 폴더별 잠금을 공유한다. Python은 시작 백업과 포트 바인딩을 마친 뒤 PID를 한 번 게시한다. 시작이 실패하면 해당 호출이 띄운 자식의 종료를 기다리고 그 자식의 PID 파일을 정리한다.
+  - `python -m unittest discover -s server -p test_windows_startup.py -v`로 임시 데이터 디렉터리와 OS가 할당한 루프백 포트에서 정상 시작·중지·재시작을 확인했다. 겹친 시작에서 자식 PID와 시작 백업이 각각 하나였고, PID 게시 직전의 30초 시간 초과 뒤 해당 자식이 종료되고 임시 PID 파일이 제거됐으며 `server.pid`도 없었다.
+  - `origin/dev` `ad408e1d`를 반영한 뒤 `python -m unittest discover -s server -v` 51건 중 50건이 통과했고 사용자 사진 결과가 필요한 기존 1건은 건너뛰었다. `git diff --check`가 통과했다.
+  - PR #77의 첫 리뷰 기준 `2f5a2d2c`에서 NTFS junction으로 같은 폴더를 가리키면 시작 잠금이 분리되어 두 번째 자식이 백업 직전까지 진행했고, 실제 경로의 중지는 별칭으로 시작한 호출을 기다리지 않았다.
+  - 시작과 중지는 실제 데이터 폴더의 볼륨 일련번호와 파일 인덱스로 잠금을 공유한다. 실제 경로·상위 폴더 junction·데이터 폴더 junction을 섞은 합성 검증에서 시작 한 건과 시작 백업 하나, 별칭을 통한 중지와 정상 재시작, 시간 초과 뒤 해당 자식과 PID 파일 정리를 확인했다. 별도 폴더의 서버는 시작 대기 중에도 실행됐고, 그 PID를 다른 폴더의 PID 파일에 기록한 뒤 중지를 호출해도 별도 서버와 파일은 보존됐다.
+  - 리뷰 수정 후 Windows 집중 회귀, 전체 서버 테스트 51건 중 50건(기존 사용자 사진 의존 테스트 1건 건너뜀), `git diff --check`가 통과했다.
+
 ## P2 · 계측 테스트 — 후속 작업
 
 - [x] **128 · 개발자 계측 안내를 Loop의 `.quality` 실행 경로로 수정(Orca 조사 125 후보 3).** [계측 안내](docs/TEST.md#running-instrumented-tests)에 일회용 AVD 확인, `TodayFlowTest` 집중 실행과 `.quality` 앱·테스트 패키지를 기록했다.
