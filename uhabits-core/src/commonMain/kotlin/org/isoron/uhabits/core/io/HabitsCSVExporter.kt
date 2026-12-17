@@ -23,7 +23,7 @@ import org.isoron.platform.io.csvLine
 import org.isoron.platform.io.format
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
-import org.isoron.uhabits.core.models.EntryList
+import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 import kotlin.math.min
@@ -43,7 +43,7 @@ class HabitsCSVExporter(
         for ((index, h) in selectedHabits.withIndex()) {
             val habitDirName = habitDirName(h, index + 1)
             zip.addEntry("${habitDirName}Scores.csv", writeScores(h))
-            zip.addEntry("${habitDirName}Checkmarks.csv", writeEntries(h.computedEntries))
+            zip.addEntry("${habitDirName}Checkmarks.csv", writeEntries(h))
         }
         zip.addEntry("Scores.csv", writeMultipleHabitsScores())
         zip.addEntry("Checkmarks.csv", writeMultipleHabitsCheckmarks())
@@ -73,13 +73,21 @@ class HabitsCSVExporter(
         return sb.toString()
     }
 
-    private fun writeEntries(entries: EntryList): String {
+    private fun writeEntries(habit: Habit): String {
         val sb = StringBuilder()
         sb.append(csvLine(arrayOf("Date", "Value", "Notes")))
-        for (entry in entries.getKnown()) {
-            sb.append(csvLine(arrayOf(entry.date.toCSVString(), entry.formattedValue, entry.notes)))
+        for (entry in habit.computedEntries.getKnown()) {
+            sb.append(csvLine(arrayOf(entry.date.toCSVString(), formatCheckmark(habit, entry), entry.notes)))
         }
         return sb.toString()
+    }
+
+    private fun formatCheckmark(habit: Habit, entry: Entry): String {
+        return if (habit.isNumerical && entry.value != Entry.SKIP && entry.value != Entry.UNKNOWN) {
+            entry.value.toString()
+        } else {
+            entry.formattedValue
+        }
     }
 
     private fun writeMultipleHabitsScores(): String {
@@ -110,7 +118,7 @@ class HabitsCSVExporter(
             val date = newest.minus(i).toCSVString()
             sb.append(date).append(delimiter)
             for (j in selectedHabits.indices) {
-                sb.append(checkmarks[j][i].formattedValue).append(delimiter)
+                sb.append(formatCheckmark(selectedHabits[j], checkmarks[j][i])).append(delimiter)
             }
             sb.append("\n")
         }
