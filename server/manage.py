@@ -185,8 +185,19 @@ def main():
             snapshot["records"].pop(key, None)
         else:
             snapshot["records"][key] = dict(value=args.value, notes=args.notes)
-    result = call("/v1/commit", dict(request_id=str(uuid.uuid4()), server_id=snapshot["server_id"],
-                                   base_revision=snapshot["revision"], records=snapshot["records"]))
+    try:
+        result = call("/v1/commit", dict(request_id=str(uuid.uuid4()), server_id=snapshot["server_id"],
+                                       base_revision=snapshot["revision"], records=snapshot["records"]))
+    except urllib.error.HTTPError as error:
+        if error.code == 409:
+            try:
+                payload = json.loads(error.read(8192))
+            except ValueError:
+                payload = None
+            if isinstance(payload, dict) and payload.get("error") == "revision_changed":
+                raise SystemExit("Change was not saved because PC records changed. "
+                                 "Run list to check the latest PC records before trying again.") from None
+        raise
     print("Saved revision:", result["revision"])
 
 
