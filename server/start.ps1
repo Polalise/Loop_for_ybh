@@ -1,14 +1,83 @@
-param([switch]$Lan, [int]$Port = 8765)
+param([switch]$Lan, [int]$Port = 8765, [switch]$Stop)
 $ErrorActionPreference = 'Stop'
 $serverFile = Join-Path $PSScriptRoot 'loop_server.py'
 $dataFolder = Join-Path $PSScriptRoot 'data'
-$pythonPath = (Get-Command python -ErrorAction Stop).Source
 $pidFile = Join-Path $dataFolder 'server.pid'
-# Use the same per-data-folder mutex in stop.ps1. Hold it through PID publication
-# or failed-start cleanup so a competing invocation cannot launch another backup.
-$hasher = [Security.Cryptography.SHA256]::Create()
-try { $lockKey = [BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($dataFolder.ToUpperInvariant()))) }
-finally { $hasher.Dispose() }
+if ($Stop) {
+    if (-not (Test-Path -LiteralPath $dataFolder -PathType Container)) { return }
+} else {
+    [IO.Directory]::CreateDirectory($dataFolder) | Out-Null
+}
+
+# Opening the directory follows junctions. Its volume serial and file index
+# identify the same directory even when start.ps1 and stop.ps1 use different paths.
+if (-not ('LoopServerDirectory' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
+
+public static class LoopServerDirectory
+{
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileInformation
+    {
+        public uint Attributes;
+        public FILETIME CreationTime, LastAccessTime, LastWriteTime;
+        public uint VolumeSerial, SizeHigh, SizeLow, LinkCount, IndexHigh, IndexLow;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFile(string path, uint access, uint share,
+        IntPtr security, uint disposition, uint flags, IntPtr template);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out FileInformation info);
+
+    public static string GetId(string path)
+    {
+        const uint shareReadWriteDelete = 7;
+        const uint openExisting = 3;
+        const uint backupSemantics = 0x02000000;
+        using (var handle = CreateFile(path, 0, shareReadWriteDelete, IntPtr.Zero,
+            openExisting, backupSemantics, IntPtr.Zero))
+        {
+            FileInformation info;
+            if (handle.IsInvalid || !GetFileInformationByHandle(handle, out info))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            return String.Format("{0:X8}-{1:X8}{2:X8}", info.VolumeSerial, info.IndexHigh, info.IndexLow);
+        }
+    }
+}
+'@
+}
+
+function Get-LoopServerOwner {
+    $trackedId = 0
+    if (-not [int]::TryParse((Get-Content -LiteralPath $pidFile -Raw), [ref]$trackedId) -or $trackedId -le 0) { return }
+    $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$trackedId"
+    if (-not $owner.CommandLine -or $owner.Name -notmatch '^python(?:[0-9]+(?:\.[0-9]+)*)?w?\.exe$') { return }
+    if ($owner.CreationDate.ToUniversalTime() -gt (Get-Item -LiteralPath $pidFile).LastWriteTimeUtc) { return }
+
+    $command = $owner.CommandLine.Replace('/', '\')
+    $scriptArg = [regex]::Match($command, '^\s*(?:"[^"]+"|\S+)\s+(?:"(?<script>[^"]+)"|(?<script>\S+))(?:\s|$)')
+    if (-not $scriptArg.Success) { return }
+    $ownerScript = $scriptArg.Groups['script'].Value
+    if ([IO.Path]::GetFileName($ownerScript) -ine 'loop_server.py' -or -not [IO.Path]::IsPathRooted($ownerScript)) { return }
+    $arguments = $command.Substring($scriptArg.Length)
+    $ownerData = if ($arguments -match '(?:^|\s)--data\s+(?:"(?<data>[^"]+)"|(?<data>\S+))(?:\s|$)') {
+        $Matches['data']
+    } else {
+        # Existing servers started before --data was passed use the script's data folder.
+        Join-Path (Split-Path -Parent $ownerScript) 'data'
+    }
+    if ([IO.Path]::IsPathRooted($ownerData) -and (Test-Path -LiteralPath $ownerData -PathType Container) -and
+        [LoopServerDirectory]::GetId($ownerData) -eq $lockKey) { return $owner }
+}
+
+$lockKey = [LoopServerDirectory]::GetId($dataFolder)
 $mutex = [Threading.Mutex]::new($false, "Global\LoopServer-$lockKey")
 $locked = $false
 try {
@@ -16,27 +85,31 @@ try {
     catch [Threading.AbandonedMutexException] { $locked = $true }
     if (-not $locked) { throw 'Timed out waiting for another Loop server start or stop.' }
 
-    New-Item -ItemType Directory -Path $dataFolder -Force | Out-Null
     if (Test-Path -LiteralPath $pidFile) {
-        $previousId = 0
-        if ([int]::TryParse((Get-Content -LiteralPath $pidFile -Raw), [ref]$previousId) -and $previousId -gt 0) {
-            $previousProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$previousId"
-            $scriptCommand = '^\s*(?:"[^"]+"|\S+)\s+(?:"{0}"|{0})(?:\s|$)' -f [regex]::Escape($serverFile)
-            if ($previousProcess.CommandLine -and
-                $previousProcess.CommandLine.Replace('/', '\') -match $scriptCommand -and
-                $previousProcess.CreationDate.ToUniversalTime() -le (Get-Item -LiteralPath $pidFile).LastWriteTimeUtc) {
+        $owner = Get-LoopServerOwner
+        if ($owner) {
+            if (-not $Stop) {
                 Write-Output 'Loop server is already running.'
                 return
+            }
+            $trackedProcess = Get-Process -Id $owner.ProcessId -ErrorAction SilentlyContinue
+            if ($trackedProcess -and $trackedProcess.Handle -and -not $trackedProcess.HasExited -and
+                $trackedProcess.StartTime.ToUniversalTime() -le (Get-Item -LiteralPath $pidFile).LastWriteTimeUtc) {
+                try { $trackedProcess.Kill() }
+                catch { if (-not $trackedProcess.HasExited) { throw } }
+                if (-not $trackedProcess.WaitForExit(5000)) { throw 'Loop server process did not exit.' }
             }
         }
         Remove-Item -LiteralPath $pidFile
     }
+    if ($Stop) { return }
 
+    $pythonPath = (Get-Command python -ErrorAction Stop).Source
     $listenAddress = if ($Lan) { '0.0.0.0' } else { '127.0.0.1' }
     $serverProcess = $null
     $ready = $false
     try {
-        $serverProcess = Start-Process -FilePath $pythonPath -ArgumentList @(('"' + $serverFile + '"'), '--host', $listenAddress, '--port', $Port) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $dataFolder 'server.log') -RedirectStandardError (Join-Path $dataFolder 'server-error.log')
+        $serverProcess = Start-Process -FilePath $pythonPath -ArgumentList @(('"' + $serverFile + '"'), '--data', ('"' + $dataFolder + '"'), '--host', $listenAddress, '--port', $Port) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $dataFolder 'server.log') -RedirectStandardError (Join-Path $dataFolder 'server-error.log')
         $null = $serverProcess.Handle
         # Python writes its PID after the startup backup and successful bind.
         # Only that publication confirms readiness, even if the port is already open.

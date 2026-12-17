@@ -55,7 +55,8 @@ class WindowsStartupTest(unittest.TestCase):
     def fixture(self):
         folder = tempfile.TemporaryDirectory(prefix="loop startup ")
         self.addCleanup(folder.cleanup)
-        root = Path(folder.name)
+        root = Path(folder.name) / "server"
+        root.mkdir()
         source = Path(__file__).resolve().parent
         for name in ("start.ps1", "stop.ps1", "meals.py"):
             shutil.copyfile(source / name, root / name)
@@ -65,6 +66,11 @@ class WindowsStartupTest(unittest.TestCase):
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
             return root, reservation.getsockname()[1]
+
+    def junction(self, link, target):
+        _winapi.CreateJunction(str(target), str(link))
+        self.addCleanup(link.rmdir)
+        return link
 
     def invoke(self, root, script, *args):
         env = os.environ.copy()
@@ -122,32 +128,53 @@ class WindowsStartupTest(unittest.TestCase):
         self.assertIn(message, log)
 
     def test_serialized_start_stop_restart_and_timeout(self):
+        independent, independent_port = self.fixture()
+        (independent / "release-backup").touch()
+        kept_file = independent / "kept.txt"
+        kept_file.write_bytes(b"synthetic sentinel")
+
         with self.subTest("overlapping start, stop and restart"):
             root, port = self.fixture()
-            pid_file = root / "data" / "server.pid"
-            backups = root / "data" / "backups"
+            data = root / "data"
+            data.mkdir()
+            junction_root = self.junction(root.with_name("junction"), root)
+            alias, _ = self.fixture()
+            self.junction(alias / "data", data)
+            pid_file = data / "server.pid"
+            backups = data / "backups"
             first = self.invoke(root, "start.ps1", "-Port", str(port))
             child = self.child(root)
             self.assertIsNotNone(child, "server did not reach the startup-backup gate")
             pid, handle = child
             self.assertFalse(pid_file.exists())
-            second = self.invoke(root, "start.ps1", "-Port", str(port))
+            second = self.invoke(junction_root, "start.ps1", "-Port", str(port))
+            third = self.invoke(alias, "start.ps1", "-Port", str(port))
+            self.finish(
+                self.invoke(independent, "start.ps1", "-Port", str(independent_port)),
+                "Loop server started.",
+            )
+            self.assertIsNone(first[0].poll())
             # Give the second PowerShell time to enter start.ps1 while the first is gated.
-            self.assertIsNone(self.child(root, timeout=2), "a second child reached the backup gate")
+            duplicate = self.child(root, timeout=2)
+            alias_child = self.child(alias, timeout=0.2)
+            self.assertIsNone(duplicate, "a second child reached the backup gate")
+            self.assertIsNone(alias_child, "the data alias launched a child")
             self.assertIsNone(second[0].poll())
+            self.assertIsNone(third[0].poll())
             (root / "release-backup").touch()
             self.finish(first, "Loop server started.")
             self.finish(second, "Loop server is already running.")
+            self.finish(third, "Loop server is already running.")
             self.assertEqual(int(pid_file.read_text()), pid)
             self.assertEqual(len(list(root.glob("child-*"))), 1)
             self.assertEqual(len(list(backups.glob("central-*.db"))), 1)
             with socket.create_connection(("127.0.0.1", port), timeout=2):
                 pass
-            self.finish(self.invoke(root, "stop.ps1"), "")
+            self.finish(self.invoke(alias, "stop.ps1"), "")
             self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_OBJECT_0)
             self.assertFalse(pid_file.exists())
 
-            self.finish(self.invoke(root, "start.ps1", "-Port", str(port)), "Loop server started.")
+            self.finish(self.invoke(junction_root, "start.ps1", "-Port", str(port)), "Loop server started.")
             child = self.child(root)
             self.assertIsNotNone(child)
             pid, handle = child
@@ -159,15 +186,45 @@ class WindowsStartupTest(unittest.TestCase):
 
         with self.subTest("timeout before PID publication"):
             root, port = self.fixture()
+            junction_root = self.junction(root.with_name("junction"), root)
             (root / "hold-pid").touch()
-            start = self.invoke(root, "start.ps1", "-Port", str(port))
+            start = self.invoke(junction_root, "start.ps1", "-Port", str(port))
             child = self.child(root)
             self.assertIsNotNone(child)
             pid, handle = child
             (root / "release-backup").touch()
             pending = f"server-{pid}.pid.tmp"
             self.assertIsNotNone(self.wait_for_marker(root / "data", pending, 10))
+            surviving_file = root / "data" / "keep.pid.tmp"
+            surviving_file.write_bytes(b"other file")
+            stop = self.invoke(root, "stop.ps1")
+            with self.assertRaises(subprocess.TimeoutExpired):
+                stop[0].wait(timeout=2)
             self.finish(start, "Loop server did not become ready.", success=False)
+            self.finish(stop, "")
             self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_OBJECT_0)
             self.assertFalse((root / "data" / "server.pid").exists())
             self.assertFalse((root / "data" / pending).exists())
+            self.assertEqual(surviving_file.read_bytes(), b"other file")
+
+        with self.subTest("independent server and unrelated PID"):
+            child = self.child(independent)
+            self.assertIsNotNone(child)
+            pid, handle = child
+            independent_pid = independent / "data" / "server.pid"
+            self.assertEqual(int(independent_pid.read_text()), pid)
+            self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_TIMEOUT)
+            self.assertEqual(kept_file.read_bytes(), b"synthetic sentinel")
+            with socket.create_connection(("127.0.0.1", independent_port), timeout=2):
+                pass
+
+            foreign, _ = self.fixture()
+            (foreign / "data").mkdir()
+            stale_pid = foreign / "data" / "server.pid"
+            stale_pid.write_text(str(pid))
+            self.finish(self.invoke(foreign, "stop.ps1"), "")
+            self.assertFalse(stale_pid.exists())
+            self.assertEqual(int(independent_pid.read_text()), pid)
+            self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_TIMEOUT)
+            self.finish(self.invoke(independent, "stop.ps1"), "")
+            self.assertEqual(_winapi.WaitForSingleObject(handle, 0), _winapi.WAIT_OBJECT_0)
