@@ -72,6 +72,10 @@
   - 격리 API 28 `.quality` 앱의 외부 파일 폴더 자리에 합성 일반 파일을 만들어 폴더 조회가 실패하는 조건을 확인했다. 설정과 상세 모두 실패 안내 1회, 공유 0회, 크래시 0회였다. 폴더를 복구해 재시도하자 설정은 활성 A와 보관 B, 상세는 열린 A만 담은 ZIP을 각각 1회 공유했다.
   - 기존 CSV 진입점 4건과 실패·재시도 2건, 집중 JVM 15건, 코어 JVM 292건, Android JVM 29건, `assembleDebug`와 `git diff --check`가 통과했다. APK 빌드본·설치본 해시와 실행 로그는 구현 작업 트리의 `work/loop-114/`에 보관했다.
 
+- [x] **151 · CSV에서 수치형 0·0.001·0.002를 체크 상태와 구분(출처 `item:149`).** 개별·통합 `Checkmarks.csv`에 원시 정수 `0`·`1`·`2`를 출력한다. 일반 수치도 원시 정수 표현을 유지한다.
+  - 기준 `origin/dev` `5fdf133a`에서 합성 SQLite 기록의 `2`·`1`·`0`이 개별 CSV의 `YES_MANUAL`·`YES_AUTO`·`NO`로 출력되는 것을 재현했다. 수정 후 `testArchiveDistinguishesNumericalValuesFromCheckmarkStates`로 전체 ZIP을 파싱해 두 CSV의 수치값과 상태 문자열, 메모, 날짜, 선택 순서·범위, 파일·헤더 구성 및 내보내기 전후 저장값을 대조했다.
+  - 집중 CSV JVM 10건, 코어 JVM 293건, Android JVM 29건, `assembleDebug`, `git diff --check`를 통과했다. 로컬 실행 로그와 기준 실패 단언은 작업 트리의 `work/loop-151/`에 보관했다. 실기기와 계측 테스트는 미실행했다.
+
 - [x] **89 · 습관 상세 CSV를 선택한 습관으로 제한(Orca 후속 조사 86, 제품 결정 88).** 상세 화면 공유에서는 선택한 습관만 내보내고, 설정의 CSV 내보내기에서는 전체 습관을 포함한다. `Habits.csv`의 `Position`, 통합 `Scores.csv`·`Checkmarks.csv`의 열, 습관별 폴더 번호에 같은 선택 순서를 적용했다.
   - `HabitsCSVExporterTest.testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders`는 전체 목록에서 두 번째인 합성 습관 A의 상세 ZIP에 A의 이름·질문·설명과 `001 Fixture A` 폴더만 포함되는지, 전체 ZIP에서 B·A 순서로 두 습관의 메타데이터·열·폴더가 대응하는지 확인한다.
   - 집중 코어 테스트 34건이 통과했다. [PR #51](https://github.com/Polalise/Loop_for_ybh/pull/51)의 `de-DE`·`en-US` 점수 검증을 포함한다. 필수 Gradle 실행의 로컬 코어 JVM 290건 중 기존 실패 2건, 새 실패 0건이었다. 아래 87의 두 ZIP 개수 단언에서 기존 임시 ZIP 3개로 인해 각각 1개 대신 4개가 집계됐다.

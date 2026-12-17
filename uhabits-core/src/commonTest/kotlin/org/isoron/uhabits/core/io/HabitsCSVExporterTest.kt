@@ -29,6 +29,7 @@ import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -135,6 +136,109 @@ class HabitsCSVExporterTest : BaseUnitTest() {
         }
         assertEquals(listOf("YES_MANUAL", "Note A"), detail.getValue("001 Fixture A/Checkmarks.csv")[1].drop(1))
         assertEquals(listOf("NO", "Note B"), full.getValue("001 Fixture B/Checkmarks.csv")[1].drop(1))
+    }
+
+    @Test
+    fun testArchiveDistinguishesNumericalValuesFromCheckmarkStates() = runTest {
+        val database = buildMemoryDatabase()
+        try {
+            val factory = SQLModelFactory(database)
+            val habits = factory.buildHabitList()
+            val numerical = factory.buildHabit().apply {
+                name = "Amount"
+                type = HabitType.NUMERICAL
+            }
+            val binary = factory.buildHabit().apply {
+                name = "Routine"
+                frequency = Frequency(1, 2)
+            }
+            val excluded = factory.buildHabit().apply { name = "Excluded" }
+            listOf(numerical, binary, excluded).forEach { habits.add(it) }
+
+            val today = getToday()
+            val measurements = listOf(
+                Entry(today, 12500, "Regular value"),
+                Entry(today.minus(2), Entry.SKIP, "Skipped"),
+                Entry(today.minus(3), 2, "Tiny value"),
+                Entry(today.minus(4), 1),
+                Entry(today.minus(5), 0, "Zero, \"recorded\"")
+            )
+            measurements.forEach { numerical.originalEntries.add(it) }
+            binary.originalEntries.add(Entry(today.minus(2), Entry.YES_MANUAL, "Manual check"))
+            binary.originalEntries.add(Entry(today.minus(3), Entry.SKIP))
+            binary.originalEntries.add(Entry(today.minus(5), Entry.NO))
+            excluded.originalEntries.add(Entry(today.minus(6), Entry.YES_MANUAL))
+            listOf(numerical, binary, excluded).forEach { it.recompute() }
+
+            val numericalId = assertNotNull(numerical.id)
+            val storedBefore = factory.entryRepository.findAllByHabitId(numericalId)
+                .associate { it.timestamp to (it.value to it.notes) }
+            assertEquals(measurements.associate { it.date.unixTime to (it.value to it.notes) }, storedBefore)
+            assertEquals(
+                listOf(12500, Entry.UNKNOWN, Entry.SKIP, 2, 1, 0),
+                numerical.computedEntries.getByInterval(today.minus(5), today).map { it.value }
+            )
+
+            val bytes = HabitsCSVExporter(habits, listOf(binary, numerical)).writeArchive()
+            val files = ZipReader(bytes).entries().associate {
+                it.name to it.content.trimEnd('\n').lines().map(::parseCsvLine)
+            }
+            val dates = (0..5).map { today.minus(it).toCSVString() }
+            assertEquals(
+                setOf(
+                    "Habits.csv", "Scores.csv", "Checkmarks.csv",
+                    "001 Routine/Scores.csv", "001 Routine/Checkmarks.csv",
+                    "002 Amount/Scores.csv", "002 Amount/Checkmarks.csv"
+                ),
+                files.keys
+            )
+            assertEquals(
+                listOf(listOf("001", "Routine", "YES_NO"), listOf("002", "Amount", "NUMERICAL")),
+                files.getValue("Habits.csv").drop(1).map { it.take(3) }
+            )
+            assertEquals(listOf("Date", "Routine", "Amount", ""), files.getValue("Scores.csv").first())
+            assertEquals(
+                listOf(
+                    listOf("Date", "Value", "Notes"),
+                    listOf(dates[1], "YES_AUTO", ""),
+                    listOf(dates[2], "YES_MANUAL", "Manual check"),
+                    listOf(dates[3], "SKIP", ""),
+                    listOf(dates[5], "NO", "")
+                ),
+                files.getValue("001 Routine/Checkmarks.csv")
+            )
+            assertEquals(
+                listOf(
+                    listOf("Date", "Value", "Notes"),
+                    listOf(dates[0], "12500", "Regular value"),
+                    listOf(dates[1], "UNKNOWN", ""),
+                    listOf(dates[2], "SKIP", "Skipped"),
+                    listOf(dates[3], "2", "Tiny value"),
+                    listOf(dates[4], "1", ""),
+                    listOf(dates[5], "0", "Zero, \"recorded\"")
+                ),
+                files.getValue("002 Amount/Checkmarks.csv")
+            )
+            assertEquals(
+                listOf(
+                    listOf("Date", "Routine", "Amount", ""),
+                    listOf(dates[0], "UNKNOWN", "12500", ""),
+                    listOf(dates[1], "YES_AUTO", "UNKNOWN", ""),
+                    listOf(dates[2], "YES_MANUAL", "SKIP", ""),
+                    listOf(dates[3], "SKIP", "2", ""),
+                    listOf(dates[4], "UNKNOWN", "1", ""),
+                    listOf(dates[5], "NO", "0", "")
+                ),
+                files.getValue("Checkmarks.csv")
+            )
+            assertEquals(
+                storedBefore,
+                factory.entryRepository.findAllByHabitId(numericalId)
+                    .associate { it.timestamp to (it.value to it.notes) }
+            )
+        } finally {
+            database.close()
+        }
     }
 
     @Test
