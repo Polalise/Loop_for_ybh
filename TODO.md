@@ -104,6 +104,10 @@
   - 수정본의 `ReportDashboardTest` 6건이 통과했다. 동일한 기록으로 기간 요약·최근 7일·루틴 상세 진입이 복구됐고, 전체 기간·보관 제외 선택 및 원본 기록·메모가 유지됐다. 빌드와 설치 APK 해시가 각각 일치했으며 동일한 테스트 APK를 기준과 수정본에 사용했다.
   - 집중 `RoutineReportTest` 4건, 필수 Gradle 검증(코어 JVM 290건 캐시 복원, Android JVM 29건, debug APK 빌드), `git diff --check`가 통과했다. 계측 로그와 APK 해시는 이 작업 트리의 `work/loop-113/dev/`와 `work/loop-113/final/`에 보관했다.
 
+- [x] **160 · 대상 루틴이 삭제된 다시 알림 선택기에서 앱 종료 방지(Orca 조사 158).** 루틴을 찾을 수 없으면 선택기를 즉시 닫는다.
+  - `origin/dev` `78ee9eec` 기준으로 수정했다. 일회용 API 28 `.quality`에서 `SnoozeDelayPickerTest` 3건이 통과했다. 합성 루틴을 삭제한 뒤 선택기를 재생성하자 새 예약 없이 닫혔고, 다른 루틴의 예약과 다시 알림 시각은 유지됐다. 지연 선택과 지정 시각 확정은 각각 한 번 예약됐다.
+  - 코어 JVM, Android 단위 테스트, debug APK 빌드와 `git diff --check`를 통과했다. 계측·빌드 로그와 APK 해시는 작업 트리의 `work/loop-160/`에 보관했다.
+
 ## P2 · 계측 테스트 — 후속 작업
 
 - [x] **128 · 개발자 계측 안내를 Loop의 `.quality` 실행 경로로 수정(Orca 조사 125 후보 3).** [계측 안내](docs/TEST.md#running-instrumented-tests)에 일회용 AVD 확인, `TodayFlowTest` 집중 실행과 `.quality` 앱·테스트 패키지를 기록했다.
