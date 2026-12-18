@@ -11,6 +11,7 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -31,7 +32,9 @@ import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.activities.habits.list.HabitImport
 import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
+import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.ReportPeriod
 import org.isoron.uhabits.core.models.ReportRoutine
@@ -47,6 +50,10 @@ import java.util.TimeZone
 
 class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.views.LoopMotionPeer {
     private val app by lazy { (application as HabitsApplication).component }
+    private val importPicker = HabitImport(this) { load() }.registerPicker()
+    private val settings = registerForActivityResult(StartActivityForResult()) {
+        if (it.resultCode == RESULT_IMPORT_DATA) importPicker.launch(app.intentFactory.openDocument())
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loadJob: Job? = null
     private lateinit var anchor: LocalDate
@@ -173,7 +180,7 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
                 setOnClickListener { when (index) {
                     0 -> { if (isTaskRoot) startActivity(Intent(this@ReportActivity, TodayActivity::class.java)); finish() }
                     1 -> { anchor = today; period = ReportPeriod.WEEK; render() }
-                    else -> startActivity(app.intentFactory.startSettingsActivity(this@ReportActivity))
+                    else -> settings.launch(app.intentFactory.startSettingsActivity(this@ReportActivity))
                 } }
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }

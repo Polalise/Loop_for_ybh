@@ -19,7 +19,6 @@
 
 package org.isoron.uhabits.activities.habits.list
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -30,7 +29,6 @@ import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import org.isoron.platform.gui.toInt
-import org.isoron.platform.io.JavaUserFile
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog
 import org.isoron.uhabits.activities.common.dialogs.ColorPickerDialogFactory
@@ -68,18 +66,13 @@ import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.inject.ActivityScope
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.tasks.ExportDBTaskFactory
-import org.isoron.uhabits.tasks.ImportDataTask
-import org.isoron.uhabits.tasks.ImportDataTaskFactory
 import org.isoron.uhabits.utils.ColorUtils
-import org.isoron.uhabits.utils.copyTo
 import org.isoron.uhabits.utils.currentTheme
 import org.isoron.uhabits.utils.dismissCurrentAndShow
 import org.isoron.uhabits.utils.restartWithFade
 import org.isoron.uhabits.utils.showMessage
 import org.isoron.uhabits.utils.showSendEmailScreen
 import org.isoron.uhabits.utils.showSendFileScreen
-import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 const val RESULT_IMPORT_DATA = 101
@@ -99,7 +92,6 @@ class ListHabitsScreen(
     private val adapter: HabitCardListAdapter,
     private val taskRunner: TaskRunner,
     private val exportDBFactory: ExportDBTaskFactory,
-    private val importTaskFactory: ImportDataTaskFactory,
     private val colorPickerFactory: ColorPickerDialogFactory,
     private val behavior: Lazy<ListHabitsBehavior>,
     private val preferences: Preferences,
@@ -110,6 +102,7 @@ class ListHabitsScreen(
     ListHabitsSelectionMenuBehavior.Screen {
 
     val activity = (context as AppCompatActivity)
+    private val habitImport = HabitImport(activity) { adapter.refresh() }
 
     fun onAttached() {
         commandRunner.addListener(this)
@@ -126,23 +119,8 @@ class ListHabitsScreen(
 
     fun onResult(requestCode: Int, resultCode: Int, data: Intent?) {
         when (requestCode) {
-            REQUEST_OPEN_DOCUMENT -> onOpenDocumentResult(resultCode, data)
+            REQUEST_OPEN_DOCUMENT -> habitImport.onDocumentResult(resultCode, data)
             REQUEST_SETTINGS -> onSettingsResult(resultCode)
-        }
-    }
-
-    private fun onOpenDocumentResult(resultCode: Int, data: Intent?) {
-        if (data == null) return
-        if (resultCode != Activity.RESULT_OK) return
-        try {
-            val inStream = activity.contentResolver.openInputStream(data.data!!)!!
-            val cacheDir = activity.externalCacheDir
-            val tempFile = File.createTempFile("import", "", cacheDir)
-            inStream.copyTo(tempFile)
-            onImportData(JavaUserFile(tempFile.toPath())) { tempFile.delete() }
-        } catch (e: IOException) {
-            activity.showMessage(activity.resources.getString(R.string.could_not_import))
-            e.printStackTrace()
         }
     }
 
@@ -342,28 +320,6 @@ class ListHabitsScreen(
 
             else -> return null
         }
-    }
-
-    private fun onImportData(file: org.isoron.platform.io.UserFile, onFinished: () -> Unit) {
-        taskRunner.execute(
-            importTaskFactory.create(file) { result ->
-                when (result) {
-                    ImportDataTask.SUCCESS -> {
-                        adapter.refresh()
-                        activity.showMessage(activity.resources.getString(R.string.habits_imported))
-                    }
-
-                    ImportDataTask.NOT_RECOGNIZED -> {
-                        activity.showMessage(activity.resources.getString(R.string.file_not_recognized))
-                    }
-
-                    else -> {
-                        activity.showMessage(activity.resources.getString(R.string.could_not_import))
-                    }
-                }
-                onFinished()
-            }
-        )
     }
 
     private fun onExportDB() {
