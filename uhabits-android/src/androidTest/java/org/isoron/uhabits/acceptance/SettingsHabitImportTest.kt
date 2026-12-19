@@ -3,7 +3,7 @@ package org.isoron.uhabits.acceptance
 
 import android.app.Activity
 import android.content.Intent
-import android.os.SystemClock
+import android.util.Log
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -36,6 +36,9 @@ import org.isoron.uhabits.core.database.RoutineRepository
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.core.tasks.Task
+import org.isoron.uhabits.core.tasks.TaskRunner
+import org.isoron.uhabits.tasks.ImportDataTask
 import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.utils.ModelAccess
 import org.junit.Assert.assertEquals
@@ -44,6 +47,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class SettingsHabitImportTest {
@@ -100,22 +105,45 @@ class SettingsHabitImportTest {
             }
         }
         val (imported, kept, backup) = fixture
-        val download = "/sdcard/Download/$filename"
+        val unsupported = File(backup.parentFile, "Loop-159-${origin.simpleName}-unsupported.txt")
+        unsupported.writeText("Unsupported synthetic import fixture\n")
         val pickerCalls = AtomicInteger()
         val callback = IntentCallback { if (it.action == Intent.ACTION_OPEN_DOCUMENT) pickerCalls.incrementAndGet() }
         val monitor = IntentMonitorRegistry.getInstance()
+        val importStarts = AtomicInteger()
+        val importFinishes = Semaphore(0)
+        val taskListener = object : TaskRunner.Listener {
+            override fun onTaskStarted(task: Task) {
+                if (task is ImportDataTask) {
+                    importStarts.incrementAndGet()
+                    Log.i("Loop159Trace", "${origin.simpleName} import task started")
+                }
+            }
+
+            override fun onTaskFinished(task: Task) {
+                if (task is ImportDataTask) {
+                    Log.i("Loop159Trace", "${origin.simpleName} import task finished")
+                    importFinishes.release()
+                }
+            }
+        }
+        var rootActivity: Activity? = null
         monitor.addIntentCallback(callback)
+        instrumentation.runOnMainSync { app.taskRunner.addListener(taskListener) }
         try {
             device.executeShellCommand("mkdir -p /sdcard/Download")
-            val copy = device.executeShellCommand("cp $backup $download")
-            val listing = device.executeShellCommand("ls $download")
-            assertTrue("Synthetic backup copy [$copy], listing [$listing]", listing.contains(filename))
+            copyToDownloads(backup)
+            copyToDownloads(unsupported)
             val start = if (origin == ListHabitsActivity::class.java) TodayActivity::class.java else origin
-            instrumentation.startActivitySync(Intent(context, start).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val launch = Intent(context, start).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            rootActivity = instrumentation.startActivitySync(launch)
             enter()
+            assertResumed(origin)
+            capture(origin, "start")
 
             openSettings()
             onView(withText(R.string.pref_toggle_title)).check(matches(isDisplayed()))
+            capture(origin, "settings")
             device.pressBack()
             assertResumed(origin)
             assertEquals(0, pickerCalls.get())
@@ -123,9 +151,11 @@ class SettingsHabitImportTest {
             openSettings()
             openImportPicker()
             assertEquals(1, pickerCalls.get())
+            capture(origin, "picker")
             device.pressBack()
             assertResumed(origin)
             assertEquals(1, pickerCalls.get())
+            assertEquals(0, importStarts.get())
             assertEquals(1, app.habitList.size())
             assertNull(app.habitList.getByUUID(imported))
             assertHabit(kept, "life", keptEntries)
@@ -133,30 +163,92 @@ class SettingsHabitImportTest {
             openSettings()
             openImportPicker()
             assertEquals(2, pickerCalls.get())
-            val menu = device.wait(Until.findObject(By.desc("Show roots")), 5000)
-            assertNotNull("DocumentsUI navigation drawer", menu)
-            menu.click()
-            val downloads = device.wait(Until.findObject(By.text("Downloads")), 5000)
-            assertNotNull("Downloads location", downloads)
-            downloads.click()
-            val file = device.wait(Until.findObject(By.text(filename)), 5000)
-            assertNotNull("Synthetic backup in Downloads", file)
-            file.click()
-            waitForImport(imported)
+            selectNativeDocument(unsupported.name)
+            val errorMessage = By.text(context.getString(R.string.file_not_recognized))
+            assertTrue(
+                "Expected unsupported document message",
+                device.wait(Until.hasObject(errorMessage), 5000)
+            )
+            capture(origin, "unsupported-file")
             assertResumed(origin)
-            assertEquals(2, pickerCalls.get())
+            assertTrue("Unsupported import task did not finish", importFinishes.tryAcquire(10, TimeUnit.SECONDS))
+            assertEquals(1, importStarts.get())
+            assertEquals(1, app.habitList.size())
+            assertNull(app.habitList.getByUUID(imported))
+            assertHabit(kept, "life", keptEntries)
+            assertTrue("The error snackbar still covers navigation", device.wait(Until.gone(errorMessage), 5000))
+
+            openSettings()
+            openImportPicker()
+            assertEquals(3, pickerCalls.get())
+            selectNativeDocument(filename)
+            assertTrue(
+                "DocumentsUI did not return to the app after selection",
+                device.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 5000)
+            )
+            assertTrue("Selected import task did not finish", importFinishes.tryAcquire(10, TimeUnit.SECONDS))
+            assertResumed(origin)
+            assertEquals(3, pickerCalls.get())
+            assertEquals(2, importStarts.get())
             assertEquals(2, app.habitList.size())
             assertHabit(imported, "project", importedEntries)
             assertHabit(kept, "life", keptEntries)
+            capture(origin, "restored")
+        } catch (error: Throwable) {
+            capture(origin, "failure")
+            throw error
         } finally {
             monitor.removeIntentCallback(callback)
-            device.executeShellCommand("rm -f $download")
-            backup.delete()
+            if (device.currentPackageName == DOCUMENTS_UI) device.pressBack()
             instrumentation.runOnMainSync {
-                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                    .filter { it.packageName == context.packageName }.forEach { it.finish() }
+                app.taskRunner.removeListener(taskListener)
+                rootActivity?.finishAndRemoveTask()
+            }
+            listOf(backup, unsupported).forEach {
+                device.executeShellCommand("rm -f /sdcard/Download/${it.name}")
+                it.delete()
             }
         }
+    }
+
+    private fun copyToDownloads(file: File) {
+        val download = "/sdcard/Download/${file.name}"
+        val copy = device.executeShellCommand("cp $file $download")
+        val listing = device.executeShellCommand("ls $download")
+        assertTrue("Synthetic document copy [$copy], listing [$listing]", listing.contains(file.name))
+    }
+
+    private fun selectNativeDocument(filename: String) {
+        val drawerSelector = By.res(DOCUMENTS_UI, "drawer_roots")
+        val downloadsToolbar = By.res(DOCUMENTS_UI, "toolbar").hasDescendant(By.text("Downloads"))
+        if (!device.hasObject(downloadsToolbar) || device.hasObject(drawerSelector)) {
+            if (!device.hasObject(drawerSelector)) {
+                val menu = device.wait(Until.findObject(By.desc("Show roots")), 5000)
+                assertNotNull("DocumentsUI navigation drawer", menu)
+                menu.click()
+            }
+            val drawer = device.wait(Until.findObject(drawerSelector), 5000)
+            assertNotNull("DocumentsUI roots", drawer)
+            // The toolbar and the drawer can both contain a Downloads label.
+            val downloads = drawer.findObject(By.text("Downloads"))
+            assertNotNull("Downloads location in DocumentsUI roots", downloads)
+            downloads.click()
+            assertTrue("DocumentsUI drawer did not close", device.wait(Until.gone(drawerSelector), 5000))
+        }
+        assertTrue("DocumentsUI did not reach Downloads", device.wait(Until.hasObject(downloadsToolbar), 5000))
+        val file = device.wait(Until.findObject(By.text(filename)), 5000)
+        assertNotNull("Synthetic document in Downloads", file)
+        Log.i("Loop159Trace", "Selecting $filename in DocumentsUI at ${file.visibleBounds}")
+        file.click()
+    }
+
+    private fun capture(origin: Class<out Activity>, phase: String) {
+        if (InstrumentationRegistry.getArguments().getString("loop159Evidence") != "true") return
+        val directory = File(context.getExternalFilesDir(null), "loop159-evidence")
+        directory.mkdirs()
+        val name = "${origin.simpleName}-$phase"
+        runCatching { device.takeScreenshot(File(directory, "$name.png")) }
+        runCatching { device.dumpWindowHierarchy(File(directory, "$name.xml")) }
     }
 
     private fun seed(name: String, category: String, entries: List<Entry>): String {
@@ -177,20 +269,8 @@ class SettingsHabitImportTest {
             val habit = requireNotNull(app.habitList.getByUUID(uuid))
             assertEquals(uuid, habit.uuid)
             assertEquals(category, repository.categoryFor(uuid))
-            entries.forEach { assertEquals(it, habit.originalEntries.get(it.date)) }
+            assertEquals(entries.sortedBy { it.date }, habit.originalEntries.getKnown().sortedBy { it.date })
         }
-    }
-
-    private fun waitForImport(uuid: String) {
-        val deadline = SystemClock.elapsedRealtime() + 10000
-        while (SystemClock.elapsedRealtime() < deadline) {
-            val imported = runBlocking {
-                ModelAccess.lock.withLock { app.habitList.getByUUID(uuid) != null }
-            }
-            if (imported) return
-            SystemClock.sleep(50)
-        }
-        throw AssertionError("Selected backup did not restore the synthetic habit")
     }
 
     private fun openTodaySettings() {
@@ -212,5 +292,9 @@ class SettingsHabitImportTest {
             val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
             assertTrue("Did not return to ${origin.simpleName}", resumed.any { origin.isInstance(it) })
         }
+    }
+
+    companion object {
+        private const val DOCUMENTS_UI = "com.android.documentsui"
     }
 }
