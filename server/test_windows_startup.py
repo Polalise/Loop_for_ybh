@@ -139,6 +139,69 @@ class WindowsStartupTest(unittest.TestCase):
         finally:
             connection.close()
 
+    def launch_server(self, root, *args):
+        env = os.environ.copy()
+        env.pop("LOOP_BACKUP_COPY", None)
+        process = subprocess.Popen(
+            [sys.executable, str(root / "loop_server.py"), *args],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+        )
+        self.addCleanup(self.cleanup_script, process)
+        return process
+
+    def test_stop_quoted_data_path_ending_in_backslash(self):
+        root, port = self.fixture()
+        data = root / "data"
+        data.mkdir()
+        sentinel = data / "keep.txt"
+        sentinel.write_bytes(b"synthetic sentinel")
+        (root / "release-backup").touch()
+        arguments = ("--data", str(data) + "\\", "--port", str(port))
+        self.assertIn('\\\\"', subprocess.list2cmdline(arguments))
+        server = self.launch_server(root, *arguments)
+        child = self.child(root)
+        self.assertIsNotNone(child)
+        self.assertEqual(child[0], server.pid)
+        pid_file = self.wait_for_marker(data, "server.pid", 10)
+        self.assertIsNotNone(pid_file)
+        self.assertEqual(int(pid_file.read_text()), server.pid)
+        snapshot = self.snapshot(port)
+
+        self.finish(self.invoke(root, "stop.ps1"), "")
+        if server.poll() is None:
+            self.assertEqual(self.snapshot(port), snapshot)
+            self.fail(f"stop returned success while HTTP 200 persisted (PID file exists: {pid_file.exists()})")
+        self.assertFalse(pid_file.exists())
+        with self.assertRaises(ConnectionRefusedError):
+            socket.create_connection(("127.0.0.1", port), timeout=4).close()
+
+        self.finish(self.invoke(root, "start.ps1", "-Port", str(port)), "Loop server started.")
+        restarted = self.child(root)
+        self.assertIsNotNone(restarted)
+        restarted_pid, restarted_handle = restarted
+        self.assertEqual(int(pid_file.read_text()), restarted_pid)
+        self.assertEqual(self.snapshot(port), snapshot)
+        self.assertEqual(sentinel.read_bytes(), b"synthetic sentinel")
+        self.finish(self.invoke(root, "stop.ps1"), "")
+        self.assertEqual(_winapi.WaitForSingleObject(restarted_handle, 0), _winapi.WAIT_OBJECT_0)
+        self.assertFalse(pid_file.exists())
+
+    def test_stop_preserves_pid_when_ownership_is_unclear(self):
+        root, port = self.fixture()
+        data = root / "data"
+        data.mkdir()
+        (root / "release-backup").touch()
+        # argparse accepts this abbreviation; the ownership check only handles exact options.
+        server = self.launch_server(root, "--dat", str(data), "--port", str(port))
+        pid_file = self.wait_for_marker(data, "server.pid", 10)
+        self.assertIsNotNone(pid_file)
+        self.assertEqual(int(pid_file.read_text()), server.pid)
+        snapshot = self.snapshot(port)
+        self.finish(self.invoke(root, "stop.ps1"), "Cannot verify ownership", success=False)
+        self.assertIsNone(server.poll())
+        self.assertEqual(int(pid_file.read_text()), server.pid)
+        self.assertEqual(self.snapshot(port), snapshot)
+
     def test_stop_uses_last_data_argument(self):
         first, _ = self.fixture()
         second, port = self.fixture()
@@ -149,14 +212,10 @@ class WindowsStartupTest(unittest.TestCase):
             (data / "keep.txt").write_bytes(b"synthetic sentinel")
         (second / "release-backup").touch()
 
-        env = os.environ.copy()
-        env.pop("LOOP_BACKUP_COPY", None)
-        server = subprocess.Popen(
-            [sys.executable, str(second / "loop_server.py"), f"--data={first_data}",
-             "--data", str(first_data), f"--data={second_data}", "--port", str(port)],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+        server = self.launch_server(
+            second, f"--data={first_data}", "--data", str(first_data),
+            f"--data={second_data}", "--port", str(port),
         )
-        self.addCleanup(self.cleanup_script, server)
         first_pid = first_data / "server.pid"
         second_pid = second_data / "server.pid"
         self.assertIsNotNone(self.wait_for_marker(second_data, "server.pid", 10))

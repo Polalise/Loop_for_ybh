@@ -55,15 +55,21 @@ public static class LoopServerDirectory
 }
 
 function Get-LoopServerDataArgument([string]$CommandLine) {
-    # Only interpret ordinary Windows argument quoting. An escaped quote or
-    # unsupported option cannot establish ownership of a running process.
+    # An odd run of backslashes escapes a quote. An even run before a
+    # delimiter encodes half as many literal backslashes (e.g. a quoted path).
     $command = $CommandLine.Trim([char[]]@(' ', "`t"))
-    if ($command.Contains('\"')) { return }
+    if ($command -match '(?<!\\)(?:\\\\)*\\"') { return }
     $tokens = [regex]::Matches($command, '\G[ \t]*(?<arg>[^\s"]*"[^"\r\n]*"|[^\s"]+)(?=[ \t]|$)')
     if ($tokens.Count -lt 2) { return }
     $lastToken = $tokens[$tokens.Count - 1]
     if ($lastToken.Index + $lastToken.Length -ne $command.Length) { return }
-    $arguments = @($tokens | ForEach-Object { $_.Groups['arg'].Value.Replace('"', '') })
+    $arguments = @($tokens | ForEach-Object {
+        $value = [regex]::Replace($_.Groups['arg'].Value, '\\+(?=")', {
+            param($backslashes)
+            $backslashes.Value.Substring(0, $backslashes.Length / 2)
+        })
+        $value.Replace('"', '')
+    })
 
     $absolutePath = '^(?:[A-Za-z]:[\\/]|[\\/]{2})'
     $ownerScript = $arguments[1]
@@ -88,19 +94,26 @@ function Get-LoopServerDataArgument([string]$CommandLine) {
         if (-not $scriptItem -or $scriptItem.LinkType) { return }
         $ownerData = Join-Path $scriptItem.DirectoryName 'data'
     }
-    if ($ownerData -match $absolutePath) { return $ownerData.Replace('/', '\') }
+    if ($ownerData -match $absolutePath) {
+        $path = $ownerData.Replace('/', '\')
+        if ($path.Length -gt [IO.Path]::GetPathRoot($path).Length) { $path = $path.TrimEnd('\') }
+        return $path
+    }
 }
 
 function Get-LoopServerOwner {
     $trackedId = 0
     if (-not [int]::TryParse((Get-Content -LiteralPath $pidFile -Raw), [ref]$trackedId) -or $trackedId -le 0) { return }
     $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$trackedId"
-    if (-not $owner.CommandLine -or $owner.Name -notmatch '^python(?:[0-9]+(?:\.[0-9]+)*)?w?\.exe$') { return }
+    if (-not $owner) { return }
+    $ownershipError = "Cannot verify ownership of Loop server PID $trackedId. PID file was kept."
+    if (-not $owner.CreationDate) { throw $ownershipError }
     if ($owner.CreationDate.ToUniversalTime() -gt (Get-Item -LiteralPath $pidFile).LastWriteTimeUtc) { return }
+    if (-not $owner.CommandLine -or $owner.Name -notmatch '^python(?:[0-9]+(?:\.[0-9]+)*)?w?\.exe$') { throw $ownershipError }
 
     $ownerData = Get-LoopServerDataArgument $owner.CommandLine
-    if ($ownerData -and (Test-Path -LiteralPath $ownerData -PathType Container) -and
-        [LoopServerDirectory]::GetId($ownerData) -eq $lockKey) { return $owner }
+    if (-not $ownerData -or -not (Test-Path -LiteralPath $ownerData -PathType Container)) { throw $ownershipError }
+    if ([LoopServerDirectory]::GetId($ownerData) -eq $lockKey) { return $owner }
 }
 
 $lockKey = [LoopServerDirectory]::GetId($dataFolder)
