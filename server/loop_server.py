@@ -424,7 +424,9 @@ def main():
     store.backup(keep=BACKUP_KEEP, copy_to=copy_to)
     server = make_server(store, token, (args.host, args.port), cert, key)
     pid_file = args.data / "server.pid"
-    pid_file.write_text(str(os.getpid()))
+    pending_pid = pid_file.with_name(f"server-{os.getpid()}.pid.tmp")
+    pending_pid.write_text(str(os.getpid()))
+    pending_pid.replace(pid_file)
     print(f"Loop PC HTTPS server listening on {args.host}:{args.port}", flush=True)
     print("Database:", store.path.resolve(), flush=True)
     try:
