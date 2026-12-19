@@ -47,24 +47,26 @@ class SnoozeDelayPickerActivity : FragmentActivity(), org.isoron.uhabits.activit
 
     override fun onCreate(bundle: Bundle?) {
         super.onCreate(bundle)
-        val intent = intent
-        if (intent == null) finish()
+        val data = intent?.data
+        if (data == null) {
+            finish()
+            return
+        }
         val app = applicationContext as HabitsApplication
         val appComponent = app.component
+        val selectedHabit = appComponent.habitList.getById(ContentUris.parseId(data))
+        if (selectedHabit == null) {
+            finish()
+            return
+        }
+        habit = selectedHabit
         val themeSwitcher = AndroidThemeSwitcher(this, appComponent.preferences)
         themeSwitcher.apply()
         org.isoron.uhabits.activities.common.views.LoopA.theme(this, themeSwitcher.isNightMode)
         org.isoron.uhabits.activities.common.views.LoopAPopup.register(this)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
 
-        val data = intent.data
-        if (data == null) {
-            finish()
-        } else {
-            habit = appComponent.habitList.getById(ContentUris.parseId(data))
-        }
-        if (habit == null) finish()
-        androidColor = themeSwitcher.currentTheme.color(habit!!.color).toInt()
+        androidColor = themeSwitcher.currentTheme.color(selectedHabit.color).toInt()
         reminderController = appComponent.reminderController
         dialog = org.isoron.uhabits.activities.common.views.LoopAAlertDialogBuilder(this)
             .setTitle(R.string.select_snooze_delay)
