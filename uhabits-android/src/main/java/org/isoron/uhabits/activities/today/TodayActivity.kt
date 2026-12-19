@@ -53,7 +53,9 @@ import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.activities.habits.list.HabitImport
 import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
+import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.database.RoutineCategory
 import org.isoron.uhabits.core.database.RoutineRepository
@@ -78,6 +80,10 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val modelLock get() = ModelAccess.lock
     private val app by lazy { (application as HabitsApplication).component }
+    private val importPicker = HabitImport(this) { load() }.registerPicker()
+    private val settings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_IMPORT_DATA) importPicker.launch(app.intentFactory.openDocument())
+    }
     private val repository by lazy { RoutineRepository((app.modelFactory as SQLModelFactory).database) }
     private val pcSync by lazy { PcSync.get(this) }
     private lateinit var root: LinearLayout
@@ -1603,7 +1609,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             "기본 루틴" to { confirmTemplate() },
             "백업" to { backup() },
             "PC 연결" to { startActivity(Intent(this, PcConnectionActivity::class.java)) },
-            "앱 설정·백업 복원" to { startActivity(app.intentFactory.startSettingsActivity(this)) }
+            "앱 설정·백업 복원" to { settings.launch(app.intentFactory.startSettingsActivity(this)) }
         )
     )
     private fun chooseCategory(habit: Habit) {
