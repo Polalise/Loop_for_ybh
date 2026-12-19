@@ -54,6 +54,43 @@ public static class LoopServerDirectory
 '@
 }
 
+function Get-LoopServerDataArgument([string]$CommandLine) {
+    # Only interpret ordinary Windows argument quoting. An escaped quote or
+    # unsupported option cannot establish ownership of a running process.
+    $command = $CommandLine.Trim([char[]]@(' ', "`t"))
+    if ($command.Contains('\"')) { return }
+    $tokens = [regex]::Matches($command, '\G[ \t]*(?<arg>[^\s"]*"[^"\r\n]*"|[^\s"]+)(?=[ \t]|$)')
+    if ($tokens.Count -lt 2) { return }
+    $lastToken = $tokens[$tokens.Count - 1]
+    if ($lastToken.Index + $lastToken.Length -ne $command.Length) { return }
+    $arguments = @($tokens | ForEach-Object { $_.Groups['arg'].Value.Replace('"', '') })
+
+    $absolutePath = '^(?:[A-Za-z]:[\\/]|[\\/]{2})'
+    $ownerScript = $arguments[1]
+    if ($ownerScript -notmatch $absolutePath -or $ownerScript -notmatch '[\\/]loop_server\.py$') { return }
+    $ownerData = $null
+    for ($index = 2; $index -lt $arguments.Count; $index++) {
+        $option = [regex]::Match($arguments[$index], '^(?<name>--(?:data|host|port|backup-copy))(?:=(?<value>.*))?$')
+        if (-not $option.Success) { return }
+        if ($option.Groups['value'].Success) {
+            $value = $option.Groups['value'].Value
+        } else {
+            $index++
+            if ($index -ge $arguments.Count -or $arguments[$index].StartsWith('-')) { return }
+            $value = $arguments[$index]
+        }
+        # argparse uses the last occurrence of a store option.
+        if ($option.Groups['name'].Value -eq '--data') { $ownerData = $value }
+    }
+    if ($null -eq $ownerData) {
+        # Existing servers started before --data was passed use the script's data folder.
+        $scriptItem = Get-Item -LiteralPath $ownerScript -ErrorAction SilentlyContinue
+        if (-not $scriptItem -or $scriptItem.LinkType) { return }
+        $ownerData = Join-Path $scriptItem.DirectoryName 'data'
+    }
+    if ($ownerData -match $absolutePath) { return $ownerData.Replace('/', '\') }
+}
+
 function Get-LoopServerOwner {
     $trackedId = 0
     if (-not [int]::TryParse((Get-Content -LiteralPath $pidFile -Raw), [ref]$trackedId) -or $trackedId -le 0) { return }
@@ -61,19 +98,8 @@ function Get-LoopServerOwner {
     if (-not $owner.CommandLine -or $owner.Name -notmatch '^python(?:[0-9]+(?:\.[0-9]+)*)?w?\.exe$') { return }
     if ($owner.CreationDate.ToUniversalTime() -gt (Get-Item -LiteralPath $pidFile).LastWriteTimeUtc) { return }
 
-    $command = $owner.CommandLine.Replace('/', '\')
-    $scriptArg = [regex]::Match($command, '^\s*(?:"[^"]+"|\S+)\s+(?:"(?<script>[^"]+)"|(?<script>\S+))(?:\s|$)')
-    if (-not $scriptArg.Success) { return }
-    $ownerScript = $scriptArg.Groups['script'].Value
-    if ([IO.Path]::GetFileName($ownerScript) -ine 'loop_server.py' -or -not [IO.Path]::IsPathRooted($ownerScript)) { return }
-    $arguments = $command.Substring($scriptArg.Length)
-    $ownerData = if ($arguments -match '(?:^|\s)--data\s+(?:"(?<data>[^"]+)"|(?<data>\S+))(?:\s|$)') {
-        $Matches['data']
-    } else {
-        # Existing servers started before --data was passed use the script's data folder.
-        Join-Path (Split-Path -Parent $ownerScript) 'data'
-    }
-    if ([IO.Path]::IsPathRooted($ownerData) -and (Test-Path -LiteralPath $ownerData -PathType Container) -and
+    $ownerData = Get-LoopServerDataArgument $owner.CommandLine
+    if ($ownerData -and (Test-Path -LiteralPath $ownerData -PathType Container) -and
         [LoopServerDirectory]::GetId($ownerData) -eq $lockKey) { return $owner }
 }
 

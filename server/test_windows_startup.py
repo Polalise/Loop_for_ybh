@@ -1,8 +1,10 @@
+import http.client
 import os
 from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -126,6 +128,56 @@ class WindowsStartupTest(unittest.TestCase):
         log = output.read_text(errors="replace")
         self.assertEqual(exit_code == 0, success, log)
         self.assertIn(message, log)
+
+    def snapshot(self, port):
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        try:
+            connection.request("GET", "/v1/snapshot", headers={"Authorization": "Bearer synthetic"})
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            return response.read()
+        finally:
+            connection.close()
+
+    def test_stop_uses_last_data_argument(self):
+        first, _ = self.fixture()
+        second, port = self.fixture()
+        first_data = first / "data"
+        second_data = second / "data"
+        for data in (first_data, second_data):
+            data.mkdir()
+            (data / "keep.txt").write_bytes(b"synthetic sentinel")
+        (second / "release-backup").touch()
+
+        env = os.environ.copy()
+        env.pop("LOOP_BACKUP_COPY", None)
+        server = subprocess.Popen(
+            [sys.executable, str(second / "loop_server.py"), f"--data={first_data}",
+             "--data", str(first_data), f"--data={second_data}", "--port", str(port)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+        )
+        self.addCleanup(self.cleanup_script, server)
+        first_pid = first_data / "server.pid"
+        second_pid = second_data / "server.pid"
+        self.assertIsNotNone(self.wait_for_marker(second_data, "server.pid", 10))
+        self.assertEqual(int(second_pid.read_text()), server.pid)
+        self.assertFalse(first_pid.exists())
+        self.assertFalse((first_data / "central.db").exists())
+        self.assertEqual(len(list((second_data / "backups").glob("central-*.db"))), 1)
+        snapshot = self.snapshot(port)
+
+        first_pid.write_text(str(server.pid))
+        self.finish(self.invoke(first, "stop.ps1"), "")
+        self.assertFalse(first_pid.exists())
+        self.assertIsNone(server.poll(), "the stale PID stopped the server for the final --data")
+        self.assertEqual(self.snapshot(port), snapshot)
+        self.assertEqual(int(second_pid.read_text()), server.pid)
+        for data in (first_data, second_data):
+            self.assertEqual((data / "keep.txt").read_bytes(), b"synthetic sentinel")
+
+        self.finish(self.invoke(second, "stop.ps1"), "")
+        server.wait(timeout=5)
+        self.assertFalse(second_pid.exists())
 
     def test_serialized_start_stop_restart_and_timeout(self):
         independent, independent_port = self.fixture()
