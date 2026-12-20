@@ -19,14 +19,17 @@
 package org.isoron.uhabits.core.io
 
 import kotlinx.coroutines.test.runTest
+import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitType
+import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -96,6 +99,90 @@ class ImportTest : BaseUnitTest() {
         assertEquals(Frequency.DAILY, habit.frequency)
         assertEquals(80000, getValue(habit, 2022, 11, 21))
         assertEquals(80000, getValue(habit, 2022, 11, 22))
+    }
+
+    @Test
+    fun testHabitBullNumericValues() = runTest {
+        checkHabitBullValues(reverse = false)
+    }
+
+    @Test
+    fun testHabitBullNumericValuesReversed() = runTest {
+        checkHabitBullValues(reverse = true)
+    }
+
+    private suspend fun checkHabitBullValues(reverse: Boolean) = withHabitBullDatabase { importer, file ->
+        if (reverse) {
+            val lines = file.lines()
+            file.writeString((lines.take(1) + lines.drop(1).reversed()).joinToString("\n"))
+        }
+        importer.importHabitsFromFile(file)
+
+        val reloaded = modelFactory.buildHabitList()
+        assertEquals(3, reloaded.size())
+        val laps = reloaded.getByPosition(if (reverse) 2 else 1)
+        assertEquals("Laps", laps.name)
+        assertEquals(HabitType.NUMERICAL, laps.type, "Stored entries: ${laps.originalEntries.getKnown()}")
+        val first = LocalDate(2015, 1, 20)
+        val second = LocalDate(2015, 1, 21)
+        assertEquals(Entry(first, 1000, "one, slow"), laps.originalEntries.get(first))
+        assertEquals(Entry(second, 2000, "two"), laps.originalEntries.get(second))
+
+        val walk = reloaded.getByPosition(if (reverse) 1 else 2)
+        assertEquals("Walk", walk.name)
+        assertEquals(HabitType.YES_NO, walk.type)
+        assertEquals(Entry(first, Entry.NO, "rest"), walk.originalEntries.get(first))
+        assertEquals(Entry(second, Entry.YES_MANUAL, "park"), walk.originalEntries.get(second))
+    }
+
+    @Test
+    fun testHabitBullSkipsShortRowsAndDefaultsInvalidValuesToZero() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString(file.lines().first() + "\nShort,,,2015-01-20,2\nWalk,,,2015-01-20,invalid,rest")
+            importer.importHabitsFromFile(file)
+            val reloaded = modelFactory.buildHabitList()
+            assertEquals(2, reloaded.size())
+            val walk = reloaded.getByPosition(1)
+            assertEquals("Walk", walk.name)
+            assertEquals(HabitType.YES_NO, walk.type)
+            val date = LocalDate(2015, 1, 20)
+            assertEquals(Entry(date, Entry.NO, "rest"), walk.originalEntries.get(date))
+        }
+    }
+
+    @Test
+    fun testHabitBullInvalidDate() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString(file.lines().first() + "\nLaps,Pool,Fitness,invalid,2,two")
+            val error = assertFailsWith<Exception> { importer.importHabitsFromFile(file) }
+            assertEquals("Unrecognized date format: invalid", error.message)
+            assertEquals(1, modelFactory.buildHabitList().size())
+        }
+    }
+
+    private suspend fun withHabitBullDatabase(block: suspend (HabitBullCSVImporter, UserFile) -> Unit) {
+        val db = buildMemoryDatabase()
+        val file = copyResourceToTempFile("habitbull-numeric.csv")
+        try {
+            modelFactory = SQLModelFactory(db)
+            habitList = modelFactory.buildHabitList()
+            val existing = modelFactory.buildHabit().apply { name = "Laps" }
+            habitList.add(existing)
+            val entry = Entry(LocalDate(2015, 1, 20), Entry.YES_MANUAL, "original")
+            existing.originalEntries.add(entry)
+
+            val importer = HabitBullCSVImporter(habitList, modelFactory, StandardLogging())
+            assertTrue(importer.canHandle(file))
+            block(importer, file)
+
+            val saved = modelFactory.buildHabitList().getById(existing.id!!)!!
+            assertEquals(existing.uuid, saved.uuid)
+            assertEquals(HabitType.YES_NO, saved.type)
+            assertEquals(listOf(entry), saved.originalEntries.getKnown())
+        } finally {
+            db.close()
+            file.delete()
+        }
     }
 
     @Test

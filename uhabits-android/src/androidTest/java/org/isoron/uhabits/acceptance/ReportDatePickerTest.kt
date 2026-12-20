@@ -3,28 +3,34 @@ package org.isoron.uhabits.acceptance
 
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withTagValue
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.endsWith
 import org.hamcrest.Matchers.not
 import org.hamcrest.Matchers.startsWith
 import org.isoron.platform.time.DateUtils
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.LocalDate
+import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.getToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
@@ -32,13 +38,17 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.today.ReportActivity
 import org.isoron.uhabits.activities.today.TodayActivity
 import org.isoron.uhabits.core.models.Entry
-import org.isoron.uhabits.meals.MealActivity
+import org.isoron.uhabits.sync.PcSync
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Date
 import java.util.Locale
 import java.util.SimpleTimeZone
 import java.util.TimeZone
@@ -47,7 +57,9 @@ class ReportDatePickerTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val preferences = context.component.preferences
-    private val utcYesterday = java.time.LocalDate.now(ZoneOffset.UTC).minusDays(1)
+    private val clockReference = InstrumentationRegistry.getArguments().getString("datePickerClockMillis")
+        ?.toLong() ?: System.currentTimeMillis()
+    private val utcYesterday = Instant.ofEpochMilli(clockReference).atOffset(ZoneOffset.UTC).toLocalDate().minusDays(1)
     private val monthDay = if (utcYesterday.dayOfMonth < 13) {
         utcYesterday.minusMonths(1).withDayOfMonth(23)
     } else {
@@ -63,6 +75,7 @@ class ReportDatePickerTest {
 
     @Before fun setUp() {
         require(context.packageName.endsWith(".quality") && Build.FINGERPRINT.contains("generic"))
+        assertFalse("This test requires a disconnected PC", PcSync.get(context).isConfigured)
         originalToday = getToday()
         originalZone = TimeZone.getDefault()
         originalDelayEnabled = preferences.isMidnightDelayEnabled
@@ -162,34 +175,46 @@ class ReportDatePickerTest {
         }
     }
 
-    @Test fun todayAndMealPickersStillAcceptFutureDates() {
+    @Test fun todayPickerStillShowsTheSelectedFutureDateAndPlannedNotice() {
+        val plannedNotice = "예정된 날짜 · 기록 전"
         val firstRun = preferences.isFirstRun
         try {
             preferences.isFirstRun = false
             ActivityScenario.launch(TodayActivity::class.java).use {
+                awaitDateOnToday(beforeDelay)
                 onView(withContentDescription("날짜 선택")).perform(click())
-                day(afterDelay).perform(click())
+                day(afterDelay).check(matches(isEnabled())).perform(click()).check(matches(isSelected()))
                 selectDate()
-                assertTrue(device.wait(Until.hasObject(By.text("예정된 날짜 · 기록은 당일부터")), 5000))
+                awaitDateOnToday(afterDelay)
+                assertTrue("The exercise card did not announce its planned state",
+                    device.wait(Until.hasObject(By.descContains(plannedNotice)), 5000))
+                onView(allOf(withText(plannedNotice), isDescendantOfA(withContentDescription(startsWith("운동,")))))
+                    .check(matches(isDisplayed()))
+                onView(withText("예정된 날짜 · 기록은 당일부터")).check(doesNotExist())
+                Log.i("ReportDatePickerTest", "Selected future date ${isoDate(afterDelay)}; visible notice: $plannedNotice")
             }
         } finally {
             preferences.isFirstRun = firstRun
         }
-        val meal = Intent(context, MealActivity::class.java).putExtra("date", isoDate(beforeDelay))
-        ActivityScenario.launch<MealActivity>(meal).use {
-            onView(withContentDescription("식사 날짜 선택, ${isoDate(beforeDelay)}")).perform(click())
-            day(afterDelay).perform(click())
-            selectDate()
-            onView(withContentDescription("식사 날짜 선택, ${isoDate(afterDelay)}")).check(matches(isDisplayed()))
-        }
+    }
+
+    private fun awaitDateOnToday(date: LocalDate) {
+        val expected = SimpleDateFormat("M월 d일 E", Locale.KOREAN).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }.format(Date(date.unixTime))
+        assertTrue("Today did not display $expected", device.wait(Until.hasObject(By.text(expected)), 5000))
+        onView(withTagValue(equalTo<Any>("date"))).check(matches(allOf(withText(expected), isDisplayed())))
     }
 
     private fun setDelayBoundary(minutesAfter: Long) {
         // Move the test process's local date while leaving the emulator clock alone.
         val delay = preferences.midnightDelayHours * DateUtils.HOUR_LENGTH
         val localTime = afterDelay.unixTime + delay + minutesAfter * DateUtils.MINUTE_LENGTH
-        val offset = Math.toIntExact(localTime - System.currentTimeMillis())
+        val offset = Math.toIntExact(localTime - clockReference)
         TimeZone.setDefault(SimpleTimeZone(offset, "ReportDatePickerTest"))
+        val expected = if (minutesAfter < 0) beforeDelay else afterDelay
+        assertEquals(expected, computeToday(preferences.midnightDelayHours, 0))
+        Log.i("ReportDatePickerTest", "Fixture app date ${isoDate(expected)}, delay ${preferences.midnightDelayHours}h, offset ${offset}ms, reference ${clockReference}ms")
     }
 
     private fun setMidnightDelay(enabled: Boolean) {

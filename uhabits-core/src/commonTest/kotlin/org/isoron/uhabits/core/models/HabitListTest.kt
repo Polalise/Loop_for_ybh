@@ -18,6 +18,7 @@
  */
 package org.isoron.uhabits.core.models
 
+import org.isoron.platform.io.parseCsvLine
 import org.isoron.uhabits.core.BaseUnitTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -211,6 +212,18 @@ class HabitListTest : BaseUnitTest() {
 
             """.trimIndent()
         assertEquals(expectedCSV, list.writeCSV())
+    }
+
+    @Test
+    fun testWriteCSVPreservesFractionalTargets() {
+        val habit = fixtures.createNumericalHabit()
+        val list = modelFactory.buildHabitList()
+        list.add(habit)
+        for (target in listOf(0.04, 0.00004, 1.2345678901234567, 12345678.125, Double.MIN_VALUE)) {
+            habit.targetValue = target
+            val row = parseCsvLine(list.writeCSV().lines()[1])
+            assertEquals(target, row[10].replace(',', '.').toDouble())
+        }
     }
 
     @Test

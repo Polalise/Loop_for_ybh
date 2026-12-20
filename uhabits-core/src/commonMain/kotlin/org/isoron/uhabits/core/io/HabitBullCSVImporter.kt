@@ -24,7 +24,6 @@ import org.isoron.platform.io.parseCsvLine
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
-import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.ModelFactory
@@ -41,6 +40,8 @@ class HabitBullCSVImporter(
 
     private val logger = logging.getLogger("HabitBullCSVImporter")
 
+    private class Row(val description: String, val date: LocalDate, val value: Int, val notes: String)
+
     override suspend fun canHandle(file: UserFile): Boolean {
         return try {
             val lines = file.lines()
@@ -52,40 +53,36 @@ class HabitBullCSVImporter(
     }
 
     override suspend fun importHabitsFromFile(file: UserFile) {
-        val lines = file.lines()
-        val map = HashMap<String, Habit>()
-        for (line in lines) {
+        val rowsByName = mutableMapOf<String, MutableList<Row>>()
+        for (line in file.lines()) {
             val cols = parseCsvLine(line)
             if (cols.size < 6) continue
             val name = cols[0]
             if (name == "HabitName") continue
-            val description = cols[1]
-            val date = parseDate(cols[3])
-            var h = map[name]
-            if (h == null) {
-                h = modelFactory.buildHabit()
-                h.name = name
-                h.description = description
-                h.frequency = Frequency.DAILY
-                habitList.add(h)
-                map[name] = h
-                logger.info("Creating habit: $name")
-            }
-            val notes = cols[5]
-            when (val value = parseInt(cols[4])) {
-                0 -> h.originalEntries.add(Entry(date, Entry.NO, notes))
-                1 -> h.originalEntries.add(Entry(date, Entry.YES_MANUAL, notes))
-                else -> {
-                    if (value > 1 && h.type != HabitType.NUMERICAL) {
-                        logger.info("Found a value of $value, considering this habit as numerical.")
-                        h.type = HabitType.NUMERICAL
-                    }
-                    h.originalEntries.add(Entry(date, value * 1000, notes))
-                }
-            }
+            val row = Row(cols[1], parseDate(cols[3]), parseInt(cols[4]), cols[5])
+            rowsByName.getOrPut(name) { mutableListOf() }.add(row)
         }
 
-        map.forEach { (_, habit) -> habit.recompute() }
+        for ((name, rows) in rowsByName) {
+            val habit = modelFactory.buildHabit()
+            habit.name = name
+            habit.description = rows.first().description
+            habit.frequency = Frequency.DAILY
+            // A later value can establish that even the first 1 is a quantity.
+            if (rows.any { it.value > 1 }) habit.type = HabitType.NUMERICAL
+            habitList.add(habit)
+            logger.info("Creating habit: $name")
+
+            for (row in rows) {
+                val value = when {
+                    !habit.isNumerical && row.value == 0 -> Entry.NO
+                    !habit.isNumerical && row.value == 1 -> Entry.YES_MANUAL
+                    else -> row.value * 1000
+                }
+                habit.originalEntries.add(Entry(row.date, value, row.notes))
+            }
+            habit.recompute()
+        }
     }
 
     private fun parseDate(rawValue: String): LocalDate {

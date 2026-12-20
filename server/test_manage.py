@@ -3,13 +3,16 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 from loop_server import Store, make_server, prepare_identity
-from manage import backup_records, current_state, diff_counts, history, history_target, read_only, restore_plan, restore_records, rewind
-from test_server import hk, keys, records
+from manage import backup_records, current_state, diff_counts, history, history_target, main, read_only, restore_plan, restore_records, rewind
+from test_server import ek, hk, keys, records, uid
 
 
 class ManageTest(unittest.TestCase):
@@ -40,6 +43,76 @@ class ManageTest(unittest.TestCase):
         self.commit(renamed)
         self.commit(records([2, 3], [(2, 2)]), confirm=True)
         self.commit(records([2, 3, 4], [(2, 1)]))
+
+    def test_edits_rejected_after_a_concurrent_commit(self):
+        self.commit(records([1], [(1, 1)]))
+        for args in (("rename", uid(1), "CLI name"),
+                     ("entry", uid(1), "2026-10-21", "0", "--notes", "CLI notes")):
+            with self.subTest(action=args[0]):
+                snapshot = self.store.snapshot()
+                newer = self.store.snapshot()["records"]
+                newer[hk(1)]["name"] = f"Concurrent {args[0]}"
+                newer[ek(1, 0)]["notes"] = f"Concurrent notes for {args[0]}"
+
+                def request(path, body=None):
+                    if path == "/v1/snapshot":
+                        return snapshot
+                    self.assertEqual("/v1/commit", path)
+                    self.assertEqual(snapshot["revision"], body["base_revision"])
+                    self.commit(newer)
+                    status, result = self.store.commit(body)
+                    self.assertEqual((409, {"error": "revision_changed"}), (status, result))
+                    raise HTTPError(path, status, "Conflict", {}, io.BytesIO(json.dumps(result).encode()))
+
+                call = Mock(side_effect=request)
+                with patch("manage.client", return_value=call), patch.object(sys, "argv", ("manage.py", *args)), \
+                        contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as error:
+                    main()
+                self.assertIn("Change was not saved", str(error.exception.code))
+                self.assertIn("check the latest PC records", str(error.exception.code))
+                self.assertEqual("", output.getvalue())
+                self.assertEqual(["/v1/snapshot", "/v1/commit"], [request.args[0] for request in call.call_args_list])
+                current = self.store.snapshot()
+                self.assertEqual(snapshot["revision"] + 1, current["revision"])
+                self.assertEqual(newer, current["records"])
+
+    def test_edits_print_saved_revision_after_success(self):
+        self.commit(records([1]))
+
+        def request(path, body=None):
+            if path == "/v1/snapshot":
+                return self.store.snapshot()
+            self.assertEqual("/v1/commit", path)
+            status, result = self.store.commit(body)
+            self.assertEqual(200, status)
+            return result
+
+        for revision, args in ((2, ("rename", uid(1), "CLI name")),
+                               (3, ("entry", uid(1), "2026-10-21", "2", "--notes", "CLI notes"))):
+            with self.subTest(action=args[0]), patch("manage.client", return_value=request), \
+                    patch.object(sys, "argv", ("manage.py", *args)), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertIsNone(main())
+                self.assertEqual(f"Saved revision: {revision}\n", output.getvalue())
+        current = self.store.snapshot()["records"]
+        self.assertEqual("CLI name", current[hk(1)]["name"])
+        self.assertEqual(dict(value=2, notes="CLI notes"), current[ek(1, 0)])
+
+    def test_other_http_errors_keep_the_original_exception(self):
+        self.commit(records([1]))
+        for status, body in ((409, b'{"error":"server_changed"}'),
+                             (409, b'{"error":"bulk_delete_blocked"}'),
+                             (409, b'not JSON'), (409, b'[]'),
+                             (500, b'{"error":"revision_changed"}')):
+            with self.subTest(status=status, body=body):
+                failure = HTTPError("/v1/commit", status, "Error", {}, io.BytesIO(body))
+                call = Mock(side_effect=[self.store.snapshot(), failure])
+                with patch("manage.client", return_value=call), \
+                        patch.object(sys, "argv", ("manage.py", "rename", uid(1), "CLI name")), \
+                        contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(HTTPError) as error:
+                    main()
+                self.assertIs(failure, error.exception)
+                self.assertEqual("", output.getvalue())
+                self.assertEqual(2, call.call_count)
 
     def test_rewind_undoes_newest_rows_first(self):
         current = {"a": {"v": 3}, "c": {"v": 1}}
