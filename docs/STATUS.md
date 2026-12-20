@@ -33,7 +33,7 @@
 - [ ] `org.isoron.**` keep 축소·난독화 검토(약 2MB, `LoopAPopup` 이름 기반 id 조회 주의)
 - [ ] AGP/R8 업그레이드(Kotlin 2.3.20 메타데이터 경고 15건)
 ### P3
-- [ ] `lint-baseline.xml`·`design/` 문서의 삭제된 drawable 경로 정리
+- [x] 삭제된 drawable 경로 4건을 `lint-baseline.xml`에서 제거하고 [WebP 경로와 원본 보존 내역](../design/RESOURCE_PATHS.md)을 정리했다(항목 185).
 
 ## 알려진 이슈
 | 항목 | 내용 |

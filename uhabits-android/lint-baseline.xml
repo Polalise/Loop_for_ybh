@@ -1566,13 +1566,6 @@
 
     <issue
         id="ObsoleteSdkInt"
-        message="This folder configuration (`v21`) is unnecessary; `minSdkVersion` is 28. Merge all the resources in this folder into `drawable`.">
-        <location
-            file="src/main/res/drawable-v21"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
         message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 28. Merge all the resources in this folder into `mipmap-anydpi`.">
         <location
             file="src/main/res/mipmap-anydpi-v26"/>
@@ -5142,27 +5135,6 @@
             file="src/main/res/mipmap-mdpi/ic_launcher_monochrome.png"/>
         <location
             file="src/main/res/mipmap-hdpi/ic_launcher_monochrome.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/intro_icon_1.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/intro_icon_1.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/intro_icon_2.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/intro_icon_2.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/intro_icon_4.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/intro_icon_4.png"/>
     </issue>
 
     <issue
