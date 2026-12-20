@@ -32,6 +32,8 @@ import org.isoron.platform.time.setToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.LoopA
+import org.isoron.uhabits.activities.common.views.LoopADatePickerDialog
+import org.isoron.uhabits.activities.common.views.LoopAPopup
 import org.isoron.uhabits.activities.habits.list.HabitImport
 import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
 import org.isoron.uhabits.activities.habits.list.RESULT_IMPORT_DATA
@@ -44,6 +46,7 @@ import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.sres
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -146,12 +149,17 @@ class ReportActivity : AppCompatActivity(), org.isoron.uhabits.activities.common
             gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             minimumHeight = dp(48); isClickable = true; isFocusable = true
             setOnClickListener {
-                org.isoron.uhabits.activities.common.views.LoopADatePickerDialog(this@ReportActivity,
-                    org.isoron.uhabits.activities.common.views.LoopAPopup.theme(this@ReportActivity), { _, y, m, d ->
-                        anchor = LocalDate(y, m + 1, d).coerceAtMost(today)
+                val latestDay = today
+                val maxDate = Calendar.getInstance().apply {
+                    clear()
+                    set(latestDay.year, latestDay.month - 1, latestDay.day)
+                }.timeInMillis
+                LoopADatePickerDialog(this@ReportActivity,
+                    LoopAPopup.theme(this@ReportActivity), { _, y, m, d ->
+                        anchor = LocalDate(y, m + 1, d).coerceAtMost(latestDay)
                         if (period == ReportPeriod.ALL) period = ReportPeriod.WEEK
                         render()
-                    }, anchor.year, anchor.month - 1, anchor.day).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                    }, anchor.year, anchor.month - 1, anchor.day, maxDate = maxDate).show()
             }
         }
         dates.addView(previous, LinearLayout.LayoutParams(dp(48), dp(48)))
