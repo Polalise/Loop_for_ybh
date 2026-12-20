@@ -1,5 +1,8 @@
 # 회귀 테스트
 
+- [x] **185 · 삭제된 drawable 경로와 WebP 출처 정리(항목 180 대조 보고 C01).** `origin/dev` `3532355e`에 없는 경로를 가리키는 lint 항목 4건만 제거하고 나머지 742건을 유지했다. [리소스 경로 기록](design/RESOURCE_PATHS.md)에 운동 메모의 WebP 전환과 기존 출처 기록 13건의 현황(유지 7건, 삭제 6건)을 정리했다.
+  - 코어 JVM 303건(캐시), Android JVM 29건과 `assembleDebug`가 통과했다. debug APK에서 유지된 WebP 7개와 운동 메모 WebP를 확인했고, 삭제된 WebP 6개와 PNG 4개는 없었다.
+
 - [x] **167 · DB 신규 생성과 백업 복원에 쓰는 SQL 파일명을 ASCII 숫자로 고정(Orca `item:167`, 출처 조사 `item:164`).** `HabitsDatabaseOpener`와 `LoopDBImporter`의 파일명 생성만 바꿨다.
   - 기준 `origin/dev` `d873a233`에서 `en-US`는 두 경로가 통과했다. `ar-u-nu-arab`에서는 코어 JVM과 API 28 `.quality` 신규 생성이 `٠٩.sql`, 합성 v26 백업 복원이 `٢٧.sql`을 요청해 실패했다. 복원 실패 뒤 기존 건너뜀 기록과 메모는 유지됐다.
   - 수정 후 두 로캘에서 `09.sql`부터 `27.sql`까지 19개 경로와 APK 안의 원본 파일을 대조했다. 신규 생성과 v26→27 복원이 통과했고 재조회한 UUID·수치형 km·날짜별 1250과 0·메모가 일치했다. SQL 파일 누락 시 기존 기록 보존을 포함해 집중 JVM 16건, 생성·복원·백업 계측 6건이 통과했다.
