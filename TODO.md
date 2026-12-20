@@ -163,6 +163,9 @@
 - [x] **128 · 개발자 계측 안내를 Loop의 `.quality` 실행 경로로 수정(Orca 조사 125 후보 3).** [계측 안내](docs/TEST.md#running-instrumented-tests)에 일회용 AVD 확인, `TodayFlowTest` 집중 실행과 `.quality` 앱·테스트 패키지를 기록했다.
   - `dev` `c0ed68ca`의 GUIDELINES 문서 경로, README 명령, Gradle 설정, 테스트 메서드와 레거시 `build.sh` 설치·러너 경로를 정적으로 대조했다. `git diff --check`가 통과했고 [기준 이미지 결정](docs/STATUS.md#5번-완료-판정)을 유지했다.
 
+- [x] **187 · 합성 TLS fixture의 protocol 1 회귀 분리(항목 180 C03).** 첫 commit 전 조회는 revision 0을 유지하고, 오래된 기준의 쓰기는 `409 revision_changed`로 거절한다. 첫 entry 저장 후에는 기준 스냅샷을 먼저 반환하고 다음 조회부터 PC 변경을 한 번만 반영한다.
+  - `dev` `38597b1c`와 수정본을 루프백 TLS로 비교했다. 세 회귀는 수정 전 실패하고 수정 후 통과했으며 정상 저장은 양쪽 모두 통과했다. [Python 상태 시험](tools/test_interaction_sync_fixture.py) 4건도 통과했다. 전체 앱 계측은 실행하지 않았다.
+
 - [ ] [리디자인 이전 계측 테스트 정리 및 전체 실행 복구](docs/STATUS.md#p2)
   - [PR #30](https://github.com/Polalise/Loop_for_ybh/pull/30)의 격리 계측 기록은 337개 중 334개 실행, 기존 실패 134건이다. 11/25 통합 APK 쌍의 351개 결과(실패 127건, JUnit 실패 알림 129건)와 11/26 APK 쌍의 356개 결과(실패 88건)는 각각 별도 기록이다. 집중 실행과 별도 로캘 테스트 APK의 결과도 각 실행에만 귀속한다.
   - 로컬 근거는 `work/p2-integrated-measurement-20261125T0210/FINAL_REPORT.md`, `work/p2-nov26-remediation/FINAL-REPORT.md` 및 같은 디렉터리의 `case-mapping.json`이다. 클래스·메서드와 APK 쌍으로 대조하고, 후속 APK에서 통과한 부분은 별도 수정 후보에서 제외한다. 식사 편집·오프라인 체크는 PR #30, 팝업 날짜·루틴 추가 경로는 `work/p2-popup-route-verification-20261125/result.json`, 폼 라벨은 `work/p2-final-snapshot-measurement-20261125/FOLLOW_UP_REPORT.md`를 확인한다. detached-dialog 재현, 카드 테마 인플레이션, PC 동기화·식사 저장소·합성 TLS의 통과 범위는 통합 및 11/26 보고서를 따른다.
