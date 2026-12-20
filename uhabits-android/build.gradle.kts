@@ -246,6 +246,8 @@ dependencies {
     testImplementation(libs.kotlin.inject.runtime)
     testImplementation(libs.junit.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Build legacy meal fixtures as real, disposable SQLite files on the JVM.
+    testImplementation(libs.sqlite.jdbc)
     // Real org.json for JVM tests of SyncMerge; android.jar only has stubs. Never packaged into the APK.
     testImplementation("org.json:json:20240303")
 }
