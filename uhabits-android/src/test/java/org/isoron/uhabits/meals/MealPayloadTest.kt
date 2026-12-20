@@ -29,15 +29,20 @@ class MealPayloadTest {
         else -> actual != null && actual == expected
     }
 
+    private fun joinWithoutMutation(input: JSONObject, photo: String?): JSONObject {
+        val before = input.toString()
+        val joined = requireNotNull(MealPayload.join(input, photo))
+        assertTrue("join changed its input", before == input.toString())
+        return joined
+    }
+
     private fun roundTrip(original: JSONObject): MealPayload.Parts {
         val before = original.toString()
         val parts = MealPayload.split(original)
         assertTrue(before == original.toString())
         val parent = requireNotNull(parts.payload)
-        val stored = parent.toString()
-        val result = MealPayload.join(JSONObject(stored), parts.photo)
+        val result = joinWithoutMutation(JSONObject(parent.toString()), parts.photo)
         assertTrue(sameJson(original, result))
-        assertTrue(stored == parent.toString())
         return parts
     }
 
@@ -60,9 +65,10 @@ class MealPayloadTest {
             val photo = Base64.getEncoder().encodeToString(bytes)
             if (size == 1_600_000) assertTrue(photo.length > 2 * 1024 * 1024)
             val parts = roundTrip(LegacyMeals.meal(photo))
-            assertEquals("", parts.payload!!.get("photo"))
+            val parent = requireNotNull(parts.payload)
+            assertEquals("", parent.get("photo"))
             assertTrue(parts.photo == photo)
-            val joined = MealPayload.join(parts.payload, parts.photo)!!.getString("photo")
+            val joined = joinWithoutMutation(parent, parts.photo).getString("photo")
             assertTrue(photo == joined)
             assertArrayEquals(bytes, Base64.getDecoder().decode(joined))
         }
@@ -73,9 +79,9 @@ class MealPayloadTest {
         val meal = LegacyMeals.meal("원문")
             .put("extra", JSONArray("""[null, false, {"photo":"inner","n":9007199254740993}, "100"]"""))
         val (parent, photo) = roundTrip(meal)
-        val joined = MealPayload.join(parent, photo)!!
+        val joined = joinWithoutMutation(requireNotNull(parent), photo)
         assertEquals("원문", photo)
-        assertEquals("", parent!!.get("photo"))
+        assertEquals("", parent.get("photo"))
         assertEquals("한글\n🍚", joined.get("note"))
         assertEquals(9007199254740993L, joined.getJSONArray("extra").getJSONObject(2).getLong("n"))
         joined.getJSONArray("items").getJSONObject(0).put("name", "changed")
@@ -87,15 +93,27 @@ class MealPayloadTest {
     }
 
     @Test
-    fun malformedFieldsAreNeverCoercedIntoPhotos() {
+    fun parserRejectsTruncatedJson() {
+        assertThrows(JSONException::class.java) { JSONObject("{\"photo\":") }
+    }
+
+    @Test
+    fun splitPreservesMalformedPhotoFields() {
         val missing = LegacyMeals.meal().apply { remove("photo") }
-        assertFalse(roundTrip(missing).payload!!.has("photo"))
-        for (invalid in listOf(JSONObject.NULL, 100, false, JSONArray(), JSONObject())) {
-            val parts = roundTrip(LegacyMeals.meal().put("photo", invalid))
+        val invalid = listOf(
+            JSONObject.NULL, 100, false, JSONArray(), JSONObject(),
+            JSONArray().put("nested"), JSONObject().put("photo", "nested"),
+        )
+        for (input in listOf(missing) + invalid.map { LegacyMeals.meal().put("photo", it) }) {
+            val before = input.toString()
+            val parts = MealPayload.split(input)
+            assertTrue("split changed its input", before == input.toString())
             assertNull(parts.photo)
-            assertThrows(IllegalArgumentException::class.java) { MealPayload.join(parts.payload, "x") }
+            val parent = requireNotNull(parts.payload)
+            assertTrue("split changed a malformed field", sameJson(input, parent))
+            assertTrue(sameJson(input, joinWithoutMutation(JSONObject(parent.toString()), null)))
+            assertThrows(IllegalArgumentException::class.java) { MealPayload.join(parent, "x") }
         }
-        assertThrows(JSONException::class.java) { MealPayload.split(JSONObject("{\"photo\":")) }
     }
 
     @Test
