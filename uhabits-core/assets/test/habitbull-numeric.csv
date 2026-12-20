@@ -1,0 +1,5 @@
+HabitName,HabitDescription,HabitCategory,CalendarDate,Value,CommentText
+Laps,Pool,Fitness,2015-01-20,1,"one, slow"
+Walk,Outside,Fitness,2015-01-20,0,rest
+Laps,Pool,Fitness,2015-01-21,2,two
+Walk,Outside,Fitness,2015-01-21,1,park
