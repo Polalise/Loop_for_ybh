@@ -4,6 +4,7 @@ package org.isoron.uhabits.acceptance
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import androidx.preference.PreferenceManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -88,6 +89,11 @@ class ReportDatePickerTest {
             TimeZone.setDefault(originalZone)
             setMidnightDelay(originalDelayEnabled)
             setToday(checkNotNull(originalToday))
+            // The setter uses apply(). Wait for pending writes before instrumentation exits.
+            assertTrue(
+                "Could not persist the original midnight delay",
+                PreferenceManager.getDefaultSharedPreferences(context).edit().commit()
+            )
         }
     }
 
