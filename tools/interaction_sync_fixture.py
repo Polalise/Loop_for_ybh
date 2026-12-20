@@ -27,9 +27,8 @@ class InteractionState:
 
     def snapshot(self):
         with self._lock:
-            # Return the committed baseline first. The synthetic PC edit is
-            # visible on the next read, regardless of any pre-commit reads.
-            response = self._snapshot()
+            # The commit response already supplied the baseline. PcSync merges
+            # after one GET, so it must see the PC edit and its revision together.
             if not self._conflict_injected:
                 entries = [v for k, v in self._records.items() if k.startswith("entry:")]
                 if entries:
@@ -37,7 +36,7 @@ class InteractionState:
                         record.update(value=0, notes="운동 시간을 저녁으로 변경")
                     self._revision += 1
                     self._conflict_injected = True
-            return response
+            return self._snapshot()
 
     def commit(self, body):
         with self._lock:
