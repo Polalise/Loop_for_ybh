@@ -196,12 +196,23 @@ abstract class HabitList : Iterable<Habit> {
                 habit.color.toCsvColor(),
                 if (habit.isNumerical) habit.unit else "",
                 if (habit.isNumerical) habit.targetType.name else "",
-                if (habit.isNumerical) format("%.1f", habit.targetValue) else "",
+                if (habit.isNumerical) formatTargetValue(habit.targetValue) else "",
                 habit.isArchived.toString()
             )
             sb.append(csvLine(cols))
         }
         return sb.toString()
+    }
+
+    private fun formatTargetValue(value: Double): String {
+        // Keep the localized fixed-point format, using enough places to round-trip the Double.
+        val text = value.toString().lowercase()
+        val fraction = text.substringBefore('e').substringAfter('.', "").trimEnd('0')
+        val exponent = text.substringAfter('e', "0").toInt()
+        val places = maxOf(1, fraction.length - exponent)
+        // The JS formatter's toFixed accepts at most 100 decimal places.
+        if (places > 100) return format("%.${fraction.length}e", value)
+        return format("%.${places}f", value)
     }
 
     abstract fun resort()
