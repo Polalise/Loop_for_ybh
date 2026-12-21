@@ -26,6 +26,27 @@ class DataSafetyTest {
     private val app get() = context.component
 
     @Test
+    fun trialUpgradeBackfillsOnlyActiveMealsAndKeepsIndexedRowOrder() = with(MealV3Samples) {
+        for (version in 1..2) {
+            val trial = fixture(context, version)
+            repeat(2) {
+                trial.open { db ->
+                    fun ids(date: String) = db.rawQuery("SELECT id FROM meals WHERE day=? ORDER BY rowid", arrayOf(date))
+                        .use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }
+                    assertEquals(listOf(b, a), ids(day))
+                    assertEquals(listOf(d), ids(later))
+                    assertTrue(ids("2032-02-28").isEmpty())
+                    assertEquals(1L, db.compileStatement("SELECT count(*) FROM meals WHERE payload IS NULL AND day IS NULL")
+                        .use { it.simpleQueryForLong() })
+                    db.rawQuery("EXPLAIN QUERY PLAN SELECT id FROM meals WHERE day=? ORDER BY rowid", arrayOf(day)).use { plan ->
+                        assertTrue(plan.moveToFirst() && plan.getString(3).contains("meals_day"))
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun mealDayColumnIsBackfilledOneRowAtATime() {
         val db = SQLiteDatabase.create(null)
         try {
