@@ -6,6 +6,17 @@
   - R03 · 두 PC 계측 시험은 `.quality` 확인과 초기화를 거친 경우에만 연결을 정리한다. 준비에 실패한 인스턴스의 정리 메서드를 실행해도 저널이 유지된다.
   - R04 · R1은 실제 동기화 중 SQLite 반영 직후 JSON 완료 쓰기를 중단한다. 저장 순서를 뒤집었을 때 기존 시험은 통과했고 새 시험은 실패했다. 정상 순서에서는 PC 9의 재입력과 메모를 삭제 POST 없이 복구했다.
 
+- [x] **210 · 수치형 요일별 합계에서 건너뜀·미기록 제외(Orca item:210, 출처 조사 item:208).**
+  - `origin/dev` `b4f4d4fc`에서 합성 기록으로 시험 2건이 실패했다. 같은 달 토요일의 1000·건너뜀·메모만 있는 미기록 합계는 1002, 건너뜀 단독은 3이었다. 수치형 합산에 `clampedValue`를 적용한 뒤 각각 1000과 0으로 집계됐다.
+  - `./gradlew :uhabits-core:jvmTest --tests org.isoron.uhabits.core.models.EntryListTest --console=plain --offline --no-daemon`으로 수정 후 18건이 통과했다. 원시값 0·1·2, 월·요일 구분, 체크형 직접 완료 횟수와 원본 값·메모 보존을 확인했다.
+  - `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`으로 코어 JVM 314건, Android JVM 36건과 디버그 빌드가 통과했다. 기존 실패 0건, 새 실패 0건.
+
+- [x] **209 · HabitBull CSV에서 여러 줄 메모 보존(Orca item:209, 출처 조사 item:208).**
+  - 기준 `origin/dev` `a3579664`에서 합성 CSV를 가져와 재조회하니 LF·CRLF 모두 메모의 첫 줄만 남아 새 시험 2건이 실패했다. 원문에서 따옴표 밖의 줄바꿈만 행 경계로 처리하도록 수정했다.
+  - `./gradlew :uhabits-core:jvmTest --tests org.isoron.uhabits.core.io.ImportTest --tests org.isoron.platform.io.StringsTest --console=plain --offline --no-daemon`으로 수정 후 16건이 통과했다. 쉼표·겹따옴표·원래 줄바꿈이 든 메모와 뒤 행, 날짜별 값 1000·2000, 기록 2건, 기존 동명 습관의 UUID·기록을 재조회해 확인했다. 짧은 행 건너뛰기와 기존 단일 행 자료도 통과했다.
+  - `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`으로 코어 JVM 306건, Android JVM 36건과 디버그 빌드가 통과했다. 기존 실패 0건, 새 실패 0건.
+  - R1(P1) · `265b0c89`에서 짧은 행이나 메모의 따옴표가 닫히지 않으면 뒤 기록이 누락되고 앞 행만 저장될 수 있어 시험 3건이 실패했다. 파일 끝까지 따옴표가 닫히지 않으면 저장 전에 가져오기를 거부하도록 수정했다. 세 입력 모두 DB 무변경을 확인했고 4줄 메모와 빈 메모를 포함해 집중 20건, 코어 JVM 310건, Android JVM 36건과 디버그 빌드가 통과했다.
+
 - [x] **200 · 식사 DB v3 1단계 변환 시험 보강(PR #87, R1·R2).** 격리한 `MealPayload` 사본에 두 결함을 하나씩 넣고 `c5fbcbfd`의 시험과 수정한 시험을 비교했다. 앱의 저장 경로는 v2로 유지한다.
   - R1 · `join`이 결과를 복사한 뒤 입력의 `title`을 지워도 기존 6건은 모두 통과했다. 실제 인수 전체를 호출 전후 대조하자 같은 결함으로 3건이 실패했다.
   - R2 · 잘린 JSON은 파서가 거부해 `split` 호출이 0회였다. 파서 시험을 분리하고 사진 필드 누락과 잘못된 자료형 등 8개 입력을 `split`에 직접 전달한다. 내용이 있는 배열·객체를 빈 문자열로 바꾸는 결함은 기존 6건이 놓쳤고 새 시험 1건이 잡았다.
@@ -39,6 +50,11 @@
   - 기준 `origin/dev` `e1836781`에서 날짜별 1·2를 섞은 합성 CSV를 원순서와 역순으로 가져왔다. 임시 SQLite에서 다시 읽은 결과가 두 경우 모두 `YES_NO`와 2·2000으로 나와 새 회귀 테스트 2건이 실패했다.
   - 수정 후 두 순서 모두 재조회한 유형이 `NUMERICAL`이고 날짜별 값은 1000·2000이었다. 메모와 별도 체크 습관의 0·1 처리, 동명 기존 습관의 기록 보존, 짧은 행 무시·잘못된 숫자 대체·날짜 오류를 포함해 `ImportTest` 11건이 통과했다.
   - 코어 JVM 300건, Android JVM 29건, `assembleDebug`, `git diff --check`가 통과했다. 합성 CSV와 임시 SQLite를 이용한 코어 테스트로 재조회까지 검증해 기기 계측은 실행하지 않았다.
+
+- [x] **211 · PC 관리 CLI에서 체크형 루틴의 잘못된 상태 저장 차단(Orca item:211, 출처 조사 item:208).**
+  - `origin/dev` `a3579664`에서 임시 Store와 합성 클라이언트로 실행한 `test_entry_rejects_invalid_check_values`가 실패했다. 체크형에 4를 입력하자 기존 값 2와 메모가 덮어써지고 revision이 1에서 2로 올랐다.
+  - 수정 후 `entry`는 체크형에 1·4를 입력하면 허용값(-1·0·2·3)을 안내하고 조회 1회·저장 0회로 실패 종료한다. 기록·메모·revision 보존, 체크형 허용값 저장과 -1의 메모 유무에 따른 보존·삭제, 수치형 원시값 1·2·1000 저장과 409 충돌 처리를 확인했다.
+  - `python -m unittest discover -s server -p test_manage.py -v` 11건 통과. `python -m unittest discover -s server -v` 56건 중 55건 통과, 사용자 사진 결과가 필요한 1건은 건너뛰었다.
 
 - [x] **152 · PC 기록 관리 CLI에 동시 수정 거절 안내(출처 `item:149`).** `rename`과 `entry`의 저장 요청이 HTTP 409 `revision_changed`로 거절되면 저장되지 않았다고 알리고 `list`로 최신 기록을 확인하도록 안내한 뒤 실패 종료한다.
   - `origin/dev` `5fdf133a`에서 두 명령이 사용 안내 없이 HTTP 409 예외로 종료되는 것을 재현했다. 수정본은 합성 클라이언트와 임시 SQLite로 두 명령의 요청이 조회 1회·저장 시도 1회로 끝나고 선행 변경과 revision이 보존되는 것을 확인했다. 정상 저장과 다른 HTTP 오류도 검증했다.

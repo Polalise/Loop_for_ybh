@@ -179,6 +179,8 @@ def main():
     if args.action == "rename":
         snapshot["records"][habit_key]["name"] = args.name
     elif args.action == "entry":
+        if snapshot["records"][habit_key]["type"] == 0 and args.value not in (-1, 0, 2, 3):
+            entry.error("value for a yes/no habit must be -1, 0, 2, or 3")
         stamp = int(datetime.strptime(args.date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
         key = f"entry:{args.uuid}:{stamp}"
         if args.value == -1 and not args.notes:

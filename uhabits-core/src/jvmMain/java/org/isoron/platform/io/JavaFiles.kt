@@ -73,6 +73,8 @@ class JavaUserFile(val path: Path) : UserFile {
         return Files.readAllLines(path)
     }
 
+    override suspend fun readText(): String = Files.newBufferedReader(path).use { it.readText() }
+
     override suspend fun exists(): Boolean {
         return Files.exists(path)
     }

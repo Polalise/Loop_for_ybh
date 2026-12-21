@@ -136,6 +136,80 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullMultilineNoteLF() = runTest {
+        checkHabitBullMultilineNote("\n")
+    }
+
+    @Test
+    fun testHabitBullMultilineNoteCRLF() = runTest {
+        checkHabitBullMultilineNote("\r\n")
+    }
+
+    private suspend fun checkHabitBullMultilineNote(newline: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(
+            listOf(
+                file.lines().first(),
+                "Laps,Pool,Fitness,2015-01-20,1,\"첫 줄, \"\"천천히\"\"",
+                "둘째 줄\"",
+                "Laps,Pool,Fitness,2015-01-21,2,two"
+            ).joinToString(newline)
+        )
+        importer.importHabitsFromFile(file)
+
+        val reloaded = modelFactory.buildHabitList()
+        assertEquals(2, reloaded.size())
+        val laps = reloaded.getByPosition(1)
+        assertEquals("Laps", laps.name)
+        assertEquals(HabitType.NUMERICAL, laps.type)
+        assertEquals(2, laps.originalEntries.getKnown().size)
+        val first = LocalDate(2015, 1, 20)
+        val second = LocalDate(2015, 1, 21)
+        assertEquals(Entry(first, 1000, "첫 줄, \"천천히\"${newline}둘째 줄"), laps.originalEntries.get(first))
+        assertEquals(Entry(second, 2000, "two"), laps.originalEntries.get(second))
+    }
+
+    @Test
+    fun testHabitBullKeepsRowInsideFourLineNote() = runTest {
+        withHabitBullDatabase { importer, file ->
+            val note = "first\n\nWalk,,,2015-01-19,1,park\nlast"
+            file.writeString(
+                file.lines().first() + "\nLaps,Pool,Fitness,2015-01-20,1,\"$note\"\n" +
+                    "Laps,Pool,Fitness,2015-01-21,2,\n"
+            )
+            importer.importHabitsFromFile(file)
+            val reloaded = modelFactory.buildHabitList()
+            assertEquals(2, reloaded.size())
+            val entries = reloaded.getByPosition(1).originalEntries
+            val first = LocalDate(2015, 1, 20)
+            val second = LocalDate(2015, 1, 21)
+            assertEquals(Entry(first, 1000, note), entries.get(first))
+            assertEquals(Entry(second, 2000, ""), entries.get(second))
+        }
+    }
+
+    @Test
+    fun testHabitBullRejectsUnclosedQuoteInShortRow() = runTest {
+        checkHabitBullUnclosedQuote("Short,\"bad")
+    }
+
+    @Test
+    fun testHabitBullRejectsUnclosedQuoteInNote() = runTest {
+        checkHabitBullUnclosedQuote("Laps,Pool,Fitness,2015-01-20,1,\"bad")
+    }
+
+    @Test
+    fun testHabitBullRejectsUnclosedQuoteBeforeSavingEarlierRows() = runTest {
+        checkHabitBullUnclosedQuote("Walk,,,2015-01-19,1,park\nShort,\"bad")
+    }
+
+    private suspend fun checkHabitBullUnclosedQuote(rows: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(file.lines().first() + "\n$rows\nLaps,Pool,Fitness,2015-01-21,2,two")
+        val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+        assertEquals("Unclosed quoted CSV field", error.message)
+        assertEquals(1, modelFactory.buildHabitList().size())
+    }
+
+    @Test
     fun testHabitBullSkipsShortRowsAndDefaultsInvalidValuesToZero() = runTest {
         withHabitBullDatabase { importer, file ->
             file.writeString(file.lines().first() + "\nShort,,,2015-01-20,2\nWalk,,,2015-01-20,invalid,rest")
