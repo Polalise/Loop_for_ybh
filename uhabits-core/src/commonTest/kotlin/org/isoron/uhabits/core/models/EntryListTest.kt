@@ -406,6 +406,63 @@ class EntryListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testNumericalWeekdayFrequencyIgnoresSkippedAndUnknownEntries() {
+        val entries = EntryList()
+        val saturday = LocalDate(2025, 2, 1)
+        entries.add(Entry(saturday, 1000))
+        entries.add(Entry(saturday.plus(7), SKIP))
+        entries.add(Entry(saturday.plus(14), UNKNOWN, "Note only"))
+        val original = entries.getKnown()
+
+        val freq = entries.computeWeekdayFrequency(isNumerical = true)
+
+        assertEquals(original, entries.getKnown())
+        assertEquals(1000, freq.getValue(saturday)[0])
+    }
+
+    @Test
+    fun testNumericalWeekdayFrequencyWithOnlySkip() {
+        val entries = EntryList()
+        val saturday = LocalDate(2025, 2, 1)
+        entries.add(Entry(saturday, SKIP))
+
+        val freq = entries.computeWeekdayFrequency(isNumerical = true)
+
+        assertEquals(0, freq.getValue(saturday)[0])
+    }
+
+    @Test
+    fun testNumericalWeekdayFrequencyPreservesSmallValuesByMonthAndWeekday() {
+        val entries = EntryList()
+        val february = LocalDate(2025, 2, 1)
+        val march = LocalDate(2025, 3, 1)
+        entries.add(Entry(february, 0))
+        entries.add(Entry(february.plus(1), 1))
+        entries.add(Entry(february.plus(2), 2))
+        entries.add(Entry(march, 1000))
+
+        val freq = entries.computeWeekdayFrequency(isNumerical = true)
+
+        assertContentEquals(arrayOf(0, 1, 2, 0, 0, 0, 0), freq[february])
+        assertContentEquals(arrayOf(1000, 0, 0, 0, 0, 0, 0), freq[march])
+    }
+
+    @Test
+    fun testBooleanWeekdayFrequencyCountsOnlyManualCompletions() {
+        val entries = EntryList()
+        val saturday = LocalDate(2025, 3, 1)
+        entries.add(Entry(saturday, YES_MANUAL))
+        entries.add(Entry(saturday.plus(7), YES_AUTO))
+        entries.add(Entry(saturday.plus(14), NO))
+        entries.add(Entry(saturday.plus(21), SKIP))
+        entries.add(Entry(saturday.plus(28), UNKNOWN))
+
+        val freq = entries.computeWeekdayFrequency(isNumerical = false)
+
+        assertEquals(1, freq.getValue(saturday)[0])
+    }
+
+    @Test
     fun testWeekdayFrequency() {
         val entries = EntryList()
         val random = Random(123L)

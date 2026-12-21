@@ -1,5 +1,10 @@
 # 회귀 테스트
 
+- [x] **210 · 수치형 요일별 합계에서 건너뜀·미기록 제외(Orca item:210, 출처 조사 item:208).**
+  - `origin/dev` `b4f4d4fc`에서 합성 기록으로 시험 2건이 실패했다. 같은 달 토요일의 1000·건너뜀·메모만 있는 미기록 합계는 1002, 건너뜀 단독은 3이었다. 수치형 합산에 `clampedValue`를 적용한 뒤 각각 1000과 0으로 집계됐다.
+  - `./gradlew :uhabits-core:jvmTest --tests org.isoron.uhabits.core.models.EntryListTest --console=plain --offline --no-daemon`으로 수정 후 18건이 통과했다. 원시값 0·1·2, 월·요일 구분, 체크형 직접 완료 횟수와 원본 값·메모 보존을 확인했다.
+  - `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`으로 코어 JVM 314건, Android JVM 36건과 디버그 빌드가 통과했다. 기존 실패 0건, 새 실패 0건.
+
 - [x] **209 · HabitBull CSV에서 여러 줄 메모 보존(Orca item:209, 출처 조사 item:208).**
   - 기준 `origin/dev` `a3579664`에서 합성 CSV를 가져와 재조회하니 LF·CRLF 모두 메모의 첫 줄만 남아 새 시험 2건이 실패했다. 원문에서 따옴표 밖의 줄바꿈만 행 경계로 처리하도록 수정했다.
   - `./gradlew :uhabits-core:jvmTest --tests org.isoron.uhabits.core.io.ImportTest --tests org.isoron.platform.io.StringsTest --console=plain --offline --no-daemon`으로 수정 후 16건이 통과했다. 쉼표·겹따옴표·원래 줄바꿈이 든 메모와 뒤 행, 날짜별 값 1000·2000, 기록 2건, 기존 동명 습관의 UUID·기록을 재조회해 확인했다. 짧은 행 건너뛰기와 기존 단일 행 자료도 통과했다.
