@@ -54,6 +54,9 @@ android {
     compileSdk = 36
 
     sourceSets {
+        // Run the same response and journal contract with both implementations of org.json.
+        getByName("test").java.srcDir("src/syncTest/java")
+        getByName("androidTest").java.srcDir("src/syncTest/java")
         getByName("main") {
             assets.srcDirs("src/main/assets", "../uhabits-core/assets/main")
         }
