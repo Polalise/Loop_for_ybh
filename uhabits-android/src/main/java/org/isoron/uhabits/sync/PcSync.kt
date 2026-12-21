@@ -16,6 +16,7 @@ import org.isoron.uhabits.core.models.sqlite.SQLiteHabitList
 import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.utils.ModelAccess
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -37,7 +38,10 @@ data class SyncConflictItem(
     val pcRecord: JSONObject?,
     val habit: JSONObject?
 )
-class SyncConflict(val labels: List<String>, val items: List<SyncConflictItem> = emptyList()) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개")
+class SyncConflict(val labels: List<String>, val items: List<SyncConflictItem> = emptyList()) : IOException("양쪽에서 다르게 바뀐 기록 ${labels.size}개") {
+    internal var preservation: Preservation? = null
+    internal var recovery: SyncRecovery? = null
+}
 
 enum class SyncBlockReason { PC_RESTORED, APP_DB_REPLACED, BULK_DELETE }
 enum class SyncRecovery { MERGE_ALL, APPLY_DELETIONS }
@@ -61,7 +65,7 @@ object SyncMerge {
         null, JSONObject.NULL -> "null"
         is JSONObject -> value.keys().asSequence().toList().sorted().joinToString(",", "{", "}") { JSONObject.quote(it) + ":" + canonical(value.opt(it)) }
         is JSONArray -> (0 until value.length()).joinToString(",", "[", "]") { canonical(value.get(it)) }
-        is Number -> value.toDouble().toString()
+        is Number -> value.toString().toBigDecimal().stripTrailingZeros().toString()
         is Boolean -> value.toString()
         else -> JSONObject.quote(value.toString())
     }
@@ -100,27 +104,38 @@ object SyncMerge {
             }
         }
         if (conflicts.isNotEmpty()) {
-            val items = conflicts.sorted().map { key ->
-                val uuid = key.split(':')[1]
-                val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
-                val title = habit?.optString("name") ?: uuid
-                val date = if (key.startsWith("entry:")) LocalDate.fromUnixTime(key.substringAfterLast(':').toLong()) else null
-                val label = if (date != null) "$title · ${date.year}년 ${date.month}월 ${date.day}일" else title
-                fun copy(record: JSONObject?) = record?.let { JSONObject(it.toString()) }
-                SyncConflictItem(key, label, copy(local[key]), copy(remote[key]), copy(habit))
-            }
+            val items = comparison(conflicts, local, remote, base)
             throw SyncConflict(items.map { it.label }, items)
         }
         return result
     }
+
+    internal fun comparison(
+        keys: Set<String>, local: Map<String, JSONObject>, remote: Map<String, JSONObject>, base: Map<String, JSONObject> = emptyMap()
+    ): List<SyncConflictItem> = keys.sorted().map { key ->
+        val uuid = key.split(':')[1]
+        val habit = local["habit:$uuid"] ?: remote["habit:$uuid"] ?: base["habit:$uuid"]
+        val title = habit?.optString("name") ?: uuid
+        val date = if (key.startsWith("entry:")) LocalDate.fromUnixTime(key.substringAfterLast(':').toLong()) else null
+        val label = if (date != null) "$title · ${date.year}년 ${date.month}월 ${date.day}일" else title
+        fun copy(record: JSONObject?) = record?.let { JSONObject(it.toString()) }
+        SyncConflictItem(key, label, copy(local[key]), copy(remote[key]), copy(habit))
+    }
 }
 
-class PcSync private constructor(private val context: Context) {
+class PcSync internal constructor(
+    private val context: Context,
+    private val transport: ((String, JSONObject?) -> String)?
+) {
+    private constructor(context: Context) : this(context, null)
+
     private val app get() = (context.applicationContext as HabitsApplication).component
     private val routine get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
     private val file = AtomicFile(File(context.noBackupFilesDir, "pc-sync.json"))
     private val mutex = Mutex()
-    private var state = try {
+    private var state = loadState()
+
+    private fun loadState() = try {
         // openRead also recovers AtomicFile's .bak if a crash happened between rename and write.
         JSONObject(file.openRead().use { it.readBytes().toString(Charsets.UTF_8) })
     } catch (_: java.io.FileNotFoundException) { JSONObject() }
@@ -136,9 +151,15 @@ class PcSync private constructor(private val context: Context) {
         private set
 
     private fun save() {
-        val stream = file.startWrite()
-        try { stream.write(state.toString().toByteArray(Charsets.UTF_8)); file.finishWrite(stream) }
-        catch (e: Exception) { file.failWrite(stream); throw e }
+        try {
+            val stream = file.startWrite()
+            try { stream.write(state.toString().toByteArray(Charsets.UTF_8)); file.finishWrite(stream) }
+            catch (e: Exception) { file.failWrite(stream); throw e }
+        } catch (e: Exception) {
+            // Keep the in-memory journal aligned with AtomicFile after a failed replacement.
+            state = loadState()
+            throw e
+        }
     }
 
     suspend fun configure(text: String) = mutex.withLock {
@@ -272,6 +293,22 @@ class PcSync private constructor(private val context: Context) {
 
     internal fun request(path: String, body: JSONObject? = null): JSONObject {
         val config = state.getJSONObject("connection")
+        val text = transport?.invoke(path, body) ?: exchange(config, path, body)
+        val response = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            if (path.startsWith("/v1/meals/")) throw e
+            throw InvalidSyncResponse()
+        }
+        if (path.startsWith("/v1/meals/")) {
+            require(response.getInt("protocol") == 1 && response.getString("server_id") == config.getString("server_id")) { "연결된 PC DB가 달라졌습니다." }
+        } else {
+            SyncValidation.snapshot(response, config.getString("server_id"))
+        }
+        return response
+    }
+
+    private fun exchange(config: JSONObject, path: String, body: JSONObject?): String {
         val pin = config.getString("fingerprint").lowercase()
         val ssl = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(pinnedTrust(pin)), SecureRandom()) }
         val connection = URL(config.getString("url").trimEnd('/') + path).openConnection() as HttpsURLConnection
@@ -296,9 +333,7 @@ class PcSync private constructor(private val context: Context) {
             val code = connection.responseCode
             if (code != 200) throw failure(path, code, errorBody(connection))
             val bytes = connection.inputStream.use { it.readBytesLimited(16 * 1024 * 1024) }
-            val response = JSONObject(bytes.toString(Charsets.UTF_8))
-            require(response.getInt("protocol") == 1 && response.getString("server_id") == config.getString("server_id")) { "연결된 PC DB가 달라졌습니다." }
-            return response
+            return bytes.toString(Charsets.UTF_8)
         } finally { connection.disconnect() }
     }
 
@@ -346,16 +381,24 @@ class PcSync private constructor(private val context: Context) {
     /** Model reads and writes run on the main thread under the app-wide model lock; network waits never hold it. */
     private suspend fun <T> withModels(block: () -> T): T = ModelAccess.lock.withLock { withContext(Dispatchers.Main) { block() } }
 
-    private fun commitPending(pending: JSONObject, choice: ConflictChoice?): JSONObject = try {
-        request("/v1/commit", pending.getJSONObject("request")).also { pending.put("response", it); save() }
+    private fun discardRejected(pending: JSONObject) {
+        if (pending.optBoolean("preserving")) {
+            // A rejected preservation POST still leaves the original SQLite outcome unknown.
+            state.put("pending", JSONObject().put("capture", pending.getJSONObject("capture")))
+        } else state.remove("pending")
+        save()
+    }
+
+    private fun commitPending(pending: JSONObject, choice: ConflictChoice?, manual: Boolean): JSONObject = try {
+        SyncValidation.commit(pending, serverId, manual, ::save) { request("/v1/commit", it) }
     } catch (e: RevisionChanged) {
-        state.remove("pending"); save(); throw e
+        discardRejected(pending); throw e
     } catch (e: RequestRejected) {
         // Nothing was written on either side; keeping the journal would resend the same refused body forever.
-        state.remove("pending"); save(); throw e
+        discardRejected(pending); throw e
     } catch (e: BulkDeleteRejected) {
         // Nothing reached the PC or the app; drop the request and ask the user like a local bulk stop.
-        state.remove("pending"); save()
+        discardRejected(pending)
         val captured = keysOf(pending.getJSONObject("capture"))
         val requested = keysOf(pending.getJSONObject("request").getJSONObject("records"))
         val remote = keysOf(request("/v1/snapshot").getJSONObject("records"))
@@ -363,42 +406,106 @@ class PcSync private constructor(private val context: Context) {
             (remote - requested) + (captured - requested))
     }
 
-    private suspend fun finishPending(choice: ConflictChoice?) {
+    private fun complete(response: JSONObject) {
+        state.put("base", response)
+        state.remove("pending")
+        save()
+    }
+
+    private suspend fun finishPending(choice: ConflictChoice?, manual: Boolean, fresh: JSONObject? = null) {
         val pending = state.getJSONObject("pending")
-        val response = pending.optJSONObject("response") ?: commitPending(pending, choice)
+        val response = if (pending.has("request")) commitPending(pending, choice, manual) else requireNotNull(fresh)
         withModels {
             val latest = exportRecords()
             val final = SyncMerge.merge(SyncMerge.records(pending.getJSONObject("capture")), latest, SyncMerge.records(response.getJSONObject("records")), choice)
             applyRecords(final, latest)
         }
-        state.put("base", response); state.remove("pending"); save()
+        complete(response)
     }
 
     /**
-     * [recovery] answers a [SyncBlocked] stop: MERGE_ALL forgets the last agreed base, so the merge becomes a
-     * union that deletes nothing; APPLY_DELETIONS proceeds only with the [approved] deletions the user was shown.
+     * With no POST there is no request to check the cache against. SQLite may already have applied a
+     * deletion. Read both sides anew on every call, including the answer to the comparison sheet.
      */
-    suspend fun synchronize(choice: ConflictChoice? = null, recovery: SyncRecovery? = null, approved: Set<String> = emptySet()): String = mutex.withLock {
+    private suspend fun recoverSnapshot(pending: JSONObject, confirmed: Preservation?, choice: ConflictChoice?) {
+        val remote = request("/v1/snapshot")
+        val pc = SyncMerge.records(remote.getJSONObject("records"))
+        val needsPost = withModels {
+            val id = DatabaseUtils.openDatabase().rawQuery("SELECT id FROM PcSyncIdentity ORDER BY rowid LIMIT 1", null).use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+            if (id == null || state.opt("db_id") != id) throw IOException("앱 DB가 달라져 중단된 동기화를 이어갈 수 없습니다.")
+            val base = state.optJSONObject("base")
+            if (base != null && !SyncValidation.consistent(base, remote)) throw InvalidSyncResponse()
+
+            val latest = exportRecords()
+            val merged = Preservation(pending, id, latest, remote).merge(confirmed, choice)
+            guardDeletions(pc.keys, latest.keys, merged.keys, null, null, emptySet())
+            val replacement = SyncValidation.stage(latest, merged, remote, false)
+            if (replacement.has("request")) replacement.put("preserving", true)
+            state.put("pending", replacement)
+            save()
+            if (!replacement.has("request")) {
+                applyRecords(merged, latest)
+                complete(remote)
+            }
+            replacement.has("request")
+        }
+        // Never hold ModelAccess while waiting for the PC or pass the recovery choice to later edits.
+        if (needsPost) finishPending(null, false)
+    }
+
+    private suspend fun compare(choice: ConflictChoice?, recovery: SyncRecovery?, approved: Set<String>) {
+        val (captured, dbId) = withModels { exportRecords() to databaseId() }
+        val remote = request("/v1/snapshot")
+        val mergeAll = recovery == SyncRecovery.MERGE_ALL
+        if (!mergeAll) checkIdentity(dbId, remote, choice)
+        val remoteRecords = SyncMerge.records(remote.getJSONObject("records"))
+        // An explicit union ignores the previous agreement, but keeps it on disk until a valid success.
+        val base = if (mergeAll) null else state.optJSONObject("base")
+        val merged = try {
+            SyncMerge.merge(base?.let { SyncMerge.records(SyncValidation.records(it)) }.orEmpty(), captured, remoteRecords, choice)
+        } catch (e: SyncConflict) {
+            if (mergeAll) e.recovery = SyncRecovery.MERGE_ALL
+            throw e
+        }
+        val confirm = guardDeletions(remoteRecords.keys, captured.keys, merged.keys, choice, recovery, approved)
+        state.put("pending", SyncValidation.stage(captured, merged, remote, confirm))
+        if (mergeAll) state.put("db_id", dbId)
+        save()
+        finishPending(choice, false, remote)
+    }
+
+    /** [preserve] is the exact interrupted-sync comparison the user answered, never a general deletion approval. */
+    suspend fun synchronize(
+        choice: ConflictChoice? = null,
+        recovery: SyncRecovery? = null,
+        approved: Set<String> = emptySet(),
+        preserve: SyncConflict? = null,
+        manual: Boolean = false
+    ): String = mutex.withLock {
         if (!isConfigured) return@withLock status
         try {
-            if (state.has("pending")) finishPending(choice)
-            val (captured, dbId) = withModels { exportRecords() to databaseId() }
-            val remote = request("/v1/snapshot")
-            if (recovery == SyncRecovery.MERGE_ALL) {
-                state.remove("base"); state.put("db_id", dbId); save()
-            } else checkIdentity(dbId, remote, choice)
-            val remoteRecords = SyncMerge.records(remote.getJSONObject("records"))
-            val base = state.optJSONObject("base")?.optJSONObject("records") ?: JSONObject()
-            val merged = SyncMerge.merge(SyncMerge.records(base), captured, remoteRecords, choice)
-            val confirm = guardDeletions(remoteRecords.keys, captured.keys, merged.keys, choice, recovery, approved)
-            state.put("pending", stage(captured, merged, remote, confirm)); save()
-            finishPending(choice)
+            val pending = if (state.has("pending")) state.getJSONObject("pending") else null
+            if (pending != null && !pending.has("request")) {
+                blocked = null
+                recoverSnapshot(pending, preserve?.preservation, choice)
+            } else {
+                if (preserve != null) throw IOException("동기화 상태가 바뀌었습니다. 다시 비교해 주세요.")
+                if (pending != null) finishPending(choice, manual)
+                compare(choice, recovery, approved)
+            }
             blocked = null
             status = "PC 동기화 완료"
             status
         } catch (e: SyncBlocked) { blocked = e; status = BLOCKED_STATUS; throw e }
         catch (e: RequestRejected) { status = "PC가 변경을 받지 않음 · 확인 필요"; throw e }
-        catch (e: SyncConflict) { blocked = null; status = "수정 충돌 · 선택 필요"; throw e }
+        catch (e: SyncConflict) {
+            blocked = null
+            status = if (e.preservation == null) "수정 충돌 · 선택 필요" else "중단된 동기화 · 기록 보존 확인 필요"
+            throw e
+        }
+        catch (e: InvalidSyncResponse) { status = "PC 응답 확인 필요 · 앱 기록 유지"; throw e }
         catch (e: Exception) { status = "PC 동기화 대기 · 앱 기록 유지"; throw e }
     }
 
@@ -406,8 +513,8 @@ class PcSync private constructor(private val context: Context) {
     private fun checkIdentity(dbId: String, remote: JSONObject, choice: ConflictChoice?) {
         val known = state.optString("db_id")
         if (known.isNotEmpty() && known != dbId) throw SyncBlocked(SyncBlockReason.APP_DB_REPLACED, choice = choice)
-        val agreed = state.optJSONObject("base")?.takeIf { it.has("revision") }?.getLong("revision")
-        if (agreed != null && remote.getLong("revision") < agreed) throw SyncBlocked(SyncBlockReason.PC_RESTORED, choice = choice)
+        val agreed = state.optJSONObject("base")
+        if (agreed != null && !SyncValidation.consistent(agreed, remote)) throw SyncBlocked(SyncBlockReason.PC_RESTORED, choice = choice)
         // Pairings made before this check have no ID yet: adopt the current DB without stopping.
         if (known.isEmpty()) { state.put("db_id", dbId); save() }
     }
@@ -426,17 +533,6 @@ class PcSync private constructor(private val context: Context) {
         }
         // Send the field only when the PC loses records, so an older server is not given it for app-only deletions.
         return confirmed && pcDeletions.isNotEmpty()
-    }
-
-    private fun stage(captured: Map<String, JSONObject>, merged: Map<String, JSONObject>, remote: JSONObject, confirm: Boolean): JSONObject {
-        val pending = JSONObject().put("capture", SyncMerge.json(captured))
-        if (SyncMerge.canonical(SyncMerge.json(merged)) == SyncMerge.canonical(remote.getJSONObject("records"))) {
-            return pending.put("response", remote)
-        }
-        val request = JSONObject().put("request_id", UUID.randomUUID().toString()).put("server_id", remote.getString("server_id"))
-            .put("base_revision", remote.getLong("revision")).put("records", SyncMerge.json(merged))
-        if (confirm) request.put("confirm_bulk_delete", true)
-        return pending.put("request", request)
     }
 
     companion object {

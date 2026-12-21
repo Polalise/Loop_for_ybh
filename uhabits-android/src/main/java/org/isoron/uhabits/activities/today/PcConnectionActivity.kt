@@ -93,7 +93,7 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
             )
         }
         button("연결 파일 열기", !sync.isConfigured) { openFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
-        button("지금 동기화", sync.isConfigured) { runTask { sync.synchronize() } }
+        button("지금 동기화", sync.isConfigured) { runTask { sync.synchronize(manual = true) } }
         button("연결 해제") {
             LoopAAlertDialogBuilder(this).setTitle("PC 연결 해제")
                 .setMessage("앱과 PC의 기록은 삭제하지 않습니다. 다음 연결에서 양쪽 기록을 다시 비교합니다.")
@@ -157,7 +157,9 @@ class PcConnectionActivity : AppCompatActivity(), LoopAScreen {
             catch (e: SyncBlocked) {
                 if (!isFinishing && !isDestroyed) showSafety(e)
             } catch (e: SyncConflict) {
-                if (!isFinishing && !isDestroyed) SyncConflictSheet.show(this@PcConnectionActivity, e) { choice -> runTask { sync.synchronize(choice) } }
+                if (!isFinishing && !isDestroyed) SyncConflictSheet.show(this@PcConnectionActivity, e) { choice ->
+                    runTask { sync.synchronize(choice, e.recovery, preserve = e.takeIf { it.preservation != null }) }
+                }
             } catch (e: Exception) {
                 lastFailed = true
                 message = if (e is java.net.ConnectException || e is java.net.SocketTimeoutException) "PC에 연결하지 못했습니다. PC와 서버 실행 상태를 확인하세요. 앱 기록은 유지됩니다." else e.message ?: "연결하지 못했습니다. 앱 기록은 유지됩니다."
