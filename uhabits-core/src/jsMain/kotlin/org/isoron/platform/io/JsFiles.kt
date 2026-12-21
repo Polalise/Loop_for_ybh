@@ -38,10 +38,11 @@ class JsUserFile(
 
     override suspend fun exists(): Boolean = storage.exists(pathString)
 
+    override suspend fun readText(): String =
+        storage.read(pathString)?.decodeToString() ?: error("File not found: $pathString")
+
     override suspend fun lines(): List<String> {
-        val bytes = storage.read(pathString)
-            ?: error("File not found: $pathString")
-        val result = bytes.decodeToString().lines()
+        val result = readText().lines()
         return if (result.lastOrNull() == "") result.dropLast(1) else result
     }
 

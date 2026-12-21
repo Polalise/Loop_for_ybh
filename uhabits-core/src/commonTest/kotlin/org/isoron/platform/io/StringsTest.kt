@@ -36,6 +36,19 @@ class StringsTest {
     }
 
     @Test
+    fun testParseCsvRecords() {
+        val text = "a,\"one,\"\"two\"\"\r\n\nthree\",b\r\nshort,row\nc,d,\r\n"
+        assertEquals(
+            listOf(
+                listOf("a", "one,\"two\"\r\n\nthree", "b"),
+                listOf("short", "row"),
+                listOf("c", "d", "")
+            ),
+            parseCsvRecords(text).toList()
+        )
+    }
+
+    @Test
     fun testParseCsvLine() {
         assertEquals(listOf("a", "b", "c"), parseCsvLine("a,b,c"))
         assertEquals(listOf("hello world", "foo", "bar"), parseCsvLine("hello world,foo,bar"))
