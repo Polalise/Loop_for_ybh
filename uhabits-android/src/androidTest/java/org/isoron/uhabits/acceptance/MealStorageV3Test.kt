@@ -77,8 +77,7 @@ internal object MealV3Samples {
     fun fixture(context: Context, version: Int, size: Int = 4096, large: Boolean = false, paired: Boolean = true): MealV3Trial {
         val trial = MealV3Trial(context, large)
         check(version in 1..2)
-        val helper = object : SQLiteOpenHelper(context, trial.current.path, null, version) {
-            init { setOpenParams(SQLiteDatabase.OpenParams.Builder().setJournalMode("DELETE").build()) }
+        val helper = object : SQLiteOpenHelper(context, trial.current.path, version, MealV3Trial.options) {
             override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
             override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Fresh fixture only")
             override fun onCreate(db: SQLiteDatabase) {
@@ -107,8 +106,7 @@ internal object MealV3Samples {
     }
 
     fun modify(trial: MealV3Trial, block: (SQLiteDatabase) -> Unit) {
-        val options = SQLiteDatabase.OpenParams.Builder().setJournalMode("DELETE").build()
-        SQLiteDatabase.openDatabase(trial.current, options).use {
+        SQLiteDatabase.openDatabase(trial.current, MealV3Trial.options).use {
             it.setForeignKeyConstraintsEnabled(true)
             block(it)
         }
@@ -126,10 +124,60 @@ class MealStorageV3Test {
     }
 
     private fun assertVersion(file: File, version: Int) {
-        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use {
+        MealV3Trial.readOnly(file).use {
             assertEquals(version, it.version)
             MealV3Rows.structure(it, version)
         }
+    }
+
+    @Test fun malformedJsonTokensBlockBothLegacyVersionsBeforeCopying() = with(MealV3Samples) {
+        val valid = meal("").put("note", "placeholder").toString()
+        val malformed = mapOf(
+            "keyword" to valid.replace("\"confirmed\":false", "\"confirmed\":TRUE"),
+            "line-feed" to valid.replace("placeholder", "a\nb"),
+            "escape" to valid.replace("placeholder", "a\\qb"),
+        )
+        val failures = mutableListOf<String>()
+        for (version in 1..2) for ((kind, payload) in malformed) {
+            check(payload != valid)
+            val trial = fixture(context, version)
+            modify(trial) { it.execSQL("UPDATE meals SET payload=? WHERE id=?", arrayOf(payload, b)) }
+            val original = trial.current.readBytes()
+            val failure = runCatching { trial.open() }.exceptionOrNull()
+            val unchanged = original.contentEquals(trial.current.readBytes())
+            if (failure !is IllegalArgumentException || !unchanged || trial.before.exists()) {
+                failures += "v$version $kind rejected=${failure != null} unchanged=$unchanged copied=${trial.before.exists()}"
+            } else {
+                assertVersion(trial.current, version)
+            }
+        }
+        assertTrue(failures.toString(), failures.isEmpty())
+    }
+
+    @Test fun validJsonEscapesAndKeywordTextSurviveReopen() = with(MealV3Samples) {
+        val trial = fixture(context, 1)
+        val note = "TRUE false Null\n\t\b\r\u000c\"/\\q 한글"
+        val payload = meal("").put("note", note).toString().replace("한글", "\\uD55C\\uAE00")
+        modify(trial) { it.execSQL("UPDATE meals SET payload=? WHERE id=?", arrayOf(payload, b)) }
+        trial.open()
+        trial.open { db -> assertEquals(note, MealV3Rows.parent(db, b).getString("note")) }
+    }
+
+    @Test fun damagedFilesSurviveBothWritableAndReadOnlyProbes() = with(MealV3Samples) {
+        val bytes = ByteArray(4096) { 0x42 }
+        val failures = mutableListOf<String>()
+        for (readOnly in listOf(false, true)) {
+            val trial = MealV3Trial(context)
+            trial.current.writeBytes(bytes)
+            assertThrows(Exception::class.java) {
+                if (readOnly) assertVersion(trial.current, 2)
+                else modify(trial) { it.version }
+            }
+            if (!trial.current.isFile || !bytes.contentEquals(trial.current.readBytes())) {
+                failures += "readOnly=$readOnly exists=${trial.current.isFile}"
+            }
+        }
+        assertTrue(failures.toString(), failures.isEmpty())
     }
 
     @Test fun freshInstallAndV3ReopenDoNotCreateOriginals() {
@@ -151,7 +199,7 @@ class MealStorageV3Test {
             val original = trial.current.readBytes()
             val expected = jpeg(size)
             if (oversize) {
-                SQLiteDatabase.openDatabase(trial.current.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                MealV3Trial.readOnly(trial.current).use { db ->
                     val cursor = db.rawQuery("SELECT payload FROM meals WHERE id=?", arrayOf(a)) as SQLiteCursor
                     cursor.use {
                         it.window = CursorWindow("meal-control", 2L * 1024 * 1024)
@@ -179,7 +227,7 @@ class MealStorageV3Test {
                     assertNull(MealV3Rows.photo(db, c))
                     val payload = MealPayload.join(MealV3Rows.parent(db, a), MealV3Rows.photo(db, a))
                     MealV3Rows.compare(meal(expected), requireNotNull(payload))
-                    SQLiteDatabase.openDatabase(trial.before.path, null, SQLiteDatabase.OPEN_READONLY).use { old ->
+                    MealV3Trial.readOnly(trial.before).use { old ->
                         MealV3Rows.verify(db, 3, oversize, old)
                     }
                     assertEquals(2L, db.compileStatement("SELECT count(*) FROM meal_photos").use { it.simpleQueryForLong() })
@@ -338,19 +386,46 @@ class MealStorageV3Test {
         assertFalse(trial.before.exists())
     }
 
-    @Test fun failuresAfterEditOrSyncPreserveBothVersionsAndIdentifyChanges() = with(MealV3Samples) {
-        // These are fixture changes, not a call to PC sync or the app's editing code.
+    private fun changeFixture(db: SQLiteDatabase, sync: Boolean) = with(MealV3Samples) {
+        if (sync) {
+            db.execSQL("UPDATE meals SET version=33,dirty=0 WHERE id=?", arrayOf(b))
+            db.execSQL("UPDATE meta SET value='33' WHERE key='cursor'")
+            assertEquals(1L, db.compileStatement(
+                "SELECT count(*) FROM meals WHERE id=? AND version=33 AND dirty=0 AND " +
+                    "(SELECT value FROM meta WHERE key='cursor')='33'"
+            ).use { it.bindString(1, b); it.simpleQueryForLong() })
+        } else {
+            db.execSQL("UPDATE meals SET payload=?,dirty=1 WHERE id=?",
+                arrayOf(meal("").put("title", "새 편집").toString(), a))
+            assertEquals("새 편집", MealV3Rows.parent(db, a).getString("title"))
+        }
+    }
+
+    @Test fun approvedRetirementBeforeEditOrSyncLeavesOnlyTheChangedCopy() = with(MealV3Samples) {
         for (sync in listOf(false, true)) {
             val trial = fixture(context, 2)
-            trial.open { db ->
-                if (sync) {
-                    db.execSQL("UPDATE meals SET version=33,dirty=0 WHERE id=?", arrayOf(b))
-                    db.execSQL("UPDATE meta SET value='33' WHERE key='cursor'")
-                } else {
-                    db.execSQL("UPDATE meals SET payload=?,dirty=1 WHERE id=?",
-                        arrayOf(meal("").put("title", "새 편집").toString(), a))
-                }
-            }
+            trial.open()
+            assertEquals(Recovery.VERIFIED_OLD_COPY, trial.rehearse(true))
+            trial.open(retry = true)
+            trial.retireOriginal(approved = true, unresolved = false)
+            assertFalse(trial.before.exists())
+
+            val restarted = MealV3Trial.restart(context, trial.dir.name)
+            restarted.open { db -> changeFixture(db, sync) }
+            val edited = restarted.current.readBytes()
+            restarted.stop(Point.REOPENED)
+            assertEquals(Recovery.CHECK_CURRENT_COPY, restarted.rehearse(false))
+            assertNull(restarted.differences)
+            assertTrue(edited.contentEquals(restarted.current.readBytes()))
+            assertFalse(restarted.before.exists())
+            assertThrows(IllegalStateException::class.java) { restarted.open() }
+        }
+    }
+
+    @Test fun failuresAfterEditOrSyncPreserveBothVersionsAndIdentifyChanges() = with(MealV3Samples) {
+        for (sync in listOf(false, true)) {
+            val trial = fixture(context, 2)
+            trial.open { db -> changeFixture(db, sync) }
             val saved = trial.before.readBytes()
             trial.stop(Point.REOPENED)
             val edited = trial.current.readBytes()

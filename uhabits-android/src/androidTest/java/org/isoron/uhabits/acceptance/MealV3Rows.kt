@@ -87,7 +87,43 @@ internal object MealV3Rows {
     private fun SQLiteDatabase.readText(sql: String, id: String): String =
         compileStatement(sql).use { it.bindString(1, id); it.simpleQueryForString() }
 
-    // Android JSONObject alone accepts non-JSON syntax and rounds some numeric literals.
+    // Android's JsonReader and JSONObject both accept mixed-case literals, raw control
+    // characters and unknown escapes. Validate tokens before either decoder can normalize them.
+    private val literal = Regex("""true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?""")
+
+    private fun requireJsonTokens(text: String) {
+        var i = 0
+        while (i < text.length) {
+            when (text[i]) {
+                ' ', '\t', '\r', '\n', ':', ',', '{', '}', '[', ']' -> i++
+                '"' -> {
+                    i++
+                    while (i < text.length && text[i] != '"') {
+                        val c = text[i++]
+                        require(c >= ' ')
+                        if (c != '\\') continue
+                        require(i < text.length)
+                        when (text[i++]) {
+                            '"', '\\', '/', 'b', 'f', 'n', 'r', 't' -> Unit
+                            'u' -> repeat(4) {
+                                require(i < text.length && text[i++] in "0123456789abcdefABCDEF")
+                            }
+                            else -> throw IllegalArgumentException("Invalid JSON escape")
+                        }
+                    }
+                    require(i < text.length)
+                    i++
+                }
+                else -> {
+                    val start = i
+                    while (i < text.length && text[i] !in " \t\r\n,]}") i++
+                    require(literal.matches(text.substring(start, i)))
+                }
+            }
+        }
+    }
+
+    // JsonReader checks the nesting and separators, and retains the original numeric values.
     private fun strict(text: String): Any = JsonReader(StringReader(text)).use { reader ->
         fun read(depth: Int): Any {
             require(depth <= 64)
@@ -118,6 +154,7 @@ internal object MealV3Rows {
 
     fun parent(db: SQLiteDatabase, id: String): JSONObject {
         val text = db.readText("SELECT payload FROM meals WHERE id=?", id)
+        requireJsonTokens(text)
         val original = strict(text)
         return JSONObject(text).also { check(strict(it.toString()) == original) }
     }

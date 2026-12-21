@@ -32,6 +32,17 @@ internal class MealV3Trial private constructor(
 
     companion object {
         fun restart(context: Context, name: String) = MealV3Trial(context, false, name)
+
+        // Never let Android delete a corrupt file, even for diagnostic read-only opens.
+        private val preserve = DatabaseErrorHandler { error("Keep the damaged fixture for inspection") }
+        // Keep recovery on the same journal mode. Android 9 otherwise enables compatibility WAL.
+        val options: SQLiteDatabase.OpenParams = SQLiteDatabase.OpenParams.Builder()
+            .setJournalMode("DELETE")
+            .setErrorHandler(preserve)
+            .build()
+
+        fun readOnly(file: File): SQLiteDatabase =
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, preserve)
     }
 
     enum class Point { DAY_COLUMN, PHOTO_INSERT, LAST_UPDATE, BEFORE_COMMIT, COMMITTED, REOPENED }
@@ -54,12 +65,6 @@ internal class MealV3Trial private constructor(
     private val fresh = File(dir, "new-install")
     private val previous = File(dir, "previous")
     private val opened = File(dir, "reopened")
-    private val preserve = DatabaseErrorHandler { error("Keep the damaged fixture for inspection") }
-    // Keep recovery on the same journal mode. Android 9 otherwise enables compatibility WAL.
-    private val options = SQLiteDatabase.OpenParams.Builder()
-        .setJournalMode("DELETE")
-        .setErrorHandler(preserve)
-        .build()
     private val held = File(dir, "blocked")
     private val drilled = File(dir, "rehearsed")
     private val retired = File(dir, "retired")
@@ -107,7 +112,7 @@ internal class MealV3Trial private constructor(
     private fun read(file: File): SQLiteDatabase {
         closed(file)
         check(file.isFile && file.length() > 0)
-        return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, preserve).apply {
+        return readOnly(file).apply {
             setForeignKeyConstraintsEnabled(true)
         }
     }
