@@ -36,6 +36,7 @@ internal fun parseCsvRecords(text: String): Sequence<List<String>> = sequence {
             }
         }
     }
+    require(!inQuotes) { "Unclosed quoted CSV field" }
     if (start < text.length) yield(parseCsvLine(text.substring(start)))
 }
 
