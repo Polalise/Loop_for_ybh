@@ -73,6 +73,9 @@ interface UserFile {
      */
     suspend fun lines(): List<String>
 
+    /** Reads the UTF-8 text with its original line endings. */
+    suspend fun readText(): String
+
     /**
      * Overwrites the file with [content], creating it if it doesn't exist.
      */

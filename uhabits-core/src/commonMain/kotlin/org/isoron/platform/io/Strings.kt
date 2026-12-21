@@ -23,6 +23,22 @@ expect fun format(format: String, arg: String): String
 expect fun format(format: String, arg: Int): String
 expect fun format(format: String, arg: Double): String
 
+internal fun parseCsvRecords(text: String): Sequence<List<String>> = sequence {
+    var start = 0
+    var inQuotes = false
+    for (i in text.indices) {
+        when (text[i]) {
+            // Escaped quotes come in pairs, so they leave the quote state unchanged.
+            '"' -> inQuotes = !inQuotes
+            '\r', '\n' -> if (!inQuotes) {
+                if (i > start) yield(parseCsvLine(text.substring(start, i)))
+                start = i + 1
+            }
+        }
+    }
+    if (start < text.length) yield(parseCsvLine(text.substring(start)))
+}
+
 fun parseCsvLine(line: String): List<String> {
     val result = mutableListOf<String>()
     val sb = StringBuilder()

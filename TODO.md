@@ -1,5 +1,10 @@
 # 회귀 테스트
 
+- [x] **209 · HabitBull CSV에서 여러 줄 메모 보존(Orca item:209, 출처 조사 item:208).**
+  - 기준 `origin/dev` `a3579664`에서 합성 CSV를 가져와 재조회하니 LF·CRLF 모두 메모의 첫 줄만 남아 새 시험 2건이 실패했다. 원문에서 따옴표 밖의 줄바꿈만 행 경계로 처리하도록 수정했다.
+  - `./gradlew :uhabits-core:jvmTest --tests org.isoron.uhabits.core.io.ImportTest --tests org.isoron.platform.io.StringsTest --console=plain --offline --no-daemon`으로 수정 후 16건이 통과했다. 쉼표·겹따옴표·원래 줄바꿈이 든 메모와 뒤 행, 날짜별 값 1000·2000, 기록 2건, 기존 동명 습관의 UUID·기록을 재조회해 확인했다. 짧은 행 건너뛰기와 기존 단일 행 자료도 통과했다.
+  - `./gradlew :uhabits-core:jvmTest :uhabits-android:testDebugUnitTest :uhabits-android:assembleDebug --console=plain`으로 코어 JVM 306건, Android JVM 36건과 디버그 빌드가 통과했다. 기존 실패 0건, 새 실패 0건.
+
 - [x] **200 · 식사 DB v3 1단계 변환 시험 보강(PR #87, R1·R2).** 격리한 `MealPayload` 사본에 두 결함을 하나씩 넣고 `c5fbcbfd`의 시험과 수정한 시험을 비교했다. 앱의 저장 경로는 v2로 유지한다.
   - R1 · `join`이 결과를 복사한 뒤 입력의 `title`을 지워도 기존 6건은 모두 통과했다. 실제 인수 전체를 호출 전후 대조하자 같은 결함으로 3건이 실패했다.
   - R2 · 잘린 JSON은 파서가 거부해 `split` 호출이 0회였다. 파서 시험을 분리하고 사진 필드 누락과 잘못된 자료형 등 8개 입력을 `split`에 직접 전달한다. 내용이 있는 배열·객체를 빈 문자열로 바꾸는 결함은 기존 6건이 놓쳤고 새 시험 1건이 잡았다.

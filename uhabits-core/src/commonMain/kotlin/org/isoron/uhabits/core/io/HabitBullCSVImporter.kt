@@ -20,7 +20,7 @@ package org.isoron.uhabits.core.io
 
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.io.UserFile
-import org.isoron.platform.io.parseCsvLine
+import org.isoron.platform.io.parseCsvRecords
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
@@ -54,8 +54,7 @@ class HabitBullCSVImporter(
 
     override suspend fun importHabitsFromFile(file: UserFile) {
         val rowsByName = mutableMapOf<String, MutableList<Row>>()
-        for (line in file.lines()) {
-            val cols = parseCsvLine(line)
+        for (cols in parseCsvRecords(file.readText())) {
             if (cols.size < 6) continue
             val name = cols[0]
             if (name == "HabitName") continue
