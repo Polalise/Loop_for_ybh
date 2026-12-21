@@ -76,26 +76,60 @@ class ManageTest(unittest.TestCase):
                 self.assertEqual(snapshot["revision"] + 1, current["revision"])
                 self.assertEqual(newer, current["records"])
 
+    def store_request(self, path, body=None):
+        if path == "/v1/snapshot":
+            return self.store.snapshot()
+        self.assertEqual("/v1/commit", path)
+        status, result = self.store.commit(body)
+        self.assertEqual(200, status)
+        return result
+
     def test_edits_print_saved_revision_after_success(self):
         self.commit(records([1]))
-
-        def request(path, body=None):
-            if path == "/v1/snapshot":
-                return self.store.snapshot()
-            self.assertEqual("/v1/commit", path)
-            status, result = self.store.commit(body)
-            self.assertEqual(200, status)
-            return result
-
         for revision, args in ((2, ("rename", uid(1), "CLI name")),
                                (3, ("entry", uid(1), "2026-10-21", "2", "--notes", "CLI notes"))):
-            with self.subTest(action=args[0]), patch("manage.client", return_value=request), \
+            with self.subTest(action=args[0]), patch("manage.client", return_value=self.store_request), \
                     patch.object(sys, "argv", ("manage.py", *args)), contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertIsNone(main())
                 self.assertEqual(f"Saved revision: {revision}\n", output.getvalue())
         current = self.store.snapshot()["records"]
         self.assertEqual("CLI name", current[hk(1)]["name"])
         self.assertEqual(dict(value=2, notes="CLI notes"), current[ek(1, 0)])
+
+    def test_entry_rejects_invalid_check_values(self):
+        initial = records([1], [(1, 1)])
+        initial[ek(1, 0)]["notes"] = "original"
+        before = self.commit(initial)
+        for value in (1, 4):
+            with self.subTest(value=value):
+                call = Mock(side_effect=self.store_request)
+                args = ("manage.py", "entry", uid(1), "2026-10-21", str(value), "--notes", "replacement")
+                with patch("manage.client", return_value=call), patch.object(sys, "argv", args), \
+                        contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as error:
+                    main()
+                self.assertEqual(2, error.exception.code)
+                self.assertIn("-1, 0, 2, or 3", stderr.getvalue())
+                call.assert_called_once_with("/v1/snapshot")
+                self.assertEqual(before, self.store.snapshot())
+
+    def test_entry_saves_check_states_and_raw_numerical_values(self):
+        initial = records([1, 2])
+        initial[hk(2)]["type"] = 1
+        self.commit(initial)
+
+        def entry(index, value, *options):
+            args = ("manage.py", "entry", uid(index), "2026-10-21", str(value), *options)
+            with patch("manage.client", return_value=self.store_request), patch.object(sys, "argv", args), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                main()
+            return self.store.snapshot()["records"]
+
+        for index, values in ((1, (0, 2, 3, -1)), (2, (1, 2, 1000))):
+            for value in values:
+                with self.subTest(habit=index, value=value):
+                    saved = entry(index, value, "--notes", "note")
+                    self.assertEqual(dict(value=value, notes="note"), saved[ek(index, 0)])
+        self.assertNotIn(ek(1, 0), entry(1, -1))
 
     def test_other_http_errors_keep_the_original_exception(self):
         self.commit(records([1]))
