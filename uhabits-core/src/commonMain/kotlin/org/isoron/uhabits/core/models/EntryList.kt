@@ -230,7 +230,7 @@ open class EntryList {
             }
 
             if (isNumerical) {
-                list[weekday] += entry.value
+                list[weekday] += clampedValue(entry)
             } else if (entry.value == YES_MANUAL) {
                 list[weekday] += 1
             }
