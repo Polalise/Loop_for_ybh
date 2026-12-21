@@ -4,6 +4,7 @@ package org.isoron.uhabits.sync
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.IOException
 import java.util.UUID
 
 /** Run the same contract against the JVM and Android versions of org.json. */
@@ -22,6 +23,33 @@ class SyncValidationTest {
     private fun preview(block: () -> Unit): SyncConflict {
         try { block() } catch (e: SyncConflict) { return e }
         error("missing comparison")
+    }
+
+    @Test fun responseLimitCountsOnlyOversizedSuccessesAndPreservesTheRequest() {
+        val journal = stage()
+        val original = journal.getJSONObject("request")
+        val limit = 8192
+        assertEquals(limit, ByteArray(limit).inputStream().readBytesLimited(limit).size)
+        val offline = IOException("offline")
+        try {
+            SyncValidation.commit(journal, server, false, {}) { throw offline }
+            fail("expected network failure")
+        } catch (e: IOException) { assertSame(offline, e) }
+        assertFalse(journal.has("invalid_responses"))
+        var posts = 0
+        repeat(3) {
+            invalid {
+                SyncValidation.commit(journal, server, false, {}) {
+                    posts++
+                    ByteArray(limit + 1).inputStream().readBytesLimited(limit)
+                    error("oversize accepted")
+                }
+            }
+        }
+        assertEquals(2, posts)
+        assertEquals(2, journal.getInt("invalid_responses"))
+        assertSame(original, journal.getJSONObject("request"))
+        assertFalse(journal.has("response"))
     }
 
     @Test fun strictEnvelopeAndExtraFields() {

@@ -2,6 +2,8 @@
 package org.isoron.uhabits.acceptance
 
 import android.os.ParcelFileDescriptor
+import android.os.Process
+import android.util.AtomicFile
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -20,6 +22,7 @@ import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.sqlite.SQLiteHabitList
 import org.isoron.uhabits.sync.*
+import org.isoron.uhabits.utils.DatabaseUtils
 import org.isoron.uhabits.utils.ModelAccess
 import org.json.JSONObject
 import org.junit.After
@@ -27,12 +30,14 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 
 /** Disposable quality app only. R1 uses the same isolated HTTPS fixture as PcSyncTest. */
 class PcSyncRecoveryTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
+    private val mode = InstrumentationRegistry.getArguments().getString("loop201R1")
     private val app get() = context.component
     private val file = File(context.noBackupFilesDir, "pc-sync.json")
     private val server = UUID.randomUUID().toString()
@@ -63,6 +68,10 @@ class PcSyncRecoveryTest {
 
     @Before fun setUp() = runBlocking(Dispatchers.IO) {
         check(context.packageName == "org.isoron.uhabits.quality")
+        // For kill/resume, build the test APK with only PcSync*Test.kt. Loading BaseAndroidTest
+        // makes HabitsApplication delete test.db at every process start.
+        if (mode != null) check(!HabitsApplication.isTestMode()) { "R1 needs an isolated test APK" }
+        if (mode == "resume") return@runBlocking
         PcSync.get(context).disconnect()
         app.habitList.removeAll()
         habit = app.modelFactory.buildHabit().apply { name = "검증"; app.habitList.add(this) }
@@ -74,7 +83,10 @@ class PcSyncRecoveryTest {
         assertEquals(7L, agreed())
     }
 
-    @After fun disconnect() = runBlocking(Dispatchers.IO) { PcSync.get(context).disconnect() }
+    @After fun disconnect() {
+        if (!::sync.isInitialized || context.packageName != "org.isoron.uhabits.quality") return
+        runBlocking(Dispatchers.IO) { PcSync.get(context).disconnect() }
+    }
 
     private suspend fun comparison(block: suspend () -> Unit): SyncConflict {
         try { block() } catch (e: SyncConflict) { return e }
@@ -93,6 +105,45 @@ class PcSyncRecoveryTest {
         remote.put("revision", 8)
         interrupt(JSONObject(remote.toString()), corrupt = true)
         sync = restart()
+    }
+
+    @Test fun teardownWithoutSuccessfulPackageCheckLeavesTheJournalIntact() {
+        // JUnit runs @After even if @Before throws before granting access to the fixture.
+        val before = file.readText()
+        PcSyncRecoveryTest().disconnect()
+        assertTrue("unguarded recovery teardown", before == file.readText())
+        PcSyncTest().cleanup()
+        assertTrue("unguarded round-trip teardown", before == file.readText())
+    }
+
+    @Test fun oversizedSuccessStopsAutomaticPostsAcrossRestarts() = runBlocking(Dispatchers.IO) {
+        val limit = 16 * 1024 * 1024
+        habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "합성 메모"))
+        val before = SyncMerge.canonical(SyncMerge.json(sync.exportRecords()))
+        val base = state().getJSONObject("base").toString()
+        post = {
+            ByteArray(limit + 1).inputStream().readBytesLimited(limit)
+            error("oversize accepted")
+        }
+        repeat(3) {
+            try { restart().synchronize(); fail("invalid success") } catch (_: IOException) { }
+        }
+        assertEquals(2, posts.size)
+        val pending = state().getJSONObject("pending")
+        assertEquals(2, pending.getInt("invalid_responses"))
+        assertFalse(pending.has("response"))
+        assertEquals(base, state().getJSONObject("base").toString())
+        assertEquals(before, SyncMerge.canonical(pending.getJSONObject("capture")))
+        assertEquals(before, SyncMerge.canonical(SyncMerge.json(sync.exportRecords())))
+        post = { request ->
+            remote = snapshot(8, request.getJSONObject("records"))
+            remote.toString()
+        }
+        restart().synchronize(manual = true)
+        restart().synchronize()
+        assertEquals(3, posts.size)
+        assertEquals(setOf(pending.getJSONObject("request").toString()), posts.toSet())
+        assertEquals(8L, agreed())
     }
 
     @Test fun f1EmptyCacheRequiresFreshSnapshot() = runBlocking(Dispatchers.IO) {
@@ -162,6 +213,31 @@ class PcSyncRecoveryTest {
         assertTrue(before == file.readText())
         assertTrue(posts.isEmpty())
         assertFalse(sync.exportRecords().containsKey(day))
+    }
+
+    @Test fun replacementIdIsPublishedOnlyWithTheRecoveredAgreement() = runBlocking(Dispatchers.IO) {
+        val previous = state().getString("db_id")
+        DatabaseUtils.openDatabase().execSQL("DELETE FROM PcSyncIdentity")
+        habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "새 DB 메모"))
+        try { sync.synchronize(); fail("replacement") } catch (e: SyncBlocked) {
+            assertEquals(SyncBlockReason.APP_DB_REPLACED, e.reason)
+        }
+        post = { request ->
+            remote = snapshot(8, request.getJSONObject("records"))
+            snapshot(8, JSONObject()).toString()
+        }
+        try { sync.synchronize(recovery = SyncRecovery.MERGE_ALL); fail("bad echo") } catch (_: InvalidSyncResponse) { }
+        assertEquals(previous, state().getString("db_id"))
+        assertEquals(7L, agreed())
+        val next = state().getJSONObject("pending").getString("merge_db_id")
+        assertNotEquals(previous, next)
+        post = { remote.toString() }
+        restart().synchronize()
+        assertEquals(next, state().getString("db_id"))
+        assertEquals(8L, agreed())
+        assertFalse(state().has("pending"))
+        assertEquals(2, posts.size)
+        assertEquals(posts.first(), posts.last())
     }
 
     @Test fun mergeAllMustNotDiscardAgreementOnBadSuccess() = runBlocking(Dispatchers.IO) {
@@ -241,60 +317,96 @@ class PcSyncRecoveryTest {
         assertFalse(state().has("pending"))
     }
 
+    private class BeforeCompletion : IOException()
+
+    // The normal run stops the real writer without killing JUnit. Two explicit am instrument
+    // calls (-e loop201R1 kill / resume) test process death, with S0 re-entry between them.
     @Test fun r1SameEntryRecreatedOnPcAfterSqliteButBeforeJson() = runBlocking(Dispatchers.IO) {
         val pc = PcSync.get(context)
-        val pairing = ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation
-            .executeShellCommand("cat /data/local/tmp/loop-pc-test-connection.json")).use { it.readBytes().toString(Charsets.UTF_8) }
-        check(JSONObject(pairing).getString("url") == "https://10.0.2.2:8766")
-        pc.configure(pairing)
+        val receipt = File(context.noBackupFilesDir, "loop201-stop-pid")
         fun read() = pc.request("/v1/snapshot")
         fun save(s: JSONObject) = pc.request("/v1/commit", JSONObject()
             .put("request_id", UUID.randomUUID().toString()).put("server_id", pc.serverId)
             .put("base_revision", s.getLong("revision")).put("records", s.getJSONObject("records")))
-        val initial = read()
-        check(initial.getLong("revision") == 0L && initial.getJSONObject("records").length() == 0)
-        habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "같은 메모"))
-        repeat(7) {
-            habit.name = "검증 $it"
-            app.habitList.update(listOf(habit))
-            pc.synchronize()
-        }
-        assertEquals(7L, agreed())
-        val seven = read()
-        val entry = seven.getJSONObject("records").remove(day) as JSONObject
-        val eight = save(seven)
-        assertEquals(8L, eight.getLong("revision"))
-        interrupt(eight)
-        // Execute the actual SQLite transaction, leaving the AtomicFile at the crash boundary.
-        ModelAccess.lock.withLock {
-            withContext(Dispatchers.Main) {
-                PcSync::class.java.getDeclaredMethod("applyRecords", Map::class.java, Map::class.java)
-                    .apply { isAccessible = true }.invoke(pc, SyncMerge.records(eight.getJSONObject("records")), pc.exportRecords())
-                (app.habitList as SQLiteHabitList).reload()
+        if (mode == "resume") {
+            check(receipt.readText().toInt() != Process.myPid())
+            check(pc.endpoint == "https://10.0.2.2:8766")
+        } else {
+            require(mode == null || mode == "kill")
+            val pairing = ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation
+                .executeShellCommand("cat /data/local/tmp/loop-pc-test-connection.json")).use { it.readBytes().toString(Charsets.UTF_8) }
+            check(JSONObject(pairing).getString("url") == "https://10.0.2.2:8766")
+            pc.configure(pairing)
+            val initial = read()
+            check(initial.getLong("revision") == 0L && initial.getJSONObject("records").length() == 0)
+            habit.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "같은 메모"))
+            repeat(7) {
+                habit.name = "검증 $it"
+                app.habitList.update(listOf(habit))
+                pc.synchronize()
             }
+            assertEquals(7L, agreed())
+            val seven = read()
+            val entry = seven.getJSONObject("records").remove(day) as JSONObject
+            val eight = save(seven)
+            assertEquals(8L, eight.getLong("revision"))
+
+            val client = PcSync(context, null)
+            val writer = object : AtomicFile(file) {
+                override fun startWrite(): FileOutputStream {
+                    val journal = state()
+                    val pending = journal.optJSONObject("pending") ?: return super.startWrite()
+                    assertEquals(7L, journal.getJSONObject("base").getLong("revision"))
+                    assertFalse(pending.has("request"))
+                    assertEquals(8L, pending.getJSONObject("response").getLong("revision"))
+                    assertTrue(pending.getJSONObject("capture").has(day))
+                    assertFalse("JSON completion before SQLite", client.exportRecords().containsKey(day))
+                    if (mode == "kill") {
+                        receipt.outputStream().use {
+                            it.write(Process.myPid().toString().toByteArray())
+                            it.fd.sync()
+                        }
+                        Process.killProcess(Process.myPid())
+                        error("process survived")
+                    }
+                    throw BeforeCompletion()
+                }
+            }
+            PcSync::class.java.getDeclaredField("file").apply { isAccessible = true }.set(client, writer)
+            try { client.synchronize(); fail("completion boundary not reached") } catch (_: BeforeCompletion) { }
+            ModelAccess.lock.withLock {
+                withContext(Dispatchers.Main) { (app.habitList as SQLiteHabitList).reload() }
+            }
+            assertFalse(pc.exportRecords().containsKey(day))
+            eight.getJSONObject("records").put(day, entry)
+            assertEquals(9L, save(eight).getLong("revision"))
         }
-        assertFalse(pc.exportRecords().containsKey(day))
-        eight.getJSONObject("records").put(day, entry)
-        val nine = save(eight)
-        assertEquals(9L, nine.getLong("revision"))
+
         val before = file.readText()
+        val pending = state().getJSONObject("pending")
+        val restoredKey = pending.getJSONObject("capture").keys().asSequence().single { it.startsWith("entry:") }
+        assertFalse(pending.has("request"))
+        assertEquals(8L, pending.getJSONObject("response").getLong("revision"))
+        assertEquals(7L, agreed())
+        assertEquals(9L, read().getLong("revision"))
         get = { read().toString() }
         sync = restart()
+        assertFalse(sync.exportRecords().containsKey(restoredKey))
         val stop = comparison { sync.synchronize() }
-        assertEquals(day, stop.items.single().key)
-        assertEquals(7L, agreed())
+        assertEquals(restoredKey, stop.items.single().key)
         assertTrue(before == file.readText())
-        assertFalse(sync.exportRecords().containsKey(day))
-        assertEquals(entry.getString("notes"), read().getJSONObject("records").getJSONObject(day).getString("notes"))
+        assertFalse(sync.exportRecords().containsKey(restoredKey))
+        assertEquals("같은 메모", read().getJSONObject("records").getJSONObject(restoredKey).getString("notes"))
         sync.synchronize(preserve = stop)
         assertEquals(9L, agreed())
         assertFalse(state().has("pending"))
         restart().synchronize()
         assertEquals(9L, read().getLong("revision"))
         assertTrue(posts.isEmpty())
-        for (record in listOf(sync.exportRecords().getValue(day), read().getJSONObject("records").getJSONObject(day))) {
+        for (record in listOf(sync.exportRecords().getValue(restoredKey), read().getJSONObject("records").getJSONObject(restoredKey))) {
             assertEquals(Entry.YES_MANUAL, record.getInt("value"))
             assertEquals("같은 메모", record.getString("notes"))
         }
+        if (mode == "resume") check(receipt.delete())
     }
 }

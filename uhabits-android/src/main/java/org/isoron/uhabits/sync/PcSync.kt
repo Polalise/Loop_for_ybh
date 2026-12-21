@@ -384,7 +384,8 @@ class PcSync internal constructor(
     private fun discardRejected(pending: JSONObject) {
         if (pending.optBoolean("preserving")) {
             // A rejected preservation POST still leaves the original SQLite outcome unknown.
-            state.put("pending", JSONObject().put("capture", pending.getJSONObject("capture")))
+            state.put("pending", JSONObject().put("capture", pending.getJSONObject("capture"))
+                .put("merge_db_id", pending.opt("merge_db_id")))
         } else state.remove("pending")
         save()
     }
@@ -407,6 +408,8 @@ class PcSync internal constructor(
     }
 
     private fun complete(response: JSONObject) {
+        // A replacement DB and its first agreement must be published in the same AtomicFile write.
+        state.getJSONObject("pending").opt("merge_db_id")?.let { state.put("db_id", it) }
         state.put("base", response)
         state.remove("pending")
         save()
@@ -434,7 +437,8 @@ class PcSync internal constructor(
             val id = DatabaseUtils.openDatabase().rawQuery("SELECT id FROM PcSyncIdentity ORDER BY rowid LIMIT 1", null).use {
                 if (it.moveToFirst()) it.getString(0) else null
             }
-            if (id == null || state.opt("db_id") != id) throw IOException("앱 DB가 달라져 중단된 동기화를 이어갈 수 없습니다.")
+            val mergingId = pending.opt("merge_db_id")
+            if (id == null || (mergingId ?: state.opt("db_id")) != id) throw IOException("앱 DB가 달라져 중단된 동기화를 이어갈 수 없습니다.")
             val base = state.optJSONObject("base")
             if (base != null && !SyncValidation.consistent(base, remote)) throw InvalidSyncResponse()
 
@@ -442,6 +446,7 @@ class PcSync internal constructor(
             val merged = Preservation(pending, id, latest, remote).merge(confirmed, choice)
             guardDeletions(pc.keys, latest.keys, merged.keys, null, null, emptySet())
             val replacement = SyncValidation.stage(latest, merged, remote, false)
+            if (mergingId != null) replacement.put("merge_db_id", mergingId)
             if (replacement.has("request")) replacement.put("preserving", true)
             state.put("pending", replacement)
             save()
@@ -470,8 +475,10 @@ class PcSync internal constructor(
             throw e
         }
         val confirm = guardDeletions(remoteRecords.keys, captured.keys, merged.keys, choice, recovery, approved)
-        state.put("pending", SyncValidation.stage(captured, merged, remote, confirm))
-        if (mergeAll) state.put("db_id", dbId)
+        val pending = SyncValidation.stage(captured, merged, remote, confirm)
+        // A 409 can discard this request. Never pair the old base with a new DB in that case.
+        if (mergeAll && state.opt("db_id") != dbId) pending.put("merge_db_id", dbId)
+        state.put("pending", pending)
         save()
         finishPending(choice, false, remote)
     }
@@ -544,13 +551,13 @@ class PcSync internal constructor(
     }
 }
 
-private fun java.io.InputStream.readBytesLimited(limit: Int): ByteArray {
+internal fun java.io.InputStream.readBytesLimited(limit: Int): ByteArray {
     val output = java.io.ByteArrayOutputStream()
     val buffer = ByteArray(8192)
     while (true) {
         val count = read(buffer)
         if (count < 0) break
-        if (output.size() + count > limit) throw IOException("PC 응답이 너무 큽니다.")
+        if (output.size() + count > limit) throw InvalidSyncResponse("PC 응답이 너무 큽니다.")
         output.write(buffer, 0, count)
     }
     return output.toByteArray()

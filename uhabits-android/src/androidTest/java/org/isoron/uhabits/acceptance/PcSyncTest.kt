@@ -38,14 +38,17 @@ import java.util.UUID
 class PcSyncTest {
     private val context = ApplicationProvider.getApplicationContext<HabitsApplication>()
     private val app get() = context.component
-    private val sync get() = PcSync.get(context)
+    private lateinit var sync: PcSync
     private lateinit var pairing: String
     private val routine get() = RoutineRepository((app.modelFactory as SQLModelFactory).database)
 
     @Before
     fun setup() = runBlocking(Dispatchers.IO) {
+        check(context.packageName == "org.isoron.uhabits.quality")
         pairing = ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation
             .executeShellCommand("cat /data/local/tmp/loop-pc-test-connection.json")).use { it.readBytes().toString(Charsets.UTF_8) }
+        check(JSONObject(pairing).getString("url") == "https://10.0.2.2:8766")
+        sync = PcSync.get(context)
         sync.disconnect()
         app.habitList.removeAll()
         sync.configure(pairing)
@@ -73,7 +76,10 @@ class PcSyncTest {
     }
 
     @After
-    fun cleanup() = runBlocking(Dispatchers.IO) { sync.disconnect() }
+    fun cleanup() {
+        if (!::sync.isInitialized || context.packageName != "org.isoron.uhabits.quality") return
+        runBlocking(Dispatchers.IO) { sync.disconnect() }
+    }
 
     @Test
     fun realTlsRoundTripOfflineRecoveryAndNumericalNotes() = runBlocking(Dispatchers.IO) {
@@ -326,6 +332,48 @@ class PcSyncTest {
         assertTrue(recovered.isConfigured)
         assertEquals(JSONObject(pairing).getString("url"), recovered.endpoint)
         assertTrue(file.exists())
+    }
+
+    @Test
+    fun rejectedMergeAfterDatabaseReplacementMustNotDeleteAnEntryOnRestart() = runBlocking(Dispatchers.IO) {
+        val h = habit()
+        val key = "entry:${h.uuid}:${getToday().unixTime}"
+        h.originalEntries.add(Entry(getToday(), Entry.YES_MANUAL, "PC에 보존"))
+        sync.synchronize()
+        val before = sync.request("/v1/snapshot").getLong("revision")
+        val oldId = stateOf(sync).getString("db_id")
+        DatabaseUtils.openDatabase().execSQL("DELETE FROM PcSyncIdentity")
+        h.originalEntries.add(Entry(getToday(), Entry.UNKNOWN, ""))
+        habit("새 DB에만 있는 습관")
+        var posts = 0
+        fun client() = PcSync(context) { path, body ->
+            if (path == "/v1/commit" && ++posts == 1) {
+                assertTrue(requireNotNull(body).getJSONObject("records").has(key))
+                val raced = sync.request("/v1/snapshot")
+                val records = raced.getJSONObject("records")
+                records.getJSONObject("habit:${h.uuid}").put("name", "동시 수정")
+                assertEquals(before + 1, commit(raced, records).getLong("revision"))
+            }
+            sync.request(path, body).toString()
+        }
+        val merging = client()
+        try { merging.synchronize(); fail("replaced DB") } catch (e: SyncBlocked) {
+            assertEquals(SyncBlockReason.APP_DB_REPLACED, e.reason)
+        }
+        try { merging.synchronize(recovery = SyncRecovery.MERGE_ALL); fail("expected revision conflict") }
+        catch (e: java.io.IOException) { assertEquals("RevisionChanged", e.javaClass.simpleName) }
+
+        val restarted = client()
+        val blocked = try { restarted.synchronize(); null } catch (e: SyncBlocked) { e }
+        val after = sync.request("/v1/snapshot")
+        assertTrue("The restart deleted the PC entry", after.getJSONObject("records").has(key))
+        assertEquals(before + 1, after.getLong("revision"))
+        assertEquals(1, posts)
+        assertEquals(SyncBlockReason.APP_DB_REPLACED, blocked?.reason)
+        assertEquals(oldId, stateOf(restarted).getString("db_id"))
+        assertEquals(before, stateOf(restarted).getJSONObject("base").getLong("revision"))
+        assertFalse(stateOf(restarted).has("pending"))
+        assertFalse(restarted.exportRecords().containsKey(key))
     }
 
     private fun descendants(view: android.view.View): List<android.view.View> = listOf(view) +

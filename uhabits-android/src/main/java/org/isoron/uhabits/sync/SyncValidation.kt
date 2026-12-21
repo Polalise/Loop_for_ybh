@@ -5,7 +5,9 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.UUID
 
-internal class InvalidSyncResponse : IOException("PC 응답이 예상과 달라 동기화를 멈췄습니다. PC를 확인한 뒤 지금 동기화를 눌러 주세요.")
+internal class InvalidSyncResponse(
+    message: String = "PC 응답이 예상과 달라 동기화를 멈췄습니다. PC를 확인한 뒤 지금 동기화를 눌러 주세요."
+) : IOException(message)
 
 /** The two org.json implementations coerce strings, doubles and even overflowing numbers in getLong. */
 internal object SyncValidation {
