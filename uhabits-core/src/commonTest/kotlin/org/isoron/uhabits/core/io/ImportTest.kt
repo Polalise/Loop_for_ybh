@@ -238,11 +238,20 @@ class ImportTest : BaseUnitTest() {
     @Test
     fun testHabitBullRejectsNonLeapDay() = runTest {
         checkHabitBullInvalidDate("2025-02-29", "2025-03-01")
+        checkHabitBullInvalidDate("1500-02-29", "1500-03-01")
     }
 
     @Test
     fun testHabitBullRejectsNonLeapDayWithSlashes() = runTest {
         checkHabitBullInvalidDate("2/29/2025", "3/1/2025")
+    }
+
+    @Test
+    fun testHabitBullRejectsOverflowingYear() = runTest {
+        checkHabitBullInvalidDate("10000-01-01", "2025-03-01")
+        checkHabitBullInvalidDate("1/1/0000", "3/1/2025")
+        checkHabitBullInvalidDate("1816801652-11-31", "2025-03-01")
+        checkHabitBullInvalidDate("11/30/1816801652", "3/1/2025")
     }
 
     @Test
@@ -280,6 +289,28 @@ class ImportTest : BaseUnitTest() {
                 assertEquals(listOf(leapDay), reloaded.getByPosition(1).originalEntries.getKnown())
             }
         }
+    }
+
+    @Test
+    fun testHabitBullAcceptsDateBefore1600() = runTest {
+        checkHabitBullDateBefore1600("1599-12-31")
+    }
+
+    @Test
+    fun testHabitBullAcceptsDateBefore1600WithSlashes() = runTest {
+        checkHabitBullDateBefore1600("12/31/1599")
+    }
+
+    private suspend fun checkHabitBullDateBefore1600(date: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(file.lines().first() + "\nLaps,,,$date,1,old\nLaps,,,1600-01-01,0,new")
+        importer.importHabitsFromFile(file)
+        val reloaded = modelFactory.buildHabitList()
+        assertEquals(2, reloaded.size())
+        val entries = reloaded.getByPosition(1).originalEntries
+        val nextDay = LocalDate(1600, 1, 1)
+        val previousDay = nextDay.minus(1)
+        assertEquals(Entry(previousDay, Entry.YES_MANUAL, "old"), entries.get(previousDay))
+        assertEquals(Entry(nextDay, Entry.NO, "new"), entries.get(nextDay))
     }
 
     private suspend fun withHabitBullDatabase(

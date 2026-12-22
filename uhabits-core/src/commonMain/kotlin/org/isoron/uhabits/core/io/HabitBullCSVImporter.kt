@@ -22,6 +22,7 @@ import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.io.parseCsvRecords
 import org.isoron.platform.time.LocalDate
+import org.isoron.platform.time.daysInMonth
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.HabitList
@@ -86,10 +87,10 @@ class HabitBullCSVImporter(
 
     private fun parseDate(rawValue: String): LocalDate {
         fun checkedDate(year: Int, month: Int, day: Int): LocalDate {
-            require(month in 1..12 && day in 1..31) { "Invalid date: $rawValue" }
-            val date = LocalDate(year, month, day)
-            require(date.year == year && date.month == month && date.day == day) { "Invalid date: $rawValue" }
-            return date
+            require(year in 1..9999 && month in 1..12 && day in 1..daysInMonth(year, month)) {
+                "Invalid date: $rawValue"
+            }
+            return LocalDate(year, month, day)
         }
 
         if (rawValue.contains("-")) {
