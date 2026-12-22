@@ -210,6 +210,16 @@ class EntryListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testNumericalGroupedSumAboveIntMax() {
+        val month = LocalDate(2025, 2, 1)
+        val entries = listOf(Entry(month, 1_100_000_000), Entry(month.plus(7), 1_100_000_000))
+
+        val byMonth = entries.groupedSum(TruncateField.MONTH, isNumerical = true)
+
+        assertEquals(Entry(month, Int.MAX_VALUE), byMonth.single())
+    }
+
+    @Test
     fun testGroupByNumerical() {
         val offsets = intArrayOf(
             0, 5, 9, 15, 17, 21, 23, 27, 28, 35, 41, 45, 47, 53, 56, 62, 70, 73, 78,
@@ -434,6 +444,18 @@ class EntryListTest : BaseUnitTest() {
         )
         val actual = EntryList.buildIntervals(Frequency(1, 3), entries)
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun testNumericalWeekdayFrequencyAboveIntMax() {
+        val entries = EntryList()
+        val saturday = LocalDate(2025, 2, 1)
+        entries.add(Entry(saturday, 1_100_000_000))
+        entries.add(Entry(saturday.plus(7), 1_100_000_000))
+
+        val freq = entries.computeWeekdayFrequency(isNumerical = true)
+
+        assertEquals(Int.MAX_VALUE, freq.getValue(saturday)[0])
     }
 
     @Test

@@ -230,7 +230,7 @@ open class EntryList {
             }
 
             if (isNumerical) {
-                list[weekday] += clampedValue(entry)
+                list[weekday] = (list[weekday].toLong() + clampedValue(entry)).toSaturatedInt()
             } else if (entry.value == YES_MANUAL) {
                 list[weekday] += 1
             }
@@ -374,6 +374,9 @@ private fun truncateDate(
     }
 }
 
+private fun Long.toSaturatedInt(): Int =
+    coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+
 /**
  * Given a list of entries, truncates the date of each entry (according to the field given),
  * groups the entries according to this truncated date, then creates a new entry (d,v) for
@@ -410,7 +413,7 @@ fun List<Entry>.groupedSum(
     }.groupBy { entry ->
         truncateDate(entry.date, truncateField, firstWeekdayEnum)
     }.entries.map { (date, entries) ->
-        Entry(date, entries.sumOf { it.value })
+        Entry(date, entries.sumOf { it.value.toLong() }.toSaturatedInt())
     }.sortedBy { (date, _) ->
         -date.daysSince2000
     }
