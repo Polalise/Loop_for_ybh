@@ -6,6 +6,7 @@ import org.isoron.platform.io.TestDatabaseHelper
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.resetToday
 import org.isoron.platform.time.setToday
+import org.isoron.uhabits.core.models.memory.MemoryModelFactory
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -54,6 +55,32 @@ class RoutineReportTest {
             assertEquals(ReportCount(1, 1, 1), RoutineReport.count(listOf(snapshot), ReportRange(today.minus(6), today), today))
             assertEquals("memo only", habit.originalEntries.get(today).notes)
         } finally { db.close(); resetToday() }
+    }
+
+    @Test fun monthlyReportPreservesLargeValuesAndCountsOnlyRecordedDays() {
+        val today = LocalDate(2026, 10, 26)
+        setToday(today)
+        try {
+            val habit = MemoryModelFactory().buildHabit().apply {
+                type = HabitType.NUMERICAL
+                frequency = Frequency(1, 30)
+                targetValue = 2_000_000.0
+            }
+            habit.originalEntries.add(Entry(today.minus(14), 1_100_000_000, "first"))
+            habit.originalEntries.add(Entry(today.minus(2), Entry.SKIP, "skip"))
+            habit.originalEntries.add(Entry(today.minus(1), Entry.UNKNOWN, "memo only"))
+            habit.originalEntries.add(Entry(today, 1_100_000_000, "second"))
+            val original = habit.originalEntries.getKnown()
+            val range = RoutineReport.range(ReportPeriod.MONTH, today, null)
+
+            for ((type, completed) in listOf(NumericalHabitType.AT_MOST to 0, NumericalHabitType.AT_LEAST to 2)) {
+                habit.targetType = type
+                habit.recompute()
+                val snapshot = ReportRoutine.snapshot(habit, null)
+                assertEquals(ReportCount(completed, 2, 1), RoutineReport.count(listOf(snapshot), range, today))
+                assertEquals(original, habit.originalEntries.getKnown())
+            }
+        } finally { resetToday() }
     }
 
     @Test fun emptyAllTimeRangeHasNoFabricatedProgress() {
