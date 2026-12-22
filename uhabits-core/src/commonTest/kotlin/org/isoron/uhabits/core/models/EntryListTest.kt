@@ -179,6 +179,37 @@ class EntryListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testNumericalCompletionWithPeriodSumAboveIntMax() {
+        val today = LocalDate(2015, 1, 22)
+        setToday(today)
+        for ((frequency, firstDate) in listOf(Frequency.WEEKLY to today.minus(1), Frequency(1, 30) to today.minus(14))) {
+            val entries = EntryList()
+            entries.add(Entry(firstDate, 1_100_000_000))
+            entries.add(Entry(today, 1_100_000_000))
+
+            entries.recomputeCompletion(frequency, true, NumericalHabitType.AT_LEAST, 2_000_000.0)
+            assertEquals(listOf(true, true), entries.getKnown().map { it.completed }, frequency.toString())
+            entries.recomputeCompletion(frequency, true, NumericalHabitType.AT_MOST, 2_000_000.0)
+            assertEquals(listOf(false, false), entries.getKnown().map { it.completed }, frequency.toString())
+        }
+    }
+
+    @Test
+    fun testWeeklyCompletionAtTargetAdjustedForSkip() {
+        val today = LocalDate(2015, 1, 22)
+        setToday(today)
+        val entries = EntryList()
+        entries.add(Entry(today.minus(2), SKIP))
+        entries.add(Entry(today.minus(1), UNKNOWN, "Note only"))
+        entries.add(Entry(today, 6000))
+
+        for (type in listOf(NumericalHabitType.AT_LEAST, NumericalHabitType.AT_MOST)) {
+            entries.recomputeCompletion(Frequency.WEEKLY, true, type, 7.0)
+            assertEquals(true, entries.get(today).completed, type.toString())
+        }
+    }
+
+    @Test
     fun testGroupByNumerical() {
         val offsets = intArrayOf(
             0, 5, 9, 15, 17, 21, 23, 27, 28, 35, 41, 45, 47, 53, 56, 62, 70, 73, 78,
