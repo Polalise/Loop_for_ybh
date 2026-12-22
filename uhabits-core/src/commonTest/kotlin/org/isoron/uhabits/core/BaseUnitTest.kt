@@ -35,6 +35,7 @@ import org.isoron.uhabits.core.models.memory.MemoryModelFactory
 import org.isoron.uhabits.core.tasks.CoroutineTaskRunner
 import org.isoron.uhabits.core.tasks.TaskRunner
 import org.isoron.uhabits.core.test.HabitFixtures
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 
 open class BaseUnitTest {
@@ -66,21 +67,31 @@ open class BaseUnitTest {
         commandRunner = CommandRunner(taskRunner)
     }
 
+    private var tempFileCounter = 0
+    private val tempDatabases = mutableListOf<Database>()
+
+    @AfterTest
+    fun cleanUpTempFiles() {
+        try {
+            tempDatabases.forEach { it.close() }
+        } finally {
+            (fileOpener as? AutoCloseable)?.close()
+        }
+    }
+
     protected suspend fun copyResourceToTempFile(resourcePath: String): UserFile {
         val cleanPath = resourcePath.removePrefix("/")
-        val tempFile = fileOpener.openUserFile("test-temp-${tempFileCounter++}")
+        val tempFile = fileOpener.openUserFile("resource-${tempFileCounter++}")
         fileOpener.openResourceFile(cleanPath).copyTo(tempFile)
         return tempFile
     }
 
     protected suspend fun openDatabaseResource(resourcePath: String): Database {
         val tempFile = copyResourceToTempFile(resourcePath)
-        return databaseOpener().open(tempFile.pathString)
+        return databaseOpener().open(tempFile.pathString).also { tempDatabases.add(it) }
     }
 
     companion object {
-        private var tempFileCounter = 0
-
         suspend fun buildMemoryDatabase(): Database {
             return TestDatabaseHelper.createEmptyDatabase()
         }

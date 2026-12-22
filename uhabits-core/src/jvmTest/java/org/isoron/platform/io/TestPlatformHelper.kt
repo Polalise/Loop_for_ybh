@@ -9,7 +9,20 @@ import java.awt.image.BufferedImage
 import java.awt.image.BufferedImage.TYPE_INT_ARGB
 import java.util.Locale
 
-actual fun createTestFileOpener(): FileOpener = JavaFileOpener()
+actual fun createTestFileOpener(): FileOpener = TestFileOpener()
+
+private class TestFileOpener : FileOpener by JavaFileOpener(), AutoCloseable {
+    private val folder = lazy {
+        TemporaryFolder.builder().assureDeletion().build().apply { create() }
+    }
+
+    override fun openUserFile(path: String): UserFile =
+        JavaUserFile(folder.value.root.toPath().resolve(path))
+
+    override fun close() {
+        if (folder.isInitialized()) folder.value.delete()
+    }
+}
 
 actual suspend fun withTestTempDir(block: suspend (UserFile) -> Unit) {
     val folder = TemporaryFolder.builder().assureDeletion().build()
