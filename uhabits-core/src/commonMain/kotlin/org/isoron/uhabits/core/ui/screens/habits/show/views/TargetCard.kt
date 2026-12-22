@@ -19,6 +19,7 @@
 
 package org.isoron.uhabits.core.ui.screens.habits.show.views
 
+import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.TruncateField
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.models.Habit
@@ -96,7 +97,6 @@ class TargetCardPresenter {
 
             val daysInMonth = today.monthLength
             val daysInWeek = 7
-            val daysInQuarter = 91
             val daysInYear = today.yearLength
             val weeksInMonth = daysInMonth / 7
             val weeksInQuarter = 13
@@ -118,9 +118,16 @@ class TargetCardPresenter {
                 else -> dailyTarget * daysInMonth
             }
             var targetThisQuarter = when (denominator) {
+                1 -> {
+                    val firstMonth = today.startOfQuarter().month
+                    val daysInQuarter = (0 until monthsInQuarter).sumOf { offset ->
+                        LocalDate(today.year, firstMonth + offset, 1).monthLength
+                    }
+                    dailyTarget * daysInQuarter
+                }
                 30 -> habit.targetValue * monthsInQuarter
                 7 -> habit.targetValue * weeksInQuarter
-                else -> dailyTarget * daysInQuarter
+                else -> dailyTarget * 91
             }
             var targetThisYear = when (denominator) {
                 30 -> habit.targetValue * monthsInYear
