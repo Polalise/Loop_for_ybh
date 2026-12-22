@@ -85,13 +85,20 @@ class HabitBullCSVImporter(
     }
 
     private fun parseDate(rawValue: String): LocalDate {
+        fun checkedDate(year: Int, month: Int, day: Int): LocalDate {
+            require(month in 1..12 && day in 1..31) { "Invalid date: $rawValue" }
+            val date = LocalDate(year, month, day)
+            require(date.year == year && date.month == month && date.day == day) { "Invalid date: $rawValue" }
+            return date
+        }
+
         if (rawValue.contains("-")) {
             val parts = rawValue.split("-")
-            return LocalDate(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
+            return checkedDate(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
         }
         if (rawValue.contains("/")) {
             val parts = rawValue.split("/")
-            return LocalDate(parts[2].toInt(), parts[0].toInt(), parts[1].toInt())
+            return checkedDate(parts[2].toInt(), parts[0].toInt(), parts[1].toInt())
         }
         throw Exception("Unrecognized date format: $rawValue")
     }

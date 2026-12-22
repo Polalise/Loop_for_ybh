@@ -20,6 +20,7 @@ package org.isoron.uhabits.core.io
 
 import kotlinx.coroutines.test.runTest
 import org.isoron.platform.io.UserFile
+import org.isoron.platform.io.queryLong
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Entry
@@ -234,7 +235,57 @@ class ImportTest : BaseUnitTest() {
         }
     }
 
-    private suspend fun withHabitBullDatabase(block: suspend (HabitBullCSVImporter, UserFile) -> Unit) {
+    @Test
+    fun testHabitBullRejectsNonLeapDay() = runTest {
+        checkHabitBullInvalidDate("2025-02-29", "2025-03-01")
+    }
+
+    @Test
+    fun testHabitBullRejectsNonLeapDayWithSlashes() = runTest {
+        checkHabitBullInvalidDate("2/29/2025", "3/1/2025")
+    }
+
+    @Test
+    fun testHabitBullRejectsOutOfRangeMonthsAndDays() = runTest {
+        checkHabitBullInvalidDate("2025-04-31", "2025-05-01")
+        checkHabitBullInvalidDate("3/0/2025", "2/28/2025")
+        checkHabitBullInvalidDate("2024-13-01", "2025-01-01")
+        checkHabitBullInvalidDate("0/1/2025", "1/1/2025")
+    }
+
+    private suspend fun checkHabitBullInvalidDate(invalid: String, valid: String) {
+        val rows = listOf("Laps,,,$valid,1,valid", "Laps,,,$invalid,0,invalid")
+        for (order in listOf(rows, rows.reversed())) {
+            withHabitBullDatabase(existingDate = LocalDate(2025, 3, 1)) { importer, file ->
+                val header = file.lines().first()
+                file.writeString((listOf(header, "Walk,,,$valid,1,park") + order).joinToString("\n"))
+                val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+                assertEquals("Invalid date: $invalid", error.message)
+                assertEquals(1, modelFactory.buildHabitList().size())
+                val db = (modelFactory as SQLModelFactory).database
+                assertEquals(1L, db.queryLong("SELECT COUNT(*) FROM Repetitions"))
+            }
+        }
+    }
+
+    @Test
+    fun testHabitBullAcceptsLeapDay() = runTest {
+        for (date in listOf("2024-02-29", "2/29/2024")) {
+            withHabitBullDatabase { importer, file ->
+                file.writeString(file.lines().first() + "\nLaps,,,$date,1,leap day")
+                importer.importHabitsFromFile(file)
+                val reloaded = modelFactory.buildHabitList()
+                assertEquals(2, reloaded.size())
+                val leapDay = Entry(LocalDate(2024, 2, 29), Entry.YES_MANUAL, "leap day")
+                assertEquals(listOf(leapDay), reloaded.getByPosition(1).originalEntries.getKnown())
+            }
+        }
+    }
+
+    private suspend fun withHabitBullDatabase(
+        existingDate: LocalDate = LocalDate(2015, 1, 20),
+        block: suspend (HabitBullCSVImporter, UserFile) -> Unit
+    ) {
         val db = buildMemoryDatabase()
         val file = copyResourceToTempFile("habitbull-numeric.csv")
         try {
@@ -242,7 +293,7 @@ class ImportTest : BaseUnitTest() {
             habitList = modelFactory.buildHabitList()
             val existing = modelFactory.buildHabit().apply { name = "Laps" }
             habitList.add(existing)
-            val entry = Entry(LocalDate(2015, 1, 20), Entry.YES_MANUAL, "original")
+            val entry = Entry(existingDate, Entry.YES_MANUAL, "original")
             existing.originalEntries.add(entry)
 
             val importer = HabitBullCSVImporter(habitList, modelFactory, StandardLogging())
