@@ -158,7 +158,7 @@ open class EntryList {
                 periods[todayPeriodStart] = emptyList()
             }
             for (entries in periods.values) {
-                val periodSum = entries.sumOf { clampedValue(it) }
+                val periodSum = entries.sumOf { clampedValue(it).toLong() }
                 val skippedDays = entries.count { it.value == Entry.SKIP }
                 val target = max(0.0, baseTarget - dailyTarget * skippedDays)
                 val met = when (targetType) {
