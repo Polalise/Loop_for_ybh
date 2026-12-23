@@ -108,15 +108,16 @@ class NumberDialog : AppCompatDialogFragment() {
             val uuid = requireArguments().getString("recordUuid")
             if (uuid != null && requireArguments().containsKey("recordDay")) {
                 val target = NumberPickerTarget(uuid, LocalDate(requireArguments().getInt("recordDay")))
-                onToggle = { value, notes ->
+                onToggle = restored@{ value, notes ->
                     val habit = appComponent.habitList.getByUUID(target.habitUuid)
                     if (habit != null && habit.isNumerical && target.date <= getToday()) {
                         val owner = activity as? RestoredRecordOwner
                         if (owner != null) {
                             owner.onRestoredNumberPicked(target, value, notes)
                         } else {
+                            val stored = Entry.pickerValueOrNull(value) ?: return@restored
                             appComponent.commandRunner.run(
-                                CreateRepetitionCommand(appComponent.habitList, habit, target.date, (value * 1000).roundToInt(), notes)
+                                CreateRepetitionCommand(appComponent.habitList, habit, target.date, stored, notes)
                             )
                         }
                     }
@@ -222,13 +223,11 @@ class NumberDialog : AppCompatDialogFragment() {
         }
         val position = ParsePosition(0)
         val parsed = valueFormat.parse(text, position)?.toDouble()
-        if (parsed == null || position.index != text.length || !parsed.isFinite() ||
-            parsed < 0 || parsed > Int.MAX_VALUE / 1000.0
-        ) {
+        if (parsed == null || position.index != text.length || parsed !in 0.0..Entry.MAX_NUMERIC_AMOUNT) {
             showInputError(false)
             return
         }
-        if ((parsed * 1000).roundToInt() == Entry.SKIP) {
+        if (Entry.numericValueOrNull(parsed) == null) {
             showInputError(true)
             return
         }
@@ -241,7 +240,7 @@ class NumberDialog : AppCompatDialogFragment() {
             getString(R.string.numeric_amount_unavailable_error) +
                 if (view.skipBtnNumber.isVisible) " " + getString(R.string.numeric_amount_skip_hint, view.skipBtnNumber.text) else ""
         } else {
-            getString(R.string.numeric_amount_range_error, valueFormat.format(Int.MAX_VALUE / 1000.0))
+            getString(R.string.numeric_amount_range_error, valueFormat.format(Entry.MAX_NUMERIC_AMOUNT))
         }
         // TextView.error uses an external popup which can be clipped by this small window.
         view.numberError.text = message

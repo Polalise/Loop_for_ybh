@@ -25,6 +25,7 @@ import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
+import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
@@ -37,7 +38,6 @@ import org.isoron.uhabits.core.tasks.Task
 import org.isoron.uhabits.core.tasks.TaskRunner
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerCallback
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget
-import kotlin.math.roundToInt
 
 @Inject
 open class ListHabitsBehavior(
@@ -64,7 +64,7 @@ open class ListHabitsBehavior(
                     override val target = habit.uuid?.let { NumberPickerTarget(it, date) }
 
                     override fun onNumberPicked(newValue: Double, notes: String) {
-                        val value = (newValue * 1000).roundToInt()
+                        val value = Entry.pickerValueOrNull(newValue) ?: return
                         if (newValue != oldValue && habit.targetType == AT_LEAST) {
                             screen.showConfetti(habit.color, x, y)
                         }

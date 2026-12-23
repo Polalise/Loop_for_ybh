@@ -19,6 +19,7 @@
 package org.isoron.uhabits.core.models
 
 import org.isoron.platform.time.LocalDate
+import kotlin.math.roundToInt
 
 data class Entry(
     val date: LocalDate,
@@ -63,6 +64,20 @@ data class Entry(
          * Value indicating that no data is available for the given timestamp.
          */
         const val UNKNOWN = -1
+
+        const val MAX_NUMERIC_AMOUNT = Int.MAX_VALUE / 1000.0
+
+        fun numericValueOrNull(amount: Double): Int? {
+            if (amount !in 0.0..MAX_NUMERIC_AMOUNT) return null
+            return (amount * 1000).roundToInt().takeUnless { it == SKIP }
+        }
+
+        // Picker callbacks also encode explicit Skip and Clear actions as doubles.
+        fun pickerValueOrNull(value: Double): Int? = when (value) {
+            SKIP / 1000.0 -> SKIP
+            UNKNOWN / 1000.0 -> UNKNOWN
+            else -> numericValueOrNull(value)
+        }
 
         fun nextToggleValue(
             value: Int,
