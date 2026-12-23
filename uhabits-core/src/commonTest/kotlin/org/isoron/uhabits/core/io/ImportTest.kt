@@ -165,6 +165,21 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullRejectsCategoryCodeHeaderWithBom() = runTest {
+        checkOtherCsvHeader("\uFEFF")
+    }
+
+    @Test
+    fun testHabitBullRejectsCategoryCodeHeaderAfterBlankLine() = runTest {
+        checkOtherCsvHeader("\n")
+    }
+
+    private suspend fun checkOtherCsvHeader(prefix: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(prefix + "HabitName,HabitDescription,HabitCategoryCode,Owner\nWalk,Pool,1,Alice")
+        assertFalse(importer.canHandle(file))
+    }
+
+    @Test
     fun testHabitBullRejectsOtherPrefixedCsv() = runTest {
         withHabitBullDatabase { importer, file ->
             file.writeString("\uFEFF\n \t\nName,Date,Value\n" + file.lines().first())

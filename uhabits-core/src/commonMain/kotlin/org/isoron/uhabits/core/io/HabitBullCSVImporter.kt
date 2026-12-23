@@ -40,6 +40,7 @@ class HabitBullCSVImporter(
 ) : AbstractImporter() {
 
     private val logger = logging.getLogger("HabitBullCSVImporter")
+    private val header = listOf("HabitName", "HabitDescription", "HabitCategory", "CalendarDate", "Value", "CommentText")
 
     private class Row(val description: String, val date: LocalDate, val value: Int, val notes: String)
 
@@ -54,9 +55,12 @@ class HabitBullCSVImporter(
         return text.substring(start)
     }
 
+    private fun isHeader(cols: List<String>) = cols.take(header.size) == header
+
     override suspend fun canHandle(file: UserFile): Boolean {
         return try {
-            readCsv(file).startsWith("HabitName,HabitDescription,HabitCategory")
+            val first = parseCsvRecords(readCsv(file)).firstOrNull() ?: return false
+            isHeader(first)
         } catch (e: Exception) {
             false
         }
@@ -64,9 +68,8 @@ class HabitBullCSVImporter(
 
     override suspend fun importHabitsFromFile(file: UserFile) {
         val rowsByName = mutableMapOf<String, MutableList<Row>>()
-        val header = listOf("HabitName", "HabitDescription", "HabitCategory", "CalendarDate", "Value", "CommentText")
         for ((index, cols) in parseCsvRecords(readCsv(file)).withIndex()) {
-            if (index == 0 && cols.take(header.size) == header) continue
+            if (index == 0 && isHeader(cols)) continue
             if (cols.size < 6) continue
             val name = cols[0]
             val row = Row(cols[1], parseDate(cols[3]), parseInt(cols[4]), cols[5])
