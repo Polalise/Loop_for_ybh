@@ -36,6 +36,7 @@ import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.callbacks.NumberPickerCallback
+import org.isoron.uhabits.core.ui.screens.habits.show.views.HistoryCardPresenter
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -90,6 +91,30 @@ class ListHabitsBehaviorTest : BaseUnitTest() {
         }
         capturedPicker!!.onNumberPicked(100.0, "")
         assertEquals(100000, habit2.computedEntries.get(today).value)
+        checkNumberPicker(capturedPicker!!)
+    }
+
+    @Test
+    fun testHistoryNumberPicker() {
+        val history: HistoryCardPresenter.Screen = mock()
+        every { history.showFeedback() } returns Unit
+        every { history.showNumberPopup(any(), any(), any()) } calls { args ->
+            capturedPicker = args.arg<NumberPickerCallback>(2)
+            Unit
+        }
+        HistoryCardPresenter(commandRunner, habit2, habitList, prefs, history).onDateShortPress(getToday())
+        checkNumberPicker(capturedPicker!!)
+    }
+
+    private fun checkNumberPicker(picker: NumberPickerCallback) {
+        val today = getToday()
+        picker.onNumberPicked(1.0625, "valid")
+        assertEquals(1063, habit2.originalEntries.get(today).value)
+        picker.onNumberPicked(0.0025, "invalid")
+        assertEquals(1063, habit2.originalEntries.get(today).value)
+        assertEquals("valid", habit2.originalEntries.get(today).notes)
+        picker.onNumberPicked(Entry.SKIP / 1000.0, "skip")
+        assertEquals(Entry.SKIP, habit2.originalEntries.get(today).value)
     }
 
     @Test

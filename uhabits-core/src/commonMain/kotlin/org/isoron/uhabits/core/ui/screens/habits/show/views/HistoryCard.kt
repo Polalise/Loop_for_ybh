@@ -44,7 +44,6 @@ import org.isoron.uhabits.core.ui.views.HistoryChart.Square.OFF
 import org.isoron.uhabits.core.ui.views.HistoryChart.Square.ON
 import org.isoron.uhabits.core.ui.views.OnDateClickedListener
 import org.isoron.uhabits.core.ui.views.Theme
-import kotlin.math.roundToInt
 
 data class HistoryCardState(
     val color: PaletteColor,
@@ -140,8 +139,9 @@ class HistoryCardPresenter(
                 override val target = habit.uuid?.let { NumberPickerTarget(it, date) }
 
                 override fun onNumberPicked(newValue: Double, notes: String) {
+                    val value = Entry.pickerValueOrNull(newValue) ?: return
                     commandRunner.run(
-                        CreateRepetitionCommand(habitList, habit, date, (newValue * 1000).roundToInt(), notes)
+                        CreateRepetitionCommand(habitList, habit, date, value, notes)
                     )
                 }
             }

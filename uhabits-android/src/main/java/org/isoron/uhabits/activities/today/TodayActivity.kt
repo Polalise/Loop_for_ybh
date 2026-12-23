@@ -1097,7 +1097,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     }
     override fun onRestoredNumberPicked(target: org.isoron.uhabits.core.ui.callbacks.NumberPickerTarget, value: Double, notes: String) {
         val habit = app.habitList.getByUUID(target.habitUuid) ?: return
-        if (habit.isNumerical && target.date <= currentDay) saveEntry(habit, kotlin.math.round(value * 1000).toInt(), notes, target.date)
+        val stored = Entry.pickerValueOrNull(value) ?: return
+        if (habit.isNumerical && target.date <= currentDay) saveEntry(habit, stored, notes, target.date)
     }
     fun createNumberEditor(habit: Habit, day: LocalDate, restored: Bundle?): android.app.Dialog {
         val inputLocale = restored?.getString("valueLocale")?.let(Locale::forLanguageTag) ?: Locale.getDefault()
@@ -1195,7 +1196,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             val position = java.text.ParsePosition(0)
             val parser = java.text.NumberFormat.getInstance(inputLocale).apply { isGroupingUsed = false }
             val parsed = if (raw.isEmpty()) null else parser.parse(raw, position)?.toDouble()
-            if (raw.isNotEmpty() && (parsed == null || !parsed.isFinite() || position.index != raw.length || parsed < 0 || parsed * 1000 > Int.MAX_VALUE || kotlin.math.round(parsed * 1000).toInt() == Entry.SKIP)) {
+            val stored = if (raw.isEmpty()) Entry.UNKNOWN else parsed?.let { Entry.numericValueOrNull(it) }
+            if (stored == null || position.index != raw.length) {
                 validation.text = "0~2,147,483.647 범위의 수치를 입력해 주세요."
                 validation.visibility = android.view.View.VISIBLE; valueBox.setBackgroundResource(R.drawable.bg_li_input_error)
                 return@setOnClickListener
@@ -1205,7 +1207,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             save.isEnabled = false; cancel.isEnabled = false; value.isEnabled = false; notes.isEnabled = false
             close.isEnabled = false
             save.text = "저장 중…"; editor.setCancelable(false)
-            saveEntry(habit, parsed?.let { kotlin.math.round(it * 1000).toInt() } ?: Entry.UNKNOWN, notes.text.toString(), day,
+            saveEntry(habit, stored, notes.text.toString(), day,
                 onSaved = {
                     editor.window?.let { window -> androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime()) }
                     editor.dismiss()

@@ -30,6 +30,26 @@ import kotlin.test.assertEquals
 
 class EntryTest {
     @Test
+    fun numericValuesRoundBeforeCheckingForSkip() {
+        assertEquals(1063, Entry.numericValueOrNull(1.0625))
+        assertEquals(2, Entry.numericValueOrNull(0.0024))
+        assertEquals(null, Entry.numericValueOrNull(0.0025))
+        assertEquals(null, Entry.numericValueOrNull(0.003))
+        assertEquals(4, Entry.numericValueOrNull(0.0035))
+        assertEquals(SKIP, Entry.pickerValueOrNull(SKIP / 1000.0))
+        assertEquals(UNKNOWN, Entry.pickerValueOrNull(UNKNOWN / 1000.0))
+    }
+
+    @Test
+    fun numericValuesMustFitTheStorageRange() {
+        assertEquals(0, Entry.numericValueOrNull(0.0))
+        assertEquals(Int.MAX_VALUE, Entry.numericValueOrNull(2147483.647))
+        for (amount in listOf(-0.001, 2147483.648, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertEquals(null, Entry.numericValueOrNull(amount))
+        }
+    }
+
+    @Test
     fun testNextValue() {
         check(
             mapOf(
