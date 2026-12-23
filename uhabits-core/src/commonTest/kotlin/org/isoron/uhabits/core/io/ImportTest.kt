@@ -147,6 +147,22 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullImportsHabitNamedHabitName() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString(file.lines().first() + "\nHabitName,Pool,Fitness,2015-01-20,1,ok")
+            importer.importHabitsFromFile(file)
+
+            val reloaded = modelFactory.buildHabitList()
+            assertEquals(2, reloaded.size())
+            val habit = reloaded.getByPosition(1)
+            assertEquals("HabitName", habit.name)
+            assertEquals("Pool", habit.description)
+            val date = LocalDate(2015, 1, 20)
+            assertEquals(listOf(Entry(date, Entry.YES_MANUAL, "ok")), habit.originalEntries.getKnown())
+        }
+    }
+
+    @Test
     fun testHabitBullMultilineNoteLF() = runTest {
         checkHabitBullMultilineNote("\n")
     }

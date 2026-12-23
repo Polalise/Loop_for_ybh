@@ -55,10 +55,9 @@ class HabitBullCSVImporter(
 
     override suspend fun importHabitsFromFile(file: UserFile) {
         val rowsByName = mutableMapOf<String, MutableList<Row>>()
-        for (cols in parseCsvRecords(file.readText())) {
+        for (cols in parseCsvRecords(file.readText()).drop(1)) {
             if (cols.size < 6) continue
             val name = cols[0]
-            if (name == "HabitName") continue
             val row = Row(cols[1], parseDate(cols[3]), parseInt(cols[4]), cols[5])
             rowsByName.getOrPut(name) { mutableListOf() }.add(row)
         }
