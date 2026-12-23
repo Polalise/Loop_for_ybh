@@ -147,6 +147,47 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullRecognizesPrefixedHeaders() = runTest {
+        for (prefix in listOf("\uFEFF", "\r\n \t\r\n", "\uFEFF\n \n")) {
+            withHabitBullDatabase { importer, file ->
+                file.writeString(prefix + file.lines().first() + "\nWalk,Pool,Fitness,2015-01-20,1,park")
+                assertTrue(importer.canHandle(file))
+                importer.importHabitsFromFile(file)
+
+                val reloaded = modelFactory.buildHabitList()
+                assertEquals(2, reloaded.size())
+                val habit = reloaded.getByPosition(1)
+                assertEquals("Walk", habit.name)
+                val date = LocalDate(2015, 1, 20)
+                assertEquals(listOf(Entry(date, Entry.YES_MANUAL, "park")), habit.originalEntries.getKnown())
+            }
+        }
+    }
+
+    @Test
+    fun testHabitBullRejectsCategoryCodeHeaderWithBom() = runTest {
+        checkOtherCsvHeader("\uFEFF")
+    }
+
+    @Test
+    fun testHabitBullRejectsCategoryCodeHeaderAfterBlankLine() = runTest {
+        checkOtherCsvHeader("\n")
+    }
+
+    private suspend fun checkOtherCsvHeader(prefix: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(prefix + "HabitName,HabitDescription,HabitCategoryCode,Owner\nWalk,Pool,1,Alice")
+        assertFalse(importer.canHandle(file))
+    }
+
+    @Test
+    fun testHabitBullRejectsOtherPrefixedCsv() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString("\uFEFF\n \t\nName,Date,Value\n" + file.lines().first())
+            assertFalse(importer.canHandle(file))
+        }
+    }
+
+    @Test
     fun testHabitBullImportsSingleRowWithoutHeader() = runTest {
         withHabitBullDatabase { importer, file ->
             file.writeString("Walk,Pool,Fitness,2015-01-20,1,ok")
