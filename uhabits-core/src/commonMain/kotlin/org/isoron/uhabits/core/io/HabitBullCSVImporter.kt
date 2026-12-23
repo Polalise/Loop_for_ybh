@@ -43,11 +43,20 @@ class HabitBullCSVImporter(
 
     private class Row(val description: String, val date: LocalDate, val value: Int, val notes: String)
 
+    private suspend fun readCsv(file: UserFile): String {
+        val text = file.readText()
+        var start = if (text.startsWith('\uFEFF')) 1 else 0
+        // Skip only whole blank lines, preserving spaces in the first habit name.
+        for (i in start until text.length) {
+            if (!text[i].isWhitespace()) break
+            if (text[i] == '\r' || text[i] == '\n') start = i + 1
+        }
+        return text.substring(start)
+    }
+
     override suspend fun canHandle(file: UserFile): Boolean {
         return try {
-            val lines = file.lines()
-            if (lines.isEmpty()) return false
-            lines[0].startsWith("HabitName,HabitDescription,HabitCategory")
+            readCsv(file).startsWith("HabitName,HabitDescription,HabitCategory")
         } catch (e: Exception) {
             false
         }
@@ -56,7 +65,7 @@ class HabitBullCSVImporter(
     override suspend fun importHabitsFromFile(file: UserFile) {
         val rowsByName = mutableMapOf<String, MutableList<Row>>()
         val header = listOf("HabitName", "HabitDescription", "HabitCategory", "CalendarDate", "Value", "CommentText")
-        for ((index, cols) in parseCsvRecords(file.readText()).withIndex()) {
+        for ((index, cols) in parseCsvRecords(readCsv(file)).withIndex()) {
             if (index == 0 && cols.take(header.size) == header) continue
             if (cols.size < 6) continue
             val name = cols[0]
