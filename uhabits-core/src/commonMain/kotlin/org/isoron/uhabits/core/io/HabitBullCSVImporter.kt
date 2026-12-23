@@ -105,11 +105,14 @@ class HabitBullCSVImporter(
     }
 
     private fun parseInt(rawValue: String): Int {
-        return try {
-            rawValue.toInt()
-        } catch (e: NumberFormatException) {
+        val value = rawValue.toIntOrNull()
+        if (value == null) {
+            val digits = if (rawValue.startsWith('+') || rawValue.startsWith('-')) rawValue.drop(1) else rawValue
+            require(digits.isEmpty() || !digits.all { it.isDigit() }) { "Value out of range: $rawValue" }
             logger.error("Could not parse int: $rawValue. Replacing by zero.")
-            0
+            return 0
         }
+        require(value in Int.MIN_VALUE / 1000..Int.MAX_VALUE / 1000) { "Value out of range: $rawValue" }
+        return value
     }
 }

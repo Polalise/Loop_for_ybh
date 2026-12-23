@@ -52,7 +52,17 @@ class ImportTest : BaseUnitTest() {
 
     @Test
     fun testHabitBullCSV2() = runTest {
-        importFromFile("habitbull2.csv")
+        val file = copyResourceToTempFile("habitbull2.csv")
+        val importer = HabitBullCSVImporter(habitList, modelFactory, StandardLogging())
+        try {
+            val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+            assertEquals("Value out of range: -2150000000", error.message)
+            assertEquals(0, habitList.size())
+            file.writeString(file.readText().replace(",-2150000000,", ",0,"))
+            importer.importHabitsFromFile(file)
+        } finally {
+            file.delete()
+        }
         assertEquals(6, habitList.size())
         val habit = habitList.getByPosition(2)
         assertEquals("H3", habit.name)
@@ -208,6 +218,32 @@ class ImportTest : BaseUnitTest() {
         val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
         assertEquals("Unclosed quoted CSV field", error.message)
         assertEquals(1, modelFactory.buildHabitList().size())
+    }
+
+    @Test
+    fun testHabitBullPreservesLargestScalableValue() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString(file.lines().first() + "\nWalk,,,2015-01-20,2147483,limit")
+            importer.importHabitsFromFile(file)
+            val habit = modelFactory.buildHabitList().getByPosition(1)
+            assertEquals(HabitType.NUMERICAL, habit.type)
+            assertEquals(2_147_483_000, getValue(habit, 2015, 1, 20))
+        }
+    }
+
+    @Test
+    fun testHabitBullRejectsOverflowBeforeSavingAnyRows() = runTest {
+        for (value in listOf("2147484", "-2147484", "2147483648")) {
+            withHabitBullDatabase { importer, file ->
+                val header = file.lines().first()
+                file.writeString("$header\nWalk,,,2015-01-20,1,valid\nLaps,,,2015-01-21,$value,overflow")
+                val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+                assertEquals("Value out of range: $value", error.message)
+                assertEquals(1, modelFactory.buildHabitList().size())
+                val db = (modelFactory as SQLModelFactory).database
+                assertEquals(1L, db.queryLong("SELECT COUNT(*) FROM Repetitions"))
+            }
+        }
     }
 
     @Test
