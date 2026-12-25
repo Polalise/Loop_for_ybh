@@ -76,6 +76,7 @@ internal class LifestyleDashboardView(context: Context, onMeals: () -> Unit) : L
     private val weightAction = action("체중 기록") { }
     private val sleepAction = action("수면 기록") { }
     val routines = column()
+    val healthStepsSlot = column()
     private fun section(value: String, action: MaterialButton? = null) = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         addView(title(value), LayoutParams(0, -2, 1f))
@@ -102,7 +103,8 @@ internal class LifestyleDashboardView(context: Context, onMeals: () -> Unit) : L
                 LayoutParams(dp(58), dp(58)).apply { marginStart = dp(16) })
         }, LayoutParams(-1, -2).apply { bottomMargin = dp(24) })
         addView(action("식사 사진·칼로리 기록", onMeals), LayoutParams(-1, dp(50)))
-        section("걸음 수", walkingAction)
+        addView(healthStepsSlot, LayoutParams(-1, -2))
+        section(context.getString(R.string.health_steps_manual_title), walkingAction)
         addView(walkingValue, LayoutParams(-1, -2).apply { topMargin = dp(12) })
         addView(walkingInfo)
         // The real target remains in walkingInfo; A uses the seven-day chart rather than a decorative rail.

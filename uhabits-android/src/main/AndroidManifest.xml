@@ -25,6 +25,12 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
     <application
         android:name=".HabitsApplication"
         android:allowBackup="true"
@@ -58,6 +64,22 @@
         <activity android:name=".activities.today.ReportActivity" android:exported="false" />
         <activity android:name=".activities.today.PcConnectionActivity" android:exported="false" />
         <activity android:name=".meals.MealActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".health.HealthStepsPrivacyActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name=".health.ViewStepsPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".health.HealthStepsPrivacyActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <activity-alias
             android:name=".MainActivity"
