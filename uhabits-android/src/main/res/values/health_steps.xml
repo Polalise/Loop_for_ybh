@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_steps_title">Phone steps</string>
+    <string name="health_steps_manual_title">Manually recorded steps</string>
+    <string name="health_steps_period">Today and the previous 6 calendar days · independent of the selected routine date</string>
+    <string name="health_steps_intro">Connect Health Connect to view steps here.</string>
+    <string name="health_steps_loading">Reading steps…</string>
+    <string name="health_steps_authorization">Step read access is not granted or has been revoked. You can connect, or change access in Health Connect settings.</string>
+    <string name="health_steps_update_required">Install or update Health Connect to connect. On Android 14 and later, also check system updates.</string>
+    <string name="health_steps_unavailable">Health Connect is unavailable on this device. Your manual routine records still work.</string>
+    <string name="health_steps_error">Steps could not be read. Check Health Connect and try refreshing.</string>
+    <string name="health_steps_no_data">No step data was provided for these dates. Check that a source app or your phone is providing steps to Health Connect.</string>
+    <string name="health_steps_partial">Today is still in progress. Totals may change when source data or priorities change.</string>
+    <string name="health_steps_source">Source: Health Connect · combined using source priorities</string>
+    <string name="health_steps_source_zone">Source: Health Connect · combined using source priorities · %1$s</string>
+    <string name="health_steps_updated">Last successful read: %1$s</string>
+    <string name="health_steps_never_read">No successful read yet</string>
+    <string name="health_steps_local_only">Shown temporarily on this screen. Excluded from PC sync and Loop backups; does not complete routines.</string>
+    <string name="health_steps_connect">Connect steps</string>
+    <string name="health_steps_permissions">Health Connect permissions</string>
+    <string name="health_steps_install">Install or update Health Connect</string>
+    <string name="health_steps_refresh">Refresh steps</string>
+    <string name="health_steps_allow_read">Continue to read permission</string>
+    <string name="health_steps_today">%1$s · Today, in progress</string>
+    <string name="health_steps_count">%1$s steps</string>
+    <string name="health_steps_empty_day">No data provided</string>
+    <string name="health_steps_close">Close</string>
+    <string name="health_steps_privacy">Loop YBH optionally reads only daily step totals from Health Connect for today and the previous six local calendar days. Health Connect combines overlapping sources using your source priorities.\n\nOnly step read access is requested. You can deny access or revoke it later in Health Connect settings. Loop YBH does not write health data, read in the background, or use steps to complete routines.\n\nReadings stay temporarily in memory on this screen. They are not sent to the PC or a server, included in Loop backups, or written to logs. Closing the screen or app discards the readings. Health Connect and source apps manage their own data separately.</string>
+</resources>

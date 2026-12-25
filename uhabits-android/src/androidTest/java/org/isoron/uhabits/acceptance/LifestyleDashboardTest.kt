@@ -8,6 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.platform.app.InstrumentationRegistry
@@ -79,12 +80,12 @@ class LifestyleDashboardTest {
             app.preferences.theme = ThemeSwitcher.THEME_LIGHT
             ActivityScenario.launch(TodayActivity::class.java).use { scenario ->
                 openLife(scenario)
-                onView(withText("6,420 걸음")).check(matches(isDisplayed()))
+                onView(withText("6,420 걸음")).perform(scrollTo()).check(matches(isDisplayed()))
                 shot("light")
-                onView(withText("식사 사진·칼로리 기록")).perform(click())
+                onView(withText("식사 사진·칼로리 기록")).perform(scrollTo(), click())
                 onView(withText("식사 기록")).check(matches(isDisplayed()))
                 device.pressBack()
-                onView(withText("6,420 걸음")).check(matches(isDisplayed()))
+                onView(withText("6,420 걸음")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withContentDescription("생활 관리 닫기")).perform(click())
                 // Use the real row action, rather than ambiguous text also present in a banner.
                 scenario.onActivity { activity ->
@@ -95,13 +96,13 @@ class LifestyleDashboardTest {
                 assertEquals(Entry.YES_MANUAL, food.originalEntries.get(getToday()).value)
                 assertEquals("보존할 식단 메모", food.originalEntries.get(getToday()).notes)
                 openLife(scenario)
-                onView(withText("6,420 걸음")).check(matches(isDisplayed()))
+                onView(withText("6,420 걸음")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withText("70.5 kg")).perform(androidx.test.espresso.action.ViewActions.scrollTo()).check(matches(isDisplayed()))
                 onView(withText("7.5 시간")).check(matches(isDisplayed()))
                 shot("additional")
             }
             app.preferences.theme = ThemeSwitcher.THEME_DARK
-            ActivityScenario.launch(TodayActivity::class.java).use { scenario -> openLife(scenario); onView(withText("6,420 걸음")).check(matches(isDisplayed())); shot("dark") }
+            ActivityScenario.launch(TodayActivity::class.java).use { scenario -> openLife(scenario); onView(withText("6,420 걸음")).perform(scrollTo()).check(matches(isDisplayed())); shot("dark") }
         } finally { app.preferences.theme = theme; cleanup(fixtures) }
     }
 
