@@ -261,8 +261,21 @@ class Store:
 
 
 def prune_backups(folder: Path, label: str, keep: int):
-    """Delete the oldest <label>-*.db files beyond `keep`. Names sort by their UTC time stamp."""
-    for old in sorted(folder.glob(f"{label}-*.db"))[:-keep]:
+    """Keep the newest backups with valid, fixed-width UTC timestamps."""
+    import re
+
+    pattern = re.compile(rf"{re.escape(label)}-([0-9]{{8}}T[0-9]{{6}}-[0-9]{{6}})\.db")
+    backups = []
+    for path in folder.iterdir():
+        match = pattern.fullmatch(path.name)
+        if not match or path.is_symlink() or not path.is_file():
+            continue
+        try:
+            datetime.strptime(match[1], "%Y%m%dT%H%M%S-%f")
+        except ValueError:
+            continue
+        backups.append(path)
+    for old in sorted(backups)[:-keep]:
         old.unlink()
 
 
