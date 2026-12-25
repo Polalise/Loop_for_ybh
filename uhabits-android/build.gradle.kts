@@ -225,6 +225,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation("androidx.health.connect:connect-client:1.1.0")
+    // Health Connect pulls in Guava at runtime, but AbstractFuture's ReflectionSupport
+    // annotation is only in Guava's API variant. Supply it to R8 without packaging it.
+    compileOnly("com.google.j2objc:j2objc-annotations:3.0.0")
     implementation(libs.appcompat)
     implementation(libs.preference)
     // material requires constraintlayout 2.0.1; keep the 2.1.4 that AppIntro used to pull in.
