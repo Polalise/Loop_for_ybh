@@ -2,6 +2,8 @@
 package org.isoron.uhabits.health
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -42,16 +44,22 @@ interface StepsGateway {
 /** No database, preference, backup, sync or logging dependencies. Results live only in the panel. */
 class StepsReader(private val gateway: StepsGateway, private val clock: () -> Instant = Instant::now) {
     suspend fun read(now: Instant, zone: ZoneId): StepsState = try {
+        val context = currentCoroutineContext()
+        context.ensureActive()
         when (gateway.availability()) {
             StepsAvailability.UNAVAILABLE -> StepsState.Unavailable
             StepsAvailability.UPDATE_REQUIRED -> StepsState.UpdateRequired
             StepsAvailability.AVAILABLE -> {
+                context.ensureActive()
                 if (!gateway.hasReadPermission()) StepsState.AuthorizationRequired
                 else {
                     val days = stepsWindows(now, zone).map { window ->
+                        // Provider calls may return synchronously after the panel was stopped.
+                        context.ensureActive()
                         // At exactly midnight the current window is empty, not a measured zero.
                         StepsDay(window, if (window.start == window.end) StepsTotal(null) else gateway.aggregate(window))
                     }
+                    context.ensureActive()
                     // Revocation during a multi-day read must not expose a partially read snapshot.
                     if (!gateway.hasReadPermission()) StepsState.AuthorizationRequired
                     else StepsState.Ready(StepsSnapshot(days, zone, clock()))

@@ -2,7 +2,12 @@
 package org.isoron.uhabits.health
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.Duration
@@ -29,6 +34,27 @@ class StepsReaderTest {
             if (revokeAfterRead) allowed = false
             return total
         }
+    }
+
+    @Test fun cancelDuringBlockingPermissionCheckPreventsReads() = runBlocking {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val fake = Fake()
+        val gateway = object : StepsGateway by fake {
+            override suspend fun hasReadPermission(): Boolean {
+                entered.countDown()
+                return release.await(10, TimeUnit.SECONDS)
+            }
+        }
+        val job = launch(Dispatchers.IO) { StepsReader(gateway).read(now, seoul) }
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+        } finally {
+            job.cancel()
+            release.countDown()
+            job.join()
+        }
+        assertEquals(0, fake.calls.size)
     }
 
     @Test fun sevenLocalCalendarDaysEndAtNowAndIgnoreHabitDayDelay() {

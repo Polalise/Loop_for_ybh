@@ -13,12 +13,14 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.health.connect.client.HealthConnectClient
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.isoron.uhabits.R
@@ -36,6 +38,8 @@ internal class HealthStepsPanel(
     context: Context,
     private val reader: StepsReader = StepsReader(HealthConnectStepsGateway(context)),
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val now: () -> Instant = Instant::now,
+    private val currentZone: () -> ZoneId = ZoneId::systemDefault,
     private val requestPermission: () -> Unit
 ) : LinearLayout(context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -74,16 +78,34 @@ internal class HealthStepsPanel(
         job?.cancel()
         render(StepsState.Loading)
         job = scope.launch {
-            val result = withContext(io) { reader.read(Instant.now(), ZoneId.systemDefault()) }
-            if (result is StepsState.Ready) lastSuccessfulRead = result.snapshot.readAt
-            render(result)
+            while (true) {
+                val result = try {
+                    withContext(io) { reader.read(now(), currentZone()) }
+                } catch (_: CancellationException) {
+                    // A provider can cancel its own request while this screen is still active.
+                    ensureActive()
+                    StepsState.Error
+                }
+                ensureActive()
+                if (result is StepsState.Ready) {
+                    // Never publish yesterday's result, even between the minute checks.
+                    if (calendarChanged(result.snapshot)) continue
+                    lastSuccessfulRead = result.snapshot.readAt
+                }
+                render(result)
+                break
+            }
         }
+    }
+
+    private fun calendarChanged(snapshot: StepsSnapshot): Boolean {
+        val zone = currentZone()
+        return snapshot.zone != zone || snapshot.days.first().window.date != now().atZone(zone).toLocalDate()
     }
 
     fun refreshIfDateChanged() {
         val snapshot = (state as? StepsState.Ready)?.snapshot ?: return
-        val zone = ZoneId.systemDefault()
-        if (snapshot.zone != zone || snapshot.days.first().window.date != Instant.now().atZone(zone).toLocalDate()) refresh()
+        if (calendarChanged(snapshot)) refresh()
     }
 
     /** Clear visible readings whenever the host leaves the foreground, including permission UI. */
@@ -146,7 +168,7 @@ internal class HealthStepsPanel(
         source.text = context.getString(R.string.health_steps_source)
         updated.text = lastSuccessfulRead?.let {
             context.getString(R.string.health_steps_updated, DateTimeFormatter.ofPattern("M/d HH:mm:ss", Locale.getDefault())
-                .withZone(ZoneId.systemDefault()).format(it))
+                .withZone(currentZone()).format(it))
         } ?: context.getString(R.string.health_steps_never_read)
         if (next is StepsState.Ready) {
             val snapshot = next.snapshot
