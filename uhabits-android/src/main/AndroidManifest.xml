@@ -31,7 +31,7 @@
         android:backupAgent=".HabitsBackupAgent"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/main_activity_title"
+        android:label="${launcherLabel}"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/AppBaseTheme">
@@ -51,7 +51,7 @@
         <activity
             android:name=".activities.habits.list.ListHabitsActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="${launcherLabel}"
             android:launchMode="singleTop" />
 
         <activity android:name=".activities.today.TodayActivity" android:exported="false" android:theme="@style/LoopStartingTheme" />
@@ -62,10 +62,10 @@
         <activity-alias
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="${launcherLabel}"
             android:launchMode="singleTop"
             android:targetActivity=".activities.today.TodayActivity">
-            <intent-filter android:label="@string/main_activity_title">
+            <intent-filter android:label="${launcherLabel}">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
