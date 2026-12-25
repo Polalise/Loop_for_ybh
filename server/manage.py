@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sqlite3
 import ssl
@@ -116,7 +117,8 @@ def restore_records(data, port, revision=None, backup=None, apply=False, expect_
     from loop_server import Store
     # SQLite's online backup API gives a consistent copy while the server is running.
     # A pre-restore backup is never rotated away by later server starts.
-    print("Backup:", Store(data / "central.db").backup("pre-restore"))
+    copy_folder = os.environ.get("LOOP_BACKUP_COPY")
+    print("Backup:", Store(data / "central.db").backup("pre-restore", copy_to=Path(copy_folder) if copy_folder else None))
     body = dict(request_id=str(uuid.uuid4()), server_id=server_id, base_revision=current_revision,
                 records=target, confirm_bulk_delete=True)
     try:

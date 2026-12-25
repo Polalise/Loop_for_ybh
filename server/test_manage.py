@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -17,6 +18,10 @@ from test_server import ek, hk, keys, records, uid
 
 class ManageTest(unittest.TestCase):
     def setUp(self):
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("LOOP_BACKUP_COPY", None)
         self.folder = tempfile.TemporaryDirectory()
         self.data = Path(self.folder.name)
         self.store = Store(self.data / "central.db")
@@ -187,6 +192,41 @@ class ManageTest(unittest.TestCase):
         self.assertEqual((2, self.states[1]), (revision, target))
         self.assertEqual((6, 0, 1), diff_counts(current, target))
         self.assertEqual(2, self.store.snapshot()["revision"])
+
+    def apply_restore(self, request):
+        args = ["manage.py", "--data", str(self.data), "restore", "--revision", "0", "--apply", "--expect-revision", "1"]
+        with patch("manage.client", return_value=request), patch.object(sys, "argv", args), \
+                contextlib.redirect_stdout(io.StringIO()):
+            main()
+
+    def test_restore_copies_pre_restore_backup(self):
+        before = self.commit(records([1]))
+        folder = self.data / "copy"
+        os.environ["LOOP_BACKUP_COPY"] = str(folder)
+        self.apply_restore(self.store_request)
+        local, = (self.data / "backups").glob("pre-restore-*.db")
+        self.assertEqual(local.read_bytes(), (folder / local.name).read_bytes())
+        self.assertEqual(before["records"], backup_records(local, before["server_id"]))
+        self.assertEqual(self.states[0], self.store.snapshot()["records"])
+
+    def test_restore_without_copy_folder_only_backs_up_locally(self):
+        self.commit(records([1]))
+        with patch.object(Store, "backup", autospec=True, side_effect=Store.backup) as backup:
+            self.apply_restore(self.store_request)
+        self.assertIsNone(backup.call_args.kwargs.get("copy_to"))
+        self.assertEqual(1, len(list((self.data / "backups").glob("pre-restore-*.db"))))
+        self.assertFalse((self.data / "copy").exists())
+
+    def test_restore_copy_failure_prevents_commit(self):
+        before = self.commit(records([1]))
+        blocked = self.data / "blocked"
+        blocked.touch()
+        os.environ["LOOP_BACKUP_COPY"] = str(blocked)
+        request = Mock(side_effect=self.store_request)
+        with self.assertRaises(FileExistsError):
+            self.apply_restore(request)
+        request.assert_not_called()
+        self.assertEqual(before, self.store.snapshot())
 
     def test_preview_writes_nothing_and_apply_commits_a_forward_revision(self):
         self.build_history()
