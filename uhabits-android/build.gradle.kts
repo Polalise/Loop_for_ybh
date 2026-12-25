@@ -138,11 +138,6 @@ android {
         }
     }
 
-    sourceSets {
-        // Same "Loop YBH 테스트" app label as the debug build.
-        getByName("localRelease") { manifest.srcFile("src/debug/AndroidManifest.xml") }
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         targetCompatibility(JavaVersion.VERSION_17)
@@ -156,6 +151,20 @@ android {
     }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
+}
+
+// The quality init script changes the debug application ID without changing the build type.
+androidComponents.onVariants { variant ->
+    variant.manifestPlaceholders.put(
+        "launcherLabel",
+        variant.applicationId.map { id ->
+            when (id) {
+                "org.isoron.uhabits.ybh" -> "Loop YBH"
+                "org.isoron.uhabits.quality" -> "Loop YBH 테스트"
+                else -> "@string/main_activity_title"
+            }
+        },
+    )
 }
 
 // A localRelease signed with another key cannot update the phone's app, and reinstalling it erases the app's data.
