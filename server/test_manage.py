@@ -1,4 +1,5 @@
 import contextlib
+import errno
 import io
 import json
 import os
@@ -227,6 +228,25 @@ class ManageTest(unittest.TestCase):
             self.apply_restore(request)
         request.assert_not_called()
         self.assertEqual(before, self.store.snapshot())
+
+    def test_restore_interrupted_copy_leaves_no_partial_backup(self):
+        before = self.commit(records([1]))
+        folder = self.data / "copy"
+        os.environ["LOOP_BACKUP_COPY"] = str(folder)
+        request = Mock(side_effect=self.store_request)
+
+        def interrupted_copy(source, destination):
+            Path(destination).write_bytes(source.read_bytes()[:512])
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        with patch("loop_server.shutil.copy2", side_effect=interrupted_copy), self.assertRaises(OSError) as error:
+            self.apply_restore(request)
+        self.assertEqual(errno.ENOSPC, error.exception.errno)
+        request.assert_not_called()
+        self.assertEqual(before, self.store.snapshot())
+        local, = (self.data / "backups").glob("pre-restore-*.db")
+        self.assertEqual(before["records"], backup_records(local, before["server_id"]))
+        self.assertEqual([], [(p.name, p.stat().st_size) for p in folder.iterdir()])
 
     def test_preview_writes_nothing_and_apply_commits_a_forward_revision(self):
         self.build_history()
