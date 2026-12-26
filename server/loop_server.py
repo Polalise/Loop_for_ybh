@@ -252,7 +252,13 @@ class Store:
         if copy_to is not None:
             # Another disk or a synced folder, so one disk failure does not take every copy.
             copy_to.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(target, copy_to / target.name)
+            # Publish the .db only after the copy has completed on the destination disk.
+            temporary = copy_to / f"{target.name}.{uuid.uuid4().hex}.tmp"
+            try:
+                shutil.copy2(target, temporary)
+                temporary.replace(copy_to / target.name)
+            finally:
+                temporary.unlink(missing_ok=True)
             if keep:
                 prune_backups(copy_to, label, keep)
         if keep:
