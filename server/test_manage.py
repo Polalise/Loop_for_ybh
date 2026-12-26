@@ -102,6 +102,30 @@ class ManageTest(unittest.TestCase):
         self.assertEqual("CLI name", current[hk(1)]["name"])
         self.assertEqual(dict(value=2, notes="CLI notes"), current[ek(1, 0)])
 
+    def test_entry_rejects_invalid_dates_before_commit(self):
+        before = self.commit(records([1]))
+        for date in ("2025-02-29", "1899-12-31", "2200-01-02"):
+            with self.subTest(date=date):
+                call = Mock(side_effect=self.store_request)
+                args = ("manage.py", "entry", uid(1), date, "2")
+                with patch("manage.client", return_value=call), patch.object(sys, "argv", args), \
+                        contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as error:
+                    main()
+                self.assertEqual(2, error.exception.code)
+                self.assertIn("YYYY-MM-DD", stderr.getvalue())
+                self.assertNotIn("/v1/commit", [request.args[0] for request in call.call_args_list])
+                self.assertEqual(before["revision"], self.store.snapshot()["revision"])
+
+    def test_entry_saves_leap_day_and_date_limits_at_utc_midnight(self):
+        self.commit(records([1]))
+        for date, stamp in (("2024-02-29", 1_709_164_800_000), ("1900-01-01", -2_208_988_800_000),
+                            ("2200-01-01", 7_258_118_400_000)):
+            args = ("manage.py", "entry", uid(1), date, "2")
+            with self.subTest(date=date), patch("manage.client", return_value=self.store_request), \
+                    patch.object(sys, "argv", args), contextlib.redirect_stdout(io.StringIO()):
+                main()
+                self.assertIn(f"entry:{uid(1)}:{stamp}", self.store.snapshot()["records"])
+
     def test_entry_rejects_invalid_check_values(self):
         initial = records([1], [(1, 1)])
         initial[ek(1, 0)]["notes"] = "original"

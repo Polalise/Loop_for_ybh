@@ -135,6 +135,18 @@ def restore_records(data, port, revision=None, backup=None, apply=False, expect_
     return result
 
 
+def entry_timestamp(value):
+    try:
+        day = datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise argparse.ArgumentTypeError("expected a valid date (YYYY-MM-DD)") from None
+    stamp = int(day.timestamp() * 1000)
+    # Keep the inclusive UTC limits in sync with loop_server.py.
+    if not -2_208_988_800_000 <= stamp <= 7_258_118_400_000:
+        raise argparse.ArgumentTypeError("date must be between 1900-01-01 and 2200-01-01 (YYYY-MM-DD)")
+    return stamp
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parent / "data")
@@ -142,7 +154,7 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("list")
     rename = sub.add_parser("rename"); rename.add_argument("uuid"); rename.add_argument("name")
-    entry = sub.add_parser("entry"); entry.add_argument("uuid"); entry.add_argument("date", help="YYYY-MM-DD")
+    entry = sub.add_parser("entry"); entry.add_argument("uuid"); entry.add_argument("date", type=entry_timestamp, help="YYYY-MM-DD")
     entry.add_argument("value", type=int, help="yes/no: -1 unknown, 0 no, 2 done, 3 skip; numerical: amount * 1000")
     entry.add_argument("--notes", default="")
     log = sub.add_parser("history", help="list recent revisions with change and deletion counts (read-only)")
@@ -183,8 +195,7 @@ def main():
     elif args.action == "entry":
         if snapshot["records"][habit_key]["type"] == 0 and args.value not in (-1, 0, 2, 3):
             entry.error("value for a yes/no habit must be -1, 0, 2, or 3")
-        stamp = int(datetime.strptime(args.date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
-        key = f"entry:{args.uuid}:{stamp}"
+        key = f"entry:{args.uuid}:{args.date}"
         if args.value == -1 and not args.notes:
             snapshot["records"].pop(key, None)
         else:
