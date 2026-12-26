@@ -219,6 +219,23 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullPreservesQuotesInsideUnquotedNotes() = runTest {
+        withHabitBullDatabase { importer, file ->
+            file.writeString(
+                file.lines().first() + "\n" +
+                    "Walk,,,2015-01-20,1,a\"b\n" +
+                    "Walk,,,2015-01-21,1,c\"d"
+            )
+            importer.importHabitsFromFile(file)
+
+            val walk = modelFactory.buildHabitList().getByPosition(1)
+            assertEquals(2, walk.originalEntries.getKnown().size)
+            assertEquals("a\"b", walk.originalEntries.get(LocalDate(2015, 1, 20)).notes)
+            assertEquals("c\"d", walk.originalEntries.get(LocalDate(2015, 1, 21)).notes)
+        }
+    }
+
+    @Test
     fun testHabitBullMultilineNoteLF() = runTest {
         checkHabitBullMultilineNote("\n")
     }
