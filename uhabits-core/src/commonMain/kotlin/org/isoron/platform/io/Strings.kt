@@ -25,16 +25,24 @@ expect fun format(format: String, arg: Double): String
 
 internal fun parseCsvRecords(text: String): Sequence<List<String>> = sequence {
     var start = 0
+    var fieldStart = 0
     var inQuotes = false
-    for (i in text.indices) {
+    var i = 0
+    while (i < text.length) {
         when (text[i]) {
-            // Escaped quotes come in pairs, so they leave the quote state unchanged.
-            '"' -> inQuotes = !inQuotes
+            '"' -> when {
+                inQuotes && text.getOrNull(i + 1) == '"' -> i++
+                inQuotes -> inQuotes = false
+                i == fieldStart -> inQuotes = true
+            }
+            ',' -> if (!inQuotes) fieldStart = i + 1
             '\r', '\n' -> if (!inQuotes) {
                 if (i > start) yield(parseCsvLine(text.substring(start, i)))
                 start = i + 1
+                fieldStart = start
             }
         }
+        i++
     }
     require(!inQuotes) { "Unclosed quoted CSV field" }
     if (start < text.length) yield(parseCsvLine(text.substring(start)))
@@ -43,6 +51,7 @@ internal fun parseCsvRecords(text: String): Sequence<List<String>> = sequence {
 fun parseCsvLine(line: String): List<String> {
     val result = mutableListOf<String>()
     val sb = StringBuilder()
+    var fieldStart = 0
     var inQuotes = false
     var i = 0
     while (i < line.length) {
@@ -63,8 +72,9 @@ fun parseCsvLine(line: String): List<String> {
                 ',' -> {
                     result.add(sb.toString())
                     sb.clear()
+                    fieldStart = i + 1
                 }
-                '"' -> inQuotes = true
+                '"' -> if (i == fieldStart) inQuotes = true else sb.append(c)
                 else -> sb.append(c)
             }
         }
