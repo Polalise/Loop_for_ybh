@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_steps_title">휴대폰 걸음 수</string>
+    <string name="health_steps_manual_title">직접 기록한 걸음 수</string>
+    <string name="health_steps_period">오늘과 이전 6일 · 루틴의 선택 날짜와 별도로 표시해요</string>
+    <string name="health_steps_intro">Health Connect를 연결하면 걸음 수를 볼 수 있어요.</string>
+    <string name="health_steps_loading">걸음 수를 불러오는 중이에요.</string>
+    <string name="health_steps_authorization">걸음 수 읽기 권한이 없거나 철회되었어요. 연결하거나 Health Connect 설정에서 권한을 확인해 주세요.</string>
+    <string name="health_steps_update_required">Health Connect 설치 또는 업데이트가 필요해요. Android 14 이상에서는 시스템 업데이트도 확인해 주세요.</string>
+    <string name="health_steps_unavailable">이 기기에서는 Health Connect를 사용할 수 없어요. 직접 입력하는 루틴 기록은 계속 사용할 수 있어요.</string>
+    <string name="health_steps_error">걸음 수를 불러오지 못했어요. Health Connect를 확인한 뒤 다시 불러와 주세요.</string>
+    <string name="health_steps_no_data">이 기간에 제공된 걸음 수가 없어요. 제공 앱이나 휴대폰이 Health Connect에 걸음 수를 제공하는지 확인해 주세요.</string>
+    <string name="health_steps_partial">오늘은 아직 집계 중이에요. 제공 데이터나 출처 우선순위에 따라 합계가 바뀔 수 있어요.</string>
+    <string name="health_steps_source">출처: Health Connect · 출처 우선순위를 반영한 통합 합계</string>
+    <string name="health_steps_source_zone">출처: Health Connect · 출처 우선순위를 반영한 통합 합계 · %1$s</string>
+    <string name="health_steps_updated">마지막으로 불러온 시각: %1$s</string>
+    <string name="health_steps_never_read">아직 불러온 기록이 없어요</string>
+    <string name="health_steps_local_only">화면에서만 잠시 보여요. PC 동기화·Loop 백업에 포함되지 않으며 루틴을 완료 처리하지 않아요.</string>
+    <string name="health_steps_connect">걸음 수 연결</string>
+    <string name="health_steps_permissions">Health Connect 권한 설정</string>
+    <string name="health_steps_install">Health Connect 설치·업데이트</string>
+    <string name="health_steps_refresh">걸음 수 새로고침</string>
+    <string name="health_steps_allow_read">읽기 권한 확인으로</string>
+    <string name="health_steps_today">%1$s · 오늘 집계 중</string>
+    <string name="health_steps_count">%1$s 걸음</string>
+    <string name="health_steps_empty_day">제공된 데이터 없음</string>
+    <string name="health_steps_close">닫기</string>
+    <string name="health_steps_privacy">Loop YBH는 선택적으로 Health Connect에서 오늘과 이전 6일의 현지 날짜별 걸음 수 합계만 읽어요. 출처가 겹치면 Health Connect가 사용자가 정한 우선순위를 반영해 합산해요.\n\n걸음 수 읽기 권한만 요청해요. 거절하거나 나중에 Health Connect 설정에서 철회할 수 있어요. 건강 데이터를 쓰거나 백그라운드에서 읽지 않으며, 걸음 수로 루틴을 완료 처리하지 않아요.\n\n불러온 값은 이 화면의 메모리에만 잠시 남아요. PC·서버로 보내거나 Loop 백업·로그에 기록하지 않아요. 화면이나 앱을 닫으면 불러온 값을 버려요. Health Connect와 제공 앱의 데이터는 각 앱이 별도로 관리해요.</string>
+</resources>

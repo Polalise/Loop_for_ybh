@@ -52,6 +52,7 @@ val ybhStorePassword = "android"
 android {
     namespace = "org.isoron.uhabits"
     compileSdk = 36
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     sourceSets {
         getByName("main") {
@@ -138,11 +139,6 @@ android {
         }
     }
 
-    sourceSets {
-        // Same "Loop YBH 테스트" app label as the debug build.
-        getByName("localRelease") { manifest.srcFile("src/debug/AndroidManifest.xml") }
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         targetCompatibility(JavaVersion.VERSION_17)
@@ -156,6 +152,20 @@ android {
     }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
+}
+
+// The quality init script changes the debug application ID without changing the build type.
+androidComponents.onVariants { variant ->
+    variant.manifestPlaceholders.put(
+        "launcherLabel",
+        variant.applicationId.map { id ->
+            when (id) {
+                "org.isoron.uhabits.ybh" -> "Loop YBH"
+                "org.isoron.uhabits.quality" -> "Loop YBH 테스트"
+                else -> "@string/main_activity_title"
+            }
+        },
+    )
 }
 
 // A localRelease signed with another key cannot update the phone's app, and reinstalling it erases the app's data.
@@ -214,14 +224,19 @@ dependencies {
     implementation(libs.kotlin.stdlib.jdk8)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    // Health Connect pulls in Guava at runtime, but AbstractFuture's ReflectionSupport
+    // annotation is only in Guava's API variant. Supply it to R8 without packaging it.
+    compileOnly("com.google.j2objc:j2objc-annotations:3.0.0")
     implementation(libs.appcompat)
     implementation(libs.preference)
     // material requires constraintlayout 2.0.1; keep the 2.1.4 that AppIntro used to pull in.
     implementation(libs.constraintlayout)
     constraints {
-        // espresso-contrib's accessibility framework asks for guava 28.2 / checker-qual 2.5.5, which are not cached offline.
-        androidTestImplementation("com.google.guava:guava:33.2.1-android")
-        androidTestImplementation("org.checkerframework:checker-qual:3.42.0")
+        // Health Connect brings Guava at runtime. Keep the app and Espresso on the
+        // same versions so Android's consistent test resolution can use the app classes.
+        implementation("com.google.guava:guava:33.2.1-android")
+        implementation("org.checkerframework:checker-qual:3.42.0")
         // Guava used to lift this transitive version; pin it to the cached one so offline resolution keeps working.
         implementation("com.google.errorprone:error_prone_annotations:2.26.1")
         // Guava used to provide ListenableFuture. androidx.concurrent's ResolvableFuture (used by
@@ -245,6 +260,7 @@ dependencies {
 
     testImplementation(libs.kotlin.inject.runtime)
     testImplementation(libs.junit.junit)
+    testImplementation("org.robolectric:robolectric:4.16")
     testImplementation(libs.kotlinx.coroutines.test)
     // Build legacy meal fixtures as real, disposable SQLite files on the JVM.
     testImplementation(libs.sqlite.jdbc)

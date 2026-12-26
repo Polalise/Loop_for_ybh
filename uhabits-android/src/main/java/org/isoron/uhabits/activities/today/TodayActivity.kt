@@ -133,10 +133,17 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
     private val completionPresentations = mutableMapOf<String, () -> Unit>()
     private var projectDialog: android.app.Dialog? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var healthStepsPanel: org.isoron.uhabits.health.HealthStepsPanel? = null
+    private val stepsPermission = registerForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
+    ) {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) healthStepsPanel?.refresh()
+    }
     private val handler = Handler(Looper.getMainLooper())
     private val dayCheck = object : Runnable {
         override fun run() {
             if (refreshCurrentDay()) load()
+            healthStepsPanel?.refreshIfDateChanged()
             handler.postDelayed(this, 60_000)
         }
     }
@@ -232,6 +239,7 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             recreate(); return
         }
         load(maintenance = true)
+        healthStepsPanel?.refresh()
         // Resume dispatch must advance Lifecycle before checking permission readiness.
         root.post { if (startup == null) requestNotificationPermission() }
         handler.postDelayed(dayCheck, 60_000)
@@ -267,8 +275,14 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             requestNotificationPermission()
         }
     }
-    override fun onPause() { handler.removeCallbacks(dayCheck); super.onPause() }
+    override fun onPause() {
+        handler.removeCallbacks(dayCheck)
+        healthStepsPanel?.stop()
+        super.onPause()
+    }
     override fun onDestroy() {
+        healthStepsPanel?.close()
+        healthStepsPanel = null
         projectDialog?.dismiss()
         scope.cancel()
         super.onDestroy()
@@ -752,6 +766,11 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         val dashboard = LifestyleDashboardView(context) {
             startActivity(Intent(this, org.isoron.uhabits.meals.MealActivity::class.java).putExtra("date", dateLabel(day, "yyyy-MM-dd")))
         }
+        val steps = org.isoron.uhabits.health.HealthStepsPanel(context) {
+            stepsPermission.launch(org.isoron.uhabits.health.HealthConnectStepsGateway.READ_PERMISSIONS)
+        }
+        healthStepsPanel = steps
+        dashboard.healthStepsSlot.addView(steps)
         val listHolders = mutableMapOf<String, RowView>()
         val manage = { startActivity(Intent(this, ListHabitsActivity::class.java)) }
         fun value(row: Row?, date: LocalDate): Double? {
@@ -803,10 +822,16 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         panel.addView(NestedScrollView(this).apply { isFillViewport = true; addView(dashboard) }, LinearLayout.LayoutParams(-1, 0, 1f))
         LoopA.typography(panel)
         dialog.setContentView(panel)
-        dialog.setOnDismissListener { refreshLifestyle = null; completionPresentations.remove("life") }
+        dialog.setOnDismissListener {
+            steps.close()
+            if (healthStepsPanel === steps) healthStepsPanel = null
+            refreshLifestyle = null
+            completionPresentations.remove("life")
+        }
         prepareDashboardWindow(dialog, panel)
         refreshLifestyle?.invoke(false)
         dialog.show()
+        steps.refresh()
     }
 
     private fun showProject() {

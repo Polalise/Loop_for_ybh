@@ -25,13 +25,19 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
     <application
         android:name=".HabitsApplication"
         android:allowBackup="true"
         android:backupAgent=".HabitsBackupAgent"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/main_activity_title"
+        android:label="${launcherLabel}"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/AppBaseTheme">
@@ -51,7 +57,7 @@
         <activity
             android:name=".activities.habits.list.ListHabitsActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="${launcherLabel}"
             android:launchMode="singleTop" />
 
         <activity android:name=".activities.today.TodayActivity" android:exported="false" android:theme="@style/LoopStartingTheme" />
@@ -59,13 +65,29 @@
         <activity android:name=".activities.today.PcConnectionActivity" android:exported="false" />
         <activity android:name=".meals.MealActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
+        <activity android:name=".health.HealthStepsPrivacyActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name=".health.ViewStepsPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".health.HealthStepsPrivacyActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
         <activity-alias
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="${launcherLabel}"
             android:launchMode="singleTop"
             android:targetActivity=".activities.today.TodayActivity">
-            <intent-filter android:label="@string/main_activity_title">
+            <intent-filter android:label="${launcherLabel}">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>

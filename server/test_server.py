@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest import mock
 
-from loop_server import Store, bulk_loss, encode, is_bulk, make_server, prepare_identity
+from loop_server import BACKUP_KEEP, Store, bulk_loss, encode, is_bulk, make_server, prepare_identity
 
 UUID = "5b424800000040008000000000000001"
 HABIT = "habit:" + UUID
@@ -245,6 +245,27 @@ class ServerTest(unittest.TestCase):
         self.assertEqual([p.name for p in made[-3:]], sorted(p.name for p in folder.glob("central-*.db")))
         self.assertEqual([p.name for p in made[-3:]], sorted(p.name for p in copies.glob("central-*.db")))
         self.assertTrue(manual.exists())
+
+    def test_startup_pruning_counts_only_valid_timestamps_in_both_folders(self):
+        copies = self.data / "other-disk"
+        folders = (self.data / "backups", copies)
+        startup = [f"central-20000229T120000-{i:06d}.db" for i in range(15)]
+        protected = {
+            "central-000-personal.db", "central-19990229T120000-000000.db",
+            "central-19990101T240000-000000.db", "central-19990101T120000-123.db",
+            "central-zzz.db", "manual-19990101T120000-000000.db",
+            "pre-restore-19990101T120000-000000.db",
+        }
+        for folder in folders:
+            folder.mkdir()
+            for name in protected.union(startup):
+                (folder / name).touch()
+
+        latest = self.store.backup(keep=BACKUP_KEEP, copy_to=copies)
+        expected = protected.union(startup[-13:], {latest.name})
+        for folder in folders:
+            with self.subTest(folder=folder):
+                self.assertEqual(expected, {p.name for p in folder.iterdir()})
 
     def test_real_https_authentication_and_commit(self):
         token, cert, key = prepare_identity(self.data, 0)
