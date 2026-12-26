@@ -74,6 +74,22 @@ class HabitsCSVExporterTest : BaseUnitTest() {
     }
 
     @Test
+    fun testArchivePreservesHangulAndRemovesUnsafeFolderCharacters() = runTest {
+        val (first, second) = habitList.toList()
+        second.name = "물마시기"
+        first.name = " Walk/\\:*?\"<>| 1._- "
+
+        val bytes = HabitsCSVExporter(habitList, listOf(second, first)).writeArchive()
+        assertEquals(
+            setOf(
+                "001 물마시기/Checkmarks.csv", "001 물마시기/Scores.csv",
+                "002 Walk 1._-/Checkmarks.csv", "002 Walk 1._-/Scores.csv"
+            ),
+            ZipReader(bytes).entries().map { it.name }.filter { '/' in it }.toSet()
+        )
+    }
+
+    @Test
     fun testArchiveUsesSelectedHabitsForMetadataColumnsAndFolders() = runTest {
         val habits = modelFactory.buildHabitList()
         habits.primaryOrder = HabitList.Order.BY_NAME_DESC
