@@ -1,5 +1,6 @@
 # 회귀 테스트
 
+- [x] **260 · HabitBull CSV에서 빈 이름·공백뿐인 이름을 그룹화 전에 거부한다(Orca item:260, 조사 257 후보 ③).** `73420907` · `ImportTest.testHabitBullRejectsEmptyName`과 `testHabitBullRejectsWhitespaceName`에서 두 기록의 병합을 재현했고 수정 후 양방향 입력에서 신규 저장 0건과 기존 UUID·기록·메모 보존을 확인했다.
 - [x] **249 · CSV ZIP에서 한글 루틴 폴더명과 선택 순서를 보존하고 경로 구분자와 금지 문자를 제거한다** (Orca item:249, 조사 item:246 후보 ③, `9c46bb16`, `HabitsCSVExporterTest` 6건 통과).
 - [x] **234 · PC 서버 시작 백업은 원본·복사 폴더별로 유효한 UTC 시각 이름의 최신 14개만 유지하고 그 외 파일은 보존한다(Orca item:234, 출처 조사 item:233 후보 1).**
 - [x] **229 · HabitBull CSV에서 첫 레코드가 표준 헤더일 때만 건너뛰고, 헤더 없는 첫 행과 이름이 `HabitName`인 습관의 완료 기록과 메모를 보존한다(Orca item:229, 출처 조사 item:226 후보 3).**
