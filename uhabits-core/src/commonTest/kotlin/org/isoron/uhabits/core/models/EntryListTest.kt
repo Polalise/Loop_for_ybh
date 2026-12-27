@@ -210,6 +210,22 @@ class EntryListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testMonthlyCompletionAtTargetAdjustedForSkips() {
+        val today = LocalDate(2015, 1, 22)
+        setToday(today)
+        for (value in listOf(1799, 1800, 1801)) {
+            val entries = EntryList()
+            for (day in 1..12) entries.add(Entry(today.minus(day), SKIP))
+            entries.add(Entry(today, value))
+
+            entries.recomputeCompletion(Frequency(1, 30), true, NumericalHabitType.AT_LEAST, 3.0)
+            assertEquals(value >= 1800, entries.get(today).completed, "AT_LEAST $value")
+            entries.recomputeCompletion(Frequency(1, 30), true, NumericalHabitType.AT_MOST, 3.0)
+            assertEquals(value <= 1800, entries.get(today).completed, "AT_MOST $value")
+        }
+    }
+
+    @Test
     fun testNumericalGroupedSumAboveIntMax() {
         val month = LocalDate(2025, 2, 1)
         val entries = listOf(Entry(month, 1_100_000_000), Entry(month.plus(7), 1_100_000_000))
