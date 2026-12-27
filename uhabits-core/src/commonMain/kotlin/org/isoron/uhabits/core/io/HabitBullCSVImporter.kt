@@ -125,7 +125,7 @@ class HabitBullCSVImporter(
             logger.error("Could not parse int: $rawValue. Replacing by zero.")
             return 0
         }
-        require(value in Int.MIN_VALUE / 1000..Int.MAX_VALUE / 1000) { "Value out of range: $rawValue" }
+        require(value in 0..Int.MAX_VALUE / 1000) { "Value out of range: $rawValue" }
         return value
     }
 }
