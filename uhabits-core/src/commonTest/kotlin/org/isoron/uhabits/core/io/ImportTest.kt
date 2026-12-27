@@ -190,15 +190,38 @@ class ImportTest : BaseUnitTest() {
     @Test
     fun testHabitBullImportsSingleRowWithoutHeader() = runTest {
         withHabitBullDatabase { importer, file ->
-            file.writeString("Walk,Pool,Fitness,2015-01-20,1,ok")
+            file.writeString(" Walk ,Pool,Fitness,2015-01-20,1,ok")
             importer.importHabitsFromFile(file)
 
             val reloaded = modelFactory.buildHabitList()
             assertEquals(2, reloaded.size())
             val habit = reloaded.getByPosition(1)
-            assertEquals("Walk", habit.name)
+            assertEquals(" Walk ", habit.name)
             val date = LocalDate(2015, 1, 20)
             assertEquals(Entry(date, Entry.YES_MANUAL, "ok"), habit.originalEntries.get(date))
+        }
+    }
+
+    @Test
+    fun testHabitBullRejectsEmptyName() = runTest {
+        checkHabitBullBlankName("")
+    }
+
+    @Test
+    fun testHabitBullRejectsWhitespaceName() = runTest {
+        checkHabitBullBlankName(" \t ")
+    }
+
+    private suspend fun checkHabitBullBlankName(name: String) {
+        val rows = listOf("$name,,,2015-01-19,1,a", "$name,,,2015-01-20,1,b", "Walk,,,2015-01-21,1,ok")
+        for (order in listOf(rows, rows.reversed())) {
+            withHabitBullDatabase { importer, file ->
+                file.writeString(file.lines().first() + "\n" + order.joinToString("\n"))
+                assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+                assertEquals(1, modelFactory.buildHabitList().size())
+                val db = (modelFactory as SQLModelFactory).database
+                assertEquals(1L, db.queryLong("SELECT COUNT(*) FROM Repetitions"))
+            }
         }
     }
 
