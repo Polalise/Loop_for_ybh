@@ -146,9 +146,6 @@ open class EntryList {
                 denominator <= 7 -> 7
                 else -> 30
             }
-            val dailyTarget = targetValue / denominator
-            val baseTarget = if (denominator == periodLength) targetValue else dailyTarget * periodLength
-
             val periods = getKnown().groupBy {
                 periodStart(it.date, firstWeekday, frequency)
             }.toMutableMap()
@@ -160,10 +157,17 @@ open class EntryList {
             for (entries in periods.values) {
                 val periodSum = entries.sumOf { clampedValue(it).toLong() }
                 val skippedDays = entries.count { it.value == Entry.SKIP }
-                val target = max(0.0, baseTarget - dailyTarget * skippedDays)
+                val remainingDays = periodLength - skippedDays
+                // Scale the raw sum to the target period with one division to avoid rounding daily targets.
+                val actual = if (remainingDays > 0) {
+                    periodSum.toDouble() * denominator / (1000.0 * remainingDays)
+                } else {
+                    periodSum / 1000.0
+                }
+                val target = if (remainingDays > 0) max(0.0, targetValue) else 0.0
                 val met = when (targetType) {
-                    NumericalHabitType.AT_LEAST -> periodSum / 1000.0 >= target
-                    NumericalHabitType.AT_MOST -> periodSum / 1000.0 <= target
+                    NumericalHabitType.AT_LEAST -> actual >= target
+                    NumericalHabitType.AT_MOST -> actual <= target
                 }
                 if (entries.isEmpty() && met) {
                     add(Entry(today, Entry.UNKNOWN, completed = true))
