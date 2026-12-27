@@ -321,6 +321,28 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullRejectsNegativeValueAlone() = runTest {
+        checkHabitBullNegativeValue("Laps,,,2015-01-20,-1,bad")
+    }
+
+    @Test
+    fun testHabitBullRejectsNegativeValueInNumericalHabit() = runTest {
+        val rows = listOf("Laps,,,2015-01-20,-1,bad", "Laps,,,2015-01-21,2,two", "Walk,,,2015-01-20,1,park")
+        for (order in listOf(rows, rows.reversed())) {
+            checkHabitBullNegativeValue(order.joinToString("\n"))
+        }
+    }
+
+    private suspend fun checkHabitBullNegativeValue(rows: String) = withHabitBullDatabase { importer, file ->
+        file.writeString(file.lines().first() + "\n$rows")
+        val error = assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+        assertEquals("Value out of range: -1", error.message)
+        assertEquals(1, modelFactory.buildHabitList().size())
+        val db = (modelFactory as SQLModelFactory).database
+        assertEquals(1L, db.queryLong("SELECT COUNT(*) FROM Repetitions"))
+    }
+
+    @Test
     fun testHabitBullRejectsOverflowBeforeSavingAnyRows() = runTest {
         for (value in listOf("2147484", "-2147484", "2147483648")) {
             withHabitBullDatabase { importer, file ->
