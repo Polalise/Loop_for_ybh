@@ -72,6 +72,7 @@ class HabitBullCSVImporter(
             if (index == 0 && isHeader(cols)) continue
             if (cols.size < 6) continue
             val name = cols[0]
+            require(name.isNotBlank()) { "Habit name must not be blank" }
             val row = Row(cols[1], parseDate(cols[3]), parseInt(cols[4]), cols[5])
             rowsByName.getOrPut(name) { mutableListOf() }.add(row)
         }
