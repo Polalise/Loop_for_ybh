@@ -3,7 +3,8 @@ package org.isoron.uhabits.activities.today
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.Typeface
+import android.graphics.Rect
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -15,8 +16,26 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.LoopA
+
+// TodayActivity entries run on the main thread. A restored home also consumes the process entry.
+internal class StartupSession {
+    enum class Entry { INTRO, LOADING, HOME }
+    private var entered = false
+
+    fun enter(launcher: Boolean, restored: Boolean, firstRun: Boolean): Entry {
+        val initial = !entered
+        entered = true
+        return when {
+            restored || !launcher -> Entry.HOME
+            firstRun -> Entry.INTRO
+            initial -> Entry.LOADING
+            else -> Entry.HOME
+        }
+    }
+}
 
 /**
  * User-approved continuous-loop identity: blue symbol, navy wordmark, cool white surface.
@@ -28,6 +47,9 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
     private val loading = TextView(context)
     private val revealLoading = Runnable { loading.visibility = View.VISIBLE }
     private val mark: ImageView
+    private val words = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var drawn = false
+    private var dismissing = false
 
     init {
         id = R.id.loop_startup
@@ -42,6 +64,8 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
         val group = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            setOnClickListener { this@LoopStartupView.performClick() }
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             setPadding(dp(24), dp(32), dp(24), dp(96))
         }
         mark = ImageView(context).apply {
@@ -49,11 +73,12 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         group.addView(mark, LinearLayout.LayoutParams(dp(144), dp(86)))
-        group.addView(label(R.string.loop_startup_name, 34f, R.color.loop_startup_text).apply {
+        words.addView(label(R.string.loop_startup_name, 34f, R.color.loop_startup_text).apply {
             LoopA.text(this, 700)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
-        group.addView(label(R.string.loop_startup_tagline, 14f, R.color.loop_startup_muted),
+        words.addView(label(R.string.loop_startup_tagline, 14f, R.color.loop_startup_muted),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        group.addView(words, LinearLayout.LayoutParams(-1, -2))
         addView(ScrollView(context).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
@@ -76,15 +101,45 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         ViewCompat.requestApplyInsets(this)
         postDelayed(revealLoading, 700)
-        if (ValueAnimator.areAnimatorsEnabled()) {
-            mark.alpha = 0.45f
-            mark.animate().alpha(1f).setDuration(420).setInterpolator(DecelerateInterpolator()).start()
+        doOnPreDraw {
+            drawn = true
+            if (Build.VERSION.SDK_INT < 31) alignWithSplash(null)
         }
     }
 
-    fun dismiss(onDismissed: () -> Unit) {
+    // Continue from the centered launch drawable on older systems, or the OS icon when supplied.
+    internal fun alignWithSplash(icon: View?) {
+        if (dismissing || !ValueAnimator.areAnimatorsEnabled()) return
+        if (!drawn) {
+            doOnPreDraw { alignWithSplash(null) }
+            return
+        }
+        val bounds = Rect()
+        mark.getDrawingRect(bounds)
+        offsetDescendantRectToMyCoords(mark, bounds)
+        val center = if (icon != null && icon.height > 0) {
+            val position = IntArray(2)
+            icon.getLocationOnScreen(position)
+            val iconCenter = position[1] + icon.height / 2f
+            getLocationOnScreen(position)
+            iconCenter - position[1]
+        } else height / 2f
+        mark.translationY = center - bounds.exactCenterY()
+        val iconWidth = icon?.width?.takeIf { it > 0 } ?: dp(288)
+        mark.scaleX = iconWidth * (160f / 288f) / mark.width.coerceAtLeast(1)
+        mark.scaleY = mark.scaleX
+        mark.animate().translationY(0f).scaleX(1f).scaleY(1f)
+            .setDuration(420).setInterpolator(DecelerateInterpolator()).start()
+        words.alpha = 0f
+        words.animate().alpha(1f).setDuration(420).setInterpolator(DecelerateInterpolator()).start()
+    }
+
+    fun dismiss(immediate: Boolean = false, onDismissed: () -> Unit) {
+        if (dismissing && !immediate) return
+        dismissing = true
         removeCallbacks(revealLoading)
-        if (!ValueAnimator.areAnimatorsEnabled() || !isAttachedToWindow) {
+        if (immediate || !drawn || !ValueAnimator.areAnimatorsEnabled() || !isAttachedToWindow) {
+            animate().cancel()
             onDismissed()
         } else {
             animate().alpha(0f).setDuration(140).withEndAction(onDismissed).start()
@@ -93,6 +148,7 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
 
     override fun onDetachedFromWindow() {
         removeCallbacks(revealLoading)
+        words.animate().cancel()
         mark.animate().cancel()
         animate().cancel()
         super.onDetachedFromWindow()
