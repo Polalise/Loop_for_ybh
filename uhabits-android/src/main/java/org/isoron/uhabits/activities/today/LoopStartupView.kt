@@ -110,25 +110,31 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
     // Continue from the centered launch drawable on older systems, or the OS icon when supplied.
     internal fun alignWithSplash(icon: View?) {
         if (dismissing || !ValueAnimator.areAnimatorsEnabled()) return
-        if (!drawn) {
-            doOnPreDraw { alignWithSplash(null) }
-            return
+        // The system icon is removed as soon as the splash exit callback returns.
+        val source = icon?.takeIf { it.width > 0 && it.height > 0 }?.let {
+            val position = IntArray(2)
+            it.getLocationOnScreen(position)
+            Rect(position[0], position[1], position[0] + it.width, position[1] + it.height)
         }
+        if (drawn) animateMark(source) else doOnPreDraw { animateMark(source) }
+    }
+
+    private fun animateMark(source: Rect?) {
+        if (dismissing || !ValueAnimator.areAnimatorsEnabled()) return
         val bounds = Rect()
         mark.getDrawingRect(bounds)
         offsetDescendantRectToMyCoords(mark, bounds)
-        val center = if (icon != null && icon.height > 0) {
+        if (source != null) {
             val position = IntArray(2)
-            icon.getLocationOnScreen(position)
-            val iconCenter = position[1] + icon.height / 2f
             getLocationOnScreen(position)
-            iconCenter - position[1]
-        } else height / 2f
-        mark.translationY = center - bounds.exactCenterY()
-        val iconWidth = icon?.width?.takeIf { it > 0 } ?: dp(288)
+            source.offset(-position[0], -position[1])
+        }
+        mark.translationX = (source?.exactCenterX() ?: width / 2f) - bounds.exactCenterX()
+        mark.translationY = (source?.exactCenterY() ?: height / 2f) - bounds.exactCenterY()
+        val iconWidth = source?.width() ?: dp(288)
         mark.scaleX = iconWidth * (160f / 288f) / mark.width.coerceAtLeast(1)
         mark.scaleY = mark.scaleX
-        mark.animate().translationY(0f).scaleX(1f).scaleY(1f)
+        mark.animate().translationX(0f).translationY(0f).scaleX(1f).scaleY(1f)
             .setDuration(420).setInterpolator(DecelerateInterpolator()).start()
         words.alpha = 0f
         words.animate().alpha(1f).setDuration(420).setInterpolator(DecelerateInterpolator()).start()
@@ -150,6 +156,8 @@ class LoopStartupView(context: Context) : FrameLayout(context) {
         removeCallbacks(revealLoading)
         words.animate().cancel()
         mark.animate().cancel()
+        mark.translationX = 0f
+        mark.translationY = 0f
         animate().cancel()
         super.onDetachedFromWindow()
     }
