@@ -108,12 +108,10 @@ data class LocalDate(val daysSince2000: Int) : Comparable<LocalDate> {
         get() = if (isLeapYear(year)) 366 else 365
 
     private fun updateYearMonthDayCache() {
-        var currYear = 2000
-        var currDay = 0
-        if (daysSince2000 < 0) {
-            currYear -= 400
-            currDay -= 146097
-        }
+        // Start at the 400-year Gregorian cycle containing the date, even before 2000.
+        val cycles = daysSince2000.floorDiv(146097)
+        var currYear = 2000 + cycles * 400
+        var currDay = cycles * 146097L
         while (true) {
             val currYearLength = if (isLeapYear(currYear)) 366 else 365
             if (daysSince2000 < currDay + currYearLength) {
@@ -135,7 +133,7 @@ data class LocalDate(val daysSince2000: Int) : Comparable<LocalDate> {
             }
         }
         currDay += monthOffset[currMonth - 1]
-        dayCache = daysSince2000 - currDay + 1
+        dayCache = (daysSince2000 - currDay + 1).toInt()
     }
 
     fun isOlderThan(other: LocalDate): Boolean {

@@ -70,6 +70,21 @@ class DatesTest {
     }
 
     @Test
+    fun testUnixTimeAndCsvAtAndBefore1600() {
+        fun checkDate(year: Int, month: Int, day: Int, csv: String) {
+            val date = LocalDate.fromUnixTime(LocalDate(year, month, day).unixTime)
+            assertEquals(csv, date.toCSVString())
+            assertEquals(year, date.year)
+            assertEquals(month, date.month)
+            assertEquals(day, date.day)
+        }
+
+        checkDate(1599, 12, 31, "1599-12-31")
+        checkDate(1600, 1, 1, "1600-01-01")
+        checkDate(1, 1, 1, "0001-01-01")
+    }
+
+    @Test
     fun testGetWeekdaySequence() {
         val seq = getWeekdaySequence(DayOfWeek.TUESDAY)
         assertEquals(
