@@ -406,6 +406,16 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullRejectsExtraDatePart() = runTest {
+        checkHabitBullInvalidDate("2025-03-01-99", "2025-03-01")
+    }
+
+    @Test
+    fun testHabitBullRejectsExtraDatePartWithSlashes() = runTest {
+        checkHabitBullInvalidDate("3/1/2025/99", "3/1/2025")
+    }
+
+    @Test
     fun testHabitBullRejectsNonLeapDay() = runTest {
         checkHabitBullInvalidDate("2025-02-29", "2025-03-01")
         checkHabitBullInvalidDate("1500-02-29", "1500-03-01")

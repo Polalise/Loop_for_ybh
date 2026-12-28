@@ -109,10 +109,12 @@ class HabitBullCSVImporter(
 
         if (rawValue.contains("-")) {
             val parts = rawValue.split("-")
+            require(parts.size == 3) { "Invalid date: $rawValue" }
             return checkedDate(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
         }
         if (rawValue.contains("/")) {
             val parts = rawValue.split("/")
+            require(parts.size == 3) { "Invalid date: $rawValue" }
             return checkedDate(parts[2].toInt(), parts[0].toInt(), parts[1].toInt())
         }
         throw Exception("Unrecognized date format: $rawValue")
