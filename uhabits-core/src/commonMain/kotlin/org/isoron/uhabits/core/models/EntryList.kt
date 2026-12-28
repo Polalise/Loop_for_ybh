@@ -403,6 +403,16 @@ fun List<Entry>.groupedSum(
     firstWeekday: Int = 7,
     isNumerical: Boolean
 ): List<Entry> {
+    return groupedSumLong(truncateField, firstWeekday, isNumerical).map { (date, sum) ->
+        Entry(date, sum.toSaturatedInt())
+    }
+}
+
+internal fun List<Entry>.groupedSumLong(
+    truncateField: TruncateField,
+    firstWeekday: Int = 7,
+    isNumerical: Boolean
+): List<Pair<LocalDate, Long>> {
     val firstWeekdayEnum = DayOfWeek.values()[firstWeekday - 1]
     return this.map { (date, value) ->
         if (isNumerical) {
@@ -417,7 +427,7 @@ fun List<Entry>.groupedSum(
     }.groupBy { entry ->
         truncateDate(entry.date, truncateField, firstWeekdayEnum)
     }.entries.map { (date, entries) ->
-        Entry(date, entries.sumOf { it.value.toLong() }.toSaturatedInt())
+        date to entries.sumOf { it.value.toLong() }
     }.sortedBy { (date, _) ->
         -date.daysSince2000
     }

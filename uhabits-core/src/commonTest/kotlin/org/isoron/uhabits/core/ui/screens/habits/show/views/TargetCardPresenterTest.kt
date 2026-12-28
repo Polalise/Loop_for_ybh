@@ -19,6 +19,20 @@ class TargetCardPresenterTest : BaseUnitTest() {
     }
 
     @Test
+    fun largeTotalsExcludeSkippedDaysWithoutSaturating() {
+        val today = LocalDate(2025, 9, 26)
+        setToday(today)
+        val habit = fixtures.createEmptyNumericalHabit(NumericalHabitType.AT_LEAST)
+        habit.originalEntries.add(Entry(today, 1_100_000_000))
+        habit.originalEntries.add(Entry(today.minus(1), Entry.SKIP))
+        habit.originalEntries.add(Entry(today.minus(2), 1_100_000_000))
+        habit.recompute()
+
+        val state = TargetCardPresenter.buildState(habit, firstWeekday = 2, theme = LightTheme())
+        assertEquals(listOf(1_100_000.0, 2_200_000.0, 2_200_000.0, 2_200_000.0, 2_200_000.0), state.values)
+    }
+
+    @Test
     fun dailyGoalIsMetOnTheLastDayOfEachQuarter() {
         assertDailyProgress(LocalDate(2025, 3, 31), 90)
         assertDailyProgress(LocalDate(2024, 3, 31), 91)

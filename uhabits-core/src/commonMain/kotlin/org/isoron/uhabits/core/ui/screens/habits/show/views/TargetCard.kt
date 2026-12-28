@@ -25,7 +25,7 @@ import org.isoron.platform.time.getToday
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.models.countSkippedDays
-import org.isoron.uhabits.core.models.groupedSum
+import org.isoron.uhabits.core.models.groupedSumLong
 import org.isoron.uhabits.core.ui.views.Theme
 import kotlin.math.max
 
@@ -48,48 +48,48 @@ class TargetCardPresenter {
             val oldest = habit.computedEntries.getKnown().lastOrNull()?.date ?: today
             val entries = habit.computedEntries.getByInterval(oldest, today)
 
-            val valueToday = entries.groupedSum(
+            val valueToday = entries.groupedSumLong(
                 truncateField = TruncateField.DAY,
                 isNumerical = habit.isNumerical
-            ).firstOrNull()?.value ?: 0
+            ).firstOrNull()?.second ?: 0L
 
             val skippedDayToday = entries.countSkippedDays(
                 truncateField = TruncateField.DAY
             ).firstOrNull()?.value ?: 0
 
-            val valueThisWeek = entries.groupedSum(
+            val valueThisWeek = entries.groupedSumLong(
                 truncateField = TruncateField.WEEK_NUMBER,
                 firstWeekday = firstWeekday,
                 isNumerical = habit.isNumerical
-            ).firstOrNull()?.value ?: 0
+            ).firstOrNull()?.second ?: 0L
 
             val skippedDaysThisWeek = entries.countSkippedDays(
                 truncateField = TruncateField.WEEK_NUMBER,
                 firstWeekday = firstWeekday
             ).firstOrNull()?.value ?: 0
 
-            val valueThisMonth = entries.groupedSum(
+            val valueThisMonth = entries.groupedSumLong(
                 truncateField = TruncateField.MONTH,
                 isNumerical = habit.isNumerical
-            ).firstOrNull()?.value ?: 0
+            ).firstOrNull()?.second ?: 0L
 
             val skippedDaysThisMonth = entries.countSkippedDays(
                 truncateField = TruncateField.MONTH
             ).firstOrNull()?.value ?: 0
 
-            val valueThisQuarter = entries.groupedSum(
+            val valueThisQuarter = entries.groupedSumLong(
                 truncateField = TruncateField.QUARTER,
                 isNumerical = habit.isNumerical
-            ).firstOrNull()?.value ?: 0
+            ).firstOrNull()?.second ?: 0L
 
             val skippedDaysThisQuarter = entries.countSkippedDays(
                 truncateField = TruncateField.QUARTER
             ).firstOrNull()?.value ?: 0
 
-            val valueThisYear = entries.groupedSum(
+            val valueThisYear = entries.groupedSumLong(
                 truncateField = TruncateField.YEAR,
                 isNumerical = habit.isNumerical
-            ).firstOrNull()?.value ?: 0
+            ).firstOrNull()?.second ?: 0L
 
             val skippedDaysThisYear = entries.countSkippedDays(
                 truncateField = TruncateField.YEAR
