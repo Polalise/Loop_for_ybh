@@ -12,6 +12,23 @@ import org.junit.Test
 import kotlin.test.assertEquals
 
 class RoutineReportTest {
+    @Test fun directRateCountsOnlyRecordsAndKeepsAllTimeArchivedHistory() {
+        val monday = LocalDate(2026, 10, 12)
+        val sunday = monday.plus(6)
+        val records = listOf(
+            ReportRecord(monday.minus(1), false, false),
+            ReportRecord(monday.plus(2), true, false),
+            ReportRecord(monday.plus(4), true, false)
+        )
+        val routines = listOf(ReportRoutine("a", "test", null, true, records))
+        val week = RoutineReport.range(ReportPeriod.WEEK, sunday, null)
+        val direct = RoutineReport.count(routines, week, sunday)
+        assertEquals(ReportCount(2, 2, 0), direct)
+        assertEquals(100, direct.percent)
+        val all = RoutineReport.range(ReportPeriod.ALL, sunday, records.first().date)
+        assertEquals(66, RoutineReport.count(routines, all, sunday).percent)
+    }
+
     @Test fun periodsUseMondayAndCalendarMonths() {
         val sunday = LocalDate(2026, 10, 25)
         assertEquals(ReportRange(LocalDate(2026, 10, 19), sunday), RoutineReport.range(ReportPeriod.WEEK, sunday, null))

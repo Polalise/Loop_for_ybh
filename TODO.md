@@ -1,5 +1,6 @@
 # 회귀 테스트
 
+- [x] **269 · 주·월·분기 예정 달성률과 전기 비교를 독립 계산한다(Orca item:269, D265).** 현지 날짜별 UUID 집합에서 오늘까지의 예정만 합산한 뒤 반올림한다. 2026-10-12~18 월·수·금 중 수·금 완료 시 예정 67%, 직접 기록 100%이며 화요일 보충 기록은 보존하고 예정 집계에서 제외한다.
 - [x] **260 · HabitBull CSV에서 빈 이름·공백뿐인 이름을 그룹화 전에 거부한다(Orca item:260, 조사 257 후보 ③).** `73420907` · `ImportTest.testHabitBullRejectsEmptyName`과 `testHabitBullRejectsWhitespaceName`에서 두 기록의 병합을 재현했고 수정 후 양방향 입력에서 신규 저장 0건과 기존 UUID·기록·메모 보존을 확인했다.
 - [x] **258 · 월 목표 3에서 12일을 건너뛰면 원시값 1800은 최소·최대 목표를 모두 달성하고 1799는 최대, 1801은 최소만 달성한다** (Orca item:258, 조사 item:257 후보 ①, `7fe1cc1a`, `EntryListTest.testMonthlyCompletionAtTargetAdjustedForSkips` 수정 전 최대 목표 실패, 수정 후 통과).
 - [x] **249 · CSV ZIP에서 한글 루틴 폴더명과 선택 순서를 보존하고 경로 구분자와 금지 문자를 제거한다** (Orca item:249, 조사 item:246 후보 ③, `9c46bb16`, `HabitsCSVExporterTest` 6건 통과).
