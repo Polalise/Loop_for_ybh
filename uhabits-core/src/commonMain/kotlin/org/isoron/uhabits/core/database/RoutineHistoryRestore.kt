@@ -2,6 +2,7 @@
 package org.isoron.uhabits.core.database
 
 import org.isoron.platform.io.Database
+import org.isoron.platform.io.getVersion
 import org.isoron.platform.io.query
 import org.isoron.platform.io.queryInt
 import org.isoron.platform.io.run
@@ -22,11 +23,15 @@ internal fun stageRoutineRestore(
     try {
         val source = copyBackup()
         try {
-            source.prepareHistoryCopy()
-            target.prepareHistoryCopy()
             target.historyTransaction {
                 val incoming = source.validatedHabits()
                 val existing = target.validatedHabits()
+                for ((uuid, habit) in incoming) {
+                    val local = existing[uuid] ?: continue
+                    require(local.description == habit.description) { "Conflicting habit description" }
+                }
+                source.prepareHistoryCopy()
+                target.prepareHistoryCopy()
                 val repository = RoutineHistoryRepository(target)
                 val before = repository.read()
                 val imported = RoutineHistoryRepository(source).read()
@@ -35,10 +40,9 @@ internal fun stageRoutineRestore(
                     result.model(uuid) { error("Read only") }
                     result
                 }
-                for ((uuid, habit) in incoming) {
+                for (uuid in incoming.keys) {
                     // Legacy habits without history keep the model's default rules until the first edit.
                     if (uuid in before) require(uuid in imported)
-                    if (uuid in imported && uuid in existing) require(existing.getValue(uuid).description == habit.description)
                 }
 
                 val factory = SQLModelFactory(target)
@@ -73,6 +77,7 @@ internal fun stageRoutineRestore(
 }
 
 private fun Database.validatedHabits(): Map<String, HabitData> {
+    require(getVersion() in 27..HISTORY_FORMAT)
     query("PRAGMA foreign_key_check") { throw IllegalArgumentException("Broken reference") }
     require(queryInt("SELECT count(*) FROM RoutineHabitMeta m LEFT JOIN Habits h ON h.uuid=m.habit_uuid WHERE h.id IS NULL") == 0)
     require(
@@ -82,6 +87,9 @@ private fun Database.validatedHabits(): Map<String, HabitData> {
                OR typeof(notes) NOT IN ('null','text')"""
         ) == 0
     )
+    require(
+        queryInt("SELECT EXISTS(SELECT 1 FROM Repetitions GROUP BY habit, timestamp HAVING count(*) > 1)") == 0
+    ) { "Duplicate repetition timestamp for habit" }
     val habits = HabitRepository(this).findAll()
     return habits.associateBy { requireNotNull(it.uuid).also { uuid -> require(uuid.isNotBlank()) } }
         .also { require(it.size == habits.size) }

@@ -154,15 +154,56 @@ class RoutineHistoryRepositoryTest {
         reject(populated()) { memory(old.backup()) }
     }
 
+    @Test
+    fun rejectsDifferentLegacyDescriptionBeforeImport() = runTest {
+        val target = legacy(a).apply { run("UPDATE Habits SET description='local'") }
+        val source = legacy(a).apply { run("UPDATE Habits SET description='old'") }
+        val bytes = source.backup()
+        assertEquals("Conflicting habit description", reject(target) { memory(bytes) }.message)
+        assertContentEquals(bytes, source.backup())
+    }
+
+    @Test
+    fun rejectsDuplicateRepetitionsBeforeImport() = runTest {
+        val target = legacy(a)
+        val source = legacy(a).apply {
+            run("DROP INDEX idx_repetitions_habit_timestamp")
+            run("INSERT INTO Repetitions(habit,timestamp,value,notes) SELECT habit,timestamp,77,'duplicate' FROM Repetitions")
+        }
+        val bytes = source.backup()
+        assertEquals("Duplicate repetition timestamp for habit", reject(target) { memory(bytes) }.message)
+        assertContentEquals(bytes, source.backup())
+    }
+
+    @Test
+    fun restoresNewAndMatchingLegacyHabitsTwice() = runTest {
+        val bytes = legacy(a, b).backup()
+        var target = legacy(a)
+        repeat(2) {
+            val result = stageRoutineRestore({ memory(bytes) }, { memory(target.backup()) })
+            target = result.database
+            assertEquals(2, result.habits.size())
+            for (uuid in listOf(a, b)) {
+                val habit = result.habits.getByUUID(uuid)!!
+                assertEquals(original, habit.description)
+                val entry = EntryRepository(target).findAllByHabitId(habit.id!!).single()
+                assertEquals(2, entry.value)
+                assertEquals("메모 $uuid", entry.notes)
+            }
+        }
+    }
+
     private fun reject(target: Database, source: () -> Database): Throwable {
         val live = SQLModelFactory(target).buildHabitList()
         val habit = live.getByUUID(a)!!
         val name = habit.name
+        val description = habit.description
         val entry = habit.originalEntries.get(today)
         val bytes = target.backup()
         val failure = assertFails { stageRoutineRestore(source) { memory(bytes) } }
         assertContentEquals(bytes, target.backup())
         assertEquals(name, live.getByUUID(a)!!.name)
+        assertEquals(description, live.getByUUID(a)!!.description)
         assertEquals(entry, habit.originalEntries.get(today))
         return failure
     }
