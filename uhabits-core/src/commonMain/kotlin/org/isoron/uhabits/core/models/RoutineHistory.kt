@@ -17,13 +17,25 @@ class RoutineHistory(
         val guidance: String? = null,
         val rest: String? = null
     ) {
-        internal fun withCounts(sets: IntRange?, reps: IntRange?): Exercise {
+        private fun validatedCounts(): MatchResult {
             val match = requireNotNull(pattern.matchEntire(prescription))
-            val (oldSets, separator, oldReps, suffix) = match.destructured
-            for (count in listOf(oldSets, oldReps)) {
+            for (count in listOf(match.groupValues[1], match.groupValues[3])) {
                 val low = count.substringBefore('~').toInt()
                 require(low > 0 && low <= count.substringAfter('~').toInt())
             }
+            return match
+        }
+
+        internal fun validateChangeFrom(old: Exercise) {
+            if (this == old) return
+            require(old.copy(prescription = prescription) == this)
+            val (_, separator, _, suffix) = validatedCounts().destructured
+            val (_, oldSeparator, _, oldSuffix) = old.validatedCounts().destructured
+            require(separator == oldSeparator && suffix == oldSuffix)
+        }
+
+        internal fun withCounts(sets: IntRange?, reps: IntRange?): Exercise {
+            val (oldSets, separator, oldReps, suffix) = validatedCounts().destructured
             return copy(
                 prescription = (sets?.formatted() ?: oldSets) + separator +
                     (reps?.formatted() ?: oldReps) + suffix
@@ -88,7 +100,7 @@ class RoutineHistory(
             for ((id, exercise) in version.rows) {
                 val old = active[id]
                 if (old == null) require(id !in seenRows)
-                else require(old.copy(prescription = exercise.prescription) == exercise)
+                else exercise.validateChangeFrom(old)
             }
             seenRows.addAll(rows)
             previous = version

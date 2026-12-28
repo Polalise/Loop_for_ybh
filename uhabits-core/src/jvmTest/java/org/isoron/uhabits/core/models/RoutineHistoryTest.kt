@@ -109,6 +109,24 @@ class RoutineHistoryTest {
     }
 
     @Test fun invalidEditsNeverPublishPartialChanges() {
+        val key = Check(a, today, "X")
+        val x = Exercise("X — 2세트 × 8회", "X", "2세트 × 8회")
+        val baseline = original.copy(versionId = "v0", rows = listOf(Row("X", x)))
+        fun restore(prescription: String): RoutineHistory {
+            val child = baseline.copy(
+                versionId = "v1", parentId = "v0", effectiveFrom = today,
+                rows = listOf(Row("X", x.copy(prescription = prescription)))
+            )
+            return RoutineHistory(mapOf(a to listOf(baseline, child)), mapOf(key to true), ::id)
+        }
+        for (invalid in listOf("3~2세트 × 8회", "2세트 × 9~8회", "0세트 × 8회", "자유", "2세트 × 각 다리 8회")) {
+            assertFailsWith<IllegalArgumentException>(invalid) { restore(invalid) }
+        }
+        val loaded = restore("3~4세트 × 10회")
+        assertEquals("3~4세트 × 10회", loaded.resolve(a, today).rows.single().exercise.prescription)
+        assertEquals(true, loaded.check(key))
+        assertEquals(baseline, loaded.resolve(a, yesterday))
+
         for (invalid in listOf(
             Counts(0, 3..2), Counts(0, reps = 0..1), Counts(2, 1..2), Counts(0),
             Move(-1, 0), Move(0, 3), Remove(3), Add(zRow), Replace(1, lunge.copy(name = " "))
