@@ -23,6 +23,66 @@ class RoutineHistoryWireTest {
         put("base_revision", base.getInt("revision"))
     }
     private val wire = RoutineHistoryWire
+    private val habit = key.replace("history:", "habit:")
+
+    @Test
+    fun firstHistoryNeedsAnUnchangedParentOnBothSides() {
+        val start = JSONObject(source).put("revision", 7).put("history_count", 0)
+        start.getJSONObject("records").remove(key)
+        val same = JSONObject(start.toString()).put("revision", 8)
+        val edited = JSONObject(same.toString())
+        edited.getJSONObject("records").getJSONObject(habit).put("description", "changed")
+        val deleted = JSONObject(same.toString()).put("records", JSONObject())
+        for (other in listOf(same, edited, deleted)) {
+            val inputs = listOf(start, reply, other, pending)
+            val before = inputs.toString()
+            val forward = wire.verify(server, caps, start, reply, local = other)
+            val reverse = wire.verify(server, caps, start, other, local = reply)
+            assertEquals(before, inputs.toString())
+            assertEquals(other === same, forward != null)
+            assertEquals(other === same, reverse != null)
+        }
+    }
+
+    @Test
+    fun dateBounds() {
+        for (day in listOf("1599-12-31", "1600-01-01", "1600-02-29")) {
+            val frame = JSONObject(source.replace("2026-10-13", day))
+            assertEquals(day >= "1600-01-01", wire.verify(server, caps, base, frame) != null)
+        }
+    }
+
+    @Test
+    fun requestLengthCountsUnicodeCodePoints() {
+        for (count in listOf(41, 80, 81)) {
+            val id = "🏃".repeat(count)
+            val request = JSONObject(pending.toString()).put("request_id", id)
+            val response = JSONObject(source).put("request_id", id)
+            assertEquals(count <= 80, wire.compatible(server, caps, base, request))
+            assertEquals(count <= 80, wire.verify(server, caps, base, response, request) != null)
+        }
+    }
+
+    @Test
+    fun compactUtf8HistorySize() {
+        // This fixture occupies 1646 bytes with the first intro empty.
+        val intro = "\u2028".repeat(180000)
+        val limit = intro + "a".repeat(1024 * 1024 - 1646 - intro.toByteArray().size)
+        for (text in listOf(intro, limit, limit + "a")) {
+            val frame = JSONObject(source)
+            frame.getJSONObject("records").getJSONObject(key).getJSONArray("versions").getJSONObject(0).put("intro", text)
+            assertEquals(text.length <= limit.length, wire.verify(server, caps, base, frame) != null)
+        }
+    }
+
+    @Test
+    fun overflowingTargetIsRejected() {
+        val bad = JSONObject(source.replace("\"targetValue\": 0", "\"targetValue\": 1" + "0".repeat(400)))
+        val before = bad.toString()
+        assertFalse(wire.compatible(server, caps, bad, null))
+        assertNull(wire.verify(server, caps, base, bad))
+        assertEquals(before, bad.toString())
+    }
 
     @Test
     fun fullHistoryRoundTrip() {

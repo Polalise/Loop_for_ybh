@@ -22,6 +22,55 @@ def request():
 
 
 class HistoryWireTest(unittest.TestCase):
+    def test_first_history_requires_unchanged_parent_on_both_sides(self):
+        start = dict(json.loads(SOURCE), revision=7, history_count=0)
+        del start["records"][KEY]
+        reply = json.loads(SOURCE)
+        same = dict(start, revision=8)
+        edited = deepcopy(same)
+        edited["records"][KEY.replace("history:", "habit:")]["description"] = "changed"
+        deleted = dict(same, records={})
+        for other in (same, edited, deleted):
+            for remote, local in ((reply, other), (other, reply)):
+                with self.subTest(added_by_remote=remote is reply, records=list(other["records"])):
+                    before = deepcopy((start, remote, local))
+                    result = verify(SERVER, CAPS, start, remote, local=local)
+                    self.assertEqual(before, (start, remote, local))
+                    self.assertEqual(other is same, result is not None)
+
+    def test_date_bounds(self):
+        for day in ("1599-12-31", "1600-01-01", "1600-02-29"):
+            frame = json.loads(SOURCE.replace("2026-10-13", day))
+            self.assertEqual(day >= "1600-01-01", verify(SERVER, CAPS, BASE, frame) is not None)
+
+    def test_request_length_counts_unicode_code_points(self):
+        for count in (41, 80, 81):
+            pending = dict(request(), request_id="🏃" * count)
+            reply = dict(json.loads(SOURCE), request_id=pending["request_id"])
+            self.assertEqual(count <= 80, compatible(SERVER, CAPS, BASE, pending))
+            self.assertEqual(count <= 80, verify(SERVER, CAPS, BASE, reply, pending) is not None)
+
+    def test_compact_utf8_history_size(self):
+        intro = "\u2028" * 180000
+        limit = intro + "a" * (1024 * 1024 - 1646 - len(intro.encode()))
+        for value in (intro, limit, limit + "a"):
+            frame = json.loads(SOURCE)
+            data = frame["records"][KEY]
+            data["versions"][0]["intro"] = value
+            size = len(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode())
+            self.assertEqual(size, 1646 + len(value.encode()))
+            self.assertEqual(size <= 1024 * 1024, verify(SERVER, CAPS, BASE, frame) is not None)
+
+    def test_overflowing_target_is_rejected(self):
+        bad = json.loads(SOURCE)
+        bad["records"][KEY.replace("history:", "habit:")]["targetValue"] = 10**400
+        before = deepcopy(bad)
+        with self.subTest(stage="preflight"):
+            self.assertFalse(compatible(SERVER, CAPS, bad))
+        with self.subTest(stage="response"):
+            self.assertIsNone(verify(SERVER, CAPS, BASE, bad))
+        self.assertEqual(before, bad)
+
     def test_round_trip(self):
         reply = json.loads(SOURCE)
         for _ in range(2):

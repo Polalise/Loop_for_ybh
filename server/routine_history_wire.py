@@ -36,7 +36,8 @@ def items(obj, key, count):
 
 
 def day(value):
-    require(date.fromisoformat(text(value)).isoformat() == value)
+    parsed = date.fromisoformat(text(value))
+    require(parsed.year >= 1600 and parsed.isoformat() == value)
     return value
 
 
@@ -149,7 +150,7 @@ def compatible(server, capabilities, base, pending=None):
             require(request.strip() and len(request) <= 80 and number(pending["base_revision"]) == revision)
             extension(before, histories(pending, server))
         return True
-    except (KeyError, ValueError, TypeError, AttributeError, RecursionError):
+    except (KeyError, ValueError, TypeError, AttributeError, RecursionError, OverflowError):
         return False
 
 
@@ -171,6 +172,13 @@ def verify(server, capabilities, base, reply, pending=None, local=None):
             for key in current.keys() | remote.keys():
                 require(current.get(key) == before.get(key) or remote.get(key) == before.get(key)
                         or current.get(key) == remote.get(key))
+                # A first history still depends on a parent that may have been deleted on the other side.
+                if key not in before:
+                    parent = "habit:" + key
+                    other = reply if key in current else local
+                    if parent in base["records"] or parent in other["records"]:
+                        versions, _ = current.get(key) or remote[key]
+                        require(other["records"][parent]["description"] == versions[0]["description"])
         return json.loads(json.dumps(reply["records"], ensure_ascii=False))
-    except (KeyError, ValueError, TypeError, AttributeError, RecursionError):
+    except (KeyError, ValueError, TypeError, AttributeError, RecursionError, OverflowError):
         return None
