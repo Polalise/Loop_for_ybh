@@ -26,6 +26,10 @@ class RoutineHistory(
             return match
         }
 
+        internal fun validateStoredCounts() {
+            if (pattern.matches(prescription)) validatedCounts()
+        }
+
         internal fun validateChangeFrom(old: Exercise) {
             if (this == old) return
             require(old.copy(prescription = prescription) == this)
@@ -128,6 +132,8 @@ class RoutineHistory(
     }.snapshot()
 
     fun check(key: Check): Boolean? = storedChecks[key]
+
+    internal fun checks(uuid: String) = storedChecks.filterKeys { it.uuid == uuid }
 
     fun setChecked(key: Check, checked: Boolean): RoutineHistory {
         require(resolve(key.uuid, key.day).rows.any { it.exerciseId == key.exerciseId })
