@@ -1,0 +1,158 @@
+{
+  "server_id": "synthetic",
+  "protocol": 2,
+  "revision": 8,
+  "request_id": "commit-1",
+  "history_count": 1,
+  "records": {
+    "habit:5b424800000040008000000000000101": {
+      "name": "운동",
+      "description": "원문\n미인식 문단 🏃",
+      "question": "",
+      "freqNum": 1,
+      "freqDen": 7,
+      "position": 0,
+      "color": 1,
+      "archived": false,
+      "type": 0,
+      "targetType": 0,
+      "targetValue": 0,
+      "unit": "",
+      "reminder": null,
+      "category": "exercise"
+    },
+    "entry:5b424800000040008000000000000101:1791936000000": {
+      "value": 2,
+      "notes": "메모"
+    },
+    "history:5b424800000040008000000000000101": {
+      "format": 2,
+      "version_count": 3,
+      "versions": [
+        {
+          "id": "a",
+          "parent": null,
+          "from": null,
+          "weekdays": "0100000",
+          "description": "원문\n미인식 문단 🏃",
+          "intro": "도입",
+          "section_count": 1,
+          "sections": [
+            {
+              "title": "제목",
+              "body": "본문"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "id": "x",
+              "source": "원본 X",
+              "name": "동명",
+              "prescription": "2~3세트 × 각 다리 8~12회 (근육)",
+              "guidance": "자세",
+              "rest": "60초"
+            },
+            {
+              "id": "y",
+              "source": "원본 Y",
+              "name": "동명",
+              "prescription": "1세트 × 5회",
+              "guidance": null,
+              "rest": null
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "parent": "a",
+          "from": "2026-10-14",
+          "weekdays": "0001010",
+          "description": "원문\n미인식 문단 🏃",
+          "intro": "도입",
+          "section_count": 1,
+          "sections": [
+            {
+              "title": "제목",
+              "body": "본문"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "id": "y",
+              "source": "원본 Y",
+              "name": "동명",
+              "prescription": "1세트 × 5회",
+              "guidance": null,
+              "rest": null
+            },
+            {
+              "id": "x",
+              "source": "원본 X",
+              "name": "동명",
+              "prescription": "3세트 × 각 다리 10~15회 (근육)",
+              "guidance": "자세",
+              "rest": "60초"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "parent": "b",
+          "from": "2026-10-14",
+          "weekdays": "0001010",
+          "description": "원문\n미인식 문단 🏃",
+          "intro": "도입",
+          "section_count": 1,
+          "sections": [
+            {
+              "title": "제목",
+              "body": "본문"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "id": "z",
+              "source": "원본 Y",
+              "name": "동명",
+              "prescription": "1세트 × 5회",
+              "guidance": null,
+              "rest": null
+            },
+            {
+              "id": "x",
+              "source": "원본 X",
+              "name": "동명",
+              "prescription": "3세트 × 각 다리 10~15회 (근육)",
+              "guidance": "자세",
+              "rest": "60초"
+            }
+          ]
+        }
+      ],
+      "check_count": 3,
+      "checks": [
+        {
+          "day": "2026-10-13",
+          "exercise": "y",
+          "version": "a",
+          "checked": true
+        },
+        {
+          "day": "2026-10-14",
+          "exercise": "y",
+          "version": "b",
+          "checked": true
+        },
+        {
+          "day": "2026-10-14",
+          "exercise": "x",
+          "version": "c",
+          "checked": false
+        }
+      ]
+    }
+  }
+}
