@@ -67,17 +67,22 @@ class HabitBullCSVImporter(
     }
 
     override suspend fun importHabitsFromFile(file: UserFile) {
-        val rowsByName = mutableMapOf<String, MutableList<Row>>()
+        val rowsByName = mutableMapOf<String, MutableMap<LocalDate, Row>>()
         for ((index, cols) in parseCsvRecords(readCsv(file)).withIndex()) {
             if (index == 0 && isHeader(cols)) continue
             if (cols.size < 6) continue
             val name = cols[0]
             require(name.isNotBlank()) { "Habit name must not be blank" }
             val row = Row(cols[1], parseDate(cols[3]), parseInt(cols[4]), cols[5])
-            rowsByName.getOrPut(name) { mutableListOf() }.add(row)
+            val rowsByDate = rowsByName.getOrPut(name) { mutableMapOf() }
+            val first = rowsByDate.getOrPut(row.date) { row }
+            require(first.value == row.value && first.notes == row.notes) {
+                "Conflicting HabitBull entries at row ${index + 1}"
+            }
         }
 
-        for ((name, rows) in rowsByName) {
+        for ((name, rowsByDate) in rowsByName) {
+            val rows = rowsByDate.values
             val habit = modelFactory.buildHabit()
             habit.name = name
             habit.description = rows.first().description

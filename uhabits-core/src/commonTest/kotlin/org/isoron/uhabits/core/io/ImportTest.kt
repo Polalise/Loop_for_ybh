@@ -396,6 +396,54 @@ class ImportTest : BaseUnitTest() {
     }
 
     @Test
+    fun testHabitBullSameDateConflict() = runTest {
+        checkHabitBullConflict("1,A", "0,B")
+    }
+
+    @Test
+    fun testHabitBullSameDateConflictReversed() = runTest {
+        checkHabitBullConflict("0,B", "1,A")
+    }
+
+    @Test
+    fun testHabitBullSameDateNotesConflict() = runTest {
+        checkHabitBullConflict("1,A", "1,B")
+    }
+
+    @Test
+    fun testHabitBullSameDateValueConflict() = runTest {
+        checkHabitBullConflict("1,A", "0,A")
+    }
+
+    private suspend fun checkHabitBullConflict(first: String, second: String) {
+        withHabitBullDatabase(existingDate = LocalDate(2025, 3, 1)) { importer, file ->
+            val header = file.lines().first()
+            file.writeString("$header\nRun,,,2025-03-01,1,ok\nWalk,,,2025-03-01,$first\nWalk,,,3/1/2025,$second")
+            assertFailsWith<IllegalArgumentException> { importer.importHabitsFromFile(file) }
+            assertEquals(1, modelFactory.buildHabitList().size())
+            val db = (modelFactory as SQLModelFactory).database
+            assertEquals(1L, db.queryLong("SELECT COUNT(*) FROM Repetitions"))
+        }
+    }
+
+    @Test
+    fun testHabitBullSameDateDuplicatesAcrossHabits() = runTest {
+        withHabitBullDatabase { importer, file ->
+            val walk = "Walk,,,2025-03-01,1,A"
+            file.writeString(file.lines().first() + "\n$walk\nRun,,,3/1/2025,0,B\n$walk")
+            importer.importHabitsFromFile(file)
+
+            val reloaded = modelFactory.buildHabitList()
+            assertEquals(3, reloaded.size())
+            val date = LocalDate(2025, 3, 1)
+            assertEquals("Walk", reloaded.getByPosition(1).name)
+            assertEquals(listOf(Entry(date, Entry.YES_MANUAL, "A")), reloaded.getByPosition(1).originalEntries.getKnown())
+            assertEquals("Run", reloaded.getByPosition(2).name)
+            assertEquals(listOf(Entry(date, Entry.NO, "B")), reloaded.getByPosition(2).originalEntries.getKnown())
+        }
+    }
+
+    @Test
     fun testHabitBullInvalidDate() = runTest {
         withHabitBullDatabase { importer, file ->
             file.writeString(file.lines().first() + "\nLaps,Pool,Fitness,invalid,2,two")
