@@ -142,6 +142,23 @@ class ManageTest(unittest.TestCase):
                 call.assert_called_once_with("/v1/snapshot")
                 self.assertEqual(before, self.store.snapshot())
 
+    def test_entry_rejects_out_of_range_numerical_values_before_commit(self):
+        initial = records([1], [(1, 1)])
+        initial[hk(1)]["type"] = 1
+        initial[ek(1, 0)]["notes"] = "original"
+        before = self.commit(initial)
+        for value in (-2, 2_147_483_648):
+            with self.subTest(value=value):
+                call = Mock(side_effect=self.store_request)
+                args = ("manage.py", "entry", uid(1), "2026-10-21", str(value), "--notes", "replacement")
+                with patch("manage.client", return_value=call), patch.object(sys, "argv", args), \
+                        contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as error:
+                    main()
+                self.assertEqual(2, error.exception.code)
+                self.assertIn("-1 to 2147483647", stderr.getvalue())
+                call.assert_called_once_with("/v1/snapshot")
+                self.assertEqual(before, self.store.snapshot())
+
     def test_entry_preserves_notes_unless_explicitly_changed(self):
         initial = records([1, 2])
         initial[hk(2)]["type"] = 1
@@ -168,12 +185,13 @@ class ManageTest(unittest.TestCase):
                 main()
             return self.store.snapshot()["records"]
 
-        for index, values in ((1, (0, 2, 3, -1)), (2, (1, 2, 1000))):
+        for index, values in ((1, (0, 2, 3, -1)), (2, (0, 1, 2, 1000, 2_147_483_647))):
             for value in values:
                 with self.subTest(habit=index, value=value):
                     saved = entry(index, value, "--notes", "note")
                     self.assertEqual(dict(value=value, notes="note"), saved[ek(index, 0)])
         self.assertNotIn(ek(1, 0), entry(1, -1))
+        self.assertNotIn(ek(2, 0), entry(2, -1))
 
     def test_other_http_errors_keep_the_original_exception(self):
         self.commit(records([1]))
