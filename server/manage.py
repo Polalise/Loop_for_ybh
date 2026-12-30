@@ -195,6 +195,9 @@ def main():
     elif args.action == "entry":
         if snapshot["records"][habit_key]["type"] == 0 and args.value not in (-1, 0, 2, 3):
             entry.error("value for a yes/no habit must be -1, 0, 2, or 3")
+        if not -1 <= args.value <= 2_147_483_647:
+            entry.error("value for a numerical habit must be in the range -1 to 2147483647 "
+                        "(amount * 1000, or -1 without notes to delete)")
         key = f"entry:{args.uuid}:{args.date}"
         if args.value == -1 and not args.notes:
             snapshot["records"].pop(key, None)
