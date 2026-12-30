@@ -209,24 +209,37 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         pinnedDay = savedInstanceState?.takeIf { it.containsKey("day") }?.getInt("day")?.let { LocalDate(it) }
         selectedCategory = savedInstanceState?.getString("category")
         buildScreen()
-        if (savedInstanceState == null) {
-            root.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            startup = LoopStartupView(this).also { addContentView(it, android.view.ViewGroup.LayoutParams(-1, -1)) }
-            window.statusBarColor = ContextCompat.getColor(this, R.color.loop_startup_background)
-            window.navigationBarColor = window.statusBarColor
-            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-                isAppearanceLightStatusBars = true
-                isAppearanceLightNavigationBars = true
+        val launcher = intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) && intent.data == null
+        when (startupSession.enter(launcher, savedInstanceState != null, app.preferences.isFirstRun)) {
+            StartupSession.Entry.INTRO -> showIntroOnFirstLaunch()
+            StartupSession.Entry.HOME -> Unit
+            StartupSession.Entry.LOADING -> showStartup()
+        }
+    }
+
+    private fun showStartup() {
+        root.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        startup = LoopStartupView(this).also {
+            it.contentDescription = getString(R.string.loop_startup_skip)
+            it.setOnClickListener { finishStartup(immediate = true) }
+            addContentView(it, android.view.ViewGroup.LayoutParams(-1, -1))
+        }
+        window.statusBarColor = ContextCompat.getColor(this, R.color.loop_startup_background)
+        window.navigationBarColor = window.statusBarColor
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                startup?.alignWithSplash(splash.iconView)
+                splash.remove()
             }
-            showIntroOnFirstLaunch()
         }
     }
 
     private fun showIntroOnFirstLaunch() {
-        if (intent.action != Intent.ACTION_MAIN || !intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return
         val preferences = app.preferences
-        if (!preferences.isFirstRun) return
-
         preferences.updateLastHint(-1, currentDay)
         preferences.isFirstRun = false
         startActivity(app.intentFactory.startIntroActivity(this))
@@ -260,10 +273,10 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
             notificationRequested = true; notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
-    private fun finishStartup() {
+    private fun finishStartup(immediate: Boolean = false) {
         val view = startup ?: return
-        startup = null
-        view.dismiss {
+        view.dismiss(immediate) {
+            startup = null
             (view.parent as? android.view.ViewGroup)?.removeView(view)
             root.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             window.statusBarColor = color(R.attr.routineBackground)
@@ -280,6 +293,11 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         healthStepsPanel?.stop()
         super.onPause()
     }
+    override fun onStop() {
+        super.onStop()
+        finishStartup(immediate = true)
+    }
+
     override fun onDestroy() {
         healthStepsPanel?.close()
         healthStepsPanel = null
@@ -1672,5 +1690,8 @@ class TodayActivity : AppCompatActivity(), org.isoron.uhabits.activities.common.
         }
         work { task.doInBackground(); withContext(Dispatchers.Main) { task.onPostExecute() } }
     }
-    companion object { const val FUTURE = -10 }
+    companion object {
+        const val FUTURE = -10
+        private val startupSession = StartupSession()
+    }
 }

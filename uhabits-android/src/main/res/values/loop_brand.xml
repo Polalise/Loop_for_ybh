@@ -7,6 +7,7 @@
     <string name="loop_startup_name" translatable="false">Loop</string>
     <string name="loop_startup_tagline">좋은 루틴이 좋은 하루를 만듭니다.</string>
     <string name="loop_startup_loading">오늘의 기록을 준비하고 있어요</string>
+    <string name="loop_startup_skip">시작 화면 건너뛰기</string>
     <style name="LoopStartingTheme" parent="AppBaseTheme">
         <item name="android:windowBackground">@drawable/bg_loop_startup</item>
         <item name="android:statusBarColor">@color/loop_startup_background</item>
