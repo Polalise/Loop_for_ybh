@@ -12,6 +12,10 @@ import org.isoron.uhabits.core.models.RoutineHistory.Section
 import org.isoron.uhabits.core.models.RoutineHistory.Version
 import org.json.JSONArray
 import org.json.JSONObject
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
+import kotlin.math.abs
 
 /** Inactive v2 history projection. Existing habit and entry validation stays with the transport. */
 internal object RoutineHistoryWire {
@@ -37,6 +41,34 @@ internal object RoutineHistoryWire {
         return bytes
     }
 
+    // Python's compact JSON uses the shortest decimal round-tripping to the same binary64.
+    // BigDecimal.toString() preserves input scale and older JVMs can print extra Double digits.
+    private fun decimalSize(value: Double): Long {
+        require(value.isFinite())
+        if (value == 0.0) return if (value.toRawBits() < 0) 4L else 3L
+        val magnitude = abs(value)
+        val exact = BigDecimal(magnitude)
+        val sign = if (value < 0) 1L else 0L
+        for (digits in 1..17) {
+            var rounded = exact.round(MathContext(digits, RoundingMode.HALF_EVEN))
+            if (rounded.toDouble() != magnitude) {
+                // At a power of two the interval above the value can be wider than below.
+                if (rounded >= exact) continue
+                rounded = rounded.add(rounded.ulp())
+                if (rounded.toDouble() != magnitude) continue
+            }
+            val shortest = rounded.stripTrailingZeros()
+            val exponent = shortest.precision() - shortest.scale() - 1
+            if (exponent in -4..15) {
+                return sign + shortest.toPlainString().length + if (shortest.scale() <= 0) 2 else 0
+            }
+            // One leading digit, optional fraction, 'e', sign and at least two exponent digits.
+            val mantissa = if (shortest.precision() == 1) 1 else shortest.precision() + 1
+            return sign + mantissa + 2 + maxOf(2, abs(exponent).toString().length)
+        }
+        throw IllegalArgumentException("Invalid decimal")
+    }
+
     private fun size(value: Any, depth: Int = 0): Long {
         require(depth <= 16)
         return when (value) {
@@ -47,6 +79,7 @@ internal object RoutineHistoryWire {
                 size(value.get(it), depth + 1)
             }
             is String -> quotedSize(value)
+            is BigDecimal, is Double, is Float -> decimalSize((value as Number).toDouble())
             else -> value.toString().length.toLong()
         }
     }

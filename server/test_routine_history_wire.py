@@ -50,6 +50,26 @@ class HistoryWireTest(unittest.TestCase):
             self.assertEqual(count <= 80, compatible(SERVER, CAPS, BASE, pending))
             self.assertEqual(count <= 80, verify(SERVER, CAPS, BASE, reply, pending) is not None)
 
+    def test_full_frame_numeric_boundary(self):
+        vectors = json.loads((FIXTURES / "history_v2_numbers.json").read_text(encoding="utf-8"))
+        notes = "a" * 100000
+        frame = json.loads(SOURCE)
+        records = frame["records"]
+        habit = records[KEY.replace("history:", "habit:")]
+        prefix = KEY.replace("history:", "entry:") + ":"
+        for day in range(168):
+            records[prefix + str(day * 86400000)] = dict(value=2, notes=notes)
+        last = records[prefix + str(167 * 86400000)]
+        for literal, canonical in vectors:
+            habit["targetValue"] = json.loads(literal)
+            self.assertEqual(canonical, json.dumps(habit["targetValue"]))
+            for extra in (0, 1):
+                with self.subTest(literal=literal, extra=extra):
+                    last["notes"] = notes[:62425 + 5 - len(canonical) + extra]
+                    encoded = json.dumps(frame, separators=(",", ":"), ensure_ascii=False).encode()
+                    self.assertEqual(16777216 + extra, len(encoded))
+                    self.assertEqual(extra == 0, verify(SERVER, CAPS, BASE, frame) is not None)
+
     def test_compact_utf8_history_size(self):
         intro = "\u2028" * 180000
         limit = intro + "a" * (1024 * 1024 - 1646 - len(intro.encode()))

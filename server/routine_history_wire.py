@@ -26,7 +26,12 @@ def text(value):
 
 
 def size(value):
-    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode())
+    """Wire reference: compact UTF-8, decimal integers and shortest binary64 JSON floats.
+
+    Float exponents outside -4..15 use a signed exponent with at least two digits.
+    Integral floats in fixed notation retain .0.
+    """
+    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8"))
 
 
 def items(obj, key, count):

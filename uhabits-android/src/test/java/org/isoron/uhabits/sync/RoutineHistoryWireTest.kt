@@ -64,6 +64,30 @@ class RoutineHistoryWireTest {
     }
 
     @Test
+    fun fullFrameNumericBoundary() {
+        val notes = "a".repeat(100000)
+        val frame = JSONObject(source)
+        val records = frame.getJSONObject("records")
+        val prefix = "entry:" + key.substringAfter(':') + ":"
+        for (day in 0..167) {
+            records.put(prefix + day * 86400000L, JSONObject().put("value", 2).put("notes", notes))
+        }
+        val last = records.getJSONObject(prefix + 167 * 86400000L)
+        val numbers = JSONArray(folder.resolve("history_v2_numbers.json").readText())
+        for (i in 0 until numbers.length()) {
+            val vector = numbers.getJSONArray(i)
+            val literal = vector.getString(0)
+            val canonical = vector.getString(1)
+            records.getJSONObject(habit).put("targetValue", JSONArray("[$literal]").get(0))
+            // 62425 ASCII bytes exactly fill the frame with the five-byte 1e-07.
+            for (extra in 0..1) {
+                last.put("notes", notes.take(62425 + 5 - canonical.length + extra))
+                assertEquals("$literal +$extra", extra == 0, wire.verify(server, caps, base, frame) != null)
+            }
+        }
+    }
+
+    @Test
     fun compactUtf8HistorySize() {
         // This fixture occupies 1646 bytes with the first intro empty.
         val intro = "\u2028".repeat(180000)
