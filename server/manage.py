@@ -156,7 +156,7 @@ def main():
     rename = sub.add_parser("rename"); rename.add_argument("uuid"); rename.add_argument("name")
     entry = sub.add_parser("entry"); entry.add_argument("uuid"); entry.add_argument("date", type=entry_timestamp, help="YYYY-MM-DD")
     entry.add_argument("value", type=int, help="yes/no: -1 unknown, 0 no, 2 done, 3 skip; numerical: amount * 1000")
-    entry.add_argument("--notes", default="")
+    entry.add_argument("--notes", help="replace notes (empty to clear, omit to keep unless deleting with -1)")
     log = sub.add_parser("history", help="list recent revisions with change and deletion counts (read-only)")
     log.add_argument("--limit", type=int, default=20)
     restore = sub.add_parser("restore", help="preview or apply a restore as a new revision")
@@ -199,7 +199,8 @@ def main():
         if args.value == -1 and not args.notes:
             snapshot["records"].pop(key, None)
         else:
-            snapshot["records"][key] = dict(value=args.value, notes=args.notes)
+            notes = args.notes if args.notes is not None else snapshot["records"].get(key, {}).get("notes", "")
+            snapshot["records"][key] = dict(value=args.value, notes=notes)
     try:
         result = call("/v1/commit", dict(request_id=str(uuid.uuid4()), server_id=snapshot["server_id"],
                                        base_revision=snapshot["revision"], records=snapshot["records"]))

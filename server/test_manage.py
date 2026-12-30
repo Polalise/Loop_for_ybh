@@ -142,6 +142,20 @@ class ManageTest(unittest.TestCase):
                 call.assert_called_once_with("/v1/snapshot")
                 self.assertEqual(before, self.store.snapshot())
 
+    def test_entry_preserves_notes_unless_explicitly_changed(self):
+        initial = records([1, 2])
+        initial[hk(2)]["type"] = 1
+        self.commit(initial)
+        for index in (1, 2):
+            for value, options, expected in ((0, (), ""), (2, ("--notes", "A"), "A"),
+                                             (0, (), "A"), (2, ("--notes", "B"), "B"),
+                                             (0, ("--notes", ""), "")):
+                args = ("manage.py", "entry", uid(index), "2026-10-21", str(value), *options)
+                with self.subTest(habit=index, value=value, notes=expected), patch("manage.client", return_value=self.store_request), \
+                        patch.object(sys, "argv", args), contextlib.redirect_stdout(io.StringIO()):
+                    main()
+                    self.assertEqual(dict(value=value, notes=expected), self.store.snapshot()["records"][ek(index, 0)])
+
     def test_entry_saves_check_states_and_raw_numerical_values(self):
         initial = records([1, 2])
         initial[hk(2)]["type"] = 1
